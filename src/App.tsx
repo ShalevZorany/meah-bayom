@@ -121,6 +121,7 @@ export function App() {
 
   useEffect(() => {
     trackEvent('screen_view', { screen_name: route });
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
   }, [route]);
 
   const handleStartPlay = () => {

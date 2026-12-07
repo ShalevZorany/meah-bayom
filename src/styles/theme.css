@@ -76,14 +76,11 @@
   box-sizing: border-box;
 }
 
-html,
-body {
+html {
   margin: 0;
   padding: 0;
   width: 100%;
-  max-width: 100vw;
-  overflow-x: hidden;
-  overscroll-behavior-y: none;
+  overflow-x: clip;
   background-color: var(--bg-canvas);
   color: var(--ink-primary);
   font-family: var(--font-body);
@@ -91,6 +88,15 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100%;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
 }
 
 /* Subtle paper-dot texture that feels tactile and never competes with text */
@@ -123,10 +129,13 @@ button {
 
 /* App Shell — full-screen mobile viewport fit */
 .app-shell {
+  min-height: 100vh;
   min-height: 100dvh;
+  width: 100%;
+  overflow-x: clip;
   display: flex;
   flex-direction: column;
-  padding-bottom: calc(68px + var(--safe-bottom));
+  padding-bottom: calc(80px + var(--safe-bottom));
 }
 
 .app-shell.no-bottom-nav {
@@ -1013,8 +1022,11 @@ button {
 .modal-sheet {
   width: 100%;
   max-width: 440px;
+  max-height: 90vh;
   max-height: 90dvh;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
   background: var(--bg-surface);
   border: 2px solid var(--border-strong);
   border-bottom-width: 5px;
