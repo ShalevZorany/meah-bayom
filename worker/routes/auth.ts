@@ -28,8 +28,17 @@ const VALID_AVATARS = new Set([
   'dolphin',
 ]);
 
+function extractSessionToken(request: Request): string | null {
+  const auth = request.headers.get('Authorization');
+  if (auth && auth.toLowerCase().startsWith('bearer ')) {
+    const bearer = auth.slice(7).trim();
+    if (bearer.length >= 16) return bearer;
+  }
+  return getCookieValue(request, USER_SESSION_COOKIE);
+}
+
 export async function getAuthedUser(request: Request, db: D1Database): Promise<AuthedUser | null> {
-  const token = getCookieValue(request, USER_SESSION_COOKIE);
+  const token = extractSessionToken(request);
   if (!token) return null;
   const tokenHash = await sha256Hex(token);
   const row = await db
@@ -190,6 +199,7 @@ authRoutes.post('/firebase-google', async (c) => {
 
   return c.json({
     isNewUser,
+    sessionToken,
     user: {
       id: userRow.id,
       nickname: userRow.nickname,
@@ -306,6 +316,7 @@ authRoutes.post('/register', async (c) => {
 
   return c.json(
     {
+      sessionToken,
       user: {
         id: userId,
         nickname: nickCheck.value,
@@ -389,6 +400,7 @@ authRoutes.post('/recover', async (c) => {
   c.header('Set-Cookie', buildSessionCookie(c.req.raw, USER_SESSION_COOKIE, sessionToken, ttl));
 
   return c.json({
+    sessionToken,
     user: {
       id: matchedUser.id,
       nickname: matchedUser.nickname,
@@ -455,7 +467,7 @@ authRoutes.post('/rotate-recovery', async (c) => {
 });
 
 authRoutes.post('/logout', async (c) => {
-  const token = getCookieValue(c.req.raw, USER_SESSION_COOKIE);
+  const token = extractSessionToken(c.req.raw);
   if (token) {
     const tokenHash = await sha256Hex(token);
     await c.env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(tokenHash).run();
