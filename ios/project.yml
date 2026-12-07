@@ -26,6 +26,18 @@ targets:
           - "**/*.entitlements"
     info:
       path: MeahBaYom/Info.plist
+      properties:
+        CFBundleDisplayName: "מאה ביום"
+        CFBundleDevelopmentRegion: he
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        CFBundleURLTypes:
+          - CFBundleTypeRole: Editor
+            CFBundleURLSchemes:
+              - com.googleusercontent.apps.342901776278-n500ru6lrk1oirvndf6i33q6hpmga9no
     entitlements:
       path: MeahBaYom/MeahBaYom.entitlements
     settings:
