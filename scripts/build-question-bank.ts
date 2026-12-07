@@ -1,0 +1,150 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { computeContentHash, createSeededRng, seededShuffle } from '../shared/gameLogic';
+import { CATEGORIES, type Difficulty, type VerificationStatus, type VisualType } from '../shared/types';
+import type { RawQuestionItem } from './datasets/types';
+
+import { buildGeographyQuestions } from './datasets/geography';
+import { buildScienceQuestions } from './datasets/science';
+import { buildNatureQuestions } from './datasets/nature';
+import { buildTechQuestions } from './datasets/tech';
+import { buildSportsQuestions } from './datasets/sports';
+import { buildFoodQuestions } from './datasets/food';
+import { buildGeneralQuestions } from './datasets/general';
+import { buildCinemaQuestions } from './datasets/cinema';
+import { buildMusicQuestions } from './datasets/music';
+import { buildHebrewQuestions } from './datasets/hebrew';
+import { buildIsraelCultureQuestions } from './datasets/israel_culture';
+import { buildHistoryQuestions } from './datasets/history';
+import { buildPoliticsQuestions } from './datasets/politics';
+
+export interface BuiltQuestion {
+  id: string;
+  categoryId: string;
+  difficulty: Difficulty;
+  prompt: string;
+  options: [string, string, string, string];
+  correctIndex: number;
+  explanation: string;
+  sourceName: string;
+  sourceUrl: string | null;
+  visualType: VisualType;
+  visualPayload: string | null;
+  verificationStatus: VerificationStatus;
+  contentHash: string;
+}
+
+function main() {
+  const allRaw: RawQuestionItem[] = [
+    ...buildGeneralQuestions(),
+    ...buildScienceQuestions(),
+    ...buildGeographyQuestions(),
+    ...buildTechQuestions(),
+    ...buildCinemaQuestions(),
+    ...buildMusicQuestions(),
+    ...buildSportsQuestions(),
+    ...buildNatureQuestions(),
+    ...buildFoodQuestions(),
+    ...buildHebrewQuestions(),
+    ...buildIsraelCultureQuestions(),
+    ...buildHistoryQuestions(),
+    ...buildPoliticsQuestions(),
+  ];
+
+  const seenHashes = new Set<string>();
+  const built: BuiltQuestion[] = [];
+  let dupCount = 0;
+  let invalidCount = 0;
+
+  // Balance correctIndex evenly across 0, 1, 2, 3 while keeping distractor order shuffled
+  const correctIdxCounts = [0, 0, 0, 0];
+
+  for (let i = 0; i < allRaw.length; i++) {
+    const item = allRaw[i];
+    const prompt = item.prompt?.trim();
+    const correct = item.correct?.trim();
+    if (!prompt || !correct || !Array.isArray(item.distractors) || item.distractors.length !== 3) {
+      invalidCount++;
+      continue;
+    }
+
+    const distractors = item.distractors.map((d) => String(d).trim());
+    const uniqueOpts = new Set([correct, ...distractors]);
+    if (uniqueOpts.size !== 4 || distractors.some((d) => !d)) {
+      invalidCount++;
+      continue;
+    }
+
+    const contentHash = computeContentHash(prompt);
+    if (seenHashes.has(contentHash)) {
+      dupCount++;
+      continue;
+    }
+    seenHashes.add(contentHash);
+
+    const rng = createSeededRng(`opt:${contentHash}`);
+    const shuffledDistractors = seededShuffle(distractors, rng);
+
+    // Pick target slot with smallest count so distribution is exact ~25% per slot
+    let targetSlot = 0;
+    for (let s = 1; s < 4; s++) {
+      if (correctIdxCounts[s] < correctIdxCounts[targetSlot]) {
+        targetSlot = s;
+      }
+    }
+    // Tie-break deterministically with rng
+    const minVal = correctIdxCounts[targetSlot];
+    const tiedSlots = [0, 1, 2, 3].filter((s) => correctIdxCounts[s] === minVal);
+    targetSlot = tiedSlots[Math.floor(rng() * tiedSlots.length)];
+    correctIdxCounts[targetSlot]++;
+
+    const options: string[] = [];
+    let dCursor = 0;
+    for (let s = 0; s < 4; s++) {
+      if (s === targetSlot) {
+        options.push(correct);
+      } else {
+        options.push(shuffledDistractors[dCursor++]);
+      }
+    }
+
+    built.push({
+      id: `q_${item.categoryId}_${String(built.length + 1).padStart(4, '0')}`,
+      categoryId: item.categoryId,
+      difficulty: item.difficulty,
+      prompt,
+      options: options as [string, string, string, string],
+      correctIndex: targetSlot,
+      explanation: item.explanation.trim(),
+      sourceName: item.sourceName.trim(),
+      sourceUrl: item.sourceUrl?.trim() || null,
+      visualType: item.visualType ?? null,
+      visualPayload: item.visualPayload ?? null,
+      verificationStatus: item.verificationStatus ?? 'verified',
+      contentHash,
+    });
+  }
+
+  const outDir = path.resolve(process.cwd(), 'data');
+  fs.mkdirSync(outDir, { recursive: true });
+  const outPath = path.join(outDir, 'questions.json');
+  fs.writeFileSync(outPath, JSON.stringify(built, null, 2), 'utf8');
+
+  console.log(`\nBuilt ${built.length} unique questions -> ${outPath}`);
+  console.log(`Skipped duplicates: ${dupCount}, invalid: ${invalidCount}`);
+  console.log(`Correct index distribution: ${JSON.stringify(correctIdxCounts)}`);
+
+  const byCat: Record<string, { total: number; easy: number; medium: number; hard: number; visual: number }> = {};
+  for (const cat of CATEGORIES) {
+    byCat[cat.id] = { total: 0, easy: 0, medium: 0, hard: 0, visual: 0 };
+  }
+  for (const q of built) {
+    if (!byCat[q.categoryId]) byCat[q.categoryId] = { total: 0, easy: 0, medium: 0, hard: 0, visual: 0 };
+    byCat[q.categoryId].total++;
+    byCat[q.categoryId][q.difficulty]++;
+    if (q.visualType) byCat[q.categoryId].visual++;
+  }
+  console.table(byCat);
+}
+
+main();

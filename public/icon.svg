@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="מאה ביום">
+  <rect width="512" height="512" rx="112" fill="#0E6BA8"/>
+  <rect x="28" y="28" width="456" height="456" rx="88" fill="none" stroke="#FAF8F3" stroke-width="14" stroke-opacity="0.24"/>
+  <circle cx="256" cy="256" r="168" fill="#FAF8F3"/>
+  <path d="M256 64 L272 104 L240 104 Z M256 448 L272 408 L240 408 Z M64 256 L104 240 L104 272 Z M448 256 L408 240 L408 272 Z" fill="#E08E1B"/>
+  <text x="256" y="294" text-anchor="middle" font-family="Rubik, Arial, sans-serif" font-weight="900" font-size="146" fill="#162133" letter-spacing="-6">100</text>
+  <rect x="176" y="328" width="160" height="16" rx="8" fill="#E08E1B"/>
+</svg>

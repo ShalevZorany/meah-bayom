@@ -1,0 +1,307 @@
+import { useCallback, useEffect, useState } from 'react';
+import { api } from './api/client';
+import { BrandMark } from './components/BrandMark';
+import { AvatarIcon } from './components/Avatars';
+import { AuthModal } from './components/AuthModal';
+import { HomeView } from './pages/HomeView';
+import { PlayView } from './pages/PlayView';
+import { LeaderboardView } from './pages/LeaderboardView';
+import { StatsView } from './pages/StatsView';
+import { AdminView } from './pages/AdminView';
+import {
+  QUESTIONS_PER_ROUND,
+  type ClientQuestion,
+  type DailyProgress,
+  type UserProfile,
+} from '../shared/types';
+
+type RouteView = 'home' | 'play' | 'leaderboard' | 'stats' | 'profile' | 'admin';
+
+export function App() {
+  const [route, setRoute] = useState<RouteView>(() =>
+    window.location.pathname.startsWith('/admin') ? 'admin' : 'home'
+  );
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    const saved = localStorage.getItem('mb_theme');
+    if (saved === 'dark' || saved === 'light') return saved;
+    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  });
+
+  const [user, setUser] = useState<UserProfile | null>(null);
+  const [turnstileSiteKey, setTurnstileSiteKey] = useState<string | null>(null);
+  const [progress, setProgress] = useState<DailyProgress | null>(null);
+  const [questions, setQuestions] = useState<ClientQuestion[]>([]);
+  const [playStartOrder, setPlayStartOrder] = useState(1);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [isOnline, setIsOnline] = useState(() => navigator.onLine);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('mb_theme', theme);
+  }, [theme]);
+
+  useEffect(() => {
+    const onOnline = () => setIsOnline(true);
+    const onOffline = () => setIsOnline(false);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
+  }, []);
+
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const [meRes, gameRes] = await Promise.all([api.getMe(), api.getTodayGame()]);
+      setUser(meRes.user);
+      setTurnstileSiteKey(meRes.turnstileSiteKey);
+      setProgress(gameRes.progress);
+      setQuestions(gameRes.questions);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'שגיאה בטעינת נתוני המשחק');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (route !== 'admin') {
+      loadData();
+    } else {
+      setLoading(false);
+    }
+  }, [route, loadData]);
+
+  const handleStartPlay = () => {
+    const firstUnanswered = questions.find((q) => !q.answered);
+    setPlayStartOrder(firstUnanswered ? firstUnanswered.order : 1);
+    setRoute('play');
+  };
+
+  const handleOpenRound = (roundNum: number) => {
+    const start = (roundNum - 1) * QUESTIONS_PER_ROUND + 1;
+    const end = roundNum * QUESTIONS_PER_ROUND;
+    const firstUnansweredInRound = questions.find(
+      (q) => q.order >= start && q.order <= end && !q.answered
+    );
+    setPlayStartOrder(firstUnansweredInRound ? firstUnansweredInRound.order : start);
+    setRoute('play');
+  };
+
+  const handleQuestionAnswered = (
+    order: number,
+    patch: Partial<ClientQuestion>,
+    nextProgress: Partial<DailyProgress>
+  ) => {
+    setQuestions((prev) =>
+      prev.map((q) => (q.order === order ? { ...q, ...patch } : q))
+    );
+    setProgress((prev) => (prev ? { ...prev, ...nextProgress } : prev));
+  };
+
+  if (route === 'admin') {
+    return (
+      <div className="app-shell no-bottom-nav">
+        <AdminView
+          onExitAdmin={() => {
+            window.history.pushState({}, '', '/');
+            setRoute('home');
+          }}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className={`app-shell ${route === 'play' ? 'no-bottom-nav' : ''}`}>
+      {!isOnline && (
+        <div className="banner-offline" role="status">
+          אין חיבור לאינטרנט כרגע. המשחק יסתנכרן אוטומטית כשהחיבור יחזור.
+        </div>
+      )}
+
+      <header className="top-header">
+        <div className="container top-header-inner">
+          <button
+            type="button"
+            style={{ background: 'none', border: 'none', padding: 0, textAlign: 'right' }}
+            onClick={() => setRoute('home')}
+            aria-label="חזרה לדף הבית"
+          >
+            <BrandMark compact={route === 'play'} />
+          </button>
+
+          <div className="header-actions">
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+              aria-label={theme === 'light' ? 'מעבר למצב כהה' : 'מעבר למצב בהיר'}
+              title={theme === 'light' ? 'מצב כהה' : 'מצב בהיר'}
+            >
+              {theme === 'light' ? (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                  <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
+                </svg>
+              ) : (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+                </svg>
+              )}
+            </button>
+
+            {user ? (
+              <button
+                type="button"
+                className="profile-pill"
+                onClick={() => setRoute('profile')}
+                data-testid="header-profile-btn"
+              >
+                <AvatarIcon avatarId={user.avatarId} size={26} />
+                <span className="profile-pill-name">{user.nickname}</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() => setAuthModalOpen(true)}
+                data-testid="header-login-btn"
+              >
+                כניסה
+              </button>
+            )}
+          </div>
+        </div>
+      </header>
+
+      {loading && !progress ? (
+        <main className="container" style={{ paddingTop: 24 }}>
+          <div className="panel" style={{ textAlign: 'center', color: 'var(--ink-secondary)' }}>
+            טוען את 100 השאלות של היום...
+          </div>
+        </main>
+      ) : error && !progress ? (
+        <main className="container" style={{ paddingTop: 24 }}>
+          <div className="panel" style={{ textAlign: 'center' }}>
+            <div className="alert-box error">{error}</div>
+            <button type="button" className="btn btn-primary" onClick={loadData}>
+              נסה שוב
+            </button>
+          </div>
+        </main>
+      ) : (
+        <>
+          {route === 'home' && progress && (
+            <HomeView
+              user={user}
+              progress={progress}
+              questions={questions}
+              onStartPlay={handleStartPlay}
+              onOpenRound={handleOpenRound}
+              onOpenLeaderboard={() => setRoute('leaderboard')}
+              onOpenAuth={() => setAuthModalOpen(true)}
+              onMidnightRollover={loadData}
+            />
+          )}
+
+          {route === 'play' && progress && (
+            <PlayView
+              progress={progress}
+              questions={questions}
+              initialOrder={playStartOrder}
+              onBackHome={() => setRoute('home')}
+              onQuestionAnswered={handleQuestionAnswered}
+              onDayRolledOver={() => {
+                setRoute('home');
+                loadData();
+              }}
+            />
+          )}
+
+          {route === 'leaderboard' && <LeaderboardView />}
+
+          {(route === 'stats' || route === 'profile') && (
+            <StatsView
+              user={user}
+              tab={route}
+              onOpenAuth={() => setAuthModalOpen(true)}
+              onUserUpdated={(u) => setUser(u)}
+              onLoggedOut={() => {
+                setUser(null);
+                setRoute('home');
+                loadData();
+              }}
+            />
+          )}
+        </>
+      )}
+
+      {route !== 'play' && (
+        <nav className="bottom-nav" aria-label="ניווט ראשי">
+          <div className="bottom-nav-inner">
+            <button
+              type="button"
+              className={`nav-item ${route === 'home' ? 'active' : ''}`}
+              onClick={() => setRoute('home')}
+            >
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                <rect x="14" y="14" width="7" height="7" rx="1.5" />
+              </svg>
+              <span>המשחק</span>
+            </button>
+            <button
+              type="button"
+              className={`nav-item ${route === 'leaderboard' ? 'active' : ''}`}
+              onClick={() => setRoute('leaderboard')}
+            >
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4Z" />
+              </svg>
+              <span>מובילים</span>
+            </button>
+            <button
+              type="button"
+              className={`nav-item ${route === 'stats' ? 'active' : ''}`}
+              onClick={() => setRoute('stats')}
+            >
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <path d="M4 20h16M7 16v-5M12 16V7M17 16v-8" strokeLinecap="round" />
+              </svg>
+              <span>סטטיסטיקה</span>
+            </button>
+            <button
+              type="button"
+              className={`nav-item ${route === 'profile' ? 'active' : ''}`}
+              onClick={() => setRoute('profile')}
+            >
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <circle cx="12" cy="8" r="4" />
+                <path d="M5 20a7 7 0 0 1 14 0" />
+              </svg>
+              <span>פרופיל</span>
+            </button>
+          </div>
+        </nav>
+      )}
+
+      <AuthModal
+        open={authModalOpen}
+        turnstileSiteKey={turnstileSiteKey}
+        onClose={() => setAuthModalOpen(false)}
+        onAuthenticated={(u) => {
+          setUser(u);
+          loadData();
+        }}
+      />
+    </div>
+  );
+}

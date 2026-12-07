@@ -1,0 +1,48 @@
+{
+  "name": "meah-bayom",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npm run db:migrate:local && vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "deploy": "npm run build && wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "cf-typegen": "wrangler types",
+    "db:migrate:local": "CI=true wrangler d1 migrations apply DB --local",
+    "db:migrate:remote": "CI=true wrangler d1 migrations apply DB --remote",
+    "questions:build": "tsx scripts/build-question-bank.ts",
+    "questions:validate": "tsx scripts/validate-questions.ts",
+    "questions:seed:local": "tsx scripts/seed-d1.ts --local",
+    "questions:seed:remote": "tsx scripts/seed-d1.ts --remote",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "hono": "^4.7.4",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.2.1",
+    "@cloudflare/workers-types": "^5.20261203.1",
+    "@playwright/test": "^1.51.1",
+    "@types/node": "^22.13.10",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "@vitejs/plugin-react": "^4.3.4",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.1",
+    "vitest": "^3.0.8",
+    "wrangler": "^4.171.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "esbuild@0.25.12": true,
+    "workerd@1.20261201.1": true,
+    "fsevents@2.3.3": true
+  }
+}
