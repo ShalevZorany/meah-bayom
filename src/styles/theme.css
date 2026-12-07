@@ -244,6 +244,25 @@ button {
   text-decoration: none;
 }
 
+.btn-apple {
+  background: #11161F;
+  color: #FFFFFF;
+  border-color: #000000;
+  border-bottom-width: 4px;
+}
+
+[data-theme='dark'] .btn-apple {
+  background: #FFFFFF;
+  color: #11161F;
+  border-color: #C7CFD9;
+  border-bottom-width: 4px;
+}
+
+.btn-apple:active:not(:disabled) {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+
 .btn-google {
   background: var(--bg-surface);
   color: var(--ink-primary);

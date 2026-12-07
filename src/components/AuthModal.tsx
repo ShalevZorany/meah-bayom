@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { AVATAR_OPTIONS, AvatarIcon } from './Avatars';
 import { api } from '../api/client';
 import {
+  signInWithAppleFirebase,
   signInWithGoogleFirebase,
   type FirebaseClientConfig,
 } from '../lib/firebaseAuth';
-import { CheckIcon, CopyIcon, GoogleColorIcon, PlayIcon } from './UiIcons';
+import { AppleLogoIcon, CheckIcon, CopyIcon, GoogleColorIcon, PlayIcon } from './UiIcons';
 import { trackEvent } from '../lib/analytics';
 import type { UserProfile } from '../../shared/types';
 
@@ -43,7 +44,7 @@ export function AuthModal({
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [googleLoading, setGoogleLoading] = useState(false);
+  const [socialLoading, setSocialLoading] = useState<'google' | 'apple' | null>(null);
   const [turnstileToken, setTurnstileToken] = useState<string | undefined>(undefined);
   const tsRef = useRef<HTMLDivElement | null>(null);
   const widgetIdRef = useRef<string | null>(null);
@@ -79,32 +80,41 @@ export function AuthModal({
 
   if (!open) return null;
 
-  const handleGoogleSignIn = async () => {
+  const handleSocialSignIn = async (provider: 'google' | 'apple') => {
     setError('');
     if (!firebaseConfig) {
-      setError('חיבור גוגל דרך Firebase מוכן בקוד וממתין להגדרת מפתחות Firebase בסביבת השרת.');
+      setError('חיבור חברתי דרך Firebase טרם הוגדר בסביבת השרת.');
       return;
     }
-    setGoogleLoading(true);
+    setSocialLoading(provider);
     try {
-      const idToken = await signInWithGoogleFirebase(firebaseConfig);
+      const idToken =
+        provider === 'apple'
+          ? await signInWithAppleFirebase(firebaseConfig)
+          : await signInWithGoogleFirebase(firebaseConfig);
       if (!idToken) {
-        // Redirecting to Google in standalone PWA mode
+        // Redirecting in standalone PWA mode
         return;
       }
       const res = await api.loginWithFirebaseGoogle({ idToken, avatarId });
-      trackEvent(res.isNewUser ? 'sign_up' : 'login', { method: 'google' });
+      trackEvent(res.isNewUser ? 'sign_up' : 'login', { method: provider });
       onAuthenticated(res.user);
       onClose();
     } catch (err: unknown) {
       const code = (err as { code?: string })?.code;
       if (code === 'auth/popup-closed-by-user') {
-        setError('חלון ההתחברות של גוגל נסגר לפני השלמת התהליך.');
+        setError('חלון ההתחברות נסגר לפני השלמת התהליך.');
       } else {
-        setError(err instanceof Error ? err.message : 'ההתחברות עם גוגל נכשלה. נסה שוב.');
+        setError(
+          err instanceof Error
+            ? err.message
+            : provider === 'apple'
+              ? 'ההתחברות עם חשבון אפל נכשלה. נסה שוב.'
+              : 'ההתחברות עם גוגל נכשלה. נסה שוב.'
+        );
       }
     } finally {
-      setGoogleLoading(false);
+      setSocialLoading(null);
     }
   };
 
@@ -202,17 +212,30 @@ export function AuthModal({
           </button>
         </div>
 
-        {/* Google Sign-In via Firebase */}
-        <button
-          type="button"
-          className="btn btn-google btn-block"
-          onClick={handleGoogleSignIn}
-          disabled={googleLoading}
-          data-testid="google-signin-btn"
-        >
-          <GoogleColorIcon size={19} />
-          <span>{googleLoading ? 'מתחבר לחשבון גוגל...' : 'המשך עם חשבון גוגל'}</span>
-        </button>
+        {/* Google & Apple Sign-In via Firebase */}
+        <div style={{ display: 'grid', gap: 8 }}>
+          <button
+            type="button"
+            className="btn btn-apple btn-block"
+            onClick={() => handleSocialSignIn('apple')}
+            disabled={socialLoading !== null}
+            data-testid="apple-signin-btn"
+          >
+            <AppleLogoIcon size={19} />
+            <span>{socialLoading === 'apple' ? 'מתחבר לחשבון אפל...' : 'המשך עם חשבון אפל'}</span>
+          </button>
+
+          <button
+            type="button"
+            className="btn btn-google btn-block"
+            onClick={() => handleSocialSignIn('google')}
+            disabled={socialLoading !== null}
+            data-testid="google-signin-btn"
+          >
+            <GoogleColorIcon size={19} />
+            <span>{socialLoading === 'google' ? 'מתחבר לחשבון גוגל...' : 'המשך עם חשבון גוגל'}</span>
+          </button>
+        </div>
 
         <div className="auth-divider">
           <span>או באמצעות כינוי בלבד</span>

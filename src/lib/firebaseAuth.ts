@@ -3,6 +3,7 @@ import {
   getAuth,
   getRedirectResult,
   GoogleAuthProvider,
+  OAuthProvider,
   signInWithPopup,
   signInWithRedirect,
 } from 'firebase/auth';
@@ -32,6 +33,40 @@ export async function signInWithGoogleFirebase(
   const auth = getAuth(app);
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
+
+  const isStandalone =
+    window.matchMedia?.('(display-mode: standalone)').matches ||
+    (navigator as Navigator & { standalone?: boolean }).standalone === true;
+
+  if (isStandalone) {
+    await signInWithRedirect(auth, provider);
+    return null;
+  }
+
+  try {
+    const cred = await signInWithPopup(auth, provider);
+    return await cred.user.getIdToken();
+  } catch (err: unknown) {
+    const code = (err as { code?: string })?.code;
+    if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+      await signInWithRedirect(auth, provider);
+      return null;
+    }
+    throw err;
+  }
+}
+
+/**
+ * Initiates Sign in with Apple via Firebase Authentication.
+ */
+export async function signInWithAppleFirebase(
+  config: FirebaseClientConfig
+): Promise<string | null> {
+  const app = getFirebaseApp(config);
+  const auth = getAuth(app);
+  const provider = new OAuthProvider('apple.com');
+  provider.addScope('name');
+  provider.setCustomParameters({ locale: 'he' });
 
   const isStandalone =
     window.matchMedia?.('(display-mode: standalone)').matches ||

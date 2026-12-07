@@ -4,6 +4,7 @@ import type { UserProfile, UserStats } from '../../shared/types';
 import { formatIsraelShortDate } from '../../shared/israelTime';
 import { AVATAR_OPTIONS, AvatarIcon } from '../components/Avatars';
 import {
+  AppleLogoIcon,
   CheckIcon,
   CopyIcon,
   GoogleColorIcon,
@@ -12,6 +13,7 @@ import {
   TrashIcon,
 } from '../components/UiIcons';
 import {
+  signInWithAppleFirebase,
   signInWithGoogleFirebase,
   type FirebaseClientConfig,
 } from '../lib/firebaseAuth';
@@ -40,7 +42,7 @@ export function StatsView({
   const [avatarId, setAvatarId] = useState(user?.avatarId ?? 'owl');
   const [msg, setMsg] = useState('');
   const [error, setError] = useState('');
-  const [linkingGoogle, setLinkingGoogle] = useState(false);
+  const [linkingProvider, setLinkingProvider] = useState<'google' | 'apple' | null>(null);
   const [newRecoveryCode, setNewRecoveryCode] = useState<string | null>(null);
   const [codeCopied, setCodeCopied] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -100,33 +102,40 @@ export function StatsView({
       }
     };
 
-    const handleLinkGoogle = async () => {
+    const handleLinkProvider = async (provider: 'google' | 'apple') => {
       if (!firebaseConfig) {
-        setError('חיבור גוגל לא מוגדר כרגע בשרת');
+        setError('חיבור חברתי לא מוגדר כרגע בשרת');
         return;
       }
       setError('');
       setMsg('');
-      setLinkingGoogle(true);
+      setLinkingProvider(provider);
       try {
         sessionStorage.setItem('mb_link_google', '1');
-        const idToken = await signInWithGoogleFirebase(firebaseConfig);
+        const idToken =
+          provider === 'apple'
+            ? await signInWithAppleFirebase(firebaseConfig)
+            : await signInWithGoogleFirebase(firebaseConfig);
         if (!idToken) return; // Redirecting in iOS standalone PWA
         sessionStorage.removeItem('mb_link_google');
         const res = await api.linkGoogle({ idToken });
         onUserUpdated(res.user);
-        trackEvent('account_linked', { method: 'google' });
-        setMsg('הפרופיל שלך שויך בהצלחה לחשבון גוגל');
+        trackEvent('account_linked', { method: provider });
+        setMsg(
+          provider === 'apple'
+            ? 'הפרופיל שלך שויך בהצלחה לחשבון אפל'
+            : 'הפרופיל שלך שויך בהצלחה לחשבון גוגל'
+        );
       } catch (err: unknown) {
         sessionStorage.removeItem('mb_link_google');
         const code = (err as { code?: string })?.code;
         if (code === 'auth/popup-closed-by-user') {
-          setError('חלון גוגל נסגר לפני השלמת השיוך.');
+          setError('חלון ההתחברות נסגר לפני השלמת השיוך.');
         } else {
-          setError(err instanceof Error ? err.message : 'שיוך חשבון גוגל נכשל');
+          setError(err instanceof Error ? err.message : 'שיוך החשבון נכשל');
         }
       } finally {
-        setLinkingGoogle(false);
+        setLinkingProvider(null);
       }
     };
 
@@ -206,20 +215,32 @@ export function StatsView({
                   gap: 8,
                 }}
               >
-                <GoogleColorIcon size={17} />
-                <span>הפרופיל משויך לחשבון גוגל</span>
+                <CheckIcon size={17} />
+                <span>הפרופיל משויך ומגובה בחשבון אפל / גוגל</span>
               </div>
             ) : (
-              <button
-                type="button"
-                className="btn btn-google btn-sm btn-block"
-                onClick={handleLinkGoogle}
-                disabled={linkingGoogle}
-                data-testid="link-google-btn"
-              >
-                <GoogleColorIcon size={17} />
-                <span>{linkingGoogle ? 'משייך לחשבון גוגל...' : 'שייך פרופיל זה לחשבון גוגל'}</span>
-              </button>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                <button
+                  type="button"
+                  className="btn btn-apple btn-sm"
+                  onClick={() => handleLinkProvider('apple')}
+                  disabled={linkingProvider !== null}
+                  data-testid="link-apple-btn"
+                >
+                  <AppleLogoIcon size={16} />
+                  <span>{linkingProvider === 'apple' ? 'משייך...' : 'שייך לאפל'}</span>
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-google btn-sm"
+                  onClick={() => handleLinkProvider('google')}
+                  disabled={linkingProvider !== null}
+                  data-testid="link-google-btn"
+                >
+                  <GoogleColorIcon size={16} />
+                  <span>{linkingProvider === 'google' ? 'משייך...' : 'שייך לגוגל'}</span>
+                </button>
+              </div>
             )}
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
