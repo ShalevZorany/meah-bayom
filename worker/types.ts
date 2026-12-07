@@ -5,6 +5,10 @@ export interface Env {
   TURNSTILE_SITEKEY?: string;
   TURNSTILE_SECRET?: string;
   TURNSTILE_HOSTNAMES?: string;
+  FIREBASE_API_KEY?: string;
+  FIREBASE_AUTH_DOMAIN?: string;
+  FIREBASE_PROJECT_ID?: string;
+  FIREBASE_APP_ID?: string;
   ASSETS?: Fetcher;
 }
 
@@ -13,4 +17,5 @@ export interface AuthedUser {
   nickname: string;
   avatarId: string;
   createdAt: string;
+  hasGoogle?: boolean;
 }

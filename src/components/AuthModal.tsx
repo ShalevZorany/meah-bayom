@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { AVATAR_OPTIONS, AvatarIcon } from './Avatars';
 import { api } from '../api/client';
+import {
+  signInWithGoogleFirebase,
+  type FirebaseClientConfig,
+} from '../lib/firebaseAuth';
+import { CheckIcon, CopyIcon, GoogleColorIcon, PlayIcon } from './UiIcons';
 import type { UserProfile } from '../../shared/types';
 
 declare global {
@@ -18,11 +23,13 @@ declare global {
 export function AuthModal({
   open,
   turnstileSiteKey,
+  firebaseConfig,
   onClose,
   onAuthenticated,
 }: {
   open: boolean;
   turnstileSiteKey: string | null;
+  firebaseConfig: FirebaseClientConfig | null;
   onClose: () => void;
   onAuthenticated: (user: UserProfile, recoveryCode?: string) => void;
 }) {
@@ -35,6 +42,7 @@ export function AuthModal({
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState<string | undefined>(undefined);
   const tsRef = useRef<HTMLDivElement | null>(null);
   const widgetIdRef = useRef<string | null>(null);
@@ -69,6 +77,34 @@ export function AuthModal({
   }, [open, turnstileSiteKey, mode]);
 
   if (!open) return null;
+
+  const handleGoogleSignIn = async () => {
+    setError('');
+    if (!firebaseConfig) {
+      setError('חיבור גוגל דרך Firebase מוכן בקוד וממתין להגדרת מפתחות Firebase בסביבת השרת.');
+      return;
+    }
+    setGoogleLoading(true);
+    try {
+      const idToken = await signInWithGoogleFirebase(firebaseConfig);
+      if (!idToken) {
+        // Redirecting to Google in standalone PWA mode
+        return;
+      }
+      const res = await api.loginWithFirebaseGoogle({ idToken, avatarId });
+      onAuthenticated(res.user);
+      onClose();
+    } catch (err: unknown) {
+      const code = (err as { code?: string })?.code;
+      if (code === 'auth/popup-closed-by-user') {
+        setError('חלון ההתחברות של גוגל נסגר לפני השלמת התהליך.');
+      } else {
+        setError(err instanceof Error ? err.message : 'ההתחברות עם גוגל נכשלה. נסה שוב.');
+      }
+    } finally {
+      setGoogleLoading(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -110,7 +146,7 @@ export function AuthModal({
           <div className="recovery-code-box" data-testid="recovery-code">
             {createdCode}
           </div>
-          <div style={{ display: 'flex', gap: 8, marginBottom: 14 }}>
+          <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
             <button
               type="button"
               className="btn btn-secondary btn-block"
@@ -123,7 +159,8 @@ export function AuthModal({
                 }
               }}
             >
-              {copied ? 'הקוד הועתק' : 'העתק קוד שחזור'}
+              {copied ? <CheckIcon size={18} /> : <CopyIcon size={18} />}
+              <span>{copied ? 'הקוד הועתק' : 'העתק קוד שחזור'}</span>
             </button>
           </div>
           <button
@@ -136,7 +173,8 @@ export function AuthModal({
               onClose();
             }}
           >
-            התחל לשחק
+            <PlayIcon size={17} />
+            <span>התחל לשחק</span>
           </button>
         </div>
       </div>
@@ -153,14 +191,30 @@ export function AuthModal({
       <div className="modal-sheet">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
           <h2 className="modal-title" style={{ margin: 0 }}>
-            {mode === 'register' ? 'יצירת פרופיל שחקן' : 'שחזור פרופיל קיים'}
+            {mode === 'register' ? 'כניסה והרשמה' : 'שחזור פרופיל קיים'}
           </h2>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="סגירה">
             ✕
           </button>
         </div>
 
-        <div className="tabs-row" style={{ gridTemplateColumns: '1fr 1fr' }}>
+        {/* Google Sign-In via Firebase */}
+        <button
+          type="button"
+          className="btn btn-google btn-block"
+          onClick={handleGoogleSignIn}
+          disabled={googleLoading}
+          data-testid="google-signin-btn"
+        >
+          <GoogleColorIcon size={19} />
+          <span>{googleLoading ? 'מתחבר לחשבון גוגל...' : 'המשך עם חשבון גוגל'}</span>
+        </button>
+
+        <div className="auth-divider">
+          <span>או באמצעות כינוי בלבד</span>
+        </div>
+
+        <div className="tabs-row" style={{ gridTemplateColumns: '1fr 1fr', marginBottom: 12 }}>
           <button
             type="button"
             className={`tab-btn ${mode === 'register' ? 'active' : ''}`}
@@ -213,7 +267,7 @@ export function AuthModal({
                     className={`avatar-choice ${avatarId === opt.id ? 'selected' : ''}`}
                     onClick={() => setAvatarId(opt.id)}
                   >
-                    <AvatarIcon avatarId={opt.id} size={42} />
+                    <AvatarIcon avatarId={opt.id} size={36} />
                     <span>{opt.label}</span>
                   </button>
                 ))}
@@ -238,7 +292,8 @@ export function AuthModal({
           {turnstileSiteKey && <div ref={tsRef} style={{ marginBottom: 12 }} />}
 
           <button type="submit" className="btn btn-primary btn-block" disabled={loading}>
-            {loading ? 'טוען...' : mode === 'register' ? 'שמור והתחל לשחק' : 'שחזר פרופיל'}
+            <PlayIcon size={17} />
+            <span>{loading ? 'טוען...' : mode === 'register' ? 'שמור והתחל לשחק' : 'שחזר פרופיל'}</span>
           </button>
         </form>
       </div>

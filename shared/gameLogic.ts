@@ -352,10 +352,9 @@ export function computeAchievements(stats: {
   ];
 }
 
-/**
- * Generates a spoiler-free WhatsApp share summary for today's game.
- */
-export function buildWhatsAppShareText(params: {
+export type SocialNetwork = 'whatsapp' | 'telegram' | 'x' | 'instagram' | 'facebook' | 'threads';
+
+export interface ShareParams {
   appName: string;
   gameDate: string;
   score: number;
@@ -364,10 +363,16 @@ export function buildWhatsAppShareText(params: {
   bestStreak: number;
   roundResults: Array<{ round: number; correct: number; answered: number }>;
   appUrl: string;
-}): string {
+}
+
+/**
+ * Generates spoiler-free share copy tailored specifically to each social network.
+ */
+export function buildSocialShareText(network: SocialNetwork, params: ShareParams): string {
   const { appName, gameDate, score, answeredCount, correctCount, bestStreak, roundResults, appUrl } = params;
-  const roundBars = roundResults
-    .filter((r) => r.answered > 0)
+  const accuracy = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0;
+  const playedRounds = roundResults.filter((r) => r.answered > 0);
+  const roundBars = playedRounds
     .map((r) => {
       const filled = Math.round((r.correct / QUESTIONS_PER_ROUND) * 5);
       const bar = '■'.repeat(filled) + '□'.repeat(5 - filled);
@@ -375,13 +380,62 @@ export function buildWhatsAppShareText(params: {
     })
     .join('\n');
 
-  const lines = [
-    `${appName} - ${gameDate}`,
-    `ניקוד: ${score} מתוך 1,000 (${correctCount}/${answeredCount} נכונות)`,
-    `רצף שיא: ${bestStreak}`,
-    roundBars ? `\n${roundBars}` : '',
-    `\nשחקו גם אתם: ${appUrl}`,
-  ].filter(Boolean);
+  switch (network) {
+    case 'whatsapp':
+      return [
+        `*${appName}* - ${gameDate}`,
+        `הגעתי ל-*${score} נקודות* מתוך 1,000 (${correctCount}/${answeredCount} נכונות, רצף שיא ${bestStreak}).`,
+        roundBars ? `\n${roundBars}` : '',
+        `\nנראה אם תעקפו אותי היום:\n${appUrl}`,
+      ]
+        .filter(Boolean)
+        .join('\n');
 
-  return lines.join('\n');
+    case 'telegram':
+      return [
+        `${appName} | תוצאות היום (${gameDate})`,
+        `ניקוד: ${score} / 1,000 (${accuracy}% דיוק)`,
+        `שאלות שנענו: ${answeredCount}/100 | רצף שיא: ${bestStreak}`,
+        roundBars ? `\nפירוט סבבים:\n${roundBars}` : '',
+        `\nלמשחק היומי: ${appUrl}`,
+      ]
+        .filter(Boolean)
+        .join('\n');
+
+    case 'x':
+      return [
+        `סיימתי את משחק היום ב-${appName}: ${score} מתוך 1,000 נקודות (${correctCount}/${answeredCount} נכונות, רצף שיא ${bestStreak}).`,
+        `חושבים שתוציאו יותר? ${appUrl}`,
+        `#מאה_ביום #טריוויה`,
+      ].join('\n');
+
+    case 'instagram':
+      return [
+        `הציון שלי היום ב-${appName}: ${score} מתוך 1,000!`,
+        `${correctCount} תשובות נכונות מתוך ${answeredCount} ורצף שיא של ${bestStreak}.`,
+        `100 שאלות טריוויה חדשות בכל חצות - תנסו לעקוף אותי:`,
+        appUrl,
+        `#מאהביום #טריוויהיומית #אתגריומי`,
+      ].join('\n');
+
+    case 'facebook':
+      return [
+        `שיחקתי היום ב-${appName} והגעתי ל-${score} נקודות מתוך 1,000 (${accuracy}% דיוק, רצף שיא ${bestStreak}).`,
+        `המשחק כולל 100 שאלות טריוויה חדשות בעברית בכל יום בחצות, בחלוקה ל-10 סבבים קצרים.`,
+        `מוזמנים לנסות ולשתף בתגובות כמה הוצאתם:\n${appUrl}`,
+      ].join('\n\n');
+
+    case 'threads':
+      return [
+        `משחק הטריוויה היומי ב-${appName}: ${score}/1,000 נקודות (${correctCount}/${answeredCount} נכונות, רצף שיא ${bestStreak}).`,
+        `מישהו כאן עוקף את התוצאה הזו היום?\n${appUrl}`,
+      ].join('\n');
+  }
+}
+
+/**
+ * Generates a spoiler-free WhatsApp share summary for today's game.
+ */
+export function buildWhatsAppShareText(params: ShareParams): string {
+  return buildSocialShareText('whatsapp', params);
 }

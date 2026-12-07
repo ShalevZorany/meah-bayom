@@ -7,8 +7,9 @@ import {
   type DailyProgress,
   type UserProfile,
 } from '../../shared/types';
-import { buildWhatsAppShareText } from '../../shared/gameLogic';
 import { BRAND } from '../config/brand';
+import { ShareModal } from '../components/ShareModal';
+import { PlayIcon, ShareIcon, TrophyIcon } from '../components/UiIcons';
 
 function formatCountdown(ms: number): string {
   const totalSec = Math.max(0, Math.floor(ms / 1000));
@@ -38,7 +39,7 @@ export function HomeView({
   onMidnightRollover: () => void;
 }) {
   const [msLeft, setMsLeft] = useState(progress.msUntilMidnight);
-  const [shareCopied, setShareCopied] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
 
   useEffect(() => {
     setMsLeft(progress.msUntilMidnight);
@@ -59,7 +60,6 @@ export function HomeView({
   const pct = Math.min(100, Math.round((progress.answeredCount / totalQuestions) * 100));
   const isFinished = progress.answeredCount >= totalQuestions && totalQuestions > 0;
 
-  // Build 10 round summaries
   const rounds = Array.from({ length: ROUNDS_PER_DAY }, (_, idx) => {
     const roundNum = idx + 1;
     const qs = questions.slice(idx * QUESTIONS_PER_ROUND, (idx + 1) * QUESTIONS_PER_ROUND);
@@ -78,36 +78,13 @@ export function HomeView({
   const nextActiveRound =
     rounds.find((r) => !r.completed)?.round ?? ROUNDS_PER_DAY;
 
-  const handleShareWhatsApp = () => {
-    const text = buildWhatsAppShareText({
-      appName: BRAND.name,
-      gameDate: progress.gameDate,
-      score: progress.score,
-      answeredCount: progress.answeredCount,
-      correctCount: progress.correctCount,
-      bestStreak: progress.bestStreak,
-      roundResults: rounds.map((r) => ({
-        round: r.round,
-        correct: r.correct,
-        answered: r.answered,
-      })),
-      appUrl: window.location.origin,
-    });
-    const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
-    window.open(waUrl, '_blank', 'noopener,noreferrer');
-    navigator.clipboard?.writeText(text).then(() => {
-      setShareCopied(true);
-      setTimeout(() => setShareCopied(false), 2500);
-    }).catch(() => {});
-  };
-
   return (
-    <main className="container">
+    <main className="container home-fit">
       <section className="hero-board" aria-label="תקציר המשחק היומי">
         <div className="hero-date-row">
           <span className="date-chip">{progress.hebrewDate}</span>
           <span className="countdown-chip tabular" title="זמן למשחק הבא בחצות שעון ישראל">
-            משחק חדש בעוד {formatCountdown(msLeft)}
+            חדש בעוד {formatCountdown(msLeft)}
           </span>
         </div>
 
@@ -146,56 +123,47 @@ export function HomeView({
           />
         </div>
 
-        {!user ? (
-          <div style={{ display: 'grid', gap: 10 }}>
-            <button
-              type="button"
-              className="btn btn-primary btn-block"
-              data-testid="start-game-cta"
-              onClick={onOpenAuth}
-            >
-              התחל את 100 השאלות של היום
-            </button>
-            <p style={{ margin: 0, textAlign: 'center', fontSize: '0.84rem', color: 'var(--ink-secondary)' }}>
-              בחירת כינוי בלבד, ללא מייל, ללא טלפון וללא פרסומות.
-            </p>
-          </div>
-        ) : (
-          <div style={{ display: 'grid', gap: 10 }}>
-            <button
-              type="button"
-              className={`btn ${isFinished ? 'btn-warm' : 'btn-primary'} btn-block`}
-              data-testid="start-game-cta"
-              onClick={onStartPlay}
-            >
-              {isFinished
-                ? 'צפה בשאלות היום ובהסברים'
-                : progress.answeredCount > 0
-                  ? `המשך משאלה ${Math.min(progress.answeredCount + 1, totalQuestions)} (סבב ${nextActiveRound})`
-                  : 'התחל את משחק היום'}
-            </button>
+        <div style={{ display: 'grid', gap: 8 }}>
+          <button
+            type="button"
+            className={`btn ${isFinished ? 'btn-warm' : 'btn-primary'} btn-block`}
+            data-testid="start-game-cta"
+            onClick={user ? onStartPlay : onOpenAuth}
+          >
+            <PlayIcon size={17} />
+            <span>
+              {!user
+                ? 'התחל את 100 השאלות של היום'
+                : isFinished
+                  ? 'צפה בשאלות היום ובהסברים'
+                  : progress.answeredCount > 0
+                    ? `המשך משאלה ${Math.min(progress.answeredCount + 1, totalQuestions)} (סבב ${nextActiveRound})`
+                    : 'התחל את משחק היום'}
+            </span>
+          </button>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-              <button type="button" className="btn btn-secondary btn-sm" onClick={onOpenLeaderboard}>
-                טבלת המובילים
-              </button>
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                disabled={progress.answeredCount === 0}
-                onClick={handleShareWhatsApp}
-              >
-                {shareCopied ? 'הועתק לשיתוף' : 'שתף בוואטסאפ'}
-              </button>
-            </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={onOpenLeaderboard}>
+              <TrophyIcon size={16} />
+              <span>טבלת המובילים</span>
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => setShareOpen(true)}
+              data-testid="open-share-btn"
+            >
+              <ShareIcon size={16} />
+              <span>שתף ופרסם</span>
+            </button>
           </div>
-        )}
+        </div>
       </section>
 
-      <div className="section-head">
+      <div className="section-head home-rounds-head">
         <h2 className="section-title">לוח 10 הסבבים</h2>
         <span className="section-meta tabular">
-          {rounds.filter((r) => r.completed).length} מתוך 10 הושלמו
+          {rounds.filter((r) => r.completed).length}/10 הושלמו
         </span>
       </div>
 
@@ -227,6 +195,25 @@ export function HomeView({
           );
         })}
       </section>
+
+      <ShareModal
+        open={shareOpen}
+        onClose={() => setShareOpen(false)}
+        params={{
+          appName: BRAND.name,
+          gameDate: progress.gameDate,
+          score: progress.score,
+          answeredCount: progress.answeredCount,
+          correctCount: progress.correctCount,
+          bestStreak: progress.bestStreak,
+          roundResults: rounds.map((r) => ({
+            round: r.round,
+            correct: r.correct,
+            answered: r.answered,
+          })),
+          appUrl: window.location.origin,
+        }}
+      />
     </main>
   );
 }

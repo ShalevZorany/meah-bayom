@@ -9,6 +9,9 @@ import {
 import { CategoryIcon } from '../components/CategoryIcons';
 import { VisualPrompt } from '../components/VisualPrompt';
 import { ConfettiCelebration } from '../components/ConfettiCelebration';
+import { ShareModal } from '../components/ShareModal';
+import { BackArrowIcon, FlagIcon, NextArrowIcon, ShareIcon } from '../components/UiIcons';
+import { BRAND } from '../config/brand';
 import { api, ApiError } from '../api/client';
 
 const OPTION_LETTERS = ['א', 'ב', 'ג', 'ד'] as const;
@@ -41,6 +44,7 @@ export function PlayView({
   const [reportReason, setReportReason] = useState('טעות עובדתית בתשובה');
   const [reportDetails, setReportDetails] = useState('');
   const [reportSent, setReportSent] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
 
   useEffect(() => {
     setCurrentOrder(initialOrder);
@@ -163,7 +167,8 @@ export function PlayView({
     <main className="container">
       <div className="play-topbar">
         <button type="button" className="btn btn-secondary btn-sm" onClick={onBackHome}>
-          חזרה ללוח
+          <BackArrowIcon size={16} />
+          <span>ללוח</span>
         </button>
 
         <div className="play-hud">
@@ -281,9 +286,11 @@ export function PlayView({
             <button
               type="button"
               className="text-link-btn"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
               onClick={() => setReportOpen((v) => !v)}
             >
-              דווח על טעות
+              <FlagIcon size={14} />
+              <span>דווח על טעות</span>
             </button>
           </div>
 
@@ -326,16 +333,19 @@ export function PlayView({
             </form>
           )}
 
-          <div style={{ marginTop: 14 }}>
+          <div style={{ marginTop: 10 }}>
             <button
               type="button"
               className="btn btn-primary btn-block"
               onClick={handleNext}
               data-testid="next-question-btn"
             >
-              {question.order % QUESTIONS_PER_ROUND === 0
-                ? `לסיכום סבב ${roundNum}`
-                : 'לשאלה הבאה'}
+              <span>
+                {question.order % QUESTIONS_PER_ROUND === 0
+                  ? `לסיכום סבב ${roundNum}`
+                  : 'לשאלה הבאה'}
+              </span>
+              <NextArrowIcon size={17} />
             </button>
           </div>
         </section>
@@ -377,6 +387,14 @@ export function PlayView({
               <button
                 type="button"
                 className="btn btn-secondary btn-block"
+                onClick={() => setShareOpen(true)}
+              >
+                <ShareIcon size={16} />
+                <span>שתף ופרסם תוצאה</span>
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary btn-block"
                 onClick={() => {
                   setRoundSummaryNum(null);
                   onBackHome();
@@ -388,6 +406,28 @@ export function PlayView({
           </div>
         </div>
       )}
+
+      <ShareModal
+        open={shareOpen}
+        onClose={() => setShareOpen(false)}
+        params={{
+          appName: BRAND.name,
+          gameDate: progress.gameDate,
+          score: progress.score,
+          answeredCount: progress.answeredCount,
+          correctCount: progress.correctCount,
+          bestStreak: progress.bestStreak,
+          roundResults: Array.from({ length: 10 }, (_, idx) => {
+            const qs = questions.slice(idx * QUESTIONS_PER_ROUND, (idx + 1) * QUESTIONS_PER_ROUND);
+            return {
+              round: idx + 1,
+              answered: qs.filter((q) => q.answered).length,
+              correct: qs.filter((q) => q.answered && q.isCorrect).length,
+            };
+          }),
+          appUrl: window.location.origin,
+        }}
+      />
 
       <ConfettiCelebration
         open={showPerfectModal}

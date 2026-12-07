@@ -3,6 +3,11 @@ import { api } from './api/client';
 import { BrandMark } from './components/BrandMark';
 import { AvatarIcon } from './components/Avatars';
 import { AuthModal } from './components/AuthModal';
+import { UserPlusIcon } from './components/UiIcons';
+import {
+  checkFirebaseRedirectToken,
+  type FirebaseClientConfig,
+} from './lib/firebaseAuth';
 import { HomeView } from './pages/HomeView';
 import { PlayView } from './pages/PlayView';
 import { LeaderboardView } from './pages/LeaderboardView';
@@ -29,6 +34,7 @@ export function App() {
 
   const [user, setUser] = useState<UserProfile | null>(null);
   const [turnstileSiteKey, setTurnstileSiteKey] = useState<string | null>(null);
+  const [firebaseConfig, setFirebaseConfig] = useState<FirebaseClientConfig | null>(null);
   const [progress, setProgress] = useState<DailyProgress | null>(null);
   const [questions, setQuestions] = useState<ClientQuestion[]>([]);
   const [playStartOrder, setPlayStartOrder] = useState(1);
@@ -64,8 +70,21 @@ export function App() {
       const [meRes, gameRes] = await Promise.all([api.getMe(), api.getTodayGame()]);
       setUser(meRes.user);
       setTurnstileSiteKey(meRes.turnstileSiteKey);
+      setFirebaseConfig(meRes.firebaseConfig);
       setProgress(gameRes.progress);
       setQuestions(gameRes.questions);
+
+      // Complete pending Firebase Google redirect sign-in (for iOS standalone WebApp)
+      if (!meRes.user && meRes.firebaseConfig) {
+        const redirectToken = await checkFirebaseRedirectToken(meRes.firebaseConfig);
+        if (redirectToken) {
+          const authRes = await api.loginWithFirebaseGoogle({ idToken: redirectToken });
+          setUser(authRes.user);
+          const refreshed = await api.getTodayGame();
+          setProgress(refreshed.progress);
+          setQuestions(refreshed.questions);
+        }
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'שגיאה בטעינת נתוני המשחק');
     } finally {
@@ -177,7 +196,8 @@ export function App() {
                 onClick={() => setAuthModalOpen(true)}
                 data-testid="header-login-btn"
               >
-                כניסה
+                <UserPlusIcon size={16} />
+                <span>כניסה</span>
               </button>
             )}
           </div>
@@ -300,6 +320,7 @@ export function App() {
       <AuthModal
         open={authModalOpen}
         turnstileSiteKey={turnstileSiteKey}
+        firebaseConfig={firebaseConfig}
         onClose={() => setAuthModalOpen(false)}
         onAuthenticated={(u) => {
           setUser(u);

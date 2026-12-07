@@ -6,6 +6,7 @@ import type {
   UserProfile,
   UserStats,
 } from '../../shared/types';
+import type { FirebaseClientConfig } from '../lib/firebaseAuth';
 
 export class ApiError extends Error {
   status: number;
@@ -39,7 +40,17 @@ async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
 
 export const api = {
   getMe: () =>
-    requestJson<{ user: UserProfile | null; turnstileSiteKey: string | null }>('/api/auth/me'),
+    requestJson<{
+      user: UserProfile | null;
+      turnstileSiteKey: string | null;
+      firebaseConfig: FirebaseClientConfig | null;
+    }>('/api/auth/me'),
+
+  loginWithFirebaseGoogle: (payload: { idToken: string; avatarId?: string }) =>
+    requestJson<{ user: UserProfile; isNewUser: boolean }>('/api/auth/firebase-google', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
 
   register: (payload: { nickname: string; avatarId: string; turnstileToken?: string }) =>
     requestJson<{ user: UserProfile; recoveryCode: string }>('/api/auth/register', {

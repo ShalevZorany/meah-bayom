@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import type { AuthedUser, Env } from '../types';
+import { verifyFirebaseIdToken } from '../firebaseVerify';
 import {
   USER_SESSION_COOKIE,
   buildSessionCookie,
@@ -66,9 +67,112 @@ export const authRoutes = new Hono<{ Bindings: Env }>();
 
 authRoutes.get('/me', async (c) => {
   const user = await getAuthedUser(c.req.raw, c.env.DB);
+  const firebaseConfigured = Boolean(
+    c.env.FIREBASE_API_KEY?.trim() &&
+      c.env.FIREBASE_AUTH_DOMAIN?.trim() &&
+      c.env.FIREBASE_PROJECT_ID?.trim()
+  );
   return c.json({
     user,
     turnstileSiteKey: c.env.TURNSTILE_SITEKEY || null,
+    firebaseConfig: firebaseConfigured
+      ? {
+          apiKey: c.env.FIREBASE_API_KEY!.trim(),
+          authDomain: c.env.FIREBASE_AUTH_DOMAIN!.trim(),
+          projectId: c.env.FIREBASE_PROJECT_ID!.trim(),
+          appId: c.env.FIREBASE_APP_ID?.trim() || undefined,
+        }
+      : null,
+  });
+});
+
+authRoutes.post('/firebase-google', async (c) => {
+  const projectId = c.env.FIREBASE_PROJECT_ID?.trim();
+  if (!projectId) {
+    return c.json({ error: 'התחברות עם גוגל (Firebase) טרם הוגדרה בסביבת השרת' }, 503);
+  }
+
+  const ip = getClientIp(c.req.raw);
+  const rl = await checkRateLimit(c.env.DB, `fbg:${ip}`, 20, 600);
+  if (!rl.allowed) {
+    return c.json({ error: 'בוצעו יותר מדי ניסיונות התחברות. נסה שוב בעוד מספר דקות.' }, 429);
+  }
+
+  let body: { idToken?: string; avatarId?: string };
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: 'בקשה לא תקינה' }, 400);
+  }
+
+  if (typeof body.idToken !== 'string' || body.idToken.length < 50) {
+    return c.json({ error: 'אסימון אימות של גוגל חסר או לא תקין' }, 400);
+  }
+
+  const verified = await verifyFirebaseIdToken(body.idToken, projectId);
+  if (!verified) {
+    return c.json({ error: 'אימות חשבון גוגל נכשל. נסה להתחבר שוב.' }, 401);
+  }
+
+  // Check if user already linked by firebase_uid
+  let userRow = await c.env.DB.prepare(
+    'SELECT id, nickname, avatar_id, created_at FROM users WHERE firebase_uid = ?'
+  )
+    .bind(verified.uid)
+    .first<{ id: string; nickname: string; avatar_id: string; created_at: string }>();
+
+  let isNewUser = false;
+
+  if (!userRow) {
+    isNewUser = true;
+    const rawName = (verified.name || 'שחקן גוגל').trim().replace(/[<>]/g, '').replace(/\s+/g, ' ');
+    const safeNick = rawName.length >= 2 ? rawName.slice(0, 24) : 'שחקן חדש';
+    const avatarId =
+      typeof body.avatarId === 'string' && VALID_AVATARS.has(body.avatarId) ? body.avatarId : 'owl';
+
+    const userId = crypto.randomUUID();
+    const recoveryCode = generateRecoveryCode();
+    const recoverySalt = generateRandomToken(16);
+    const recoveryHash = await hashRecoveryCode(recoveryCode, recoverySalt);
+
+    await c.env.DB.prepare(
+      `INSERT INTO users (id, nickname, nickname_normalized, avatar_id, recovery_hash, recovery_salt, firebase_uid)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`
+    )
+      .bind(userId, safeNick, safeNick.toLowerCase(), avatarId, recoveryHash, recoverySalt, verified.uid)
+      .run();
+
+    userRow = {
+      id: userId,
+      nickname: safeNick,
+      avatar_id: avatarId,
+      created_at: new Date().toISOString(),
+    };
+  } else {
+    await c.env.DB.prepare("UPDATE users SET last_active_at = datetime('now') WHERE id = ?")
+      .bind(userRow.id)
+      .run();
+  }
+
+  const sessionToken = generateRandomToken(32);
+  const sessionTokenHash = await sha256Hex(sessionToken);
+  const ttl = getUserSessionTtl();
+  const expiresAt = new Date(Date.now() + ttl * 1000).toISOString().replace('T', ' ').slice(0, 19);
+
+  await c.env.DB.prepare('INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)')
+    .bind(sessionTokenHash, userRow.id, expiresAt)
+    .run();
+
+  c.header('Set-Cookie', buildSessionCookie(c.req.raw, USER_SESSION_COOKIE, sessionToken, ttl));
+
+  return c.json({
+    isNewUser,
+    user: {
+      id: userRow.id,
+      nickname: userRow.nickname,
+      avatarId: userRow.avatar_id,
+      createdAt: userRow.created_at,
+    },
   });
 });
 
