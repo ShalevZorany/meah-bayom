@@ -165,6 +165,7 @@ struct CategoryInfo {
 
     static let all: [String: CategoryInfo] = [
         "general": CategoryInfo(id: "general", nameHe: "ידע כללי", hex: "#0E6BA8", sfSymbol: "safari"),
+        "health": CategoryInfo(id: "health", nameHe: "בריאות ורפואה", hex: "#B83358", sfSymbol: "heart.text.square"),
         "science": CategoryInfo(id: "science", nameHe: "מדע וחלל", hex: "#1D7A6E", sfSymbol: "atom"),
         "geography": CategoryInfo(id: "geography", nameHe: "גאוגרפיה", hex: "#2A7F62", sfSymbol: "globe.europe.africa"),
         "tech": CategoryInfo(id: "tech", nameHe: "טכנולוגיה ומחשבים", hex: "#2C5282", sfSymbol: "cpu"),
@@ -174,7 +175,7 @@ struct CategoryInfo {
         "nature": CategoryInfo(id: "nature", nameHe: "בעלי חיים וטבע", hex: "#4F772D", sfSymbol: "leaf"),
         "food": CategoryInfo(id: "food", nameHe: "אוכל ומטבחים", hex: "#B55D28", sfSymbol: "fork.knife"),
         "hebrew": CategoryInfo(id: "hebrew", nameHe: "עברית ושפה", hex: "#5B5F97", sfSymbol: "book"),
-        "israel_culture": CategoryInfo(id: "israel_culture", nameHe: "תרבות ישראלית", hex: "#0B7285", sfSymbol: "star"),
+        "israel_culture": CategoryInfo(id: "israel_culture", nameHe: "תרבות ובידור ישראלי", hex: "#0B7285", sfSymbol: "star"),
         "history": CategoryInfo(id: "history", nameHe: "היסטוריה", hex: "#7F5539", sfSymbol: "scroll"),
         "politics": CategoryInfo(id: "politics", nameHe: "פוליטיקה", hex: "#4A5568", sfSymbol: "building.columns"),
     ]
@@ -199,7 +200,7 @@ struct AvatarChoice: Identifiable {
         AvatarChoice(id: "fox", label: "שועל מדבר", symbol: "pawprint.fill", bgHex: "#FCEAD9"),
         AvatarChoice(id: "turtle", label: "צב ים", symbol: "tortoise.fill", bgHex: "#E1F3EB"),
         AvatarChoice(id: "cat", label: "חתול רחוב", symbol: "cat.fill", bgHex: "#EFEAF8"),
-        AvatarChoice(id: "hoopoe", label: "דוכיפת", symbol: "feather.fill", bgHex: "#FBF0D9"),
+        AvatarChoice(id: "hoopoe", label: "דוכיפת", symbol: "crown.fill", bgHex: "#FBF0D9"),
         AvatarChoice(id: "flamingo", label: "פלמינגו", symbol: "sparkles", bgHex: "#FCE5EB"),
         AvatarChoice(id: "hedgehog", label: "קיפוד", symbol: "leaf.fill", bgHex: "#EFEBE2"),
         AvatarChoice(id: "dolphin", label: "דולפין", symbol: "fish.fill", bgHex: "#DFF1F7"),

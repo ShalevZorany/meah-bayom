@@ -11,6 +11,7 @@ final class FirebaseService: NSObject {
     static let shared = FirebaseService()
     private var appleNonce: String?
     private var appleContinuation: CheckedContinuation<String, Error>?
+    private var currentAppleController: ASAuthorizationController?
 
     func configure() {
         if FirebaseApp.app() == nil {
@@ -53,12 +54,13 @@ final class FirebaseService: NSObject {
         appleNonce = nonce
 
         let request = ASAuthorizationAppleIDProvider().createRequest()
-        request.requestedScopes = [.fullName]
+        request.requestedScopes = [.fullName, .email]
         request.nonce = Self.sha256(nonce)
 
         let controller = ASAuthorizationController(authorizationRequests: [request])
         controller.delegate = self
         controller.presentationContextProvider = self
+        currentAppleController = controller
 
         return try await withCheckedThrowingContinuation { continuation in
             self.appleContinuation = continuation
@@ -113,6 +115,7 @@ extension FirebaseService: ASAuthorizationControllerDelegate, ASAuthorizationCon
         didCompleteWithAuthorization authorization: ASAuthorization
     ) {
         Task { @MainActor in
+            self.currentAppleController = nil
             guard let continuation = self.appleContinuation else { return }
             self.appleContinuation = nil
 
@@ -146,6 +149,7 @@ extension FirebaseService: ASAuthorizationControllerDelegate, ASAuthorizationCon
         didCompleteWithError error: Error
     ) {
         Task { @MainActor in
+            self.currentAppleController = nil
             guard let continuation = self.appleContinuation else { return }
             self.appleContinuation = nil
             continuation.resume(throwing: error)
