@@ -34,13 +34,19 @@ export async function getAuthedUser(request: Request, db: D1Database): Promise<A
   const tokenHash = await sha256Hex(token);
   const row = await db
     .prepare(
-      `SELECT u.id, u.nickname, u.avatar_id, u.created_at
+      `SELECT u.id, u.nickname, u.avatar_id, u.created_at, u.firebase_uid
        FROM sessions s
        JOIN users u ON u.id = s.user_id
        WHERE s.token_hash = ? AND s.expires_at > datetime('now')`
     )
     .bind(tokenHash)
-    .first<{ id: string; nickname: string; avatar_id: string; created_at: string }>();
+    .first<{
+      id: string;
+      nickname: string;
+      avatar_id: string;
+      created_at: string;
+      firebase_uid: string | null;
+    }>();
 
   if (!row) return null;
   return {
@@ -48,6 +54,7 @@ export async function getAuthedUser(request: Request, db: D1Database): Promise<A
     nickname: row.nickname,
     avatarId: row.avatar_id,
     createdAt: row.created_at,
+    hasGoogle: Boolean(row.firebase_uid),
   };
 }
 
@@ -174,6 +181,57 @@ authRoutes.post('/firebase-google', async (c) => {
       nickname: userRow.nickname,
       avatarId: userRow.avatar_id,
       createdAt: userRow.created_at,
+      hasGoogle: true,
+    },
+  });
+});
+
+authRoutes.post('/link-google', async (c) => {
+  const user = await getAuthedUser(c.req.raw, c.env.DB);
+  if (!user) return c.json({ error: 'נדרשת התחברות לפרופיל' }, 401);
+
+  const projectId = c.env.FIREBASE_PROJECT_ID?.trim();
+  if (!projectId) {
+    return c.json({ error: 'חיבור גוגל דרך Firebase לא מוגדר בשרת' }, 503);
+  }
+
+  let body: { idToken?: string };
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: 'בקשה לא תקינה' }, 400);
+  }
+
+  if (typeof body.idToken !== 'string' || body.idToken.length < 50) {
+    return c.json({ error: 'אסימון אימות של גוגל חסר או לא תקין' }, 400);
+  }
+
+  const verified = await verifyFirebaseIdToken(body.idToken, projectId);
+  if (!verified) {
+    return c.json({ error: 'אימות חשבון גוגל נכשל. נסה שוב.' }, 401);
+  }
+
+  const conflict = await c.env.DB.prepare(
+    'SELECT id FROM users WHERE firebase_uid = ? AND id != ?'
+  )
+    .bind(verified.uid, user.id)
+    .first<{ id: string }>();
+
+  if (conflict) {
+    return c.json({ error: 'חשבון גוגל זה כבר משויך לפרופיל אחר במשחק.' }, 409);
+  }
+
+  await c.env.DB.prepare(
+    "UPDATE users SET firebase_uid = ?, last_active_at = datetime('now') WHERE id = ?"
+  )
+    .bind(verified.uid, user.id)
+    .run();
+
+  return c.json({
+    ok: true,
+    user: {
+      ...user,
+      hasGoogle: true,
     },
   });
 });

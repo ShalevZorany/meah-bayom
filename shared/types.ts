@@ -62,6 +62,7 @@ export interface UserProfile {
   nickname: string;
   avatarId: string;
   createdAt: string;
+  hasGoogle?: boolean;
 }
 
 export interface ClientQuestion {

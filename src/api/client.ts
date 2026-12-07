@@ -53,6 +53,12 @@ export const api = {
       body: JSON.stringify(payload),
     }),
 
+  linkGoogle: (payload: { idToken: string }) =>
+    requestJson<{ ok: boolean; user: UserProfile }>('/api/auth/link-google', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
   register: (payload: { nickname: string; avatarId: string; turnstileToken?: string }) =>
     requestJson<{ user: UserProfile; recoveryCode: string }>('/api/auth/register', {
       method: 'POST',

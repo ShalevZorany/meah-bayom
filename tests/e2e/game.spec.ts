@@ -142,7 +142,7 @@ test.describe('מאה ביום - End-to-End, Security, Concurrency & Responsive 
 
     // Check Stats view
     await page.getByRole('button', { name: 'סטטיסטיקה', exact: true }).click();
-    await expect(page.getByText('הישגים ואבני דרך')).toBeVisible();
+    await expect(page.getByRole('button', { name: /הישגים/ })).toBeVisible();
 
     // Offline / Online resilience check
     await context.setOffline(true);
@@ -151,7 +151,8 @@ test.describe('מאה ביום - End-to-End, Security, Concurrency & Responsive 
 
     // Logout and recover profile using recoveryCode!
     await page.getByRole('button', { name: 'פרופיל', exact: true }).click();
-    await page.getByRole('button', { name: 'התנתק מהמכשיר הזה' }).click();
+    await expect(page.getByTestId('link-google-btn')).toBeVisible();
+    await page.getByRole('button', { name: 'התנתק', exact: true }).click();
     await expect(page.getByTestId('header-login-btn')).toBeVisible();
 
     await page.getByTestId('header-login-btn').click();

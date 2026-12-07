@@ -2,27 +2,46 @@ import { useEffect, useState } from 'react';
 import { api } from '../api/client';
 import type { UserProfile, UserStats } from '../../shared/types';
 import { AVATAR_OPTIONS, AvatarIcon } from '../components/Avatars';
+import {
+  CheckIcon,
+  CopyIcon,
+  GoogleColorIcon,
+  KeyIcon,
+  LogoutIcon,
+  TrashIcon,
+} from '../components/UiIcons';
+import {
+  signInWithGoogleFirebase,
+  type FirebaseClientConfig,
+} from '../lib/firebaseAuth';
+import { trackEvent } from '../lib/analytics';
 
 export function StatsView({
   user,
   tab,
+  firebaseConfig,
   onOpenAuth,
   onUserUpdated,
   onLoggedOut,
 }: {
   user: UserProfile | null;
   tab: 'stats' | 'profile';
+  firebaseConfig: FirebaseClientConfig | null;
   onOpenAuth: () => void;
   onUserUpdated: (user: UserProfile) => void;
   onLoggedOut: () => void;
 }) {
   const [stats, setStats] = useState<UserStats | null>(null);
+  const [statsSubTab, setStatsSubTab] = useState<'achievements' | 'categories' | 'history'>('achievements');
   const [loading, setLoading] = useState(false);
+
   const [nickname, setNickname] = useState(user?.nickname ?? '');
   const [avatarId, setAvatarId] = useState(user?.avatarId ?? 'owl');
   const [msg, setMsg] = useState('');
   const [error, setError] = useState('');
+  const [linkingGoogle, setLinkingGoogle] = useState(false);
   const [newRecoveryCode, setNewRecoveryCode] = useState<string | null>(null);
+  const [codeCopied, setCodeCopied] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   useEffect(() => {
@@ -50,7 +69,7 @@ export function StatsView({
 
   if (!user) {
     return (
-      <main className="container" style={{ paddingTop: 20 }}>
+      <main className="container" style={{ paddingTop: 16 }}>
         <div className="panel" style={{ textAlign: 'center' }}>
           <h1 className="section-title" style={{ marginBottom: 8 }}>
             {tab === 'stats' ? 'סטטיסטיקות והישגים' : 'פרופיל שחקן'}
@@ -80,8 +99,39 @@ export function StatsView({
       }
     };
 
+    const handleLinkGoogle = async () => {
+      if (!firebaseConfig) {
+        setError('חיבור גוגל לא מוגדר כרגע בשרת');
+        return;
+      }
+      setError('');
+      setMsg('');
+      setLinkingGoogle(true);
+      try {
+        sessionStorage.setItem('mb_link_google', '1');
+        const idToken = await signInWithGoogleFirebase(firebaseConfig);
+        if (!idToken) return; // Redirecting in iOS standalone PWA
+        sessionStorage.removeItem('mb_link_google');
+        const res = await api.linkGoogle({ idToken });
+        onUserUpdated(res.user);
+        trackEvent('account_linked', { method: 'google' });
+        setMsg('הפרופיל שלך שויך בהצלחה לחשבון גוגל');
+      } catch (err: unknown) {
+        sessionStorage.removeItem('mb_link_google');
+        const code = (err as { code?: string })?.code;
+        if (code === 'auth/popup-closed-by-user') {
+          setError('חלון גוגל נסגר לפני השלמת השיוך.');
+        } else {
+          setError(err instanceof Error ? err.message : 'שיוך חשבון גוגל נכשל');
+        }
+      } finally {
+        setLinkingGoogle(false);
+      }
+    };
+
     const handleRotateCode = async () => {
       setError('');
+      setCodeCopied(false);
       try {
         const res = await api.rotateRecovery();
         setNewRecoveryCode(res.recoveryCode);
@@ -100,20 +150,17 @@ export function StatsView({
     };
 
     return (
-      <main className="container" style={{ paddingTop: 16 }}>
-        <h1 className="section-title" style={{ fontSize: '1.35rem', marginBottom: 14 }}>
-          הגדרות פרופיל
-        </h1>
+      <main className="container" style={{ paddingTop: 10 }}>
+        {msg && <div className="alert-box info" style={{ padding: '8px 12px', marginBottom: 8 }}>{msg}</div>}
+        {error && <div className="alert-box error" style={{ padding: '8px 12px', marginBottom: 8 }}>{error}</div>}
 
-        {msg && <div className="alert-box info">{msg}</div>}
-        {error && <div className="alert-box error">{error}</div>}
-
-        <form className="panel" onSubmit={handleSaveProfile} style={{ marginBottom: 14 }}>
-          <div className="field">
-            <label htmlFor="edit-nick">כינוי במשחק</label>
+        <form className="panel" onSubmit={handleSaveProfile} style={{ padding: 13, marginBottom: 10 }}>
+          <div className="field" style={{ marginBottom: 10 }}>
+            <label htmlFor="edit-nick" style={{ fontSize: '0.84rem' }}>כינוי במשחק</label>
             <input
               id="edit-nick"
               className="input"
+              style={{ minHeight: 40, padding: '7px 10px' }}
               value={nickname}
               minLength={2}
               maxLength={24}
@@ -121,104 +168,171 @@ export function StatsView({
               onChange={(e) => setNickname(e.target.value)}
             />
           </div>
-          <div className="field">
-            <label>דמות פרופיל</label>
-            <div className="avatar-grid">
+          <div className="field" style={{ marginBottom: 10 }}>
+            <label style={{ fontSize: '0.84rem' }}>דמות פרופיל</label>
+            <div className="avatar-grid" style={{ gap: 6 }}>
               {AVATAR_OPTIONS.map((opt) => (
                 <button
                   key={opt.id}
                   type="button"
                   className={`avatar-choice ${avatarId === opt.id ? 'selected' : ''}`}
+                  style={{ padding: '6px 2px', gap: 2 }}
                   onClick={() => setAvatarId(opt.id)}
                 >
-                  <AvatarIcon avatarId={opt.id} size={40} />
+                  <AvatarIcon avatarId={opt.id} size={32} />
                   <span>{opt.label}</span>
                 </button>
               ))}
             </div>
           </div>
-          <button type="submit" className="btn btn-primary btn-block">
-            שמור שינויים
+          <button type="submit" className="btn btn-primary btn-sm btn-block">
+            <CheckIcon size={16} />
+            <span>שמור שינויים</span>
           </button>
         </form>
 
-        <section className="panel" style={{ marginBottom: 14 }}>
-          <h2 className="section-title" style={{ fontSize: '1.05rem', marginBottom: 6 }}>
-            שחזור גישה למכשיר אחר
-          </h2>
-          <p style={{ marginTop: 0, fontSize: '0.9rem', color: 'var(--ink-secondary)' }}>
-            אפשר להפיק קוד שחזור חדש בכל עת. הקוד הקודם יבוטל מיד.
-          </p>
-          {newRecoveryCode && (
-            <div className="recovery-code-box" data-testid="rotated-recovery-code">
-              {newRecoveryCode}
-            </div>
-          )}
+        <section className="panel" style={{ padding: 13 }}>
           <div style={{ display: 'grid', gap: 8 }}>
-            <button type="button" className="btn btn-secondary btn-block" onClick={handleRotateCode}>
-              הפק קוד שחזור חדש
-            </button>
-            <button
-              type="button"
-              className="btn btn-secondary btn-block"
-              onClick={async () => {
-                await api.logout();
-                onLoggedOut();
-              }}
-            >
-              התנתק מהמכשיר הזה
-            </button>
-          </div>
-        </section>
+            {user.hasGoogle ? (
+              <div
+                className="alert-box info"
+                style={{
+                  marginBottom: 0,
+                  padding: '9px 12px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 8,
+                }}
+              >
+                <GoogleColorIcon size={17} />
+                <span>הפרופיל משויך לחשבון גוגל</span>
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="btn btn-google btn-sm btn-block"
+                onClick={handleLinkGoogle}
+                disabled={linkingGoogle}
+                data-testid="link-google-btn"
+              >
+                <GoogleColorIcon size={17} />
+                <span>{linkingGoogle ? 'משייך לחשבון גוגל...' : 'שייך פרופיל זה לחשבון גוגל'}</span>
+              </button>
+            )}
 
-        <section className="panel" style={{ borderColor: 'var(--wrong)' }}>
-          <h2 className="section-title" style={{ fontSize: '1.05rem', color: 'var(--wrong)', marginBottom: 6 }}>
-            מחיקת פרופיל ונתונים
-          </h2>
-          <p style={{ marginTop: 0, fontSize: '0.88rem', color: 'var(--ink-secondary)' }}>
-            פעולה זו מוחקת לצמיתות את הפרופיל, ההיסטוריה והתוצאות שלך ממסד הנתונים.
-          </p>
-          {!confirmDelete ? (
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={() => setConfirmDelete(true)}
-            >
-              מחק את הפרופיל שלי
-            </button>
-          ) : (
-            <div style={{ display: 'flex', gap: 8 }}>
-              <button type="button" className="btn btn-danger btn-sm" onClick={handleDeleteAccount}>
-                אישור מחיקה סופית
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={handleRotateCode}>
+                <KeyIcon size={16} />
+                <span>קוד שחזור</span>
               </button>
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
-                onClick={() => setConfirmDelete(false)}
+                onClick={async () => {
+                  await api.logout();
+                  onLoggedOut();
+                }}
               >
-                ביטול
+                <LogoutIcon size={16} />
+                <span>התנתק</span>
               </button>
             </div>
-          )}
+
+            <button
+              type="button"
+              className="text-link-btn"
+              style={{
+                color: 'var(--wrong)',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 5,
+                marginTop: 2,
+              }}
+              onClick={() => setConfirmDelete(true)}
+            >
+              <TrashIcon size={14} />
+              <span>מחיקת פרופיל ונתונים לצמיתות</span>
+            </button>
+          </div>
         </section>
+
+        {newRecoveryCode && (
+          <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="קוד שחזור חדש">
+            <div className="modal-sheet">
+              <h2 className="modal-title">קוד שחזור חדש</h2>
+              <p style={{ marginTop: 0, fontSize: '0.88rem', color: 'var(--ink-secondary)' }}>
+                שמור קוד זה להתחברות ממכשיר אחר. הקוד הקודם בוטל.
+              </p>
+              <div className="recovery-code-box" data-testid="rotated-recovery-code">
+                {newRecoveryCode}
+              </div>
+              <div style={{ display: 'grid', gap: 8 }}>
+                <button
+                  type="button"
+                  className="btn btn-primary btn-block"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(newRecoveryCode);
+                      setCodeCopied(true);
+                    } catch {
+                      setCodeCopied(false);
+                    }
+                  }}
+                >
+                  {codeCopied ? <CheckIcon size={17} /> : <CopyIcon size={17} />}
+                  <span>{codeCopied ? 'הקוד הועתק' : 'העתק קוד'}</span>
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-block"
+                  onClick={() => setNewRecoveryCode(null)}
+                >
+                  סגירה
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {confirmDelete && (
+          <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="אישור מחיקת פרופיל">
+            <div className="modal-sheet">
+              <h2 className="modal-title" style={{ color: 'var(--wrong)' }}>מחיקת פרופיל לצמיתות</h2>
+              <p style={{ marginTop: 0, fontSize: '0.9rem', color: 'var(--ink-secondary)' }}>
+                פעולה זו מוחקת את הפרופיל, ההיסטוריה והתוצאות שלך ממסד הנתונים ולא ניתנת לביטול.
+              </p>
+              <div style={{ display: 'grid', gap: 8 }}>
+                <button type="button" className="btn btn-danger btn-block" onClick={handleDeleteAccount}>
+                  <TrashIcon size={16} />
+                  <span>אישור מחיקה סופית</span>
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-block"
+                  onClick={() => setConfirmDelete(false)}
+                >
+                  ביטול
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </main>
     );
   }
 
-  // Stats tab
+  // Stats tab — compact zero-scroll layout with internal sub-tabs
   return (
-    <main className="container" style={{ paddingTop: 16 }}>
-      <h1 className="section-title" style={{ fontSize: '1.35rem', marginBottom: 14 }}>
-        הסטטיסטיקות של {user.nickname}
-      </h1>
-
+    <main className="container" style={{ paddingTop: 10 }}>
       {loading || !stats ? (
         <div className="panel" style={{ textAlign: 'center', color: 'var(--ink-secondary)' }}>
           טוען נתונים...
         </div>
       ) : (
         <>
-          <div className="hero-metrics">
+          <div className="hero-metrics" style={{ marginBottom: 8 }}>
             <div className="metric-box">
               <span className="metric-value tabular">{stats.bestDailyScore}</span>
               <span className="metric-label">שיא יומי</span>
@@ -229,11 +343,11 @@ export function StatsView({
             </div>
             <div className="metric-box">
               <span className="metric-value tabular">{stats.bestAnswerStreak}</span>
-              <span className="metric-label">שיא רצף תשובות</span>
+              <span className="metric-label">רצף שיא</span>
             </div>
           </div>
 
-          <div className="hero-metrics">
+          <div className="hero-metrics" style={{ marginBottom: 10 }}>
             <div className="metric-box">
               <span className="metric-value tabular">{stats.totalDaysPlayed}</span>
               <span className="metric-label">ימי משחק</span>
@@ -244,67 +358,107 @@ export function StatsView({
             </div>
             <div className="metric-box">
               <span className="metric-value tabular">{stats.longestDayStreak}</span>
-              <span className="metric-label">שיא רצף ימים</span>
+              <span className="metric-label">שיא ימים</span>
             </div>
           </div>
 
-          <div className="section-head">
-            <h2 className="section-title">הישגים ואבני דרך</h2>
-            <span className="section-meta tabular">
-              {stats.achievements.filter((a) => a.unlocked).length}/{stats.achievements.length}
-            </span>
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 10 }}>
-            {stats.achievements.map((a) => (
-              <div
-                key={a.id}
-                className="panel"
-                style={{
-                  padding: 12,
-                  borderColor: a.unlocked ? 'var(--accent-warm)' : 'var(--border-soft)',
-                  background: a.unlocked ? 'var(--accent-warm-soft)' : 'var(--bg-surface)',
-                  opacity: a.unlocked ? 1 : 0.72,
-                }}
-              >
-                <div style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '0.95rem' }}>
-                  {a.title}
-                </div>
-                <div style={{ fontSize: '0.78rem', color: 'var(--ink-secondary)', marginTop: 4 }}>
-                  {a.description}
-                </div>
-                <div className="tabular" style={{ fontSize: '0.76rem', fontWeight: 800, marginTop: 6 }}>
-                  {a.unlocked ? 'הושג' : a.progressText}
-                </div>
-              </div>
-            ))}
+          <div className="tabs-row" style={{ marginBottom: 10 }}>
+            <button
+              type="button"
+              className={`tab-btn ${statsSubTab === 'achievements' ? 'active' : ''}`}
+              onClick={() => setStatsSubTab('achievements')}
+            >
+              הישגים ({stats.achievements.filter((a) => a.unlocked).length}/{stats.achievements.length})
+            </button>
+            <button
+              type="button"
+              className={`tab-btn ${statsSubTab === 'categories' ? 'active' : ''}`}
+              onClick={() => setStatsSubTab('categories')}
+            >
+              קטגוריות
+            </button>
+            <button
+              type="button"
+              className={`tab-btn ${statsSubTab === 'history' ? 'active' : ''}`}
+              onClick={() => setStatsSubTab('history')}
+            >
+              ימים קודמים
+            </button>
           </div>
 
-          <div className="section-head">
-            <h2 className="section-title">דיוק לפי קטגוריות</h2>
-          </div>
-          <div className="panel" style={{ display: 'grid', gap: 10 }}>
-            {stats.categoryStats.map((cs) => (
-              <div key={cs.categoryId}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.88rem', fontWeight: 700 }}>
-                  <span>{cs.nameHe}</span>
-                  <span className="tabular">
-                    {cs.answered > 0 ? `${cs.accuracy}% (${cs.correct}/${cs.answered})` : 'טרם שוחק'}
-                  </span>
+          {statsSubTab === 'achievements' && (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 7 }}>
+              {stats.achievements.map((a) => (
+                <div
+                  key={a.id}
+                  className="panel"
+                  style={{
+                    padding: '9px 10px',
+                    borderColor: a.unlocked ? 'var(--accent-warm)' : 'var(--border-soft)',
+                    background: a.unlocked ? 'var(--accent-warm-soft)' : 'var(--bg-surface)',
+                    opacity: a.unlocked ? 1 : 0.76,
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 4 }}>
+                    <span style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '0.86rem' }}>
+                      {a.title}
+                    </span>
+                    <span className="tabular" style={{ fontSize: '0.72rem', fontWeight: 800 }}>
+                      {a.unlocked ? 'הושג' : a.progressText}
+                    </span>
+                  </div>
+                  <div style={{ fontSize: '0.74rem', color: 'var(--ink-secondary)', marginTop: 2 }}>
+                    {a.description}
+                  </div>
                 </div>
-                <div className="daily-meter-track" style={{ height: 8, margin: '5px 0 0' }}>
-                  <div className="daily-meter-fill" style={{ width: `${cs.accuracy}%` }} />
-                </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
 
-          {stats.recentDays.length > 0 && (
-            <>
-              <div className="section-head">
-                <h2 className="section-title">השוואה לימים קודמים</h2>
-              </div>
-              <div className="panel" style={{ display: 'grid', gap: 8 }}>
-                {stats.recentDays.map((d) => (
+          {statsSubTab === 'categories' && (
+            <div
+              className="panel"
+              style={{
+                padding: 12,
+                display: 'grid',
+                gap: 7,
+                maxHeight: '46dvh',
+                overflowY: 'auto',
+              }}
+            >
+              {stats.categoryStats.map((cs) => (
+                <div key={cs.categoryId}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', fontWeight: 700 }}>
+                    <span>{cs.nameHe}</span>
+                    <span className="tabular">
+                      {cs.answered > 0 ? `${cs.accuracy}% (${cs.correct}/${cs.answered})` : 'טרם שוחק'}
+                    </span>
+                  </div>
+                  <div className="daily-meter-track" style={{ height: 6, margin: '3px 0 0' }}>
+                    <div className="daily-meter-fill" style={{ width: `${cs.accuracy}%` }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {statsSubTab === 'history' && (
+            <div
+              className="panel"
+              style={{
+                padding: 12,
+                display: 'grid',
+                gap: 7,
+                maxHeight: '46dvh',
+                overflowY: 'auto',
+              }}
+            >
+              {stats.recentDays.length === 0 ? (
+                <div style={{ textAlign: 'center', color: 'var(--ink-secondary)', fontSize: '0.88rem' }}>
+                  עדיין אין היסטוריית ימים קודמים.
+                </div>
+              ) : (
+                stats.recentDays.map((d) => (
                   <div
                     key={d.gameDate}
                     style={{
@@ -312,7 +466,7 @@ export function StatsView({
                       justifyContent: 'space-between',
                       paddingBottom: 6,
                       borderBottom: '1px solid var(--border-soft)',
-                      fontSize: '0.9rem',
+                      fontSize: '0.86rem',
                     }}
                   >
                     <span className="tabular" style={{ fontWeight: 700 }}>{d.gameDate}</span>
@@ -320,9 +474,9 @@ export function StatsView({
                       {d.score} נק' ({d.correctCount}/{d.answeredCount})
                     </span>
                   </div>
-                ))}
-              </div>
-            </>
+                ))
+              )}
+            </div>
           )}
         </>
       )}

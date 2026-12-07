@@ -78,15 +78,22 @@ export function App() {
       setProgress(gameRes.progress);
       setQuestions(gameRes.questions);
 
-      // Complete pending Firebase Google redirect sign-in (for iOS standalone WebApp)
-      if (!meRes.user && meRes.firebaseConfig) {
+      // Complete pending Firebase Google redirect (either login or linking existing account in PWA mode)
+      if (meRes.firebaseConfig) {
         const redirectToken = await checkFirebaseRedirectToken(meRes.firebaseConfig);
         if (redirectToken) {
-          const authRes = await api.loginWithFirebaseGoogle({ idToken: redirectToken });
-          setUser(authRes.user);
-          const refreshed = await api.getTodayGame();
-          setProgress(refreshed.progress);
-          setQuestions(refreshed.questions);
+          const isLinking = sessionStorage.getItem('mb_link_google') === '1';
+          sessionStorage.removeItem('mb_link_google');
+          if (isLinking && meRes.user) {
+            const linkRes = await api.linkGoogle({ idToken: redirectToken });
+            setUser(linkRes.user);
+          } else if (!meRes.user) {
+            const authRes = await api.loginWithFirebaseGoogle({ idToken: redirectToken });
+            setUser(authRes.user);
+            const refreshed = await api.getTodayGame();
+            setProgress(refreshed.progress);
+            setQuestions(refreshed.questions);
+          }
         }
       }
     } catch (err) {
@@ -264,6 +271,7 @@ export function App() {
             <StatsView
               user={user}
               tab={route}
+              firebaseConfig={firebaseConfig}
               onOpenAuth={() => setAuthModalOpen(true)}
               onUserUpdated={(u) => setUser(u)}
               onLoggedOut={() => {
