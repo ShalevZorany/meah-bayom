@@ -50,6 +50,7 @@ export const ROUNDS_PER_DAY = 10;
 export const QUESTIONS_PER_ROUND = 10;
 export const POINTS_PER_CORRECT = 10;
 export const MAX_DAILY_SCORE = DAILY_QUESTION_COUNT * POINTS_PER_CORRECT;
+export const QUESTION_TIME_SECONDS = 30;
 
 export const DAILY_DIFFICULTY_QUOTAS: Record<Difficulty, number> = {
   easy: 25,
@@ -80,6 +81,7 @@ export interface ClientQuestion {
   answered: boolean;
   selectedIndex?: number;
   isCorrect?: boolean;
+  timedOut?: boolean;
   correctIndex?: number;
   explanation?: string;
   sourceName?: string;

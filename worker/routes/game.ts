@@ -66,7 +66,7 @@ gameRoutes.get('/today', async (c) => {
   const user = await getAuthedUser(c.req.raw, c.env.DB);
   const answersMap = new Map<
     number,
-    { selected_index: number; is_correct: number; points: number }
+    { selected_index: number; is_correct: number; points: number; timed_out: number }
   >();
 
   let scoreRow: {
@@ -82,12 +82,12 @@ gameRoutes.get('/today', async (c) => {
   if (user) {
     const [ansRes, scRes, datesRes] = await Promise.all([
       c.env.DB.prepare(
-        `SELECT question_order, selected_index, is_correct, points
+        `SELECT question_order, selected_index, is_correct, points, timed_out
          FROM user_answers
          WHERE user_id = ? AND game_date = ?`
       )
         .bind(user.id, gameDate)
-        .all<{ question_order: number; selected_index: number; is_correct: number; points: number }>(),
+        .all<{ question_order: number; selected_index: number; is_correct: number; points: number; timed_out: number }>(),
       c.env.DB.prepare(
         `SELECT answered_count, correct_count, score, current_streak, best_streak, completed_at
          FROM daily_scores
@@ -142,8 +142,9 @@ gameRoutes.get('/today', async (c) => {
         visualType: row.visual_type,
         visualPayload: row.visual_payload,
         answered: true,
-        selectedIndex: existingAns.selected_index,
+        selectedIndex: existingAns.timed_out === 1 ? undefined : existingAns.selected_index,
         isCorrect: existingAns.is_correct === 1,
+        timedOut: existingAns.timed_out === 1,
         correctIndex: row.correct_index,
         explanation: row.explanation,
         sourceName: row.source_name,
@@ -192,7 +193,7 @@ gameRoutes.post('/answer', async (c) => {
     return c.json({ error: 'קצב התשובות מהיר מדי. המתן מספר שניות ונסה שוב.' }, 429);
   }
 
-  let body: { questionOrder?: number; selectedIndex?: number; gameDate?: string };
+  let body: { questionOrder?: number; selectedIndex?: number; timedOut?: boolean; gameDate?: string };
   try {
     body = await c.req.json();
   } catch {
@@ -200,12 +201,13 @@ gameRoutes.post('/answer', async (c) => {
   }
 
   const order = Number(body.questionOrder);
+  const isTimeout = body.timedOut === true;
   const selectedIndex = Number(body.selectedIndex);
 
   if (!Number.isInteger(order) || order < 1 || order > DAILY_QUESTION_COUNT) {
     return c.json({ error: 'מספר שאלה אינו תקין' }, 400);
   }
-  if (!Number.isInteger(selectedIndex) || selectedIndex < 0 || selectedIndex > 3) {
+  if (!isTimeout && (!Number.isInteger(selectedIndex) || selectedIndex < 0 || selectedIndex > 3)) {
     return c.json({ error: 'בחירת תשובה אינה תקינה' }, 400);
   }
 
@@ -238,36 +240,47 @@ gameRoutes.post('/answer', async (c) => {
     return c.json({ error: 'השאלה לא נמצאה במאגר' }, 404);
   }
 
-  const isCorrect = selectedIndex === question.correct_index;
+  const effectiveSelectedIndex = isTimeout ? (question.correct_index + 1) % 4 : selectedIndex;
+  const isCorrect = !isTimeout && effectiveSelectedIndex === question.correct_index;
   const points = isCorrect ? POINTS_PER_CORRECT : 0;
 
   // Atomic duplicate-proof insert: PRIMARY KEY (user_id, game_date, question_order)
   const insertRes = await c.env.DB.prepare(
     `INSERT OR IGNORE INTO user_answers
-     (user_id, game_date, question_order, question_id, selected_index, is_correct, points)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`
+     (user_id, game_date, question_order, question_id, selected_index, is_correct, points, timed_out)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
   )
-    .bind(user.id, serverGameDate, order, question.id, selectedIndex, isCorrect ? 1 : 0, points)
+    .bind(
+      user.id,
+      serverGameDate,
+      order,
+      question.id,
+      effectiveSelectedIndex,
+      isCorrect ? 1 : 0,
+      points,
+      isTimeout ? 1 : 0
+    )
     .run();
 
   const changes = insertRes.meta?.changes ?? 0;
 
   // Recompute authoritative daily score & streaks strictly from user_answers (race-proof!)
   const allAnswers = await c.env.DB.prepare(
-    `SELECT question_order, selected_index, is_correct, points
+    `SELECT question_order, selected_index, is_correct, points, timed_out
      FROM user_answers
      WHERE user_id = ? AND game_date = ?
      ORDER BY answered_at ASC, question_order ASC`
   )
     .bind(user.id, serverGameDate)
-    .all<{ question_order: number; selected_index: number; is_correct: number; points: number }>();
+    .all<{ question_order: number; selected_index: number; is_correct: number; points: number; timed_out: number }>();
 
   let totalScore = 0;
   let correctCount = 0;
   let currentStreak = 0;
   let bestStreak = 0;
-  let lockedSelectedIndex = selectedIndex;
+  let lockedSelectedIndex: number | undefined = isTimeout ? undefined : effectiveSelectedIndex;
   let lockedIsCorrect = isCorrect;
+  let lockedTimedOut = isTimeout;
 
   for (const row of allAnswers.results) {
     totalScore += row.points;
@@ -279,7 +292,8 @@ gameRoutes.post('/answer', async (c) => {
       currentStreak = 0;
     }
     if (row.question_order === order) {
-      lockedSelectedIndex = row.selected_index;
+      lockedTimedOut = row.timed_out === 1;
+      lockedSelectedIndex = lockedTimedOut ? undefined : row.selected_index;
       lockedIsCorrect = row.is_correct === 1;
     }
   }
@@ -319,6 +333,7 @@ gameRoutes.post('/answer', async (c) => {
     questionOrder: order,
     selectedIndex: lockedSelectedIndex,
     isCorrect: lockedIsCorrect,
+    timedOut: lockedTimedOut,
     correctIndex: question.correct_index,
     explanation: question.explanation,
     sourceName: question.source_name,

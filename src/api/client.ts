@@ -87,12 +87,18 @@ export const api = {
   getTodayGame: () =>
     requestJson<{ progress: DailyProgress; questions: ClientQuestion[] }>('/api/game/today'),
 
-  submitAnswer: (payload: { questionOrder: number; selectedIndex: number; gameDate: string }) =>
+  submitAnswer: (payload: {
+    questionOrder: number;
+    selectedIndex?: number;
+    timedOut?: boolean;
+    gameDate: string;
+  }) =>
     requestJson<{
       alreadyAnswered: boolean;
       questionOrder: number;
-      selectedIndex: number;
+      selectedIndex?: number;
       isCorrect: boolean;
+      timedOut?: boolean;
       correctIndex: number;
       explanation: string;
       sourceName: string;

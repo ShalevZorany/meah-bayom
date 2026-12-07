@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   CATEGORY_MAP,
   DIFFICULTY_LABELS,
+  QUESTION_TIME_SECONDS,
   QUESTIONS_PER_ROUND,
   type ClientQuestion,
   type DailyProgress,
@@ -46,6 +47,7 @@ export function PlayView({
   const [reportDetails, setReportDetails] = useState('');
   const [reportSent, setReportSent] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const [secondsLeft, setSecondsLeft] = useState(QUESTION_TIME_SECONDS);
 
   useEffect(() => {
     setCurrentOrder(initialOrder);
@@ -79,60 +81,90 @@ export function PlayView({
     iconKey: 'compass',
   };
 
-  const handleSelectOption = async (selectedIndex: number) => {
-    if (question.answered || submitting) return;
-    setError('');
-    setSubmitting(true);
+  const handleSelectOption = useCallback(
+    async (selectedIndex?: number, timedOut = false) => {
+      if (!question || question.answered || submitting) return;
+      setError('');
+      setSubmitting(true);
 
-    try {
-      const res = await api.submitAnswer({
-        questionOrder: question.order,
-        selectedIndex,
-        gameDate: progress.gameDate,
-      });
-
-      onQuestionAnswered(
-        question.order,
-        {
-          answered: true,
-          selectedIndex: res.selectedIndex,
-          isCorrect: res.isCorrect,
-          correctIndex: res.correctIndex,
-          explanation: res.explanation,
-          sourceName: res.sourceName,
-        },
-        res.progress
-      );
-
-      trackEvent('question_answered', {
-        question_order: question.order,
-        category_id: question.categoryId,
-        difficulty: question.difficulty,
-        is_correct: res.isCorrect,
-      });
-
-      if (res.progress.answeredCount >= questions.length) {
-        trackEvent('daily_game_completed', {
-          total_score: res.progress.score,
-          correct_count: res.progress.correctCount,
-          best_streak: res.progress.bestStreak,
-          is_perfect_100: res.progress.score >= 1000,
+      try {
+        const res = await api.submitAnswer({
+          questionOrder: question.order,
+          selectedIndex,
+          timedOut,
+          gameDate: progress.gameDate,
         });
-      }
 
-      if (res.progress.answeredCount >= questions.length && res.progress.score >= 1000) {
-        setShowPerfectModal(true);
+        onQuestionAnswered(
+          question.order,
+          {
+            answered: true,
+            selectedIndex: res.selectedIndex,
+            isCorrect: res.isCorrect,
+            timedOut: res.timedOut,
+            correctIndex: res.correctIndex,
+            explanation: res.explanation,
+            sourceName: res.sourceName,
+          },
+          res.progress
+        );
+
+        trackEvent('question_answered', {
+          question_order: question.order,
+          category_id: question.categoryId,
+          difficulty: question.difficulty,
+          is_correct: res.isCorrect,
+          timed_out: Boolean(res.timedOut),
+        });
+
+        if (res.progress.answeredCount >= questions.length) {
+          trackEvent('daily_game_completed', {
+            total_score: res.progress.score,
+            correct_count: res.progress.correctCount,
+            best_streak: res.progress.bestStreak,
+            is_perfect_100: res.progress.score >= 1000,
+          });
+        }
+
+        if (res.progress.answeredCount >= questions.length && res.progress.score >= 1000) {
+          setShowPerfectModal(true);
+        }
+      } catch (err) {
+        if (err instanceof ApiError && err.code === 'DAY_ROLLED_OVER') {
+          onDayRolledOver();
+          return;
+        }
+        setError(err instanceof Error ? err.message : 'לא ניתן היה לשמור את התשובה. בדוק את החיבור ונסה שוב.');
+      } finally {
+        setSubmitting(false);
       }
-    } catch (err) {
-      if (err instanceof ApiError && err.code === 'DAY_ROLLED_OVER') {
-        onDayRolledOver();
-        return;
-      }
-      setError(err instanceof Error ? err.message : 'לא ניתן היה לשמור את התשובה. בדוק את החיבור ונסה שוב.');
-    } finally {
-      setSubmitting(false);
+    },
+    [question, submitting, progress.gameDate, questions.length, onQuestionAnswered, onDayRolledOver]
+  );
+
+  // 30-second countdown timer per unanswered question
+  useEffect(() => {
+    if (!question || question.answered || roundSummaryNum !== null) {
+      return;
     }
-  };
+    setSecondsLeft(QUESTION_TIME_SECONDS);
+    const timer = window.setInterval(() => {
+      setSecondsLeft((prev) => {
+        if (prev <= 1) {
+          window.clearInterval(timer);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [question?.id, question?.answered, roundSummaryNum]);
+
+  useEffect(() => {
+    if (secondsLeft === 0 && question && !question.answered && !submitting && roundSummaryNum === null) {
+      handleSelectOption(undefined, true);
+    }
+  }, [secondsLeft, question, submitting, roundSummaryNum, handleSelectOption]);
 
   const handleNext = () => {
     setReportOpen(false);
@@ -243,6 +275,14 @@ export function PlayView({
       {error && <div className="alert-box error">{error}</div>}
 
       <article className="question-stage" aria-live="polite">
+        {!question.answered && (
+          <div className="q-timer-track" aria-hidden="true">
+            <div
+              className={`q-timer-fill ${secondsLeft <= 5 ? 'danger' : secondsLeft <= 10 ? 'warn' : ''}`}
+              style={{ width: `${Math.max(0, (secondsLeft / QUESTION_TIME_SECONDS) * 100)}%` }}
+            />
+          </div>
+        )}
         <div className="question-meta-row">
           <span
             className="category-badge"
@@ -251,9 +291,20 @@ export function PlayView({
             <CategoryIcon iconKey={category.iconKey} size={15} />
             <span>{category.nameHe}</span>
           </span>
-          <span className="difficulty-tag">
-            סבב {roundNum} | רמה: {DIFFICULTY_LABELS[question.difficulty]}
-          </span>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            {!question.answered && (
+              <span
+                className={`q-timer-pill tabular ${secondsLeft <= 5 ? 'danger' : secondsLeft <= 10 ? 'warn' : ''}`}
+                data-testid="question-timer"
+                aria-label={`נותרו ${secondsLeft} שניות`}
+              >
+                {secondsLeft} שנ׳
+              </span>
+            )}
+            <span className="difficulty-tag">
+              סבב {roundNum} | {DIFFICULTY_LABELS[question.difficulty]}
+            </span>
+          </div>
         </div>
 
         <h1 className="question-text" data-testid="question-prompt">
@@ -302,7 +353,13 @@ export function PlayView({
           data-testid="answer-feedback"
         >
           <div className="feedback-head">
-            <span>{question.isCorrect ? 'תשובה נכונה! +10 נקודות' : 'לא הפעם'}</span>
+            <span>
+              {question.isCorrect
+                ? 'תשובה נכונה! +10 נקודות'
+                : question.timedOut
+                  ? 'נגמר הזמן! (0 נקודות)'
+                  : 'לא הפעם'}
+            </span>
             {!question.isCorrect && question.correctIndex !== undefined && (
               <span style={{ fontSize: '0.86rem' }}>
                 הנכונה: {OPTION_LETTERS[question.correctIndex]}

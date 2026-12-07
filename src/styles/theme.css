@@ -647,6 +647,65 @@ button {
   border-radius: var(--radius-lg);
   padding: 14px 15px;
   margin-bottom: 10px;
+  position: relative;
+  overflow: hidden;
+}
+
+.q-timer-track {
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  height: 4px;
+  background: var(--bg-subtle);
+}
+
+.q-timer-fill {
+  height: 100%;
+  background: var(--accent-primary);
+  transition: width 0.9s linear, background-color 0.2s ease;
+}
+
+.q-timer-fill.warn {
+  background: var(--accent-warm);
+}
+
+.q-timer-fill.danger {
+  background: var(--wrong);
+}
+
+.q-timer-pill {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--accent-primary-soft);
+  color: var(--accent-primary-dark);
+  border: 1px solid var(--accent-primary);
+}
+
+[data-theme='dark'] .q-timer-pill {
+  color: var(--accent-primary);
+}
+
+.q-timer-pill.warn {
+  background: var(--accent-warm-soft);
+  border-color: var(--accent-warm);
+  color: var(--accent-warm-dark);
+}
+
+[data-theme='dark'] .q-timer-pill.warn {
+  color: var(--accent-warm);
+}
+
+.q-timer-pill.danger {
+  background: var(--wrong-soft);
+  border-color: var(--wrong);
+  color: var(--wrong-dark);
+}
+
+[data-theme='dark'] .q-timer-pill.danger {
+  color: var(--wrong);
 }
 
 .question-meta-row {
