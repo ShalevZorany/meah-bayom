@@ -15,6 +15,16 @@ export function getIsraelDateString(now: Date = new Date()): string {
 }
 
 /**
+ * Formats an Israel YYYY-MM-DD date string into standard Israeli numeric format DD.MM.YYYY (LTR).
+ */
+export function formatIsraelShortDate(gameDate: string): string {
+  const parts = gameDate.split('-');
+  if (parts.length !== 3) return gameDate;
+  const [y, m, d] = parts;
+  return `${d}.${m}.${y}`;
+}
+
+/**
  * Formats an Israel YYYY-MM-DD date string into readable Hebrew date (e.g., "יום שני, 7 בדצמבר 2026").
  */
 export function formatHebrewDate(gameDate: string): string {

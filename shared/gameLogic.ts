@@ -7,7 +7,7 @@ import {
   type Achievement,
   type Difficulty,
 } from './types';
-import { shiftDateString } from './israelTime';
+import { formatIsraelShortDate, shiftDateString } from './israelTime';
 
 /**
  * Normalizes Hebrew/Latin text for duplicate detection:
@@ -370,6 +370,7 @@ export interface ShareParams {
  */
 export function buildSocialShareText(network: SocialNetwork, params: ShareParams): string {
   const { appName, gameDate, score, answeredCount, correctCount, bestStreak, roundResults, appUrl } = params;
+  const displayDate = formatIsraelShortDate(gameDate);
   const accuracy = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0;
   const playedRounds = roundResults.filter((r) => r.answered > 0);
   const roundBars = playedRounds
@@ -383,7 +384,7 @@ export function buildSocialShareText(network: SocialNetwork, params: ShareParams
   switch (network) {
     case 'whatsapp':
       return [
-        `*${appName}* - ${gameDate}`,
+        `*${appName}* - ${displayDate}`,
         `הגעתי ל-*${score} נקודות* מתוך 1,000 (${correctCount}/${answeredCount} נכונות, רצף שיא ${bestStreak}).`,
         roundBars ? `\n${roundBars}` : '',
         `\nנראה אם תעקפו אותי היום:\n${appUrl}`,
@@ -393,7 +394,7 @@ export function buildSocialShareText(network: SocialNetwork, params: ShareParams
 
     case 'telegram':
       return [
-        `${appName} | תוצאות היום (${gameDate})`,
+        `${appName} | תוצאות היום (${displayDate})`,
         `ניקוד: ${score} / 1,000 (${accuracy}% דיוק)`,
         `שאלות שנענו: ${answeredCount}/100 | רצף שיא: ${bestStreak}`,
         roundBars ? `\nפירוט סבבים:\n${roundBars}` : '',

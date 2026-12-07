@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api/client';
 import type { UserProfile, UserStats } from '../../shared/types';
+import { formatIsraelShortDate } from '../../shared/israelTime';
 import { AVATAR_OPTIONS, AvatarIcon } from '../components/Avatars';
 import {
   CheckIcon,
@@ -469,7 +470,9 @@ export function StatsView({
                       fontSize: '0.86rem',
                     }}
                   >
-                    <span className="tabular" style={{ fontWeight: 700 }}>{d.gameDate}</span>
+                    <span className="tabular" dir="ltr" style={{ fontWeight: 700 }}>
+                      {formatIsraelShortDate(d.gameDate)}
+                    </span>
                     <span className="tabular">
                       {d.score} נק' ({d.correctCount}/{d.answeredCount})
                     </span>

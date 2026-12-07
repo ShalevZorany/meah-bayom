@@ -84,7 +84,7 @@ export function HomeView({
         <div className="hero-date-row">
           <span className="date-chip">{progress.hebrewDate}</span>
           <span className="countdown-chip tabular" title="זמן למשחק הבא בחצות שעון ישראל">
-            חדש בעוד {formatCountdown(msLeft)}
+            חדש בעוד <span dir="ltr">{formatCountdown(msLeft)}</span>
           </span>
         </div>
 

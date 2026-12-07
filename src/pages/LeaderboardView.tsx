@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api/client';
 import type { LeaderboardEntry } from '../../shared/types';
+import { formatIsraelShortDate } from '../../shared/israelTime';
 import { AvatarIcon } from '../components/Avatars';
 
 export function LeaderboardView() {
@@ -39,7 +40,11 @@ export function LeaderboardView() {
         <h1 className="section-title" style={{ fontSize: '1.35rem' }}>
           טבלת המובילים
         </h1>
-        {gameDate && <span className="section-meta tabular">{gameDate}</span>}
+        {gameDate && (
+          <span className="section-meta tabular" dir="ltr">
+            {formatIsraelShortDate(gameDate)}
+          </span>
+        )}
       </div>
 
       <div className="tabs-row" role="tablist" aria-label="תקופת דירוג">
