@@ -1,0 +1,89 @@
+import SwiftUI
+
+struct ShareSheet: View {
+    @EnvironmentObject private var app: AppState
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var selectedNetwork: SocialNetwork = .whatsapp
+    @State private var draftText = ""
+    @State private var copied = false
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 12) {
+                Text("בחר רשת חברתית, העתק את הנוסח המותאם והדבק בקלות (ללא חשיפת תשובות):")
+                    .font(.system(size: 13))
+                    .foregroundStyle(AppPalette.inkSecondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 3), spacing: 6) {
+                    ForEach(SocialNetwork.allCases) { net in
+                        Button {
+                            Haptics.light()
+                            selectedNetwork = net
+                            refreshDraft()
+                        } label: {
+                            Text(net.label)
+                                .font(.system(size: 13, weight: .bold, design: .rounded))
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 9)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 10)
+                                        .fill(selectedNetwork == net ? AppPalette.accentPrimarySoft : AppPalette.surface)
+                                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(selectedNetwork == net ? AppPalette.accentPrimary : AppPalette.borderSoft, lineWidth: 1.5))
+                                )
+                                .foregroundStyle(selectedNetwork == net ? AppPalette.accentPrimary : AppPalette.inkSecondary)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+
+                TextEditor(text: $draftText)
+                    .font(.system(size: 14))
+                    .padding(8)
+                    .frame(minHeight: 150)
+                    .scrollContentBackground(.hidden)
+                    .background(RoundedRectangle(cornerRadius: 12).fill(AppPalette.surface).overlay(RoundedRectangle(cornerRadius: 12).stroke(AppPalette.borderSoft, lineWidth: 1.5)))
+
+                Button {
+                    UIPasteboard.general.string = draftText
+                    Haptics.success()
+                    copied = true
+                    FirebaseService.shared.logEvent("share_copied", parameters: ["social_network": selectedNetwork.rawValue])
+                } label: {
+                    Label(
+                        copied ? "הועתק ללוח! מוכן להדבקה ב-\(selectedNetwork.label)" : "העתק נוסח ל-\(selectedNetwork.label)",
+                        systemImage: copied ? "checkmark" : "doc.on.doc"
+                    )
+                }
+                .buttonStyle(TactileButtonStyle(fill: copied ? AppPalette.accentWarm : AppPalette.accentPrimary, lip: copied ? AppPalette.accentWarm.opacity(0.75) : AppPalette.accentPrimaryDark))
+
+                ShareLink(item: draftText) {
+                    Label("פתח תפריט שיתוף באייפון", systemImage: "square.and.arrow.up")
+                }
+                .buttonStyle(TactileButtonStyle(fill: AppPalette.surface, lip: AppPalette.lipSoft, textColor: AppPalette.inkPrimary, border: AppPalette.borderSoft))
+
+                Spacer(minLength: 0)
+            }
+            .padding(16)
+            .background(AppPalette.canvas)
+            .navigationTitle("שיתוף ופרסום תוצאה")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("סגירה") { dismiss() }
+                }
+            }
+            .onAppear { refreshDraft() }
+        }
+        .presentationDetents([.large])
+        .environment(\.layoutDirection, .rightToLeft)
+    }
+
+    private func refreshDraft() {
+        copied = false
+        if let p = app.progress {
+            draftText = selectedNetwork.buildCopy(progress: p, questions: app.questions)
+        }
+    }
+}

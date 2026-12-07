@@ -1,0 +1,150 @@
+import Foundation
+
+struct APIError: LocalizedError {
+    let message: String
+    let statusCode: Int
+    let code: String?
+    var errorDescription: String? { message }
+}
+
+final class APIClient {
+    static let shared = APIClient()
+    private let baseURL = URL(string: "https://meah-bayom.connection-lab-il.workers.dev")!
+
+    private func request<T: Decodable>(
+        _ path: String,
+        method: String = "GET",
+        body: [String: Any]? = nil
+    ) async throws -> T {
+        var req = URLRequest(url: baseURL.appendingPathComponent(path))
+        req.httpMethod = method
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        if let token = KeychainStore.loadToken() {
+            req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        }
+        if let body {
+            req.httpBody = try JSONSerialization.data(withJSONObject: body)
+        }
+
+        let (data, response) = try await URLSession.shared.data(for: req)
+        let http = response as? HTTPURLResponse
+        let status = http?.statusCode ?? 0
+
+        if !(200...299).contains(status) {
+            let errObj = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+            let msg = (errObj?["error"] as? String) ?? "אירעה שגיאה בתקשורת עם השרת"
+            let code = errObj?["code"] as? String
+            throw APIError(message: msg, statusCode: status, code: code)
+        }
+
+        return try JSONDecoder().decode(T.self, from: data)
+    }
+
+    func getMe() async throws -> MeResponse {
+        try await request("/api/auth/me")
+    }
+
+    func register(nickname: String, avatarId: String) async throws -> RegisterResponse {
+        let res: RegisterResponse = try await request(
+            "/api/auth/register",
+            method: "POST",
+            body: ["nickname": nickname, "avatarId": avatarId]
+        )
+        if let token = res.sessionToken { KeychainStore.saveToken(token) }
+        return res
+    }
+
+    func recover(nickname: String, recoveryCode: String) async throws -> AuthSessionResponse {
+        let res: AuthSessionResponse = try await request(
+            "/api/auth/recover",
+            method: "POST",
+            body: ["nickname": nickname, "recoveryCode": recoveryCode]
+        )
+        if let token = res.sessionToken { KeychainStore.saveToken(token) }
+        return res
+    }
+
+    func loginWithFirebase(idToken: String, avatarId: String = "owl") async throws -> AuthSessionResponse {
+        let res: AuthSessionResponse = try await request(
+            "/api/auth/firebase-google",
+            method: "POST",
+            body: ["idToken": idToken, "avatarId": avatarId]
+        )
+        if let token = res.sessionToken { KeychainStore.saveToken(token) }
+        return res
+    }
+
+    func linkProvider(idToken: String) async throws -> LinkResponse {
+        try await request(
+            "/api/auth/link-google",
+            method: "POST",
+            body: ["idToken": idToken]
+        )
+    }
+
+    func updateProfile(nickname: String, avatarId: String) async throws -> MeResponse {
+        try await request(
+            "/api/auth/profile",
+            method: "PATCH",
+            body: ["nickname": nickname, "avatarId": avatarId]
+        )
+    }
+
+    func rotateRecovery() async throws -> RotateRecoveryResponse {
+        try await request("/api/auth/rotate-recovery", method: "POST")
+    }
+
+    func logout() async {
+        let _: [String: Bool]? = try? await request("/api/auth/logout", method: "POST")
+        KeychainStore.deleteToken()
+    }
+
+    func deleteAccount() async throws {
+        let _: [String: Bool] = try await request("/api/auth/me", method: "DELETE")
+        KeychainStore.deleteToken()
+    }
+
+    func getTodayGame() async throws -> TodayGameResponse {
+        try await request("/api/game/today")
+    }
+
+    func submitAnswer(
+        questionOrder: Int,
+        selectedIndex: Int?,
+        timedOut: Bool,
+        gameDate: String
+    ) async throws -> SubmitAnswerResponse {
+        var payload: [String: Any] = [
+            "questionOrder": questionOrder,
+            "timedOut": timedOut,
+            "gameDate": gameDate
+        ]
+        if let selectedIndex {
+            payload["selectedIndex"] = selectedIndex
+        }
+        return try await request("/api/game/answer", method: "POST", body: payload)
+    }
+
+    func reportQuestion(questionId: String, reason: String, details: String) async throws {
+        let _: [String: Bool] = try await request(
+            "/api/game/report",
+            method: "POST",
+            body: ["questionId": questionId, "reason": reason, "details": details]
+        )
+    }
+
+    func getLeaderboard(period: String) async throws -> LeaderboardResponse {
+        var comps = URLComponents(url: baseURL.appendingPathComponent("/api/leaderboard"), resolvingAgainstBaseURL: false)!
+        comps.queryItems = [URLQueryItem(name: "period", value: period)]
+        var req = URLRequest(url: comps.url!)
+        if let token = KeychainStore.loadToken() {
+            req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        }
+        let (data, _) = try await URLSession.shared.data(for: req)
+        return try JSONDecoder().decode(LeaderboardResponse.self, from: data)
+    }
+
+    func getMyStats() async throws -> UserStats {
+        try await request("/api/stats/me")
+    }
+}

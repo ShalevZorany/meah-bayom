@@ -1,0 +1,272 @@
+import SwiftUI
+
+struct HomeView: View {
+    @EnvironmentObject private var app: AppState
+    @State private var msLeft: Int = 0
+    @State private var timerTick = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
+
+    private var totalQuestions: Int {
+        max(app.questions.count, 100)
+    }
+
+    private func formatCountdown(_ ms: Int) -> String {
+        let totalSec = max(0, ms / 1000)
+        let h = totalSec / 3600
+        let m = (totalSec % 3600) / 60
+        let s = totalSec % 60
+        return String(format: "%02d:%02d:%02d", h, m, s)
+    }
+
+    var body: some View {
+        VStack(spacing: 10) {
+            if let progress = app.progress {
+                heroCard(progress)
+                roundsHeader
+                roundsGrid(progress)
+            } else if app.isLoading {
+                Spacer()
+                ProgressView("טוען את 100 השאלות של היום...")
+                    .foregroundStyle(AppPalette.inkSecondary)
+                Spacer()
+            } else if let err = app.errorMessage {
+                Spacer()
+                VStack(spacing: 12) {
+                    Text(err)
+                        .foregroundStyle(AppPalette.wrong)
+                        .multilineTextAlignment(.center)
+                    Button("נסה שוב") {
+                        Task { await app.loadAll() }
+                    }
+                    .buttonStyle(TactileButtonStyle())
+                }
+                .padding()
+                Spacer()
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.top, 8)
+        .padding(.bottom, 6)
+        .onAppear {
+            msLeft = app.progress?.msUntilMidnight ?? 0
+        }
+        .onChange(of: app.progress?.msUntilMidnight) { _, newVal in
+            if let newVal { msLeft = newVal }
+        }
+        .onReceive(timerTick) { _ in
+            if msLeft > 1000 {
+                msLeft -= 1000
+            } else if msLeft > 0 {
+                msLeft = 0
+                Task { await app.loadAll() }
+            }
+        }
+    }
+
+    private func heroCard(_ progress: DailyProgress) -> some View {
+        let pct = min(1.0, Double(progress.answeredCount) / Double(totalQuestions))
+        let isFinished = progress.answeredCount >= totalQuestions
+
+        return VStack(spacing: 10) {
+            HStack {
+                Text(progress.hebrewDate)
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(AppPalette.inkSecondary)
+                Spacer()
+                HStack(spacing: 4) {
+                    Text("חדש בעוד")
+                    Text(formatCountdown(msLeft))
+                        .monospacedDigit()
+                        .environment(\.layoutDirection, .leftToRight)
+                }
+                .font(.system(size: 12, weight: .bold))
+                .foregroundStyle(AppPalette.accentPrimary)
+                .padding(.horizontal, 9)
+                .padding(.vertical, 4)
+                .background(Capsule().fill(AppPalette.accentPrimarySoft))
+            }
+
+            HStack(spacing: 8) {
+                metricBox(value: "\(progress.answeredCount)/\(totalQuestions)", label: "שאלות היום")
+                metricBox(value: "\(progress.score)", label: "ניקוד יומי")
+                metricBox(value: "\(progress.dayStreak)", label: "רצף ימים")
+            }
+
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(AppPalette.subtle)
+                    Capsule()
+                        .fill(isFinished ? AppPalette.correct : AppPalette.accentPrimary)
+                        .frame(width: geo.size.width * pct)
+                }
+            }
+            .frame(height: 8)
+
+            Button {
+                Haptics.medium()
+                app.startPlay()
+            } label: {
+                Label(
+                    app.user == nil
+                        ? "התחל את 100 השאלות של היום"
+                        : isFinished
+                            ? "צפה בשאלות היום ובהסברים"
+                            : progress.answeredCount > 0
+                                ? "המשך משאלה \(min(progress.answeredCount + 1, totalQuestions))"
+                                : "התחל את משחק היום",
+                    systemImage: "play.fill"
+                )
+            }
+            .buttonStyle(
+                TactileButtonStyle(
+                    fill: isFinished ? AppPalette.accentWarm : AppPalette.accentPrimary,
+                    lip: isFinished ? AppPalette.accentWarm.opacity(0.75) : AppPalette.accentPrimaryDark
+                )
+            )
+
+            HStack(spacing: 8) {
+                Button {
+                    Haptics.light()
+                    app.selectedTab = .leaderboard
+                } label: {
+                    Label("טבלת המובילים", systemImage: "trophy.fill")
+                        .font(.system(size: 14, weight: .bold, design: .rounded))
+                }
+                .buttonStyle(
+                    TactileButtonStyle(
+                        fill: AppPalette.surface,
+                        lip: AppPalette.lipSoft,
+                        textColor: AppPalette.inkPrimary,
+                        border: AppPalette.borderSoft
+                    )
+                )
+
+                Button {
+                    Haptics.light()
+                    app.showShareSheet = true
+                } label: {
+                    Label("שתף ופרסם", systemImage: "square.and.arrow.up")
+                        .font(.system(size: 14, weight: .bold, design: .rounded))
+                }
+                .buttonStyle(
+                    TactileButtonStyle(
+                        fill: AppPalette.surface,
+                        lip: AppPalette.lipSoft,
+                        textColor: AppPalette.inkPrimary,
+                        border: AppPalette.borderSoft
+                    )
+                )
+            }
+        }
+        .padding(13)
+        .background(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(AppPalette.surface)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .stroke(AppPalette.borderStrong, lineWidth: 2)
+                )
+        )
+    }
+
+    private func metricBox(value: String, label: String) -> some View {
+        VStack(spacing: 2) {
+            Text(value)
+                .font(.system(size: 20, weight: .heavy, design: .rounded))
+                .monospacedDigit()
+                .foregroundStyle(AppPalette.inkPrimary)
+            Text(label)
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(AppPalette.inkSecondary)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 7)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(AppPalette.subtle)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .stroke(AppPalette.borderSoft, lineWidth: 1.2)
+                )
+        )
+    }
+
+    private var roundsHeader: some View {
+        let completedCount = (1...10).filter { r in
+            let qs = app.questions.filter { $0.round == r }
+            return !qs.isEmpty && qs.allSatisfy { $0.answered }
+        }.count
+
+        return HStack {
+            Text("לוח 10 הסבבים")
+                .font(.system(size: 17, weight: .heavy, design: .rounded))
+                .foregroundStyle(AppPalette.inkPrimary)
+            Spacer()
+            Text("\(completedCount)/10 הושלמו")
+                .font(.system(size: 13, weight: .semibold))
+                .monospacedDigit()
+                .foregroundStyle(AppPalette.inkSecondary)
+        }
+    }
+
+    private func roundsGrid(_ progress: DailyProgress) -> some View {
+        let nextActive = (1...10).first { r in
+            let qs = app.questions.filter { $0.round == r }
+            return qs.contains { !$0.answered }
+        } ?? 10
+
+        return LazyVGrid(columns: [GridItem(.flexible(), spacing: 7), GridItem(.flexible(), spacing: 7)], spacing: 7) {
+            ForEach(1...10, id: \.self) { roundNum in
+                let qs = app.questions.filter { $0.round == roundNum }
+                let answered = qs.filter { $0.answered }.count
+                let correct = qs.filter { $0.answered && ($0.isCorrect ?? false) }.count
+                let completed = !qs.isEmpty && answered == qs.count
+                let isCurrent = !completed && roundNum == nextActive
+
+                Button {
+                    Haptics.light()
+                    app.startRound(roundNum)
+                } label: {
+                    VStack(spacing: 5) {
+                        HStack {
+                            Text("סבב \(roundNum)")
+                                .font(.system(size: 14, weight: .heavy, design: .rounded))
+                                .foregroundStyle(AppPalette.inkPrimary)
+                            Spacer()
+                            Text(answered > 0 ? "\(correct * 10) נק׳" : "10 שאלות")
+                                .font(.system(size: 11, weight: .bold))
+                                .monospacedDigit()
+                                .foregroundStyle(AppPalette.inkSecondary)
+                        }
+                        HStack(spacing: 3) {
+                            ForEach(0..<10, id: \.self) { i in
+                                let q = i < qs.count ? qs[i] : nil
+                                RoundedRectangle(cornerRadius: 2.5)
+                                    .fill(dotColor(q))
+                                    .frame(height: 6)
+                            }
+                        }
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 8)
+                    .background(
+                        RoundedRectangle(cornerRadius: 13, style: .continuous)
+                            .fill(isCurrent ? AppPalette.accentPrimarySoft : AppPalette.surface)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 13, style: .continuous)
+                                    .stroke(
+                                        completed ? AppPalette.correct : isCurrent ? AppPalette.accentPrimary : AppPalette.borderSoft,
+                                        lineWidth: completed || isCurrent ? 1.8 : 1.2
+                                    )
+                            )
+                    )
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    private func dotColor(_ q: ClientQuestion?) -> Color {
+        guard let q, q.answered else { return AppPalette.subtle }
+        return (q.isCorrect ?? false) ? AppPalette.correct : AppPalette.wrong
+    }
+}
