@@ -18,7 +18,7 @@
     {
       "binding": "DB",
       "database_name": "meah-bayom-db",
-      "database_id": "local-dev-placeholder",
+      "database_id": "e9a177c9-4a19-4a61-9077-a74a7bbc768d",
       "migrations_dir": "migrations"
     }
   ],
