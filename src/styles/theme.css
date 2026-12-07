@@ -711,9 +711,11 @@ button {
   transition: transform 0.1s ease, border-color 0.15s ease, background-color 0.15s ease;
 }
 
-.answer-btn:hover:not(:disabled) {
-  border-color: var(--accent-primary);
-  background: var(--bg-elevated);
+@media (hover: hover) and (pointer: fine) {
+  .answer-btn:hover:not(:disabled) {
+    border-color: var(--accent-primary);
+    background: var(--bg-elevated);
+  }
 }
 
 .answer-btn:active:not(:disabled) {

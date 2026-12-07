@@ -51,6 +51,12 @@ export function PlayView({
     setCurrentOrder(initialOrder);
   }, [initialOrder]);
 
+  useEffect(() => {
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+  }, [currentOrder]);
+
   const question = useMemo(
     () => questions.find((q) => q.order === currentOrder) ?? questions[0],
     [questions, currentOrder]
@@ -275,7 +281,7 @@ export function PlayView({
 
           return (
             <button
-              key={idx}
+              key={`${question.id}-${idx}`}
               type="button"
               className={`answer-btn ${stateCls}`}
               disabled={question.answered || submitting}
