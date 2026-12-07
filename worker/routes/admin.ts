@@ -772,6 +772,139 @@ adminRoutes.patch('/reports/:id', async (c) => {
   return c.json({ ok: true });
 });
 
+adminRoutes.get('/analytics', async (c) => {
+  const today = getIsraelDateString(new Date());
+  const start14 = shiftDateString(today, -13);
+
+  const [
+    summaryRow,
+    todayStats,
+    dailyTrend,
+    todayPlayers,
+    categoryAccuracy,
+  ] = await Promise.all([
+    c.env.DB.prepare(
+      `SELECT
+         COUNT(*) AS total_users,
+         SUM(CASE WHEN firebase_uid IS NOT NULL THEN 1 ELSE 0 END) AS linked_users,
+         SUM(CASE WHEN auth_provider = 'apple' THEN 1 ELSE 0 END) AS apple_users,
+         SUM(CASE WHEN auth_provider = 'google' THEN 1 ELSE 0 END) AS google_users,
+         SUM(CASE WHEN last_active_at >= datetime('now', '-1 day') THEN 1 ELSE 0 END) AS active_24h,
+         SUM(CASE WHEN last_active_at >= datetime('now', '-7 days') THEN 1 ELSE 0 END) AS active_7d
+       FROM users`
+    ).first<{
+      total_users: number;
+      linked_users: number;
+      apple_users: number;
+      google_users: number;
+      active_24h: number;
+      active_7d: number;
+    }>(),
+    c.env.DB.prepare(
+      `SELECT
+         COUNT(*) AS players_today,
+         SUM(answered_count) AS answers_today,
+         SUM(correct_count) AS correct_today,
+         SUM(CASE WHEN answered_count >= 100 THEN 1 ELSE 0 END) AS completed_today,
+         AVG(score) AS avg_score_today,
+         MAX(score) AS top_score_today
+       FROM daily_scores
+       WHERE game_date = ? AND answered_count > 0`
+    )
+      .bind(today)
+      .first<{
+        players_today: number;
+        answers_today: number;
+        correct_today: number;
+        completed_today: number;
+        avg_score_today: number;
+        top_score_today: number;
+      }>(),
+    c.env.DB.prepare(
+      `SELECT
+         game_date,
+         COUNT(*) AS players,
+         SUM(answered_count) AS total_answers,
+         SUM(correct_count) AS total_correct,
+         SUM(CASE WHEN answered_count >= 100 THEN 1 ELSE 0 END) AS completed,
+         ROUND(AVG(score)) AS avg_score,
+         MAX(score) AS top_score
+       FROM daily_scores
+       WHERE game_date >= ? AND answered_count > 0
+       GROUP BY game_date
+       ORDER BY game_date DESC`
+    )
+      .bind(start14)
+      .all(),
+    c.env.DB.prepare(
+      `SELECT
+         u.id,
+         u.nickname,
+         u.auth_provider,
+         CASE WHEN u.firebase_uid IS NOT NULL THEN 1 ELSE 0 END AS is_linked,
+         u.last_active_at,
+         COALESCE(ds.answered_count, 0) AS answered_count,
+         COALESCE(ds.correct_count, 0) AS correct_count,
+         COALESCE(ds.score, 0) AS score,
+         COALESCE(ds.best_streak, 0) AS best_streak
+       FROM users u
+       LEFT JOIN daily_scores ds ON ds.user_id = u.id AND ds.game_date = ?
+       ORDER BY COALESCE(ds.score, -1) DESC, u.last_active_at DESC
+       LIMIT 100`
+    )
+      .bind(today)
+      .all(),
+    c.env.DB.prepare(
+      `SELECT
+         q.category_id,
+         COUNT(*) AS answered,
+         SUM(ua.is_correct) AS correct,
+         SUM(ua.timed_out) AS timed_out
+       FROM user_answers ua
+       JOIN questions q ON q.id = ua.question_id
+       GROUP BY q.category_id`
+    ).all<{ category_id: string; answered: number; correct: number; timed_out: number }>(),
+  ]);
+
+  const answersToday = Number(todayStats?.answers_today ?? 0);
+  const correctToday = Number(todayStats?.correct_today ?? 0);
+
+  return c.json({
+    gameDate: today,
+    gaMeasurementId: c.env.GA_MEASUREMENT_ID || null,
+    summary: {
+      totalUsers: Number(summaryRow?.total_users ?? 0),
+      linkedUsers: Number(summaryRow?.linked_users ?? 0),
+      appleUsers: Number(summaryRow?.apple_users ?? 0),
+      googleUsers: Number(summaryRow?.google_users ?? 0),
+      active24h: Number(summaryRow?.active_24h ?? 0),
+      active7d: Number(summaryRow?.active_7d ?? 0),
+      playersToday: Number(todayStats?.players_today ?? 0),
+      completedToday: Number(todayStats?.completed_today ?? 0),
+      answersToday,
+      accuracyToday: answersToday > 0 ? Math.round((correctToday / answersToday) * 100) : 0,
+      avgScoreToday: Math.round(Number(todayStats?.avg_score_today ?? 0)),
+      topScoreToday: Number(todayStats?.top_score_today ?? 0),
+    },
+    dailyTrend: dailyTrend.results,
+    players: todayPlayers.results,
+    categoryPerformance: CATEGORIES.map((cat) => {
+      const row = categoryAccuracy.results.find((r) => r.category_id === cat.id);
+      const answered = Number(row?.answered ?? 0);
+      const correct = Number(row?.correct ?? 0);
+      const timedOut = Number(row?.timed_out ?? 0);
+      return {
+        categoryId: cat.id,
+        nameHe: cat.nameHe,
+        answered,
+        correct,
+        timedOut,
+        accuracy: answered > 0 ? Math.round((correct / answered) * 100) : 0,
+      };
+    }),
+  });
+});
+
 adminRoutes.get('/backup', async (c) => {
   const [questions, dailyGames, users, dailyScores, reports] = await Promise.all([
     c.env.DB.prepare('SELECT * FROM questions').all(),

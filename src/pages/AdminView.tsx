@@ -9,9 +9,9 @@ import {
   type Difficulty,
   type VerificationStatus,
 } from '../../shared/types';
-import { getIsraelDateString, shiftDateString } from '../../shared/israelTime';
+import { formatIsraelShortDate, getIsraelDateString, shiftDateString } from '../../shared/israelTime';
 
-type AdminTab = 'overview' | 'questions' | 'planner' | 'duplicates' | 'reports' | 'import';
+type AdminTab = 'analytics' | 'overview' | 'questions' | 'planner' | 'duplicates' | 'reports' | 'import';
 
 export function AdminView({ onExitAdmin }: { onExitAdmin: () => void }) {
   const [authed, setAuthed] = useState<boolean | null>(null);
@@ -19,7 +19,8 @@ export function AdminView({ onExitAdmin }: { onExitAdmin: () => void }) {
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
 
-  const [tab, setTab] = useState<AdminTab>('overview');
+  const [tab, setTab] = useState<AdminTab>('analytics');
+  const [analytics, setAnalytics] = useState<Record<string, any> | null>(null);
   const [overview, setOverview] = useState<Record<string, any> | null>(null);
   const [questions, setQuestions] = useState<AdminQuestionRecord[]>([]);
   const [qTotal, setQTotal] = useState(0);
@@ -62,6 +63,7 @@ export function AdminView({ onExitAdmin }: { onExitAdmin: () => void }) {
 
   useEffect(() => {
     if (!authed) return;
+    if (tab === 'analytics') api.adminAnalytics().then(setAnalytics).catch(() => {});
     if (tab === 'overview') loadOverview().catch(() => {});
     if (tab === 'questions') loadQuestions().catch(() => {});
     if (tab === 'planner') loadPlanner(planDate).catch(() => {});
@@ -207,6 +209,7 @@ export function AdminView({ onExitAdmin }: { onExitAdmin: () => void }) {
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 16 }}>
         {(
           [
+            ['analytics', 'אנליטיקה ושחקנים'],
             ['overview', 'סקירה ומשאבים'],
             ['questions', 'מאגר שאלות'],
             ['planner', 'תכנון ימים ותצוגה מקדימה'],
@@ -230,6 +233,165 @@ export function AdminView({ onExitAdmin }: { onExitAdmin: () => void }) {
       </div>
 
       {notice && <div className="alert-box info">{notice}</div>}
+
+      {tab === 'analytics' && analytics && (
+        <>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
+            <div style={{ fontWeight: 700, fontSize: '0.92rem', color: 'var(--ink-secondary)' }}>
+              נתונים חיים ממסד הנתונים להיום (<span dir="ltr">{formatIsraelShortDate(analytics.gameDate)}</span>)
+            </div>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => api.adminAnalytics().then(setAnalytics).catch(() => {})}
+              >
+                רענן נתונים
+              </button>
+              <a
+                href="https://analytics.google.com/analytics/web/#/a407638030p567741213/reports/intelligenthome"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-primary btn-sm"
+              >
+                פתח Google Analytics
+              </a>
+            </div>
+          </div>
+
+          <div className="admin-grid">
+            <div className="metric-box">
+              <span className="metric-value tabular">{analytics.summary.totalUsers}</span>
+              <span className="metric-label">סה״כ שחקנים רשומים</span>
+            </div>
+            <div className="metric-box">
+              <span className="metric-value tabular" style={{ color: 'var(--accent-primary)' }}>
+                {analytics.summary.playersToday}
+              </span>
+              <span className="metric-label">שיחקו היום</span>
+            </div>
+            <div className="metric-box">
+              <span className="metric-value tabular" style={{ color: 'var(--correct)' }}>
+                {analytics.summary.completedToday}
+              </span>
+              <span className="metric-label">סיימו 100 שאלות היום</span>
+            </div>
+            <div className="metric-box">
+              <span className="metric-value tabular">{analytics.summary.answersToday}</span>
+              <span className="metric-label">תשובות שנענו היום</span>
+            </div>
+            <div className="metric-box">
+              <span className="metric-value tabular">{analytics.summary.accuracyToday}%</span>
+              <span className="metric-label">אחוז דיוק היום</span>
+            </div>
+            <div className="metric-box">
+              <span className="metric-value tabular">
+                {analytics.summary.linkedUsers} (אפל: {analytics.summary.appleUsers}, גוגל: {analytics.summary.googleUsers})
+              </span>
+              <span className="metric-label">חשבונות משויכים</span>
+            </div>
+          </div>
+
+          <div className="section-head">
+            <h2 className="section-title">שחקנים ופעילות היום</h2>
+            <span className="section-meta tabular">{analytics.players.length} שחקנים</span>
+          </div>
+          <div className="admin-table-wrap" style={{ marginBottom: 16 }}>
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>כינוי</th>
+                  <th>סוג חשבון</th>
+                  <th>נענו היום</th>
+                  <th>נכונות</th>
+                  <th>ניקוד היום</th>
+                  <th>רצף שיא</th>
+                </tr>
+              </thead>
+              <tbody>
+                {analytics.players.map((p: any) => (
+                  <tr key={p.id}>
+                    <td style={{ fontWeight: 700 }}>{p.nickname}</td>
+                    <td>
+                      {p.auth_provider === 'apple'
+                        ? 'אפל'
+                        : p.auth_provider === 'google'
+                          ? 'גוגל'
+                          : p.is_linked
+                            ? 'מקושר'
+                            : 'כינוי בלבד'}
+                    </td>
+                    <td className="tabular">{p.answered_count}/100</td>
+                    <td className="tabular">{p.correct_count}</td>
+                    <td className="tabular" style={{ fontWeight: 800 }}>{p.score}</td>
+                    <td className="tabular">{p.best_streak}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="section-head">
+            <h2 className="section-title">פעילות יומית (14 ימים אחרונים)</h2>
+          </div>
+          <div className="admin-table-wrap" style={{ marginBottom: 16 }}>
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>תאריך</th>
+                  <th>שחקנים</th>
+                  <th>סיימו 100</th>
+                  <th>סה״כ תשובות</th>
+                  <th>ציון ממוצע</th>
+                  <th>שיא יומי</th>
+                </tr>
+              </thead>
+              <tbody>
+                {analytics.dailyTrend.map((d: any) => (
+                  <tr key={d.game_date}>
+                    <td className="tabular" dir="ltr" style={{ fontWeight: 700 }}>
+                      {formatIsraelShortDate(d.game_date)}
+                    </td>
+                    <td className="tabular">{d.players}</td>
+                    <td className="tabular">{d.completed}</td>
+                    <td className="tabular">{d.total_answers}</td>
+                    <td className="tabular">{d.avg_score}</td>
+                    <td className="tabular">{d.top_score}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="section-head">
+            <h2 className="section-title">ביצועי שחקנים לפי קטגוריה</h2>
+          </div>
+          <div className="admin-table-wrap">
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>קטגוריה</th>
+                  <th>תשובות</th>
+                  <th>נכונות</th>
+                  <th>נגמר הזמן</th>
+                  <th>אחוז דיוק</th>
+                </tr>
+              </thead>
+              <tbody>
+                {analytics.categoryPerformance.map((c: any) => (
+                  <tr key={c.categoryId}>
+                    <td style={{ fontWeight: 700 }}>{c.nameHe}</td>
+                    <td className="tabular">{c.answered}</td>
+                    <td className="tabular">{c.correct}</td>
+                    <td className="tabular">{c.timedOut}</td>
+                    <td className="tabular">{c.answered > 0 ? `${c.accuracy}%` : '-'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
 
       {tab === 'overview' && overview && (
         <>

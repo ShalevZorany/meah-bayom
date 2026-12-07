@@ -145,6 +145,8 @@ export const api = {
 
   adminOverview: () => requestJson<Record<string, unknown>>('/api/admin/overview'),
 
+  adminAnalytics: () => requestJson<Record<string, any>>('/api/admin/analytics'),
+
   adminListQuestions: (params: Record<string, string | number>) => {
     const qs = new URLSearchParams(
       Object.entries(params)

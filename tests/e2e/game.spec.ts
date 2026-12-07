@@ -176,6 +176,8 @@ test.describe('מאה ביום - End-to-End, Security, Concurrency & Responsive 
     await page.fill('#admin-pass', 'MeahBayomAdmin2026!');
     await page.getByRole('button', { name: 'התחבר לממשק הניהול' }).click();
 
+    await expect(page.getByText('סה״כ שחקנים רשומים')).toBeVisible();
+    await page.getByRole('button', { name: 'סקירה ומשאבים' }).click();
     await expect(page.getByText('סה״כ שאלות במאגר')).toBeVisible();
     await expect(page.getByText('מעקב צריכת משאבים במסלול החינמי של קלאודפלייר')).toBeVisible();
     await page.screenshot({
