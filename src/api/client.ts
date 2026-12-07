@@ -43,6 +43,7 @@ export const api = {
     requestJson<{
       user: UserProfile | null;
       turnstileSiteKey: string | null;
+      gaMeasurementId: string | null;
       firebaseConfig: FirebaseClientConfig | null;
     }>('/api/auth/me'),
 

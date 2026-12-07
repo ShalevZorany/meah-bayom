@@ -6,6 +6,7 @@ import {
   type FirebaseClientConfig,
 } from '../lib/firebaseAuth';
 import { CheckIcon, CopyIcon, GoogleColorIcon, PlayIcon } from './UiIcons';
+import { trackEvent } from '../lib/analytics';
 import type { UserProfile } from '../../shared/types';
 
 declare global {
@@ -92,6 +93,7 @@ export function AuthModal({
         return;
       }
       const res = await api.loginWithFirebaseGoogle({ idToken, avatarId });
+      trackEvent(res.isNewUser ? 'sign_up' : 'login', { method: 'google' });
       onAuthenticated(res.user);
       onClose();
     } catch (err: unknown) {
@@ -113,6 +115,7 @@ export function AuthModal({
     try {
       if (mode === 'register') {
         const res = await api.register({ nickname, avatarId, turnstileToken });
+        trackEvent('sign_up', { method: 'nickname' });
         setCreatedCode(res.recoveryCode);
         setCreatedUser(res.user);
       } else {
@@ -121,6 +124,7 @@ export function AuthModal({
           recoveryCode: recoveryInput,
           turnstileToken,
         });
+        trackEvent('login', { method: 'recovery_code' });
         onAuthenticated(res.user);
         onClose();
       }

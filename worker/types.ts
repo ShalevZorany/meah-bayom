@@ -9,6 +9,7 @@ export interface Env {
   FIREBASE_AUTH_DOMAIN?: string;
   FIREBASE_PROJECT_ID?: string;
   FIREBASE_APP_ID?: string;
+  GA_MEASUREMENT_ID?: string;
   ASSETS?: Fetcher;
 }
 

@@ -75,12 +75,14 @@ authRoutes.get('/me', async (c) => {
   return c.json({
     user,
     turnstileSiteKey: c.env.TURNSTILE_SITEKEY || null,
+    gaMeasurementId: c.env.GA_MEASUREMENT_ID?.trim() || null,
     firebaseConfig: firebaseConfigured
       ? {
           apiKey: c.env.FIREBASE_API_KEY!.trim(),
           authDomain: c.env.FIREBASE_AUTH_DOMAIN!.trim(),
           projectId: c.env.FIREBASE_PROJECT_ID!.trim(),
           appId: c.env.FIREBASE_APP_ID?.trim() || undefined,
+          measurementId: c.env.GA_MEASUREMENT_ID?.trim() || undefined,
         }
       : null,
   });

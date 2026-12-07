@@ -8,6 +8,7 @@ import {
   checkFirebaseRedirectToken,
   type FirebaseClientConfig,
 } from './lib/firebaseAuth';
+import { initAnalytics, trackEvent } from './lib/analytics';
 import { HomeView } from './pages/HomeView';
 import { PlayView } from './pages/PlayView';
 import { LeaderboardView } from './pages/LeaderboardView';
@@ -71,6 +72,9 @@ export function App() {
       setUser(meRes.user);
       setTurnstileSiteKey(meRes.turnstileSiteKey);
       setFirebaseConfig(meRes.firebaseConfig);
+      if (meRes.gaMeasurementId) {
+        initAnalytics(meRes.gaMeasurementId);
+      }
       setProgress(gameRes.progress);
       setQuestions(gameRes.questions);
 
@@ -100,9 +104,15 @@ export function App() {
     }
   }, [route, loadData]);
 
+  useEffect(() => {
+    trackEvent('screen_view', { screen_name: route });
+  }, [route]);
+
   const handleStartPlay = () => {
     const firstUnanswered = questions.find((q) => !q.answered);
-    setPlayStartOrder(firstUnanswered ? firstUnanswered.order : 1);
+    const startOrder = firstUnanswered ? firstUnanswered.order : 1;
+    setPlayStartOrder(startOrder);
+    trackEvent('game_start', { start_order: startOrder });
     setRoute('play');
   };
 

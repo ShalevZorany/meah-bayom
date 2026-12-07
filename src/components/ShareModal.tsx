@@ -5,6 +5,7 @@ import {
   type SocialNetwork,
 } from '../../shared/gameLogic';
 import { CheckIcon, CopyIcon, ShareIcon } from './UiIcons';
+import { trackEvent } from '../lib/analytics';
 
 const NETWORKS: Array<{ id: SocialNetwork; label: string }> = [
   { id: 'whatsapp', label: 'וואטסאפ' },
@@ -44,6 +45,11 @@ export function ShareModal({
   const activeLabel = NETWORKS.find((n) => n.id === network)?.label ?? '';
 
   const handleCopy = async () => {
+    trackEvent('share_copied', {
+      social_network: network,
+      score: params.score,
+      answered_count: params.answeredCount,
+    });
     try {
       await navigator.clipboard.writeText(draftText);
       setCopied(true);

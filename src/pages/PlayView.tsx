@@ -13,6 +13,7 @@ import { ShareModal } from '../components/ShareModal';
 import { BackArrowIcon, FlagIcon, NextArrowIcon, ShareIcon } from '../components/UiIcons';
 import { BRAND } from '../config/brand';
 import { api, ApiError } from '../api/client';
+import { trackEvent } from '../lib/analytics';
 
 const OPTION_LETTERS = ['א', 'ב', 'ג', 'ד'] as const;
 
@@ -97,6 +98,22 @@ export function PlayView({
         res.progress
       );
 
+      trackEvent('question_answered', {
+        question_order: question.order,
+        category_id: question.categoryId,
+        difficulty: question.difficulty,
+        is_correct: res.isCorrect,
+      });
+
+      if (res.progress.answeredCount >= questions.length) {
+        trackEvent('daily_game_completed', {
+          total_score: res.progress.score,
+          correct_count: res.progress.correctCount,
+          best_streak: res.progress.bestStreak,
+          is_perfect_100: res.progress.score >= 1000,
+        });
+      }
+
       if (res.progress.answeredCount >= questions.length && res.progress.score >= 1000) {
         setShowPerfectModal(true);
       }
@@ -120,6 +137,12 @@ export function PlayView({
     const allInRoundAnswered = roundQuestions.every((q) => q.answered);
 
     if (isEndOfRound && allInRoundAnswered) {
+      const roundScore = roundQuestions.filter((q) => q.isCorrect).length * 10;
+      trackEvent('round_completed', {
+        round_number: roundNum,
+        round_score: roundScore,
+        total_score: progress.score,
+      });
       setRoundSummaryNum(roundNum);
       return;
     }
