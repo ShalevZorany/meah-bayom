@@ -3,7 +3,8 @@ import { api } from './api/client';
 import { BrandMark } from './components/BrandMark';
 import { AvatarIcon } from './components/Avatars';
 import { AuthModal } from './components/AuthModal';
-import { UserPlusIcon } from './components/UiIcons';
+import { InfoModal, type InfoTab } from './components/InfoModal';
+import { HelpCircleIcon, UserPlusIcon } from './components/UiIcons';
 import {
   checkFirebaseRedirectToken,
   type FirebaseClientConfig,
@@ -42,6 +43,13 @@ export function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [infoModalTab, setInfoModalTab] = useState<InfoTab | null>(() => {
+    const p = window.location.pathname;
+    if (p === '/privacy') return 'privacy';
+    if (p === '/rules') return 'rules';
+    if (p === '/how-to-play') return 'how';
+    return null;
+  });
   const [isOnline, setIsOnline] = useState(() => navigator.onLine);
 
   useEffect(() => {
@@ -177,6 +185,17 @@ export function App() {
           </button>
 
           <div className="header-actions">
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={() => setInfoModalTab('how')}
+              aria-label="איך לשחק, חוקים ופרטיות"
+              title="איך לשחק, חוקים ופרטיות"
+              data-testid="header-info-btn"
+            >
+              <HelpCircleIcon size={19} />
+            </button>
+
             <button
               type="button"
               className="icon-btn"
@@ -343,6 +362,17 @@ export function App() {
         onAuthenticated={(u) => {
           setUser(u);
           loadData();
+        }}
+      />
+
+      <InfoModal
+        open={infoModalTab !== null}
+        initialTab={infoModalTab ?? 'how'}
+        onClose={() => {
+          setInfoModalTab(null);
+          if (['/privacy', '/rules', '/how-to-play'].includes(window.location.pathname)) {
+            window.history.replaceState({}, '', '/');
+          }
         }}
       />
     </div>

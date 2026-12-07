@@ -144,3 +144,13 @@ export function AppleLogoIcon({ size = 19 }: { size?: number }) {
     </svg>
   );
 }
+
+export function HelpCircleIcon({ size = 19 }: { size?: number }) {
+  return (
+    <svg {...base(size)}>
+      <circle cx="12" cy="12" r="9.5" />
+      <path d="M9.5 9.2a2.6 2.6 0 0 1 5 .8c0 1.7-2.5 2.1-2.5 3.4" />
+      <circle cx="12" cy="17" r="0.8" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
