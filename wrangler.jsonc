@@ -26,9 +26,9 @@
     "APP_NAME": "מאה ביום",
     "TURNSTILE_SITEKEY": "",
     "TURNSTILE_HOSTNAMES": "localhost,127.0.0.1",
-    "FIREBASE_API_KEY": "",
-    "FIREBASE_AUTH_DOMAIN": "",
-    "FIREBASE_PROJECT_ID": "",
-    "FIREBASE_APP_ID": ""
+    "FIREBASE_API_KEY": "AIzaSyCsuOdhNYPvhECt49C3-ysTVU9t97u7Sdc",
+    "FIREBASE_AUTH_DOMAIN": "meah-bayom.firebaseapp.com",
+    "FIREBASE_PROJECT_ID": "meah-bayom",
+    "FIREBASE_APP_ID": "1:342901776278:web:0bf627cc2888cddf70c7b7"
   }
 }
