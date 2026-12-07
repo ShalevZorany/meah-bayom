@@ -1,5 +1,13 @@
-const CACHE_NAME = 'meah-bayom-shell-v1';
-const SHELL_ASSETS = ['/', '/index.html', '/icon.svg', '/manifest.webmanifest'];
+const CACHE_NAME = 'meah-bayom-shell-v2';
+const SHELL_ASSETS = [
+  '/',
+  '/index.html',
+  '/icon.svg',
+  '/icon-192.png',
+  '/icon-512.png',
+  '/apple-touch-icon.png',
+  '/manifest.webmanifest',
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

@@ -11,14 +11,48 @@
       name="description"
       content="100 שאלות טריוויה חדשות בכל יום בחצות שעון ישראל. 10 סבבים, ניקוד, רצפים וטבלת מובילים בעברית."
     />
-    <meta name="theme-color" content="#FAF8F3" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#111822" media="(prefers-color-scheme: dark)" />
+
+    <!-- WebApp / PWA (iOS & Android) -->
+    <meta name="theme-color" id="theme-color-meta" content="#FAF8F3" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="מאה ביום" />
+    <meta name="application-name" content="מאה ביום" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <!-- Icons -->
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
-    <link rel="apple-touch-icon" href="/icon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
+
+    <!-- Open Graph / WhatsApp / Social Link Preview -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="he_IL" />
+    <meta property="og:site_name" content="מאה ביום" />
+    <meta property="og:title" content="מאה ביום - 100 שאלות טריוויה חדשות בכל יום" />
+    <meta
+      property="og:description"
+      content="10 סבבים יומיים של טריוויה בעברית, ניקוד, רצפים וטבלת מובילים. חינמי וללא פרסומות."
+    />
+    <meta property="og:url" content="https://meah-bayom.connection-lab-il.workers.dev/" />
+    <meta property="og:image" content="https://meah-bayom.connection-lab-il.workers.dev/og-preview.png" />
+    <meta property="og:image:secure_url" content="https://meah-bayom.connection-lab-il.workers.dev/og-preview.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="מאה ביום - 100 שאלות טריוויה חדשות בכל יום בחצות שעון ישראל" />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="מאה ביום - 100 שאלות טריוויה חדשות בכל יום" />
+    <meta
+      name="twitter:description"
+      content="10 סבבים יומיים של טריוויה בעברית, ניקוד, רצפים וטבלת מובילים. חינמי וללא פרסומות."
+    />
+    <meta name="twitter:image" content="https://meah-bayom.connection-lab-il.workers.dev/og-preview.png" />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

@@ -40,6 +40,10 @@ export function App() {
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('mb_theme', theme);
+    const meta = document.getElementById('theme-color-meta');
+    if (meta) {
+      meta.setAttribute('content', theme === 'dark' ? '#111822' : '#FAF8F3');
+    }
   }, [theme]);
 
   useEffect(() => {
@@ -106,7 +110,7 @@ export function App() {
 
   if (route === 'admin') {
     return (
-      <div className="app-shell no-bottom-nav">
+      <div className="app-shell no-bottom-nav admin-shell">
         <AdminView
           onExitAdmin={() => {
             window.history.pushState({}, '', '/');
