@@ -19,4 +19,5 @@ export interface AuthedUser {
   avatarId: string;
   createdAt: string;
   hasGoogle?: boolean;
+  authProvider?: 'apple' | 'google' | null;
 }

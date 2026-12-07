@@ -34,7 +34,7 @@ export async function getAuthedUser(request: Request, db: D1Database): Promise<A
   const tokenHash = await sha256Hex(token);
   const row = await db
     .prepare(
-      `SELECT u.id, u.nickname, u.avatar_id, u.created_at, u.firebase_uid
+      `SELECT u.id, u.nickname, u.avatar_id, u.created_at, u.firebase_uid, u.auth_provider
        FROM sessions s
        JOIN users u ON u.id = s.user_id
        WHERE s.token_hash = ? AND s.expires_at > datetime('now')`
@@ -46,6 +46,7 @@ export async function getAuthedUser(request: Request, db: D1Database): Promise<A
       avatar_id: string;
       created_at: string;
       firebase_uid: string | null;
+      auth_provider: 'apple' | 'google' | null;
     }>();
 
   if (!row) return null;
@@ -55,6 +56,7 @@ export async function getAuthedUser(request: Request, db: D1Database): Promise<A
     avatarId: row.avatar_id,
     createdAt: row.created_at,
     hasGoogle: Boolean(row.firebase_uid),
+    authProvider: row.auth_provider ?? (row.firebase_uid ? 'google' : null),
   };
 }
 
@@ -123,18 +125,27 @@ authRoutes.post('/firebase-google', async (c) => {
     return c.json({ error: 'אימות חשבון גוגל נכשל. נסה להתחבר שוב.' }, 401);
   }
 
+  const provider = verified.provider ?? 'google';
+
   // Check if user already linked by firebase_uid
   let userRow = await c.env.DB.prepare(
-    'SELECT id, nickname, avatar_id, created_at FROM users WHERE firebase_uid = ?'
+    'SELECT id, nickname, avatar_id, created_at, auth_provider FROM users WHERE firebase_uid = ?'
   )
     .bind(verified.uid)
-    .first<{ id: string; nickname: string; avatar_id: string; created_at: string }>();
+    .first<{
+      id: string;
+      nickname: string;
+      avatar_id: string;
+      created_at: string;
+      auth_provider: 'apple' | 'google' | null;
+    }>();
 
   let isNewUser = false;
 
   if (!userRow) {
     isNewUser = true;
-    const rawName = (verified.name || 'שחקן גוגל').trim().replace(/[<>]/g, '').replace(/\s+/g, ' ');
+    const defaultName = provider === 'apple' ? 'שחקן אפל' : 'שחקן גוגל';
+    const rawName = (verified.name || defaultName).trim().replace(/[<>]/g, '').replace(/\s+/g, ' ');
     const safeNick = rawName.length >= 2 ? rawName.slice(0, 24) : 'שחקן חדש';
     const avatarId =
       typeof body.avatarId === 'string' && VALID_AVATARS.has(body.avatarId) ? body.avatarId : 'owl';
@@ -145,10 +156,10 @@ authRoutes.post('/firebase-google', async (c) => {
     const recoveryHash = await hashRecoveryCode(recoveryCode, recoverySalt);
 
     await c.env.DB.prepare(
-      `INSERT INTO users (id, nickname, nickname_normalized, avatar_id, recovery_hash, recovery_salt, firebase_uid)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`
+      `INSERT INTO users (id, nickname, nickname_normalized, avatar_id, recovery_hash, recovery_salt, firebase_uid, auth_provider)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
     )
-      .bind(userId, safeNick, safeNick.toLowerCase(), avatarId, recoveryHash, recoverySalt, verified.uid)
+      .bind(userId, safeNick, safeNick.toLowerCase(), avatarId, recoveryHash, recoverySalt, verified.uid, provider)
       .run();
 
     userRow = {
@@ -156,10 +167,13 @@ authRoutes.post('/firebase-google', async (c) => {
       nickname: safeNick,
       avatar_id: avatarId,
       created_at: new Date().toISOString(),
+      auth_provider: provider,
     };
   } else {
-    await c.env.DB.prepare("UPDATE users SET last_active_at = datetime('now') WHERE id = ?")
-      .bind(userRow.id)
+    await c.env.DB.prepare(
+      "UPDATE users SET last_active_at = datetime('now'), auth_provider = COALESCE(auth_provider, ?) WHERE id = ?"
+    )
+      .bind(provider, userRow.id)
       .run();
   }
 
@@ -182,6 +196,7 @@ authRoutes.post('/firebase-google', async (c) => {
       avatarId: userRow.avatar_id,
       createdAt: userRow.created_at,
       hasGoogle: true,
+      authProvider: userRow.auth_provider ?? provider,
     },
   });
 });
@@ -192,7 +207,7 @@ authRoutes.post('/link-google', async (c) => {
 
   const projectId = c.env.FIREBASE_PROJECT_ID?.trim();
   if (!projectId) {
-    return c.json({ error: 'חיבור גוגל דרך Firebase לא מוגדר בשרת' }, 503);
+    return c.json({ error: 'חיבור חברתי דרך Firebase לא מוגדר בשרת' }, 503);
   }
 
   let body: { idToken?: string };
@@ -203,12 +218,12 @@ authRoutes.post('/link-google', async (c) => {
   }
 
   if (typeof body.idToken !== 'string' || body.idToken.length < 50) {
-    return c.json({ error: 'אסימון אימות של גוגל חסר או לא תקין' }, 400);
+    return c.json({ error: 'אסימון אימות חסר או לא תקין' }, 400);
   }
 
   const verified = await verifyFirebaseIdToken(body.idToken, projectId);
   if (!verified) {
-    return c.json({ error: 'אימות חשבון גוגל נכשל. נסה שוב.' }, 401);
+    return c.json({ error: 'אימות החשבון נכשל. נסה שוב.' }, 401);
   }
 
   const conflict = await c.env.DB.prepare(
@@ -218,13 +233,15 @@ authRoutes.post('/link-google', async (c) => {
     .first<{ id: string }>();
 
   if (conflict) {
-    return c.json({ error: 'חשבון גוגל זה כבר משויך לפרופיל אחר במשחק.' }, 409);
+    return c.json({ error: 'חשבון זה כבר משויך לפרופיל אחר במשחק.' }, 409);
   }
 
+  const provider = verified.provider ?? 'google';
+
   await c.env.DB.prepare(
-    "UPDATE users SET firebase_uid = ?, last_active_at = datetime('now') WHERE id = ?"
+    "UPDATE users SET firebase_uid = ?, auth_provider = ?, last_active_at = datetime('now') WHERE id = ?"
   )
-    .bind(verified.uid, user.id)
+    .bind(verified.uid, provider, user.id)
     .run();
 
   return c.json({
@@ -232,6 +249,7 @@ authRoutes.post('/link-google', async (c) => {
     user: {
       ...user,
       hasGoogle: true,
+      authProvider: provider,
     },
   });
 });

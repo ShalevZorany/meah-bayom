@@ -111,13 +111,13 @@ export function StatsView({
       setMsg('');
       setLinkingProvider(provider);
       try {
-        sessionStorage.setItem('mb_link_google', '1');
+        localStorage.setItem('mb_link_provider', provider);
         const idToken =
           provider === 'apple'
             ? await signInWithAppleFirebase(firebaseConfig)
             : await signInWithGoogleFirebase(firebaseConfig);
-        if (!idToken) return; // Redirecting in iOS standalone PWA
-        sessionStorage.removeItem('mb_link_google');
+        if (!idToken) return; // Redirecting fallback
+        localStorage.removeItem('mb_link_provider');
         const res = await api.linkGoogle({ idToken });
         onUserUpdated(res.user);
         trackEvent('account_linked', { method: provider });
@@ -127,7 +127,7 @@ export function StatsView({
             : 'הפרופיל שלך שויך בהצלחה לחשבון גוגל'
         );
       } catch (err: unknown) {
-        sessionStorage.removeItem('mb_link_google');
+        localStorage.removeItem('mb_link_provider');
         const code = (err as { code?: string })?.code;
         if (code === 'auth/popup-closed-by-user') {
           setError('חלון ההתחברות נסגר לפני השלמת השיוך.');
@@ -215,8 +215,16 @@ export function StatsView({
                   gap: 8,
                 }}
               >
-                <CheckIcon size={17} />
-                <span>הפרופיל משויך ומגובה בחשבון אפל / גוגל</span>
+                {user.authProvider === 'apple' ? (
+                  <AppleLogoIcon size={17} />
+                ) : (
+                  <GoogleColorIcon size={17} />
+                )}
+                <span>
+                  {user.authProvider === 'apple'
+                    ? 'הפרופיל משויך ומגובה בחשבון אפל'
+                    : 'הפרופיל משויך ומגובה בחשבון גוגל'}
+                </span>
               </div>
             ) : (
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>

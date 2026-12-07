@@ -63,6 +63,7 @@ export interface UserProfile {
   avatarId: string;
   createdAt: string;
   hasGoogle?: boolean;
+  authProvider?: 'apple' | 'google' | null;
 }
 
 export interface ClientQuestion {

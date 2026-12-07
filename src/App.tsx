@@ -78,12 +78,12 @@ export function App() {
       setProgress(gameRes.progress);
       setQuestions(gameRes.questions);
 
-      // Complete pending Firebase Google redirect (either login or linking existing account in PWA mode)
+      // Complete pending Firebase redirect (either login or linking existing account)
       if (meRes.firebaseConfig) {
-        const redirectToken = await checkFirebaseRedirectToken(meRes.firebaseConfig);
+        const isLinking = localStorage.getItem('mb_link_provider') !== null;
+        const redirectToken = await checkFirebaseRedirectToken(meRes.firebaseConfig, isLinking);
         if (redirectToken) {
-          const isLinking = sessionStorage.getItem('mb_link_google') === '1';
-          sessionStorage.removeItem('mb_link_google');
+          localStorage.removeItem('mb_link_provider');
           if (isLinking && meRes.user) {
             const linkRes = await api.linkGoogle({ idToken: redirectToken });
             setUser(linkRes.user);

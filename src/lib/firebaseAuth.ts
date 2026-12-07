@@ -23,8 +23,9 @@ function getFirebaseApp(config: FirebaseClientConfig): FirebaseApp {
 
 /**
  * Initiates Google Sign-In via Firebase Authentication.
- * Uses popup on desktop/mobile browsers and falls back to redirect when popups are blocked
- * (for example inside iOS standalone Home Screen WebApps).
+ * Always tries signInWithPopup FIRST (which works cleanly on iOS Safari & iOS standalone WebApp
+ * without hitting cross-origin ITP redirect storage partitioning), falling back to redirect
+ * only if popups are explicitly blocked.
  */
 export async function signInWithGoogleFirebase(
   config: FirebaseClientConfig
@@ -34,18 +35,9 @@ export async function signInWithGoogleFirebase(
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
 
-  const isStandalone =
-    window.matchMedia?.('(display-mode: standalone)').matches ||
-    (navigator as Navigator & { standalone?: boolean }).standalone === true;
-
-  if (isStandalone) {
-    await signInWithRedirect(auth, provider);
-    return null;
-  }
-
   try {
     const cred = await signInWithPopup(auth, provider);
-    return await cred.user.getIdToken();
+    return await cred.user.getIdToken(true);
   } catch (err: unknown) {
     const code = (err as { code?: string })?.code;
     if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
@@ -58,6 +50,8 @@ export async function signInWithGoogleFirebase(
 
 /**
  * Initiates Sign in with Apple via Firebase Authentication.
+ * Always tries signInWithPopup FIRST (avoiding iOS Safari ITP redirect drop),
+ * falling back to redirect only if popups are explicitly blocked.
  */
 export async function signInWithAppleFirebase(
   config: FirebaseClientConfig
@@ -68,18 +62,9 @@ export async function signInWithAppleFirebase(
   provider.addScope('name');
   provider.setCustomParameters({ locale: 'he' });
 
-  const isStandalone =
-    window.matchMedia?.('(display-mode: standalone)').matches ||
-    (navigator as Navigator & { standalone?: boolean }).standalone === true;
-
-  if (isStandalone) {
-    await signInWithRedirect(auth, provider);
-    return null;
-  }
-
   try {
     const cred = await signInWithPopup(auth, provider);
-    return await cred.user.getIdToken();
+    return await cred.user.getIdToken(true);
   } catch (err: unknown) {
     const code = (err as { code?: string })?.code;
     if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
@@ -91,17 +76,25 @@ export async function signInWithAppleFirebase(
 }
 
 /**
- * Completes a pending Firebase redirect sign-in (used after returning from Google OAuth in PWA mode).
+ * Completes a pending Firebase redirect sign-in or account-link.
+ * Checks getRedirectResult first and falls back to auth.currentUser if a pending link flag exists.
  */
 export async function checkFirebaseRedirectToken(
-  config: FirebaseClientConfig
+  config: FirebaseClientConfig,
+  hasPendingLink: boolean
 ): Promise<string | null> {
   try {
     const app = getFirebaseApp(config);
     const auth = getAuth(app);
     const result = await getRedirectResult(auth);
     if (result?.user) {
-      return await result.user.getIdToken();
+      return await result.user.getIdToken(true);
+    }
+    if (hasPendingLink) {
+      await auth.authStateReady();
+      if (auth.currentUser) {
+        return await auth.currentUser.getIdToken(true);
+      }
     }
     return null;
   } catch {

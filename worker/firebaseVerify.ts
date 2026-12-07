@@ -56,6 +56,7 @@ export interface VerifiedFirebaseIdentity {
   uid: string;
   name?: string;
   picture?: string;
+  provider?: 'apple' | 'google';
 }
 
 /**
@@ -78,6 +79,7 @@ export async function verifyFirebaseIdToken(
     iat?: number;
     name?: string;
     picture?: string;
+    firebase?: { sign_in_provider?: string };
   };
 
   try {
@@ -112,10 +114,19 @@ export async function verifyFirebaseIdToken(
     const valid = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, sigBytes, dataBytes);
     if (!valid) return null;
 
+    const signInProvider = payload.firebase?.sign_in_provider;
+    const provider: 'apple' | 'google' | undefined =
+      signInProvider === 'apple.com'
+        ? 'apple'
+        : signInProvider === 'google.com'
+          ? 'google'
+          : undefined;
+
     return {
       uid: payload.sub,
       name: payload.name,
       picture: payload.picture,
+      provider,
     };
   } catch {
     return null;
