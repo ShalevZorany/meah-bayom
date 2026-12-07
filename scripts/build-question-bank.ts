@@ -10,11 +10,14 @@ import { buildNatureQuestions } from './datasets/nature';
 import { buildTechQuestions } from './datasets/tech';
 import { buildSportsQuestions } from './datasets/sports';
 import { buildFoodQuestions } from './datasets/food';
+import { buildFoodExtraQuestions } from './datasets/food_extra';
+import { buildHealthQuestions } from './datasets/health';
 import { buildGeneralQuestions } from './datasets/general';
 import { buildCinemaQuestions } from './datasets/cinema';
 import { buildMusicQuestions } from './datasets/music';
 import { buildHebrewQuestions } from './datasets/hebrew';
 import { buildIsraelCultureQuestions } from './datasets/israel_culture';
+import { buildIsraeliEntertainmentQuestions } from './datasets/israeli_entertainment';
 import { buildHistoryQuestions } from './datasets/history';
 import { buildPoliticsQuestions } from './datasets/politics';
 
@@ -37,6 +40,7 @@ export interface BuiltQuestion {
 function main() {
   const allRaw: RawQuestionItem[] = [
     ...buildGeneralQuestions(),
+    ...buildHealthQuestions(),
     ...buildScienceQuestions(),
     ...buildGeographyQuestions(),
     ...buildTechQuestions(),
@@ -45,8 +49,10 @@ function main() {
     ...buildSportsQuestions(),
     ...buildNatureQuestions(),
     ...buildFoodQuestions(),
+    ...buildFoodExtraQuestions(),
     ...buildHebrewQuestions(),
     ...buildIsraelCultureQuestions(),
+    ...buildIsraeliEntertainmentQuestions(),
     ...buildHistoryQuestions(),
     ...buildPoliticsQuestions(),
   ];
@@ -109,7 +115,7 @@ function main() {
     }
 
     built.push({
-      id: `q_${item.categoryId}_${String(built.length + 1).padStart(4, '0')}`,
+      id: `q_${item.categoryId}_${contentHash.slice(0, 10)}`,
       categoryId: item.categoryId,
       difficulty: item.difficulty,
       prompt,

@@ -1464,7 +1464,7 @@ const ISRAEL_GEOGRAPHY_CURATED: RawQuestionItem[] = [
   {
     categoryId: 'geography',
     difficulty: 'hard',
-    prompt: 'איזה נחל בגליל העליון זורם מצפון לכנרת ונקרא על שם עמוד סלע טבעי המתנשא באפיקו?',
+    prompt: 'איזה נחל בגליל העליון מנקז את אזור הר מירון וצפת אל הכנרת ונקרא על שם סלע גיר גבוה וזקוף המתנשא באפיקו?',
     correct: 'נחל עמוד',
     distractors: ['נחל כזיב', 'נחל דישון', 'נחל צלמון'],
     explanation: 'נחל עמוד מנקז את אזור הר מירון וצפת אל הכנרת ונקרא על שם עמוד גיר בגובה כ-20 מטרים שבאפיקו.',
@@ -1494,7 +1494,7 @@ const ISRAEL_GEOGRAPHY_CURATED: RawQuestionItem[] = [
   {
     categoryId: 'geography',
     difficulty: 'medium',
-    prompt: 'איזה אתר גאולוגי מרהיב בגולן מתאפיין בעמודי בזלת משושים סביב בריכת מים?',
+    prompt: 'איזה אתר גאולוגי מרהיב בשמורת יהודיה שבגולן מתאפיין בקירות בזלת בעלי שש צלעות סביב מאגר מים טבעי?',
     correct: 'בריכת המשושים',
     distractors: ['עין טינה', 'מפל סער', 'עין מודע'],
     explanation: 'בריכת המשושים בשמורת יהודיה נוצרה מהתקררות איטית של לבה בזלתית שיצרה עמודים בעלי חתך משושה.',
@@ -1554,7 +1554,7 @@ const ISRAEL_GEOGRAPHY_CURATED: RawQuestionItem[] = [
   {
     categoryId: 'geography',
     difficulty: 'hard',
-    prompt: 'איזה עמק בצפון הארץ יובש בשנות ה-50 והוצף חלקית מחדש בשנות ה-90 ליצירת אתר הצפרות אגמון החולה?',
+    prompt: 'איזה עמק בצפון הארץ יובש מביצותיו בשנות ה-50 והוצף חלקית מחדש בשנות ה-90 ליצירת אתר צפרות עולמי?',
     correct: 'עמק החולה',
     distractors: ['עמק בית שאן', 'עמק זבולון', 'עמק חפר'],
     explanation: 'עמק החולה מהווה ציר נדידה עולמי חשוב לעופות ומארח מדי שנה מאות מיליוני ציפורים נודדות.',
@@ -1564,7 +1564,7 @@ const ISRAEL_GEOGRAPHY_CURATED: RawQuestionItem[] = [
   {
     categoryId: 'geography',
     difficulty: 'hard',
-    prompt: 'איזו מערה מפורסמת בהרי יהודה ידועה בנטיפים ובזקיפים שנוצרו בה במשך מאות אלפי שנים?',
+    prompt: 'איזו מערת קרסט מפורסמת בהרי יהודה סמוך לבית שמש התגלתה ב-1968 בעקבות פיצוץ במחצבה?',
     correct: 'מערת אבשלום (מערת הנטיפים)',
     distractors: ['מערת קשת', 'מערת עלמה', 'מערת הנזירים'],
     explanation: 'מערת אבשלום סמוך לבית שמש התגלתה ב-1968 והיא מערת הקרסט המפורסמת ביותר בישראל.',
@@ -1678,8 +1678,19 @@ export function buildGeographyQuestions(): RawQuestionItem[] {
   const allCapitals = COUNTRIES.map((c) => c.capital);
   const allContinents = ['אירופה', 'אסיה', 'אפריקה', 'אמריקה הצפונית', 'אמריקה הדרומית', 'אוקיאניה'];
 
-  // 1. Country capitals (~112 questions)
+  // 1. Country capitals (skip countries whose capital name directly reveals/repeats the country name)
+  const SELF_NAMED_CAPITALS = new Set([
+    'לוקסמבורג',
+    'תוניסיה',
+    'אלג׳יריה',
+    'מקסיקו',
+    'פנמה',
+    'גואטמלה',
+    'ברזיל',
+    'סרי לנקה',
+  ]);
   COUNTRIES.forEach((rec, idx) => {
+    if (SELF_NAMED_CAPITALS.has(rec.country)) return;
     const sameContinentCapitals = COUNTRIES.filter(
       (c) => c.continent === rec.continent && c.capital !== rec.capital
     ).map((c) => c.capital);

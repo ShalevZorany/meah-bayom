@@ -90,6 +90,13 @@ export function CategoryIcon({ iconKey, size = 16 }: { iconKey: string; size?: n
           <polygon points="12,3 14.8,9 21,9.6 16.3,13.9 17.7,20 12,16.8 6.3,20 7.7,13.9 3,9.6 9.2,9" />
         </svg>
       );
+    case 'heart':
+      return (
+        <svg {...common}>
+          <path d="M12 20.5s-7.5-4.7-9.2-9.2C1.7 8.4 3.5 5 6.8 5c2 0 3.5 1.1 5.2 2.9C13.7 6.1 15.2 5 17.2 5c3.3 0 5.1 3.4 4 6.3-1.7 4.5-9.2 9.2-9.2 9.2Z" />
+          <path d="M8.5 12h2l1.2-2.2L13 14l1.1-2h1.9" />
+        </svg>
+      );
     case 'scroll':
       return (
         <svg {...common}>

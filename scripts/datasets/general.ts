@@ -13,11 +13,11 @@ const INVENTIONS: InventionEntry[] = [
   { invention: 'המטוס הממונע הראשון שהמריא בטיסה מבוקרת', inventor: 'האחים אורוויל ווילבור רייט', era: 'בשנת 1903', diff: 'easy' },
   { invention: 'האנטיביוטיקה הראשונה - הפניצילין', inventor: 'אלכסנדר פלמינג', era: 'בשנת 1928', diff: 'easy' },
   { invention: 'הדינמיט (והקרן לפרס הקרוי על שמו)', inventor: 'אלפרד נובל', era: 'בשנת 1867', diff: 'easy' },
-  { invention: 'תהליך הפסטור והחיסון לכלבת', inventor: 'לואי פסטר', era: 'במאה ה-19', diff: 'easy' },
-  { invention: 'צילום קרני הרנטגן (קרני X)', inventor: 'וילהלם קונרד רנטגן', era: 'בשנת 1895', diff: 'easy' },
-  { invention: 'כתב הברייל לקריאה במישוש עבור עיוורים', inventor: 'לואי ברייל', era: 'במאה ה-19', diff: 'easy' },
-  { invention: 'קוד המורס והטלגרף החשמלי החד-חוטי', inventor: 'סמואל מורס', era: 'במאה ה-19', diff: 'easy' },
-  { invention: 'קוביית הרוביק (הקובייה ההונגרית)', inventor: 'ארנה רוביק', era: 'בשנת 1974', diff: 'easy' },
+  { invention: 'תהליך עיקור החלב בחימום והחיסון לכלבת', inventor: 'לואי פסטר', era: 'במאה ה-19', diff: 'easy' },
+  { invention: 'צילום רפואי בקרני X', inventor: 'וילהלם קונרד רנטגן', era: 'בשנת 1895', diff: 'easy' },
+  { invention: 'כתב הנקודות הבולטות לקריאה במישוש עבור עיוורים', inventor: 'לואי ברייל', era: 'במאה ה-19', diff: 'easy' },
+  { invention: 'קוד הנקודות והקווים והטלגרף החשמלי החד-חוטי', inventor: 'סמואל מורס', era: 'במאה ה-19', diff: 'easy' },
+  { invention: 'הקובייה ההונגרית התלת-ממדית (פאזל מכני צבעוני)', inventor: 'ארנה רוביק', era: 'בשנת 1974', diff: 'easy' },
   { invention: 'נורת הליבון המסחרית הארוכת-חיים והפונוגרף', inventor: 'תומאס אלווה אדיסון', era: 'בסוף המאה ה-19', diff: 'easy' },
   { invention: 'מנוע ההשראה ומערכת זרם החילופין המודרנית', inventor: 'ניקולה טסלה', era: 'בסוף המאה ה-19', diff: 'easy' },
   { invention: 'הרדיו האלחוטי לשידור לטווח ארוך', inventor: 'גוליילמו מרקוני', era: 'בסוף המאה ה-19', diff: 'medium' },
@@ -25,7 +25,7 @@ const INVENTIONS: InventionEntry[] = [
   { invention: 'מנוע הקיטור המשופר עם מעבה נפרד שהניע את המהפכה התעשייתית', inventor: 'ג\'יימס ואט', era: 'במאה ה-18', diff: 'medium' },
   { invention: 'הסטטוסקופ הרפואי', inventor: 'רנה לאנק', era: 'בשנת 1816', diff: 'hard' },
   { invention: 'צמדן הסקוץ\' (ולקרו) בהשראת קוצי צמח הלפה', inventor: 'ז\'ורז\' דה מסטראל', era: 'בשנת 1941', diff: 'medium' },
-  { invention: 'העט הכדורי המודרני (בירו)', inventor: 'לסלו בירו', era: 'בשנת 1938', diff: 'medium' },
+  { invention: 'העט הכדורי המודרני', inventor: 'לסלו בירו', era: 'בשנת 1938', diff: 'medium' },
   { invention: 'מעלית הבטיחות בעלת מנגנון הבלימה האוטומטי', inventor: 'אלישע אוטיס', era: 'בשנת 1852', diff: 'medium' },
   { invention: 'תנור המיקרוגל (לאחר שחפיסת שוקולד נמסה בכיסו ליד מגנטרון)', inventor: 'פרסי ספנסר', era: 'בשנת 1945', diff: 'medium' },
   { invention: 'הטלוויזיה האלקטרונית המלאה הראשונה', inventor: 'פילו פרנסוורת\'', era: 'בשנת 1927', diff: 'hard' },
@@ -61,7 +61,7 @@ const LANDMARKS: LandmarkEntry[] = [
   { landmark: 'הסגרדה פמיליה', location: 'ברצלונה, ספרד', fact: 'בזיליקה איקונית שתכנן האדריכל אנטוני גאודי ונמצאת בבנייה מאז 1882', diff: 'easy' },
   { landmark: 'הפרתנון באקרופוליס', location: 'אתונה, יוון', fact: 'מקדש שיש עתיק מהמאה ה-5 לפנה"ס שהוקדש לאלה אתנה', diff: 'easy' },
   { landmark: 'סטונהנג\'', location: 'אנגליה (וילטשייר)', fact: 'מעגל אבנים פרהיסטורי מסתורי המיושר עם זריחת השמש ביום הארוך בשנה', diff: 'easy' },
-  { landmark: 'הטאג\' מאהל', location: 'אגרה, הודו', fact: 'מאוזוליאום משיש לבן שבנה השליט המוגולי שאה ג\'האן לזכר אשתו מומתאז מאהל', diff: 'easy' },
+  { landmark: 'הטאג\' מאהל', location: 'אגרה, הודו', fact: 'מאוזוליאום משיש לבן שבנה השליט המוגולי שאה ג\'האן לזכר אשתו האהובה מומתאז', diff: 'easy' },
   { landmark: 'מאצ\'ו פיצ\'ו', location: 'פרו', fact: 'עיר מבצר עתיקה של אימפריית האינקה החבויה בהרי האנדים בגובה כ-2,430 מטרים', diff: 'easy' },
   { landmark: 'פסל ישו הגואל', location: 'ריו דה ז\'ניירו, ברזיל', fact: 'פסל ארט-דקו עצום הניצב בראש הר קורקובדו ומשקיף על המפרץ', diff: 'easy' },
   { landmark: 'צ\'יצ\'ן איצה', location: 'חצי האי יוקטן, מקסיקו', fact: 'עיר עתיקה של בני המאיה שבלבה פירמידת אל קסטייו המדורגת', diff: 'medium' },
@@ -95,34 +95,27 @@ interface CurrencyEntry {
 const CURRENCIES: CurrencyEntry[] = [
   { country: 'יפן', currency: 'ין (Yen)', diff: 'easy' },
   { country: 'בריטניה', currency: 'לירה שטרלינג (Pound Sterling)', diff: 'easy' },
-  { country: 'שווייץ', currency: 'פרנק שווייצרי', diff: 'easy' },
-  { country: 'שוודיה', currency: 'כתר שוודי (Krona)', diff: 'medium' },
-  { country: 'נורווגיה', currency: 'כתר נורווגי (Krone)', diff: 'medium' },
+  { country: 'שווייץ', currency: 'פרנק (Franc)', diff: 'easy' },
   { country: 'פולין', currency: 'זלוטי (Zloty)', diff: 'medium' },
   { country: 'הונגריה', currency: 'פורינט (Forint)', diff: 'medium' },
-  { country: 'צ\'כיה', currency: 'קורונה צ\'כית (Koruna)', diff: 'medium' },
-  { country: 'טורקיה', currency: 'לירה טורקית', diff: 'easy' },
-  { country: 'הודו', currency: 'רופי הודי (Rupee)', diff: 'easy' },
+  { country: 'צ\'כיה', currency: 'קורונה (Koruna)', diff: 'medium' },
+  { country: 'הודו', currency: 'רופי (Rupee)', diff: 'easy' },
   { country: 'סין', currency: 'יואן (רנמינבי)', diff: 'easy' },
   { country: 'קוריאה הדרומית', currency: 'וון (Won)', diff: 'medium' },
   { country: 'תאילנד', currency: 'בהט (Baht)', diff: 'easy' },
-  { country: 'ברזיל', currency: 'ריאל ברזילאי (Real)', diff: 'medium' },
-  { country: 'מקסיקו', currency: 'פסו מקסיקני', diff: 'easy' },
+  { country: 'ברזיל', currency: 'ריאל (Real)', diff: 'medium' },
   { country: 'דרום אפריקה', currency: 'ראנד (Rand)', diff: 'hard' },
-  { country: 'ירדן', currency: 'דינר ירדני', diff: 'medium' },
   { country: 'איחוד האמירויות', currency: 'דירהם (Dirham)', diff: 'medium' },
-  { country: 'מרוקו', currency: 'דירהם מרוקאי', diff: 'hard' },
   { country: 'רוסיה', currency: 'רובל (Ruble)', diff: 'easy' },
   { country: 'וייטנאם', currency: 'דונג (Dong)', diff: 'hard' },
-  { country: 'רומניה', currency: 'לאו רומני (Leu)', diff: 'hard' },
-  { country: 'בולגריה', currency: 'לב בולגרי (Lev)', diff: 'hard' },
-  { country: 'אינדונזיה', currency: 'רופיה אינדונזית (Rupiah)', diff: 'hard' },
-  { country: 'דנמרק', currency: 'כתר דני (Krone)', diff: 'medium' },
-  { country: 'ארגנטינה', currency: 'פסו ארגנטינאי', diff: 'easy' },
-  { country: 'ערב הסעודית', currency: 'ריאל סעודי', diff: 'medium' },
-  { country: 'מצרים', currency: 'לירה מצרית', diff: 'easy' },
-  { country: 'פיליפינים', currency: 'פסו פיליפיני', diff: 'hard' },
-  { country: 'מלזיה', currency: 'רינגיט מלזי (Ringgit)', diff: 'hard' },
+  { country: 'רומניה', currency: 'לאו (Leu)', diff: 'hard' },
+  { country: 'בולגריה', currency: 'לב (Lev)', diff: 'hard' },
+  { country: 'אינדונזיה', currency: 'רופיה (Rupiah)', diff: 'hard' },
+  { country: 'מלזיה', currency: 'רינגיט (Ringgit)', diff: 'hard' },
+  { country: 'אוקראינה', currency: 'הריבניה (Hryvnia)', diff: 'hard' },
+  { country: 'גאורגיה', currency: 'לארי (Lari)', diff: 'hard' },
+  { country: 'פרו', currency: 'סול (Sol)', diff: 'hard' },
+  { country: 'ישראל', currency: 'שקל חדש (ILS)', diff: 'easy' },
 ];
 
 interface BookEntry {
@@ -416,7 +409,7 @@ const CURATED_GENERAL: RawQuestionItem[] = [
   {
     categoryId: 'general',
     difficulty: 'easy',
-    prompt: 'באיזו עיר בבריטניה עובר קו האורך 0 (המרידיאן הראשי) שעל פיו נקבע זמן גריניץ\' (GMT/UTC)?',
+    prompt: 'באיזו עיר בבריטניה שוכן מצפה הכוכבים המלכותי שדרכו עובר קו האורך 0 (המרידיאן הראשי)?',
     correct: 'לונדון (ברובע גריניץ\')',
     distractors: ['אוקספורד', 'מנצ\'סטר', 'אדינבורו'],
     explanation: 'מצפה הכוכבים המלכותי בגריניץ\' נקבע בשנת 1884 כנקודת הייחוס העולמית לקו האורך 0.',
@@ -1126,7 +1119,7 @@ const CURATED_GENERAL: RawQuestionItem[] = [
   {
     categoryId: 'general',
     difficulty: 'medium',
-    prompt: 'איזה פרס עיתונות וספרות יוקרתי מוענק בארצות הברית מדי שנה מאז 1917 על שם מו"ל העיתונים ג\'וזף פוליצר?',
+    prompt: 'איזה פרס עיתונות וספרות יוקרתי מוענק בארצות הברית מדי שנה מאז 1917 בניהול אוניברסיטת קולומביה?',
     correct: 'פרס פוליצר (Pulitzer Prize)',
     distractors: ['פרס בוקר', 'פרס גונקור', 'פרס אמי'],
     explanation: 'פרס פוליצר מנוהל על ידי אוניברסיטת קולומביה ומוענק על מצוינות בעיתונות, בספרות, בדרמה ובמוזיקה.',
@@ -1864,7 +1857,7 @@ const CURATED_GENERAL: RawQuestionItem[] = [
   {
     categoryId: 'general',
     difficulty: 'medium',
-    prompt: 'מהו שמה של התופעה הזוהרת בשמי הקטבים (אורורה בוראליס בצפון) הנגרמת ממפגש רוח השמש עם האטמוספירה?',
+    prompt: 'מהו שמה של תופעת האור הצבעונית בשמי הקטבים הנגרמת ממפגש רוח השמש עם האטמוספירה?',
     correct: 'זוהר הקוטב (זוהר הצפון / זוהר הדרום)',
     distractors: ['מטר מטאורים', 'ענני נוצה', 'ערפיח פוטוכימי'],
     explanation: 'חלקיקים טעונים מהשמש מוסטים על ידי השדה המגנטי של כדור הארץ לעבר הקטבים ומאירים את הגזים באטמוספירה.',
@@ -1924,7 +1917,7 @@ const CURATED_GENERAL: RawQuestionItem[] = [
   {
     categoryId: 'general',
     difficulty: 'medium',
-    prompt: 'באיזו עיר שווייצרית נחתמו "אמנות ז\'נבה" המגדירות את דיני המלחמה וההגנה על שבויים ואזרחים?',
+    prompt: 'באיזו עיר שווייצרית נחתמו האמנות הבינלאומיות משנת 1864 ואילך המגדירות את דיני המלחמה וההגנה על שבויים ואזרחים?',
     correct: 'ז\'נבה',
     distractors: ['ציריך', 'ברן', 'באזל'],
     explanation: 'אמנת ז\'נבה הראשונה נחתמה בשנת 1864 ביוזמת מייסד הצלב האדום אנרי דינן.',
@@ -2068,7 +2061,7 @@ const CURATED_GENERAL: RawQuestionItem[] = [
   {
     categoryId: 'general',
     difficulty: 'medium',
-    prompt: 'איזו סדרה ספרותית מפורסמת על הבלש שרלוק הולמס וד"ר ווטסון נכתבה על ידי הסופר הסקוטי ארתור קונאן דויל?',
+    prompt: 'איזו סדרת סיפורי בילוש מפורסמת שנכתבה בידי הסופר הסקוטי ארתור קונאן דויל מתרחשת סביב רחוב בייקר בלונדון?',
     correct: 'סיפורי שרלוק הולמס (שבהם התגורר ברחוב בייקר 221B בלונדון)',
     distractors: ['סיפורי הרקול פוארו', 'סיפורי ארסן לופן', 'סיפורי הבלש פיליפ מרלו'],
     explanation: 'שרלוק הולמס הופיע לראשונה ב-1887 בספר "חקירה בשני" והפך לדמות הבלשית המפורסמת בתולדות הספרות.',
@@ -2677,20 +2670,23 @@ export function buildGeneralQuestions(): RawQuestionItem[] {
     });
   });
 
-  // 2. World landmarks (28 x 2 = 56)
+  // 2. World landmarks (skip "where is located" when city name is inside the landmark name)
+  const SELF_LOCATED_LANDMARKS = new Set(['בית האופרה של סידני', 'מגדל פיזה הנטוי']);
   const locPool = Array.from(new Set(LANDMARKS.map((l) => l.location)));
   const lmNamePool = LANDMARKS.map((l) => l.landmark);
   LANDMARKS.forEach((entry, idx) => {
-    items.push({
-      categoryId: 'general',
-      difficulty: entry.diff,
-      prompt: `היכן ממוקם האתר המפורסם "${entry.landmark}"?`,
-      correct: entry.location,
-      distractors: pickDistractors(locPool, entry.location, idx + 5),
-      explanation: `האתר "${entry.landmark}" נמצא ב${entry.location} - ${entry.fact}.`,
-      sourceName: 'אונסק"ו / אנציקלופדיה בריטניקה',
-      verificationStatus: 'verified',
-    });
+    if (!SELF_LOCATED_LANDMARKS.has(entry.landmark)) {
+      items.push({
+        categoryId: 'general',
+        difficulty: entry.diff,
+        prompt: `היכן ממוקם האתר המפורסם "${entry.landmark}"?`,
+        correct: entry.location,
+        distractors: pickDistractors(locPool, entry.location, idx + 5),
+        explanation: `האתר "${entry.landmark}" נמצא ב${entry.location} - ${entry.fact}.`,
+        sourceName: 'אונסק"ו / אנציקלופדיה בריטניקה',
+        verificationStatus: 'verified',
+      });
+    }
     items.push({
       categoryId: 'general',
       difficulty: entry.diff === 'easy' ? 'medium' : 'hard',

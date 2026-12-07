@@ -5,6 +5,36 @@ import { CATEGORIES, DAILY_QUESTION_COUNT, type Difficulty } from '../shared/typ
 import { shiftDateString } from '../shared/israelTime';
 import type { BuiltQuestion } from './build-question-bank';
 
+function normalizeForLeakCheck(s: string): string {
+  return s
+    .replace(/["'״׳()[\],.?!:;\-–—/]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
+function detectDirectAnswerLeak(prompt: string, options: [string, string, string, string], correctIndex: number): string | null {
+  const nPrompt = normalizeForLeakCheck(prompt);
+  const correct = options[correctIndex] ?? '';
+  const nCorrect = normalizeForLeakCheck(correct);
+  if (nCorrect.length < 3 || /^\d+$/.test(nCorrect)) return null;
+
+  const distractors = options.filter((_, idx) => idx !== correctIndex);
+  const anyDistractorInPrompt = distractors.some((d) => {
+    const nd = normalizeForLeakCheck(d);
+    return nd.length >= 3 && nPrompt.includes(nd);
+  });
+
+  // Check whole-word or direct substring inclusion of full answer (when not an "X or Y" comparison question)
+  if (!anyDistractorInPrompt) {
+    const paddedPrompt = ` ${nPrompt} `;
+    if (paddedPrompt.includes(` ${nCorrect} `)) {
+      return `Full answer "${correct}" appears in prompt`;
+    }
+  }
+  return null;
+}
+
 function main() {
   const filePath = path.resolve(process.cwd(), 'data/questions.json');
   if (!fs.existsSync(filePath)) {
@@ -42,6 +72,11 @@ function main() {
     }
     if (!q.explanation || !q.sourceName) {
       errors.push(`Missing explanation or source on ${q.id}`);
+    }
+
+    const leakMsg = detectDirectAnswerLeak(q.prompt, q.options, q.correctIndex);
+    if (leakMsg) {
+      errors.push(`Answer leak on ${q.id}: ${leakMsg} | Prompt: ${q.prompt}`);
     }
 
     diffCounts[q.difficulty]++;

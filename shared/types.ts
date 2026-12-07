@@ -13,19 +13,20 @@ export interface CategoryMeta {
 }
 
 export const CATEGORIES: CategoryMeta[] = [
-  { id: 'general', nameHe: 'ידע כללי', dailyQuota: 15, colorHex: '#0E6BA8', iconKey: 'compass', sortOrder: 1 },
-  { id: 'science', nameHe: 'מדע וחלל', dailyQuota: 10, colorHex: '#1D7A6E', iconKey: 'atom', sortOrder: 2 },
-  { id: 'geography', nameHe: 'גאוגרפיה', dailyQuota: 10, colorHex: '#2A7F62', iconKey: 'globe', sortOrder: 3 },
-  { id: 'tech', nameHe: 'טכנולוגיה ומחשבים', dailyQuota: 10, colorHex: '#2C5282', iconKey: 'chip', sortOrder: 4 },
-  { id: 'cinema', nameHe: 'קולנוע וטלוויזיה', dailyQuota: 10, colorHex: '#B84A39', iconKey: 'film', sortOrder: 5 },
-  { id: 'music', nameHe: 'מוזיקה', dailyQuota: 8, colorHex: '#8E4A87', iconKey: 'music', sortOrder: 6 },
-  { id: 'sports', nameHe: 'ספורט', dailyQuota: 10, colorHex: '#C46D1B', iconKey: 'trophy', sortOrder: 7 },
-  { id: 'nature', nameHe: 'בעלי חיים וטבע', dailyQuota: 8, colorHex: '#4F772D', iconKey: 'leaf', sortOrder: 8 },
-  { id: 'food', nameHe: 'אוכל ומטבחים', dailyQuota: 7, colorHex: '#B55D28', iconKey: 'bowl', sortOrder: 9 },
-  { id: 'hebrew', nameHe: 'עברית ושפה', dailyQuota: 5, colorHex: '#5B5F97', iconKey: 'book', sortOrder: 10 },
-  { id: 'israel_culture', nameHe: 'תרבות ישראלית', dailyQuota: 4, colorHex: '#0B7285', iconKey: 'star', sortOrder: 11 },
-  { id: 'history', nameHe: 'היסטוריה', dailyQuota: 2, colorHex: '#7F5539', iconKey: 'scroll', sortOrder: 12 },
-  { id: 'politics', nameHe: 'פוליטיקה', dailyQuota: 1, colorHex: '#4A5568', iconKey: 'columns', sortOrder: 13, fallbackCategoryId: 'general' },
+  { id: 'general', nameHe: 'ידע כללי', dailyQuota: 11, colorHex: '#0E6BA8', iconKey: 'compass', sortOrder: 1 },
+  { id: 'health', nameHe: 'בריאות ורפואה', dailyQuota: 10, colorHex: '#B83358', iconKey: 'heart', sortOrder: 2 },
+  { id: 'food', nameHe: 'אוכל ומטבחים', dailyQuota: 11, colorHex: '#B55D28', iconKey: 'bowl', sortOrder: 3 },
+  { id: 'israel_culture', nameHe: 'תרבות ובידור ישראלי', dailyQuota: 9, colorHex: '#0B7285', iconKey: 'star', sortOrder: 4 },
+  { id: 'cinema', nameHe: 'קולנוע וטלוויזיה', dailyQuota: 9, colorHex: '#B84A39', iconKey: 'film', sortOrder: 5 },
+  { id: 'science', nameHe: 'מדע וחלל', dailyQuota: 8, colorHex: '#1D7A6E', iconKey: 'atom', sortOrder: 6 },
+  { id: 'geography', nameHe: 'גאוגרפיה', dailyQuota: 8, colorHex: '#2A7F62', iconKey: 'globe', sortOrder: 7 },
+  { id: 'tech', nameHe: 'טכנולוגיה ומחשבים', dailyQuota: 8, colorHex: '#2C5282', iconKey: 'chip', sortOrder: 8 },
+  { id: 'music', nameHe: 'מוזיקה', dailyQuota: 7, colorHex: '#8E4A87', iconKey: 'music', sortOrder: 9 },
+  { id: 'sports', nameHe: 'ספורט', dailyQuota: 7, colorHex: '#C46D1B', iconKey: 'trophy', sortOrder: 10 },
+  { id: 'nature', nameHe: 'בעלי חיים וטבע', dailyQuota: 6, colorHex: '#4F772D', iconKey: 'leaf', sortOrder: 11 },
+  { id: 'hebrew', nameHe: 'עברית ושפה', dailyQuota: 4, colorHex: '#5B5F97', iconKey: 'book', sortOrder: 12 },
+  { id: 'history', nameHe: 'היסטוריה', dailyQuota: 1, colorHex: '#7F5539', iconKey: 'scroll', sortOrder: 13 },
+  { id: 'politics', nameHe: 'פוליטיקה', dailyQuota: 1, colorHex: '#4A5568', iconKey: 'columns', sortOrder: 14, fallbackCategoryId: 'general' },
 ];
 
 export const CATEGORY_MAP: Record<string, CategoryMeta> = Object.fromEntries(
