@@ -34,14 +34,19 @@ struct PlayView: View {
                         .background(RoundedRectangle(cornerRadius: 10).fill(AppPalette.wrongSoft))
                 }
 
-                questionCard(q)
-                answersList(q)
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: 10) {
+                        questionCard(q)
+                        answersList(q)
 
-                if q.answered {
-                    feedbackCard(q)
-                } else {
-                    Spacer(minLength: 0)
+                        if q.answered {
+                            feedbackCard(q)
+                                .transition(.opacity)
+                        }
+                    }
+                    .padding(.bottom, 12)
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             }
         }
         .padding(.horizontal, 14)
@@ -142,19 +147,18 @@ struct PlayView: View {
         let timerColor: Color = secondsLeft <= 5 ? AppPalette.wrong : secondsLeft <= 10 ? AppPalette.accentWarm : AppPalette.accentPrimary
 
         return VStack(alignment: .leading, spacing: 10) {
-            if !q.answered {
-                GeometryReader { geo in
-                    ZStack(alignment: .leading) {
-                        Rectangle().fill(AppPalette.subtle)
-                        Rectangle()
-                            .fill(timerColor)
-                            .frame(width: geo.size.width * CGFloat(secondsLeft) / 30.0)
-                            .animation(.linear(duration: 0.9), value: secondsLeft)
-                    }
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Rectangle().fill(AppPalette.subtle)
+                    Rectangle()
+                        .fill(timerColor)
+                        .frame(width: geo.size.width * CGFloat(secondsLeft) / 30.0)
+                        .animation(.linear(duration: 0.9), value: secondsLeft)
                 }
-                .frame(height: 4)
-                .clipShape(Capsule())
             }
+            .frame(height: 4)
+            .clipShape(Capsule())
+            .opacity(q.answered ? 0 : 1)
 
             HStack {
                 Label(cat.nameHe, systemImage: cat.sfSymbol)
@@ -166,15 +170,14 @@ struct PlayView: View {
 
                 Spacer()
 
-                if !q.answered {
-                    Text("\(secondsLeft) שנ׳")
-                        .font(.system(size: 12, weight: .heavy, design: .rounded))
-                        .monospacedDigit()
-                        .foregroundStyle(timerColor)
-                        .padding(.horizontal, 9)
-                        .padding(.vertical, 4)
-                        .background(Capsule().fill(timerColor.opacity(0.14)))
-                }
+                Text("\(secondsLeft) שנ׳")
+                    .font(.system(size: 12, weight: .heavy, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(timerColor)
+                    .padding(.horizontal, 9)
+                    .padding(.vertical, 4)
+                    .background(Capsule().fill(timerColor.opacity(0.14)))
+                    .opacity(q.answered ? 0 : 1)
 
                 Text("סבב \(q.round) | \(CategoryInfo.difficultyHebrew(q.difficulty))")
                     .font(.system(size: 11, weight: .bold))
