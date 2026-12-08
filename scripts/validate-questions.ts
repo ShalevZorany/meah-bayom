@@ -54,6 +54,7 @@ function main() {
   const diffCounts: Record<Difficulty, number> = { easy: 0, medium: 0, hard: 0 };
   const catCounts: Record<string, number> = {};
   let visualCount = 0;
+  let onlyCorrectParensCount = 0;
 
   for (const q of questions) {
     const h = computeContentHash(q.prompt);
@@ -77,6 +78,14 @@ function main() {
     const leakMsg = detectDirectAnswerLeak(q.prompt, q.options, q.correctIndex);
     if (leakMsg) {
       errors.push(`Answer leak on ${q.id}: ${leakMsg} | Prompt: ${q.prompt}`);
+    }
+
+    const correctHasParens = /\([^)]+\)/.test(q.options[q.correctIndex] ?? '');
+    const distractorsWithParens = q.options.filter(
+      (opt, idx) => idx !== q.correctIndex && /\([^)]+\)/.test(opt)
+    ).length;
+    if (correctHasParens && distractorsWithParens === 0) {
+      onlyCorrectParensCount++;
     }
 
     diffCounts[q.difficulty]++;
@@ -124,9 +133,16 @@ function main() {
     }
   }
 
+  if (onlyCorrectParensCount > 5) {
+    errors.push(
+      `Too many questions where ONLY the correct answer has parentheses: ${onlyCorrectParensCount} (max 5)`
+    );
+  }
+
   console.log('=== Question Bank Validation Summary ===');
   console.log(`Total questions: ${questions.length}`);
   console.log(`Visual questions: ${visualCount}`);
+  console.log(`Only-correct-has-parens count: ${onlyCorrectParensCount}`);
   console.log(`Difficulty breakdown:`, diffCounts);
   console.log(`CorrectIndex balance:`, idxCounts);
   console.log(`30-day simulation unique questions used: ${usedAcross30.size}/3000`);

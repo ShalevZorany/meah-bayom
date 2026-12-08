@@ -37,6 +37,27 @@ export interface BuiltQuestion {
   contentHash: string;
 }
 
+function stripParenthetical(s: string): string {
+  return s.replace(/\s*\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+}
+
+function normalizeUnbalancedParens(
+  correct: string,
+  distractors: string[]
+): { correct: string; distractors: string[] } {
+  const all = [correct, ...distractors];
+  const withParensCount = all.filter((opt) => /\([^)]+\)/.test(opt)).length;
+  // If some options (1..3) have parenthetical explanations/translations and not all 4,
+  // strip parentheticals so the correct answer never stands out visually.
+  if (withParensCount > 0 && withParensCount < 4) {
+    const stripped = all.map(stripParenthetical);
+    if (stripped.every((s) => s.length >= 2) && new Set(stripped).size === 4) {
+      return { correct: stripped[0], distractors: stripped.slice(1) };
+    }
+  }
+  return { correct, distractors };
+}
+
 function main() {
   const allRaw: RawQuestionItem[] = [
     ...buildGeneralQuestions(),
@@ -74,8 +95,11 @@ function main() {
       continue;
     }
 
-    const distractors = item.distractors.map((d) => String(d).trim());
-    const uniqueOpts = new Set([correct, ...distractors]);
+    const rawDistractors = item.distractors.map((d) => String(d).trim());
+    const normalized = normalizeUnbalancedParens(correct, rawDistractors);
+    const finalCorrect = normalized.correct;
+    const distractors = normalized.distractors;
+    const uniqueOpts = new Set([finalCorrect, ...distractors]);
     if (uniqueOpts.size !== 4 || distractors.some((d) => !d)) {
       invalidCount++;
       continue;
@@ -108,7 +132,7 @@ function main() {
     let dCursor = 0;
     for (let s = 0; s < 4; s++) {
       if (s === targetSlot) {
-        options.push(correct);
+        options.push(finalCorrect);
       } else {
         options.push(shuffledDistractors[dCursor++]);
       }
