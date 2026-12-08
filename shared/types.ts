@@ -1,3 +1,4 @@
+export type AppLanguage = 'he' | 'en';
 export type Difficulty = 'easy' | 'medium' | 'hard';
 export type VerificationStatus = 'verified' | 'pending' | 'flagged' | 'unverified';
 export type VisualType = 'flag' | 'shape' | 'diagram' | 'map' | 'music' | null;
@@ -5,6 +6,7 @@ export type VisualType = 'flag' | 'shape' | 'diagram' | 'map' | 'music' | null;
 export interface CategoryMeta {
   id: string;
   nameHe: string;
+  nameEn: string;
   dailyQuota: number;
   colorHex: string;
   iconKey: string;
@@ -13,20 +15,20 @@ export interface CategoryMeta {
 }
 
 export const CATEGORIES: CategoryMeta[] = [
-  { id: 'general', nameHe: 'ידע כללי', dailyQuota: 11, colorHex: '#0E6BA8', iconKey: 'compass', sortOrder: 1 },
-  { id: 'health', nameHe: 'בריאות ורפואה', dailyQuota: 10, colorHex: '#B83358', iconKey: 'heart', sortOrder: 2 },
-  { id: 'food', nameHe: 'אוכל ומטבחים', dailyQuota: 11, colorHex: '#B55D28', iconKey: 'bowl', sortOrder: 3 },
-  { id: 'israel_culture', nameHe: 'תרבות ובידור ישראלי', dailyQuota: 9, colorHex: '#0B7285', iconKey: 'star', sortOrder: 4 },
-  { id: 'cinema', nameHe: 'קולנוע וטלוויזיה', dailyQuota: 9, colorHex: '#B84A39', iconKey: 'film', sortOrder: 5 },
-  { id: 'science', nameHe: 'מדע וחלל', dailyQuota: 8, colorHex: '#1D7A6E', iconKey: 'atom', sortOrder: 6 },
-  { id: 'geography', nameHe: 'גאוגרפיה', dailyQuota: 8, colorHex: '#2A7F62', iconKey: 'globe', sortOrder: 7 },
-  { id: 'tech', nameHe: 'טכנולוגיה ומחשבים', dailyQuota: 8, colorHex: '#2C5282', iconKey: 'chip', sortOrder: 8 },
-  { id: 'music', nameHe: 'מוזיקה', dailyQuota: 7, colorHex: '#8E4A87', iconKey: 'music', sortOrder: 9 },
-  { id: 'sports', nameHe: 'ספורט', dailyQuota: 7, colorHex: '#C46D1B', iconKey: 'trophy', sortOrder: 10 },
-  { id: 'nature', nameHe: 'בעלי חיים וטבע', dailyQuota: 6, colorHex: '#4F772D', iconKey: 'leaf', sortOrder: 11 },
-  { id: 'hebrew', nameHe: 'עברית ושפה', dailyQuota: 4, colorHex: '#5B5F97', iconKey: 'book', sortOrder: 12 },
-  { id: 'history', nameHe: 'היסטוריה', dailyQuota: 1, colorHex: '#7F5539', iconKey: 'scroll', sortOrder: 13 },
-  { id: 'politics', nameHe: 'פוליטיקה', dailyQuota: 1, colorHex: '#4A5568', iconKey: 'columns', sortOrder: 14, fallbackCategoryId: 'general' },
+  { id: 'general', nameHe: 'ידע כללי', nameEn: 'General Knowledge', dailyQuota: 11, colorHex: '#0E6BA8', iconKey: 'compass', sortOrder: 1 },
+  { id: 'health', nameHe: 'בריאות ורפואה', nameEn: 'Health & Medicine', dailyQuota: 10, colorHex: '#B83358', iconKey: 'heart', sortOrder: 2 },
+  { id: 'food', nameHe: 'אוכל ומטבחים', nameEn: 'Food & Cuisine', dailyQuota: 11, colorHex: '#B55D28', iconKey: 'bowl', sortOrder: 3 },
+  { id: 'israel_culture', nameHe: 'תרבות ובידור ישראלי', nameEn: 'Israeli Culture', dailyQuota: 9, colorHex: '#0B7285', iconKey: 'star', sortOrder: 4 },
+  { id: 'cinema', nameHe: 'קולנוע וטלוויזיה', nameEn: 'Film & TV', dailyQuota: 9, colorHex: '#B84A39', iconKey: 'film', sortOrder: 5 },
+  { id: 'science', nameHe: 'מדע וחלל', nameEn: 'Science & Space', dailyQuota: 8, colorHex: '#1D7A6E', iconKey: 'atom', sortOrder: 6 },
+  { id: 'geography', nameHe: 'גאוגרפיה', nameEn: 'Geography', dailyQuota: 8, colorHex: '#2A7F62', iconKey: 'globe', sortOrder: 7 },
+  { id: 'tech', nameHe: 'טכנולוגיה ומחשבים', nameEn: 'Tech & Computing', dailyQuota: 8, colorHex: '#2C5282', iconKey: 'chip', sortOrder: 8 },
+  { id: 'music', nameHe: 'מוזיקה', nameEn: 'Music', dailyQuota: 7, colorHex: '#8E4A87', iconKey: 'music', sortOrder: 9 },
+  { id: 'sports', nameHe: 'ספורט', nameEn: 'Sports', dailyQuota: 7, colorHex: '#C46D1B', iconKey: 'trophy', sortOrder: 10 },
+  { id: 'nature', nameHe: 'בעלי חיים וטבע', nameEn: 'Animals & Nature', dailyQuota: 6, colorHex: '#4F772D', iconKey: 'leaf', sortOrder: 11 },
+  { id: 'hebrew', nameHe: 'עברית ושפה', nameEn: 'Hebrew & Language', dailyQuota: 4, colorHex: '#5B5F97', iconKey: 'book', sortOrder: 12 },
+  { id: 'history', nameHe: 'היסטוריה', nameEn: 'History', dailyQuota: 1, colorHex: '#7F5539', iconKey: 'scroll', sortOrder: 13 },
+  { id: 'politics', nameHe: 'פוליטיקה', nameEn: 'Politics', dailyQuota: 1, colorHex: '#4A5568', iconKey: 'columns', sortOrder: 14, fallbackCategoryId: 'general' },
 ];
 
 export const CATEGORY_MAP: Record<string, CategoryMeta> = Object.fromEntries(
@@ -37,6 +39,12 @@ export const DIFFICULTY_LABELS: Record<Difficulty, string> = {
   easy: 'קל',
   medium: 'בינוני',
   hard: 'קשה',
+};
+
+export const DIFFICULTY_LABELS_EN: Record<Difficulty, string> = {
+  easy: 'Easy',
+  medium: 'Medium',
+  hard: 'Hard',
 };
 
 export const VERIFICATION_LABELS: Record<VerificationStatus, string> = {
@@ -76,6 +84,8 @@ export interface ClientQuestion {
   difficulty: Difficulty;
   prompt: string;
   options: [string, string, string, string];
+  promptEn?: string;
+  optionsEn?: [string, string, string, string];
   visualType: VisualType;
   visualPayload: string | null;
   // Populated ONLY when already answered by the player
@@ -86,11 +96,14 @@ export interface ClientQuestion {
   correctIndex?: number;
   explanation?: string;
   sourceName?: string;
+  explanationEn?: string;
+  sourceNameEn?: string;
 }
 
 export interface DailyProgress {
   gameDate: string;
   hebrewDate: string;
+  englishDate?: string;
   answeredCount: number;
   correctCount: number;
   score: number;
@@ -124,6 +137,7 @@ export interface LeaderboardEntry {
 export interface CategoryStat {
   categoryId: string;
   nameHe: string;
+  nameEn?: string;
   answered: number;
   correct: number;
   accuracy: number;

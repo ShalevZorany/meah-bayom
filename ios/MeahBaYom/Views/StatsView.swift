@@ -11,36 +11,36 @@ struct StatsView: View {
             if app.user == nil {
                 Spacer()
                 VStack(spacing: 12) {
-                    Text("סטטיסטיקות והישגים")
+                    Text(app.t("סטטיסטיקות והישגים", "Stats & Achievements"))
                         .font(.system(size: 20, weight: .black, design: .rounded))
-                    Text("התחבר או צור פרופיל כדי לשמור התקדמות, לעקוב אחר רצף ימים ולהופיע בטבלת המובילים.")
+                    Text(app.t("התחבר או צור פרופיל כדי לשמור התקדמות, לעקוב אחר רצף ימים ולהופיע בטבלת המובילים.", "Sign in or create a profile to save progress, track your day streak and appear on the leaderboard."))
                         .foregroundStyle(AppPalette.inkSecondary)
                         .multilineTextAlignment(.center)
-                    Button("כניסה או יצירת פרופיל") { app.showAuthSheet = true }
+                    Button(app.t("כניסה או יצירת פרופיל", "Sign in or create profile")) { app.showAuthSheet = true }
                         .buttonStyle(TactileButtonStyle())
                 }
                 .padding()
                 Spacer()
             } else if isLoading && stats == nil {
                 Spacer()
-                ProgressView("טוען נתונים...")
+                ProgressView(app.t("טוען נתונים...", "Loading data..."))
                 Spacer()
             } else if let s = stats {
                 HStack(spacing: 8) {
-                    kpi("\(s.bestDailyScore)", "שיא יומי")
-                    kpi("\(s.overallAccuracy)%", "דיוק כללי")
-                    kpi("\(s.bestAnswerStreak)", "רצף שיא")
+                    kpi("\(s.bestDailyScore)", app.t("שיא יומי", "Daily Best"))
+                    kpi("\(s.overallAccuracy)%", app.t("דיוק כללי", "Accuracy"))
+                    kpi("\(s.bestAnswerStreak)", app.t("רצף שיא", "Best Streak"))
                 }
                 HStack(spacing: 8) {
-                    kpi("\(s.totalDaysPlayed)", "ימי משחק")
-                    kpi("\(s.averageDailyScore)", "ממוצע יומי")
-                    kpi("\(s.longestDayStreak)", "שיא ימים")
+                    kpi("\(s.totalDaysPlayed)", app.t("ימי משחק", "Days Played"))
+                    kpi("\(s.averageDailyScore)", app.t("ממוצע יומי", "Daily Avg"))
+                    kpi("\(s.longestDayStreak)", app.t("שיא ימים", "Best Day Streak"))
                 }
 
-                Picker("תצוגה", selection: $subTab) {
-                    Text("הישגים").tag(0)
-                    Text("קטגוריות").tag(1)
-                    Text("ימים קודמים").tag(2)
+                Picker(app.t("תצוגה", "View"), selection: $subTab) {
+                    Text(app.t("הישגים", "Achievements")).tag(0)
+                    Text(app.t("קטגוריות", "Categories")).tag(1)
+                    Text(app.t("ימים קודמים", "Past Days")).tag(2)
                 }
                 .pickerStyle(.segmented)
 
@@ -50,14 +50,14 @@ struct StatsView: View {
                             ForEach(s.achievements) { a in
                                 VStack(alignment: .leading, spacing: 4) {
                                     HStack {
-                                        Text(a.title)
+                                        Text(app.isEn ? (StatsView.achievementsEn[a.id]?.0 ?? a.title) : a.title)
                                             .font(.system(size: 13, weight: .heavy, design: .rounded))
                                         Spacer()
-                                        Text(a.unlocked ? "הושג" : (a.progressText ?? ""))
+                                        Text(a.unlocked ? app.t("הושג", "Done") : (a.progressText ?? ""))
                                             .font(.system(size: 11, weight: .bold))
                                             .monospacedDigit()
                                     }
-                                    Text(a.description)
+                                    Text(app.isEn ? (StatsView.achievementsEn[a.id]?.1 ?? a.description) : a.description)
                                         .font(.system(size: 11))
                                         .foregroundStyle(AppPalette.inkSecondary)
                                 }
@@ -78,9 +78,9 @@ struct StatsView: View {
                             ForEach(s.categoryStats) { cs in
                                 VStack(spacing: 4) {
                                     HStack {
-                                        Text(cs.nameHe).font(.system(size: 13, weight: .bold))
+                                        Text(app.isEn ? (CategoryInfo.all[cs.categoryId]?.nameEn ?? cs.nameHe) : cs.nameHe).font(.system(size: 13, weight: .bold))
                                         Spacer()
-                                        Text(cs.answered > 0 ? "\(cs.accuracy)% (\(cs.correct)/\(cs.answered))" : "טרם שוחק")
+                                        Text(cs.answered > 0 ? "\(cs.accuracy)% (\(cs.correct)/\(cs.answered))" : app.t("טרם שוחק", "Not played"))
                                             .font(.system(size: 12, weight: .semibold))
                                             .monospacedDigit()
                                             .foregroundStyle(AppPalette.inkSecondary)
@@ -110,7 +110,7 @@ struct StatsView: View {
                                         .monospacedDigit()
                                         .environment(\.layoutDirection, .leftToRight)
                                     Spacer()
-                                    Text("\(d.score) נק׳ (\(d.correctCount)/\(d.answeredCount))")
+                                    Text(app.t("\(d.score) נק׳ (\(d.correctCount)/\(d.answeredCount))", "\(d.score) pts (\(d.correctCount)/\(d.answeredCount))"))
                                         .font(.system(size: 14, weight: .semibold))
                                         .monospacedDigit()
                                 }
@@ -133,6 +133,16 @@ struct StatsView: View {
             isLoading = false
         }
     }
+
+    static let achievementsEn: [String: (String, String)] = [
+        "first_round": ("First Round", "Complete your first 10 questions"),
+        "full_century": ("Full Century", "Complete all 100 questions of a single day"),
+        "streak_10": ("10 in a Row", "Answer 10 questions right in a row"),
+        "streak_25": ("Unstoppable", "Answer 25 questions right in a row"),
+        "score_750": ("Trivia Ace", "Reach 750+ points in a single day"),
+        "days_7": ("Week of Trivia", "Play 7 days in a row"),
+        "perfect_1000": ("Perfect 1,000", "Answer all 100 questions right in one day"),
+    ]
 
     private func kpi(_ val: String, _ label: String) -> some View {
         VStack(spacing: 2) {

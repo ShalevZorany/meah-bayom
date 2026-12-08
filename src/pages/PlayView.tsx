@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   CATEGORY_MAP,
-  DIFFICULTY_LABELS,
   QUESTION_TIME_SECONDS,
   QUESTIONS_PER_ROUND,
   type ClientQuestion,
@@ -15,8 +14,18 @@ import { BackArrowIcon, FlagIcon, NextArrowIcon, ShareIcon } from '../components
 import { BRAND } from '../config/brand';
 import { api, ApiError } from '../api/client';
 import { trackEvent } from '../lib/analytics';
+import {
+  getCategoryLabel,
+  getDifficultyLabel,
+  getQuestionExplanation,
+  getQuestionOptions,
+  getQuestionPrompt,
+  getQuestionSource,
+  useLanguage,
+} from '../lib/i18n';
 
-const OPTION_LETTERS = ['א', 'ב', 'ג', 'ד'] as const;
+const OPTION_LETTERS_HE = ['א', 'ב', 'ג', 'ד'] as const;
+const OPTION_LETTERS_EN = ['A', 'B', 'C', 'D'] as const;
 
 export function PlayView({
   progress,
@@ -37,6 +46,8 @@ export function PlayView({
   ) => void;
   onDayRolledOver: () => void;
 }) {
+  const { lang, isEn } = useLanguage();
+  const optionLetters = isEn ? OPTION_LETTERS_EN : OPTION_LETTERS_HE;
   const [currentOrder, setCurrentOrder] = useState(initialOrder);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -67,7 +78,7 @@ export function PlayView({
   if (!question) {
     return (
       <main className="container" style={{ paddingTop: 24 }}>
-        <div className="panel">לא נמצאו שאלות להצגה.</div>
+        <div className="panel">{isEn ? 'No questions found.' : 'לא נמצאו שאלות להצגה.'}</div>
       </main>
     );
   }
@@ -77,9 +88,15 @@ export function PlayView({
   const roundQuestions = questions.slice(roundStart - 1, roundStart - 1 + QUESTIONS_PER_ROUND);
   const category = CATEGORY_MAP[question.categoryId] ?? {
     nameHe: question.categoryId,
+    nameEn: question.categoryId,
     colorHex: '#0E6BA8',
     iconKey: 'compass',
   };
+  const displayPrompt = getQuestionPrompt(question, lang);
+  const displayOptions = getQuestionOptions(question, lang);
+  const displayExplanation = getQuestionExplanation(question, lang);
+  const displaySource = getQuestionSource(question, lang);
+  const displayCategoryName = getCategoryLabel(question.categoryId, lang, category.nameHe);
 
   const handleSelectOption = useCallback(
     async (selectedIndex?: number, timedOut = false) => {
@@ -105,6 +122,8 @@ export function PlayView({
             correctIndex: res.correctIndex,
             explanation: res.explanation,
             sourceName: res.sourceName,
+            explanationEn: res.explanationEn,
+            sourceNameEn: res.sourceNameEn,
           },
           res.progress
         );
@@ -134,12 +153,18 @@ export function PlayView({
           onDayRolledOver();
           return;
         }
-        setError(err instanceof Error ? err.message : 'לא ניתן היה לשמור את התשובה. בדוק את החיבור ונסה שוב.');
+        setError(
+          err instanceof Error
+            ? err.message
+            : isEn
+              ? 'Could not save your answer. Check your connection and try again.'
+              : 'לא ניתן היה לשמור את התשובה. בדוק את החיבור ונסה שוב.'
+        );
       } finally {
         setSubmitting(false);
       }
     },
-    [question, submitting, progress.gameDate, questions.length, onQuestionAnswered, onDayRolledOver]
+    [question, submitting, progress.gameDate, questions.length, onQuestionAnswered, onDayRolledOver, isEn]
   );
 
   // 30-second countdown timer per unanswered question
@@ -214,7 +239,7 @@ export function PlayView({
       setReportDetails('');
       setTimeout(() => setReportOpen(false), 1200);
     } catch {
-      setError('שליחת הדיווח נכשלה, נסה שוב.');
+      setError(isEn ? 'Failed to send report, please try again.' : 'שליחת הדיווח נכשלה, נסה שוב.');
     }
   };
 
@@ -229,26 +254,26 @@ export function PlayView({
       <div className="play-topbar">
         <button type="button" className="btn btn-secondary btn-sm" onClick={onBackHome}>
           <BackArrowIcon size={16} />
-          <span>ללוח</span>
+          <span>{isEn ? 'Board' : 'ללוח'}</span>
         </button>
 
         <div className="play-hud">
           <span className="hud-pill tabular" data-testid="play-question-counter">
-            שאלה {question.order}/{questions.length}
+            {isEn ? `Q ${question.order}/${questions.length}` : `שאלה ${question.order}/${questions.length}`}
           </span>
           <span className="hud-pill tabular" data-testid="play-score">
-            {progress.score} נק'
+            {isEn ? `${progress.score} pts` : `${progress.score} נק'`}
           </span>
           {progress.currentStreak > 0 && (
             <span className="hud-pill streak tabular" data-testid="play-streak">
-              רצף {progress.currentStreak}
+              {isEn ? `Streak ${progress.currentStreak}` : `רצף ${progress.currentStreak}`}
             </span>
           )}
         </div>
       </div>
 
       {/* 10-question progress strip for current round */}
-      <div className="round-strip" aria-label={`התקדמות בסבב ${roundNum}`}>
+      <div className="round-strip" aria-label={isEn ? `Round ${roundNum} progress` : `התקדמות בסבב ${roundNum}`}>
         {roundQuestions.map((rq) => {
           const cls =
             rq.order === question.order
@@ -264,8 +289,8 @@ export function PlayView({
               type="button"
               className={`round-strip-seg ${cls}`}
               style={{ border: 'none', padding: 0 }}
-              title={`שאלה ${rq.order}`}
-              aria-label={`מעבר לשאלה ${rq.order}`}
+              title={isEn ? `Question ${rq.order}` : `שאלה ${rq.order}`}
+              aria-label={isEn ? `Go to question ${rq.order}` : `מעבר לשאלה ${rq.order}`}
               onClick={() => setCurrentOrder(rq.order)}
             />
           );
@@ -291,25 +316,27 @@ export function PlayView({
             style={{ backgroundColor: category.colorHex }}
           >
             <CategoryIcon iconKey={category.iconKey} size={15} />
-            <span>{category.nameHe}</span>
+            <span>{displayCategoryName}</span>
           </span>
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
             <span
               className={`q-timer-pill tabular ${secondsLeft <= 5 ? 'danger' : secondsLeft <= 10 ? 'warn' : ''}`}
               data-testid="question-timer"
-              aria-label={`נותרו ${secondsLeft} שניות`}
+              aria-label={isEn ? `${secondsLeft} seconds left` : `נותרו ${secondsLeft} שניות`}
               style={{ visibility: question.answered ? 'hidden' : 'visible' }}
             >
-              {secondsLeft} שנ׳
+              {isEn ? `${secondsLeft}s` : `${secondsLeft} שנ׳`}
             </span>
             <span className="difficulty-tag">
-              סבב {roundNum} | {DIFFICULTY_LABELS[question.difficulty]}
+              {isEn
+                ? `Round ${roundNum} | ${getDifficultyLabel(question.difficulty, lang)}`
+                : `סבב ${roundNum} | ${getDifficultyLabel(question.difficulty, lang)}`}
             </span>
           </div>
         </div>
 
         <h1 className="question-text" data-testid="question-prompt">
-          {question.prompt}
+          {displayPrompt}
         </h1>
 
         <VisualPrompt
@@ -318,8 +345,8 @@ export function PlayView({
         />
       </article>
 
-      <div className="answers-list" role="group" aria-label="אפשרויות תשובה">
-        {question.options.map((opt, idx) => {
+      <div className="answers-list" role="group" aria-label={isEn ? 'Answer choices' : 'אפשרויות תשובה'}>
+        {displayOptions.map((opt, idx) => {
           let stateCls = '';
           if (question.answered) {
             if (idx === question.correctIndex) {
@@ -340,7 +367,7 @@ export function PlayView({
               onClick={() => handleSelectOption(idx)}
               data-testid={`answer-option-${idx}`}
             >
-              <span className="answer-letter">{OPTION_LETTERS[idx]}</span>
+              <span className="answer-letter">{optionLetters[idx]}</span>
               <span className="answer-text">{opt}</span>
             </button>
           );
@@ -356,20 +383,28 @@ export function PlayView({
           <div className="feedback-head">
             <span>
               {question.isCorrect
-                ? 'תשובה נכונה! +10 נקודות'
+                ? isEn
+                  ? 'Correct! +10 points'
+                  : 'תשובה נכונה! +10 נקודות'
                 : question.timedOut
-                  ? 'נגמר הזמן! (0 נקודות)'
-                  : 'לא הפעם'}
+                  ? isEn
+                    ? "Time's up! (0 points)"
+                    : 'נגמר הזמן! (0 נקודות)'
+                  : isEn
+                    ? 'Not quite'
+                    : 'לא הפעם'}
             </span>
             {!question.isCorrect && question.correctIndex !== undefined && (
               <span style={{ fontSize: '0.86rem' }}>
-                הנכונה: {OPTION_LETTERS[question.correctIndex]}
+                {isEn
+                  ? `Answer: ${optionLetters[question.correctIndex]}`
+                  : `הנכונה: ${optionLetters[question.correctIndex]}`}
               </span>
             )}
           </div>
-          <p className="feedback-body">{question.explanation}</p>
+          <p className="feedback-body">{displayExplanation}</p>
           <div className="feedback-foot">
-            <span>מקור: {question.sourceName}</span>
+            <span>{isEn ? `Source: ${displaySource}` : `מקור: ${displaySource}`}</span>
             <button
               type="button"
               className="text-link-btn"
@@ -377,7 +412,7 @@ export function PlayView({
               onClick={() => setReportOpen((v) => !v)}
             >
               <FlagIcon size={14} />
-              <span>דווח על טעות</span>
+              <span>{isEn ? 'Report issue' : 'דווח על טעות'}</span>
             </button>
           </div>
 
@@ -385,35 +420,41 @@ export function PlayView({
             <form onSubmit={handleSendReport} style={{ marginTop: 12, paddingTop: 10, borderTop: '1px solid var(--border-soft)' }}>
               {reportSent ? (
                 <div className="alert-box info" style={{ marginBottom: 0 }}>
-                  הדיווח התקבל ונשלח לבדיקה במערכת הניהול.
+                  {isEn
+                    ? 'Report received and sent for editorial review.'
+                    : 'הדיווח התקבל ונשלח לבדיקה במערכת הניהול.'}
                 </div>
               ) : (
                 <>
                   <div className="field" style={{ marginBottom: 8 }}>
-                    <label htmlFor="rep-reason">סיבת הדיווח</label>
+                    <label htmlFor="rep-reason">{isEn ? 'Reason' : 'סיבת הדיווח'}</label>
                     <select
                       id="rep-reason"
                       className="select"
                       value={reportReason}
                       onChange={(e) => setReportReason(e.target.value)}
                     >
-                      <option>טעות עובדתית בתשובה</option>
-                      <option>ניסוח לא ברור או שגיאת כתיב</option>
-                      <option>שאלה כפולה</option>
-                      <option>אחר</option>
+                      <option value="טעות עובדתית בתשובה">
+                        {isEn ? 'Factual error in answer' : 'טעות עובדתית בתשובה'}
+                      </option>
+                      <option value="ניסוח לא ברור או שגיאת כתיב">
+                        {isEn ? 'Unclear wording or typo' : 'ניסוח לא ברור או שגיאת כתיב'}
+                      </option>
+                      <option value="שאלה כפולה">{isEn ? 'Duplicate question' : 'שאלה כפולה'}</option>
+                      <option value="אחר">{isEn ? 'Other' : 'אחר'}</option>
                     </select>
                   </div>
                   <div className="field" style={{ marginBottom: 8 }}>
                     <input
                       className="input"
                       type="text"
-                      placeholder="הערה קצרה (לא חובה)"
+                      placeholder={isEn ? 'Short note (optional)' : 'הערה קצרה (לא חובה)'}
                       value={reportDetails}
                       onChange={(e) => setReportDetails(e.target.value)}
                     />
                   </div>
                   <button type="submit" className="btn btn-secondary btn-sm">
-                    שלח דיווח
+                    {isEn ? 'Submit report' : 'שלח דיווח'}
                   </button>
                 </>
               )}
@@ -429,8 +470,12 @@ export function PlayView({
             >
               <span>
                 {question.order % QUESTIONS_PER_ROUND === 0
-                  ? `לסיכום סבב ${roundNum}`
-                  : 'לשאלה הבאה'}
+                  ? isEn
+                    ? `Round ${roundNum} Summary`
+                    : `לסיכום סבב ${roundNum}`
+                  : isEn
+                    ? 'Next Question'
+                    : 'לשאלה הבאה'}
               </span>
               <NextArrowIcon size={17} />
             </button>
@@ -440,24 +485,33 @@ export function PlayView({
 
       {/* Round Summary Modal */}
       {roundSummaryNum !== null && (
-        <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label={`סיכום סבב ${roundSummaryNum}`}>
+        <div
+          className="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={isEn ? `Round ${roundSummaryNum} summary` : `סיכום סבב ${roundSummaryNum}`}
+        >
           <div className="modal-sheet" style={{ textAlign: 'center' }}>
-            <h2 className="modal-title">סיימת את סבב {roundSummaryNum}</h2>
+            <h2 className="modal-title">
+              {isEn ? `Round ${roundSummaryNum} Complete!` : `סיימת את סבב ${roundSummaryNum}`}
+            </h2>
             <p style={{ color: 'var(--ink-secondary)', marginTop: 0 }}>
-              ענית נכון על {summaryCorrect} מתוך {QUESTIONS_PER_ROUND} שאלות בסבב זה.
+              {isEn
+                ? `You got ${summaryCorrect} out of ${QUESTIONS_PER_ROUND} questions right in this round.`
+                : `ענית נכון על ${summaryCorrect} מתוך ${QUESTIONS_PER_ROUND} שאלות בסבב זה.`}
             </p>
             <div className="hero-metrics" style={{ marginBottom: 16 }}>
               <div className="metric-box">
                 <span className="metric-value tabular">+{summaryCorrect * 10}</span>
-                <span className="metric-label">בסבב זה</span>
+                <span className="metric-label">{isEn ? 'This Round' : 'בסבב זה'}</span>
               </div>
               <div className="metric-box">
                 <span className="metric-value tabular">{progress.score}</span>
-                <span className="metric-label">סה״כ היום</span>
+                <span className="metric-label">{isEn ? 'Total Today' : 'סה״כ היום'}</span>
               </div>
               <div className="metric-box">
                 <span className="metric-value tabular">{progress.bestStreak}</span>
-                <span className="metric-label">רצף שיא</span>
+                <span className="metric-label">{isEn ? 'Best Streak' : 'רצף שיא'}</span>
               </div>
             </div>
             <div style={{ display: 'grid', gap: 10 }}>
@@ -468,7 +522,7 @@ export function PlayView({
                   onClick={handleContinueAfterRound}
                   data-testid="continue-next-round-btn"
                 >
-                  המשך לסבב {roundSummaryNum + 1}
+                  {isEn ? `Continue to Round ${roundSummaryNum + 1}` : `המשך לסבב ${roundSummaryNum + 1}`}
                 </button>
               )}
               <button
@@ -477,7 +531,7 @@ export function PlayView({
                 onClick={() => setShareOpen(true)}
               >
                 <ShareIcon size={16} />
-                <span>שתף ופרסם תוצאה</span>
+                <span>{isEn ? 'Share Score' : 'שתף ופרסם תוצאה'}</span>
               </button>
               <button
                 type="button"
@@ -487,7 +541,7 @@ export function PlayView({
                   onBackHome();
                 }}
               >
-                עצור וחזור למסך הבית
+                {isEn ? 'Pause & Return Home' : 'עצור וחזור למסך הבית'}
               </button>
             </div>
           </div>
@@ -498,7 +552,7 @@ export function PlayView({
         open={shareOpen}
         onClose={() => setShareOpen(false)}
         params={{
-          appName: BRAND.name,
+          appName: isEn ? '100 a Day' : BRAND.name,
           gameDate: progress.gameDate,
           score: progress.score,
           answeredCount: progress.answeredCount,
@@ -513,13 +567,18 @@ export function PlayView({
             };
           }),
           appUrl: window.location.origin,
+          lang,
         }}
       />
 
       <ConfettiCelebration
         open={showPerfectModal}
-        title="מאה מתוך מאה!"
-        subtitle="הישג נדיר: ענית נכון על כל 100 השאלות של היום והגעת ל-1,000 נקודות מושלמות."
+        title={isEn ? '100 out of 100!' : 'מאה מתוך מאה!'}
+        subtitle={
+          isEn
+            ? "Rare achievement: You answered all 100 of today's questions right for a perfect 1,000 points!"
+            : 'הישג נדיר: ענית נכון על כל 100 השאלות של היום והגעת ל-1,000 נקודות מושלמות.'
+        }
         onClose={() => setShowPerfectModal(false)}
       />
     </main>

@@ -58,7 +58,7 @@ export function TrophyIcon({ size = 18 }: { size?: number }) {
 
 export function BackArrowIcon({ size = 17 }: { size?: number }) {
   return (
-    <svg {...base(size)}>
+    <svg {...base(size)} className="dir-arrow">
       <path d="M5 12h14M13 6l6 6-6 6" />
     </svg>
   );
@@ -66,7 +66,7 @@ export function BackArrowIcon({ size = 17 }: { size?: number }) {
 
 export function NextArrowIcon({ size = 18 }: { size?: number }) {
   return (
-    <svg {...base(size)}>
+    <svg {...base(size)} className="dir-arrow">
       <path d="M19 12H5M11 6l-6 6 6 6" />
     </svg>
   );

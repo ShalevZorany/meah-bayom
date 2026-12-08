@@ -13,6 +13,7 @@ struct ProfileView: View {
 
     var body: some View {
         VStack(spacing: 10) {
+            languageSettingsRow
             if let user = app.user {
                 if let statusMsg {
                     Text(statusMsg)
@@ -32,12 +33,12 @@ struct ProfileView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("כינוי במשחק").font(.system(size: 13, weight: .bold))
-                    TextField("כינוי", text: $nickname)
+                    Text(app.t("כינוי במשחק", "Nickname")).font(.system(size: 13, weight: .bold))
+                    TextField(app.t("כינוי", "Nickname"), text: $nickname)
                         .padding(10)
                         .background(RoundedRectangle(cornerRadius: 10).fill(AppPalette.canvas).overlay(RoundedRectangle(cornerRadius: 10).stroke(AppPalette.borderSoft, lineWidth: 1.2)))
 
-                    Text("דמות פרופיל").font(.system(size: 13, weight: .bold))
+                    Text(app.t("דמות פרופיל", "Avatar")).font(.system(size: 13, weight: .bold))
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 4), spacing: 6) {
                         ForEach(AvatarChoice.all) { opt in
                             Button {
@@ -46,7 +47,7 @@ struct ProfileView: View {
                             } label: {
                                 VStack(spacing: 3) {
                                     AvatarBadgeView(avatarId: opt.id, size: 30)
-                                    Text(opt.label).font(.system(size: 10, weight: .bold)).lineLimit(1)
+                                    Text(opt.name(app.isEn)).font(.system(size: 10, weight: .bold)).lineLimit(1)
                                 }
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 6)
@@ -63,7 +64,7 @@ struct ProfileView: View {
                     Button {
                         Task { await saveProfile() }
                     } label: {
-                        Label("שמור שינויים", systemImage: "checkmark")
+                        Label(app.t("שמור שינויים", "Save changes"), systemImage: "checkmark")
                     }
                     .buttonStyle(TactileButtonStyle())
                 }
@@ -74,7 +75,7 @@ struct ProfileView: View {
                     if user.hasGoogle == true {
                         HStack(spacing: 6) {
                             Image(systemName: user.authProvider == "apple" ? "apple.logo" : "checkmark.seal.fill")
-                            Text(user.authProvider == "apple" ? "הפרופיל משויך ומגובה בחשבון אפל" : "הפרופיל משויך ומגובה בחשבון גוגל")
+                            Text(user.authProvider == "apple" ? app.t("הפרופיל משויך ומגובה בחשבון אפל", "Profile linked and backed up with Apple") : app.t("הפרופיל משויך ומגובה בחשבון גוגל", "Profile linked and backed up with Google"))
                                 .font(.system(size: 13, weight: .bold))
                         }
                         .foregroundStyle(AppPalette.accentPrimary)
@@ -86,7 +87,7 @@ struct ProfileView: View {
                             Button {
                                 Task { await linkProvider(apple: true) }
                             } label: {
-                                Label("שייך לאפל", systemImage: "apple.logo")
+                                Label(app.t("שייך לאפל", "Link Apple"), systemImage: "apple.logo")
                                     .font(.system(size: 13, weight: .bold))
                             }
                             .buttonStyle(TactileButtonStyle(fill: Color.primary, lip: Color.primary.opacity(0.75), textColor: Color(UIColor.systemBackground)))
@@ -95,7 +96,7 @@ struct ProfileView: View {
                             Button {
                                 Task { await linkProvider(apple: false) }
                             } label: {
-                                Label("שייך לגוגל", systemImage: "g.circle.fill")
+                                Label(app.t("שייך לגוגל", "Link Google"), systemImage: "g.circle.fill")
                                     .font(.system(size: 13, weight: .bold))
                             }
                             .buttonStyle(TactileButtonStyle(fill: AppPalette.surface, lip: AppPalette.lipSoft, textColor: AppPalette.inkPrimary, border: AppPalette.borderSoft))
@@ -116,7 +117,7 @@ struct ProfileView: View {
                             }
                         }
                     )) {
-                        Label("תזכורת בוקר יומית (08:30)", systemImage: "bell.badge")
+                        Label(app.t("תזכורת בוקר יומית (08:30)", "Daily morning reminder (08:30)"), systemImage: "bell.badge")
                             .font(.system(size: 13, weight: .bold))
                     }
                     .tint(AppPalette.accentPrimary)
@@ -130,7 +131,7 @@ struct ProfileView: View {
                                 }
                             }
                         } label: {
-                            Label("קוד שחזור", systemImage: "key.fill")
+                            Label(app.t("קוד שחזור", "Recovery code"), systemImage: "key.fill")
                                 .font(.system(size: 13, weight: .bold))
                         }
                         .buttonStyle(TactileButtonStyle(fill: AppPalette.surface, lip: AppPalette.lipSoft, textColor: AppPalette.inkPrimary, border: AppPalette.borderSoft))
@@ -143,7 +144,7 @@ struct ProfileView: View {
                                 await app.loadAll()
                             }
                         } label: {
-                            Label("התנתק", systemImage: "rectangle.portrait.and.arrow.right")
+                            Label(app.t("התנתק", "Sign out"), systemImage: "rectangle.portrait.and.arrow.right")
                                 .font(.system(size: 13, weight: .bold))
                         }
                         .buttonStyle(TactileButtonStyle(fill: AppPalette.surface, lip: AppPalette.lipSoft, textColor: AppPalette.inkPrimary, border: AppPalette.borderSoft))
@@ -152,7 +153,7 @@ struct ProfileView: View {
                     Button(role: .destructive) {
                         showDeleteConfirm = true
                     } label: {
-                        Label("מחיקת פרופיל ונתונים לצמיתות", systemImage: "trash")
+                        Label(app.t("מחיקת פרופיל ונתונים לצמיתות", "Delete profile & data permanently"), systemImage: "trash")
                             .font(.system(size: 12, weight: .bold))
                     }
                     .padding(.top, 2)
@@ -164,11 +165,11 @@ struct ProfileView: View {
             } else {
                 Spacer()
                 VStack(spacing: 12) {
-                    Text("פרופיל שחקן").font(.system(size: 20, weight: .black, design: .rounded))
-                    Text("התחבר עם חשבון אפל, גוגל או כינוי בלבד כדי לשמור התקדמות.")
+                    Text(app.t("פרופיל שחקן", "Player Profile")).font(.system(size: 20, weight: .black, design: .rounded))
+                    Text(app.t("התחבר עם חשבון אפל, גוגל או כינוי בלבד כדי לשמור התקדמות.", "Sign in with Apple, Google or just a nickname to save your progress."))
                         .foregroundStyle(AppPalette.inkSecondary)
                         .multilineTextAlignment(.center)
-                    Button("כניסה או יצירת פרופיל") { app.showAuthSheet = true }
+                    Button(app.t("כניסה או יצירת פרופיל", "Sign in or create profile")) { app.showAuthSheet = true }
                         .buttonStyle(TactileButtonStyle())
                 }
                 .padding()
@@ -182,17 +183,17 @@ struct ProfileView: View {
             avatarId = app.user?.avatarId ?? "owl"
             Task { reminderEnabled = await NotificationManager.isReminderEnabled() }
         }
-        .alert("קוד שחזור חדש", isPresented: Binding(get: { newRecoveryCode != nil }, set: { if !$0 { newRecoveryCode = nil } })) {
-            Button("העתק") {
+        .alert(app.t("קוד שחזור חדש", "New recovery code"), isPresented: Binding(get: { newRecoveryCode != nil }, set: { if !$0 { newRecoveryCode = nil } })) {
+            Button(app.t("העתק", "Copy")) {
                 if let code = newRecoveryCode { UIPasteboard.general.string = code }
                 newRecoveryCode = nil
             }
-            Button("סגור", role: .cancel) { newRecoveryCode = nil }
+            Button(app.t("סגור", "Close"), role: .cancel) { newRecoveryCode = nil }
         } message: {
-            Text("שמור קוד זה להתחברות ממכשיר אחר:\n\(newRecoveryCode ?? "")")
+            Text(app.t("שמור קוד זה להתחברות ממכשיר אחר:", "Save this code to sign in from another device:") + "\n\(newRecoveryCode ?? "")")
         }
-        .confirmationDialog("מחיקת פרופיל לצמיתות?", isPresented: $showDeleteConfirm, titleVisibility: .visible) {
-            Button("אישור מחיקה סופית", role: .destructive) {
+        .confirmationDialog(app.t("מחיקת פרופיל לצמיתות?", "Delete profile permanently?"), isPresented: $showDeleteConfirm, titleVisibility: .visible) {
+            Button(app.t("אישור מחיקה סופית", "Confirm permanent deletion"), role: .destructive) {
                 Task {
                     try? await APIClient.shared.deleteAccount()
                     app.user = nil
@@ -200,10 +201,26 @@ struct ProfileView: View {
                     await app.loadAll()
                 }
             }
-            Button("ביטול", role: .cancel) {}
+            Button(app.t("ביטול", "Cancel"), role: .cancel) {}
         } message: {
-            Text("פעולה זו מוחקת את הפרופיל, ההיסטוריה והתוצאות שלך לצמיתות ולא ניתנת לביטול.")
+            Text(app.t("פעולה זו מוחקת את הפרופיל, ההיסטוריה והתוצאות שלך לצמיתות ולא ניתנת לביטול.", "This permanently deletes your profile, history and scores and cannot be undone."))
         }
+    }
+
+    private var languageSettingsRow: some View {
+        HStack {
+            Label(app.t("שפה", "Language"), systemImage: "globe")
+                .font(.system(size: 13, weight: .bold))
+            Spacer()
+            Picker("", selection: Binding(get: { app.lang }, set: { app.setLanguage($0) })) {
+                Text("עברית").tag("he")
+                Text("English").tag("en")
+            }
+            .pickerStyle(.segmented)
+            .frame(maxWidth: 190)
+        }
+        .padding(11)
+        .background(RoundedRectangle(cornerRadius: 14).fill(AppPalette.surface).overlay(RoundedRectangle(cornerRadius: 14).stroke(AppPalette.borderSoft, lineWidth: 1.5)))
     }
 
     private func saveProfile() async {
@@ -213,7 +230,7 @@ struct ProfileView: View {
             let res = try await APIClient.shared.updateProfile(nickname: nickname, avatarId: avatarId)
             if let u = res.user { app.user = u }
             Haptics.success()
-            statusMsg = "הפרופיל עודכן בהצלחה"
+            statusMsg = app.t("הפרופיל עודכן בהצלחה", "Profile updated successfully")
         } catch {
             errorMsg = error.localizedDescription
         }
@@ -231,7 +248,7 @@ struct ProfileView: View {
             app.user = res.user
             Haptics.success()
             FirebaseService.shared.logEvent("account_linked", parameters: ["method": apple ? "apple" : "google"])
-            statusMsg = apple ? "הפרופיל שויך בהצלחה לחשבון אפל" : "הפרופיל שויך בהצלחה לחשבון גוגל"
+            statusMsg = apple ? app.t("הפרופיל שויך בהצלחה לחשבון אפל", "Profile linked to Apple successfully") : app.t("הפרופיל שויך בהצלחה לחשבון גוגל", "Profile linked to Google successfully")
         } catch {
             errorMsg = error.localizedDescription
         }

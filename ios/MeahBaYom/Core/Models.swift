@@ -19,6 +19,8 @@ struct ClientQuestion: Codable, Identifiable, Equatable {
     let options: [String]
     let visualType: String?
     let visualPayload: String?
+    let promptEn: String?
+    let optionsEn: [String]?
 
     var answered: Bool
     var selectedIndex: Int?
@@ -27,11 +29,28 @@ struct ClientQuestion: Codable, Identifiable, Equatable {
     var correctIndex: Int?
     var explanation: String?
     var sourceName: String?
+    var explanationEn: String?
+    var sourceNameEn: String?
+
+    func displayPrompt(_ en: Bool) -> String {
+        en ? (promptEn ?? prompt) : prompt
+    }
+    func displayOptions(_ en: Bool) -> [String] {
+        if en, let o = optionsEn, o.count == 4, o.allSatisfy({ !$0.isEmpty }) { return o }
+        return options
+    }
+    func displayExplanation(_ en: Bool) -> String? {
+        en ? (explanationEn ?? explanation) : explanation
+    }
+    func displaySource(_ en: Bool) -> String? {
+        en ? (sourceNameEn ?? sourceName) : sourceName
+    }
 }
 
 struct DailyProgress: Codable, Equatable {
     let gameDate: String
     let hebrewDate: String
+    let englishDate: String?
     var answeredCount: Int
     var correctCount: Int
     var score: Int
@@ -81,6 +100,8 @@ struct SubmitAnswerResponse: Codable {
     let correctIndex: Int
     let explanation: String
     let sourceName: String
+    let explanationEn: String?
+    let sourceNameEn: String?
     let pointsEarned: Int
     let progress: ProgressPatch
 
@@ -125,6 +146,7 @@ struct AchievementItem: Codable, Identifiable {
 struct CategoryStatItem: Codable, Identifiable {
     let categoryId: String
     let nameHe: String
+    let nameEn: String?
     let answered: Int
     let correct: Int
     let accuracy: Int
@@ -160,25 +182,39 @@ struct UserStats: Codable {
 struct CategoryInfo {
     let id: String
     let nameHe: String
+    var nameEn: String = ""
     let hex: String
     let sfSymbol: String
 
+    func name(_ en: Bool) -> String { en && !nameEn.isEmpty ? nameEn : nameHe }
+
     static let all: [String: CategoryInfo] = [
-        "general": CategoryInfo(id: "general", nameHe: "ידע כללי", hex: "#0E6BA8", sfSymbol: "safari"),
-        "health": CategoryInfo(id: "health", nameHe: "בריאות ורפואה", hex: "#B83358", sfSymbol: "heart.text.square"),
-        "science": CategoryInfo(id: "science", nameHe: "מדע וחלל", hex: "#1D7A6E", sfSymbol: "atom"),
-        "geography": CategoryInfo(id: "geography", nameHe: "גאוגרפיה", hex: "#2A7F62", sfSymbol: "globe.europe.africa"),
-        "tech": CategoryInfo(id: "tech", nameHe: "טכנולוגיה ומחשבים", hex: "#2C5282", sfSymbol: "cpu"),
-        "cinema": CategoryInfo(id: "cinema", nameHe: "קולנוע וטלוויזיה", hex: "#B84A39", sfSymbol: "film"),
-        "music": CategoryInfo(id: "music", nameHe: "מוזיקה", hex: "#8E4A87", sfSymbol: "music.note"),
-        "sports": CategoryInfo(id: "sports", nameHe: "ספורט", hex: "#C46D1B", sfSymbol: "trophy"),
-        "nature": CategoryInfo(id: "nature", nameHe: "בעלי חיים וטבע", hex: "#4F772D", sfSymbol: "leaf"),
-        "food": CategoryInfo(id: "food", nameHe: "אוכל ומטבחים", hex: "#B55D28", sfSymbol: "fork.knife"),
-        "hebrew": CategoryInfo(id: "hebrew", nameHe: "עברית ושפה", hex: "#5B5F97", sfSymbol: "book"),
-        "israel_culture": CategoryInfo(id: "israel_culture", nameHe: "תרבות ובידור ישראלי", hex: "#0B7285", sfSymbol: "star"),
-        "history": CategoryInfo(id: "history", nameHe: "היסטוריה", hex: "#7F5539", sfSymbol: "scroll"),
-        "politics": CategoryInfo(id: "politics", nameHe: "פוליטיקה", hex: "#4A5568", sfSymbol: "building.columns"),
+        "general": CategoryInfo(id: "general", nameHe: "ידע כללי", nameEn: "General Knowledge", hex: "#0E6BA8", sfSymbol: "safari"),
+        "health": CategoryInfo(id: "health", nameHe: "בריאות ורפואה", nameEn: "Health & Medicine", hex: "#B83358", sfSymbol: "heart.text.square"),
+        "science": CategoryInfo(id: "science", nameHe: "מדע וחלל", nameEn: "Science & Space", hex: "#1D7A6E", sfSymbol: "atom"),
+        "geography": CategoryInfo(id: "geography", nameHe: "גאוגרפיה", nameEn: "Geography", hex: "#2A7F62", sfSymbol: "globe.europe.africa"),
+        "tech": CategoryInfo(id: "tech", nameHe: "טכנולוגיה ומחשבים", nameEn: "Tech & Computing", hex: "#2C5282", sfSymbol: "cpu"),
+        "cinema": CategoryInfo(id: "cinema", nameHe: "קולנוע וטלוויזיה", nameEn: "Film & TV", hex: "#B84A39", sfSymbol: "film"),
+        "music": CategoryInfo(id: "music", nameHe: "מוזיקה", nameEn: "Music", hex: "#8E4A87", sfSymbol: "music.note"),
+        "sports": CategoryInfo(id: "sports", nameHe: "ספורט", nameEn: "Sports", hex: "#C46D1B", sfSymbol: "trophy"),
+        "nature": CategoryInfo(id: "nature", nameHe: "בעלי חיים וטבע", nameEn: "Animals & Nature", hex: "#4F772D", sfSymbol: "leaf"),
+        "food": CategoryInfo(id: "food", nameHe: "אוכל ומטבחים", nameEn: "Food & Cuisine", hex: "#B55D28", sfSymbol: "fork.knife"),
+        "hebrew": CategoryInfo(id: "hebrew", nameHe: "עברית ושפה", nameEn: "Hebrew & Language", hex: "#5B5F97", sfSymbol: "book"),
+        "israel_culture": CategoryInfo(id: "israel_culture", nameHe: "תרבות ובידור ישראלי", nameEn: "Israeli Culture", hex: "#0B7285", sfSymbol: "star"),
+        "history": CategoryInfo(id: "history", nameHe: "היסטוריה", nameEn: "History", hex: "#7F5539", sfSymbol: "scroll"),
+        "politics": CategoryInfo(id: "politics", nameHe: "פוליטיקה", nameEn: "Politics", hex: "#4A5568", sfSymbol: "building.columns"),
     ]
+
+    static func difficultyLabel(_ diff: String, en: Bool) -> String {
+        if en {
+            switch diff {
+            case "easy": return "Easy"
+            case "hard": return "Hard"
+            default: return "Medium"
+            }
+        }
+        return difficultyHebrew(diff)
+    }
 
     static func difficultyHebrew(_ diff: String) -> String {
         switch diff {
@@ -194,6 +230,9 @@ struct AvatarChoice: Identifiable {
     let label: String
     let symbol: String
     let bgHex: String
+
+    private static let enLabels = ["owl":"Wise Owl","fox":"Desert Fox","turtle":"Sea Turtle","cat":"Street Cat","hoopoe":"Hoopoe","flamingo":"Flamingo","hedgehog":"Hedgehog","dolphin":"Dolphin"]
+    func name(_ en: Bool) -> String { en ? (Self.enLabels[id] ?? label) : label }
 
     static let all: [AvatarChoice] = [
         AvatarChoice(id: "owl", label: "ינשוף חכם", symbol: "bird.fill", bgHex: "#E3EEF7"),
@@ -222,7 +261,39 @@ enum SocialNetwork: String, CaseIterable, Identifiable {
         }
     }
 
-    func buildCopy(progress: DailyProgress, questions: [ClientQuestion]) -> String {
+    func buildCopyEn(progress: DailyProgress, questions: [ClientQuestion]) -> String {
+        let appUrl = "https://meah-bayom.connection-lab-il.workers.dev"
+        let name = "100 a Day"
+        let displayDate = formatIsraelShortDate(progress.gameDate)
+        let accuracy = progress.answeredCount > 0 ? Int(round(Double(progress.correctCount) / Double(progress.answeredCount) * 100.0)) : 0
+        var bars: [String] = []
+        for r in 1...10 {
+            let qs = questions.filter { $0.round == r }
+            let ans = qs.filter { $0.answered }.count
+            guard ans > 0 else { continue }
+            let cor = qs.filter { $0.answered && ($0.isCorrect ?? false) }.count
+            let filled = Int(round(Double(cor) / 10.0 * 5.0))
+            bars.append("Round \(r): " + String(repeating: "■", count: filled) + String(repeating: "□", count: max(0, 5 - filled)) + " (\(cor)/\(ans))")
+        }
+        let roundBars = bars.joined(separator: "\n")
+        switch self {
+        case .whatsapp:
+            return ["*\(name)* - \(displayDate)", "I scored *\(progress.score) / 1,000 pts* (\(progress.correctCount)/\(progress.answeredCount) correct, best streak \(progress.bestStreak)).", roundBars.isEmpty ? nil : "\n\(roundBars)", "\nThink you can beat my score today?\n\(appUrl)"].compactMap { $0 }.joined(separator: "\n")
+        case .telegram:
+            return ["\(name) | Today's Results (\(displayDate))", "Score: \(progress.score) / 1,000 (\(accuracy)% accuracy)", "Answered: \(progress.answeredCount)/100 | Best streak: \(progress.bestStreak)", roundBars.isEmpty ? nil : "\nRound breakdown:\n\(roundBars)", "\nPlay today's game: \(appUrl)"].compactMap { $0 }.joined(separator: "\n")
+        case .x:
+            return "Finished today's \(name) trivia challenge: \(progress.score)/1,000 pts (\(progress.correctCount)/\(progress.answeredCount) correct, best streak \(progress.bestStreak)).\nCan you top that? \(appUrl)\n#100aDay #DailyTrivia"
+        case .instagram:
+            return "My score today on \(name): \(progress.score) / 1,000!\n\(progress.correctCount) correct out of \(progress.answeredCount) with a best streak of \(progress.bestStreak).\n100 fresh trivia questions every midnight - try to beat my score:\n\(appUrl)\n#100aDay #DailyTrivia"
+        case .facebook:
+            return "Played \(name) today and scored \(progress.score) out of 1,000 pts (\(accuracy)% accuracy, best streak \(progress.bestStreak)).\n\n100 fresh daily trivia questions every midnight across 10 quick rounds.\n\nGive it a try and share your score:\n\(appUrl)"
+        case .threads:
+            return "Daily trivia on \(name): \(progress.score)/1,000 pts (\(progress.correctCount)/\(progress.answeredCount) correct, best streak \(progress.bestStreak)).\nAnyone beating this score today?\n\(appUrl)"
+        }
+    }
+
+    func buildCopy(progress: DailyProgress, questions: [ClientQuestion], en: Bool = false) -> String {
+        if en { return buildCopyEn(progress: progress, questions: questions) }
         let appUrl = "https://meah-bayom.connection-lab-il.workers.dev"
         let displayDate = formatIsraelShortDate(progress.gameDate)
         let accuracy = progress.answeredCount > 0 ? Int(round(Double(progress.correctCount) / Double(progress.answeredCount) * 100.0)) : 0

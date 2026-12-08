@@ -11,7 +11,7 @@ struct ShareSheet: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 12) {
-                Text("בחר רשת חברתית, העתק את הנוסח המותאם והדבק בקלות (ללא חשיפת תשובות):")
+                Text(app.t("בחר רשת חברתית, העתק את הנוסח המותאם והדבק בקלות (ללא חשיפת תשובות):", "Pick a network, copy the tailored text and paste it (no answers revealed):"))
                     .font(.system(size: 13))
                     .foregroundStyle(AppPalette.inkSecondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -52,14 +52,14 @@ struct ShareSheet: View {
                     FirebaseService.shared.logEvent("share_copied", parameters: ["social_network": selectedNetwork.rawValue])
                 } label: {
                     Label(
-                        copied ? "הועתק ללוח! מוכן להדבקה ב-\(selectedNetwork.label)" : "העתק נוסח ל-\(selectedNetwork.label)",
+                        copied ? app.t("הועתק ללוח! מוכן להדבקה ב-\(selectedNetwork.label)", "Copied! Ready to paste into \(selectedNetwork.label)") : app.t("העתק נוסח ל-\(selectedNetwork.label)", "Copy text for \(selectedNetwork.label)"),
                         systemImage: copied ? "checkmark" : "doc.on.doc"
                     )
                 }
                 .buttonStyle(TactileButtonStyle(fill: copied ? AppPalette.accentWarm : AppPalette.accentPrimary, lip: copied ? AppPalette.accentWarm.opacity(0.75) : AppPalette.accentPrimaryDark))
 
                 ShareLink(item: draftText) {
-                    Label("פתח תפריט שיתוף באייפון", systemImage: "square.and.arrow.up")
+                    Label(app.t("פתח תפריט שיתוף באייפון", "Open iPhone share sheet"), systemImage: "square.and.arrow.up")
                 }
                 .buttonStyle(TactileButtonStyle(fill: AppPalette.surface, lip: AppPalette.lipSoft, textColor: AppPalette.inkPrimary, border: AppPalette.borderSoft))
 
@@ -67,23 +67,23 @@ struct ShareSheet: View {
             }
             .padding(16)
             .background(AppPalette.canvas)
-            .navigationTitle("שיתוף ופרסום תוצאה")
+            .navigationTitle(app.t("שיתוף ופרסום תוצאה", "Share Score"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("סגירה") { dismiss() }
+                    Button(app.t("סגירה", "Close")) { dismiss() }
                 }
             }
             .onAppear { refreshDraft() }
         }
         .presentationDetents([.large])
-        .environment(\.layoutDirection, .rightToLeft)
+        .environment(\.layoutDirection, app.layoutDirection)
     }
 
     private func refreshDraft() {
         copied = false
         if let p = app.progress {
-            draftText = selectedNetwork.buildCopy(progress: p, questions: app.questions)
+            draftText = selectedNetwork.buildCopy(progress: p, questions: app.questions, en: app.isEn)
         }
     }
 }

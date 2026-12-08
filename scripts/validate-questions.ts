@@ -4,6 +4,7 @@ import { assembleDailyGame, computeContentHash } from '../shared/gameLogic';
 import { CATEGORIES, DAILY_QUESTION_COUNT, type Difficulty } from '../shared/types';
 import { shiftDateString } from '../shared/israelTime';
 import type { BuiltQuestion } from './build-question-bank';
+import { loadTranslations } from './translations';
 
 function normalizeForLeakCheck(s: string): string {
   return s
@@ -132,6 +133,25 @@ function main() {
       usedAcross30.add(q.id);
     }
   }
+
+  // English translations: optional per question, but when present they must be structurally safe.
+  // Missing translation is allowed (the app falls back to Hebrew for that question).
+  const translations = loadTranslations();
+  const questionIds = new Set(questions.map((q) => q.id));
+  const translationsFile = path.resolve(process.cwd(), 'data/translations-en.json');
+  const rawTranslations = fs.existsSync(translationsFile)
+    ? (JSON.parse(fs.readFileSync(translationsFile, 'utf8')) as Record<string, unknown>)
+    : {};
+  let translatedCount = 0;
+  for (const id of Object.keys(rawTranslations)) {
+    if (!questionIds.has(id)) continue; // stale entry for a removed question: ignored
+    if (!translations[id]) {
+      errors.push(`Malformed English translation for ${id} (fix or remove it)`);
+    } else {
+      translatedCount++;
+    }
+  }
+  console.log(`English translations valid: ${translatedCount}/${questions.length}`);
 
   if (onlyCorrectParensCount > 5) {
     errors.push(

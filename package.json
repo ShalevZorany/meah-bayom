@@ -16,6 +16,7 @@
     "questions:validate": "tsx scripts/validate-questions.ts",
     "questions:seed:local": "tsx scripts/seed-d1.ts --local",
     "questions:seed:remote": "tsx scripts/seed-d1.ts --remote",
+    "questions:translations:remote": "tsx scripts/seed-translations.ts --remote",
     "test": "vitest run tests/unit",
     "test:watch": "vitest tests/unit",
     "test:e2e": "playwright test"

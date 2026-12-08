@@ -40,6 +40,21 @@ export function formatHebrewDate(gameDate: string): string {
 }
 
 /**
+ * Formats an Israel YYYY-MM-DD date string into readable English date (e.g., "Monday, December 7, 2026").
+ */
+export function formatEnglishDate(gameDate: string): string {
+  const [y, m, d] = gameDate.split('-').map(Number);
+  const utcNoon = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+  return new Intl.DateTimeFormat('en-US', {
+    timeZone: ISRAEL_TIMEZONE,
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(utcNoon);
+}
+
+/**
  * Adds or subtracts calendar days from a YYYY-MM-DD string.
  */
 export function shiftDateString(gameDate: string, deltaDays: number): string {

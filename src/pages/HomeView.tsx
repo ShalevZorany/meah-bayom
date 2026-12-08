@@ -7,9 +7,11 @@ import {
   type DailyProgress,
   type UserProfile,
 } from '../../shared/types';
+import { formatEnglishDate } from '../../shared/israelTime';
 import { BRAND } from '../config/brand';
 import { ShareModal } from '../components/ShareModal';
 import { PlayIcon, ShareIcon, TrophyIcon } from '../components/UiIcons';
+import { useLanguage } from '../lib/i18n';
 
 function formatCountdown(ms: number): string {
   const totalSec = Math.max(0, Math.floor(ms / 1000));
@@ -38,6 +40,7 @@ export function HomeView({
   onOpenAuth: () => void;
   onMidnightRollover: () => void;
 }) {
+  const { lang, isEn } = useLanguage();
   const [msLeft, setMsLeft] = useState(progress.msUntilMidnight);
   const [shareOpen, setShareOpen] = useState(false);
 
@@ -78,13 +81,21 @@ export function HomeView({
   const nextActiveRound =
     rounds.find((r) => !r.completed)?.round ?? ROUNDS_PER_DAY;
 
+  const displayDate = isEn
+    ? progress.englishDate || formatEnglishDate(progress.gameDate)
+    : progress.hebrewDate;
+
   return (
     <main className="container home-fit">
-      <section className="hero-board" aria-label="תקציר המשחק היומי">
+      <section className="hero-board" aria-label={isEn ? 'Daily game summary' : 'תקציר המשחק היומי'}>
         <div className="hero-date-row">
-          <span className="date-chip">{progress.hebrewDate}</span>
-          <span className="countdown-chip tabular" title="זמן למשחק הבא בחצות שעון ישראל">
-            חדש בעוד <span dir="ltr">{formatCountdown(msLeft)}</span>
+          <span className="date-chip">{displayDate}</span>
+          <span
+            className="countdown-chip tabular"
+            title={isEn ? 'Time until next game at midnight Israel time' : 'זמן למשחק הבא בחצות שעון ישראל'}
+          >
+            {isEn ? 'Next in ' : 'חדש בעוד '}
+            <span dir="ltr">{formatCountdown(msLeft)}</span>
           </span>
         </div>
 
@@ -93,19 +104,19 @@ export function HomeView({
             <span className="metric-value tabular" data-testid="home-answered">
               {progress.answeredCount}/{totalQuestions}
             </span>
-            <span className="metric-label">שאלות היום</span>
+            <span className="metric-label">{isEn ? "Today's Questions" : 'שאלות היום'}</span>
           </div>
           <div className="metric-box">
             <span className="metric-value tabular" data-testid="home-score">
               {progress.score}
             </span>
-            <span className="metric-label">ניקוד יומי</span>
+            <span className="metric-label">{isEn ? 'Daily Score' : 'ניקוד יומי'}</span>
           </div>
           <div className="metric-box">
             <span className="metric-value tabular" data-testid="home-day-streak">
               {progress.dayStreak}
             </span>
-            <span className="metric-label">רצף ימים</span>
+            <span className="metric-label">{isEn ? 'Day Streak' : 'רצף ימים'}</span>
           </div>
         </div>
 
@@ -115,7 +126,7 @@ export function HomeView({
           aria-valuenow={progress.answeredCount}
           aria-valuemin={0}
           aria-valuemax={totalQuestions}
-          aria-label="התקדמות יומית"
+          aria-label={isEn ? 'Daily progress' : 'התקדמות יומית'}
         >
           <div
             className={`daily-meter-fill ${isFinished ? 'complete' : ''}`}
@@ -133,19 +144,27 @@ export function HomeView({
             <PlayIcon size={17} />
             <span>
               {!user
-                ? 'התחל את 100 השאלות של היום'
+                ? isEn
+                  ? "Start Today's 100 Questions"
+                  : 'התחל את 100 השאלות של היום'
                 : isFinished
-                  ? 'צפה בשאלות היום ובהסברים'
+                  ? isEn
+                    ? "Review Today's Questions & Explanations"
+                    : 'צפה בשאלות היום ובהסברים'
                   : progress.answeredCount > 0
-                    ? `המשך משאלה ${Math.min(progress.answeredCount + 1, totalQuestions)} (סבב ${nextActiveRound})`
-                    : 'התחל את משחק היום'}
+                    ? isEn
+                      ? `Continue from Question ${Math.min(progress.answeredCount + 1, totalQuestions)} (Round ${nextActiveRound})`
+                      : `המשך משאלה ${Math.min(progress.answeredCount + 1, totalQuestions)} (סבב ${nextActiveRound})`
+                    : isEn
+                      ? "Start Today's Game"
+                      : 'התחל את משחק היום'}
             </span>
           </button>
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
             <button type="button" className="btn btn-secondary btn-sm" onClick={onOpenLeaderboard}>
               <TrophyIcon size={16} />
-              <span>טבלת המובילים</span>
+              <span>{isEn ? 'Leaderboard' : 'טבלת המובילים'}</span>
             </button>
             <button
               type="button"
@@ -154,20 +173,20 @@ export function HomeView({
               data-testid="open-share-btn"
             >
               <ShareIcon size={16} />
-              <span>שתף ופרסם</span>
+              <span>{isEn ? 'Share Score' : 'שתף ופרסם'}</span>
             </button>
           </div>
         </div>
       </section>
 
       <div className="section-head home-rounds-head">
-        <h2 className="section-title">לוח 10 הסבבים</h2>
+        <h2 className="section-title">{isEn ? '10 Daily Rounds' : 'לוח 10 הסבבים'}</h2>
         <span className="section-meta tabular">
-          {rounds.filter((r) => r.completed).length}/10 הושלמו
+          {rounds.filter((r) => r.completed).length}/10 {isEn ? 'completed' : 'הושלמו'}
         </span>
       </div>
 
-      <section className="rounds-grid" aria-label="עשרת הסבבים היומיים">
+      <section className="rounds-grid" aria-label={isEn ? 'Ten daily rounds' : 'עשרת הסבבים היומיים'}>
         {rounds.map((r) => {
           const isCurrent = !isFinished && r.round === nextActiveRound;
           return (
@@ -179,9 +198,15 @@ export function HomeView({
               data-testid={`round-tile-${r.round}`}
             >
               <div className="round-tile-top">
-                <span className="round-num">סבב {r.round}</span>
+                <span className="round-num">{isEn ? `Round ${r.round}` : `סבב ${r.round}`}</span>
                 <span className="round-score tabular">
-                  {r.answered > 0 ? `${r.score} נק'` : '10 שאלות'}
+                  {r.answered > 0
+                    ? isEn
+                      ? `${r.score} pts`
+                      : `${r.score} נק'`
+                    : isEn
+                      ? '10 questions'
+                      : '10 שאלות'}
                 </span>
               </div>
               <div className="round-dots" aria-hidden="true">
@@ -200,7 +225,7 @@ export function HomeView({
         open={shareOpen}
         onClose={() => setShareOpen(false)}
         params={{
-          appName: BRAND.name,
+          appName: isEn ? '100 a Day' : BRAND.name,
           gameDate: progress.gameDate,
           score: progress.score,
           answeredCount: progress.answeredCount,
@@ -212,6 +237,7 @@ export function HomeView({
             answered: r.answered,
           })),
           appUrl: window.location.origin,
+          lang,
         }}
       />
     </main>

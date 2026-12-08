@@ -4,6 +4,7 @@ import { getAuthedUser } from './auth';
 import { ensureDailyGame } from '../dailyService';
 import { checkRateLimit, getClientIp } from '../security';
 import {
+  formatEnglishDate,
   formatHebrewDate,
   getIsraelDateString,
   getMsUntilNextIsraelMidnight,
@@ -26,11 +27,32 @@ interface QuestionDbRow {
   difficulty: Difficulty;
   prompt: string;
   options_json: string;
+  prompt_en: string | null;
+  options_en_json: string | null;
   correct_index: number;
   explanation: string;
   source_name: string;
+  explanation_en: string | null;
+  source_name_en: string | null;
   visual_type: VisualType;
   visual_payload: string | null;
+}
+
+function safeParseOptionsTuple(raw: string | null | undefined): [string, string, string, string] | undefined {
+  if (!raw) return undefined;
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    if (
+      Array.isArray(parsed) &&
+      parsed.length === 4 &&
+      parsed.every((item) => typeof item === 'string' && item.trim().length > 0)
+    ) {
+      return parsed as [string, string, string, string];
+    }
+  } catch {
+    // Graceful fallback to Hebrew options
+  }
+  return undefined;
 }
 
 gameRoutes.get('/today', async (c) => {
@@ -51,7 +73,7 @@ gameRoutes.get('/today', async (c) => {
   // Fetch all 100 questions for today in one query
   const placeholders = questionIds.map(() => '?').join(',');
   const qRows = await c.env.DB.prepare(
-    `SELECT id, category_id, difficulty, prompt, options_json, correct_index, explanation, source_name, visual_type, visual_payload
+    `SELECT id, category_id, difficulty, prompt, options_json, prompt_en, options_en_json, correct_index, explanation, source_name, explanation_en, source_name_en, visual_type, visual_payload
      FROM questions
      WHERE id IN (${placeholders})`
   )
@@ -128,6 +150,8 @@ gameRoutes.get('/today', async (c) => {
 
     const existingAns = answersMap.get(order);
     const options = JSON.parse(row.options_json) as [string, string, string, string];
+    const optionsEn = safeParseOptionsTuple(row.options_en_json);
+    const promptEn = row.prompt_en?.trim() || undefined;
     const round = Math.floor(i / QUESTIONS_PER_ROUND) + 1;
 
     if (existingAns) {
@@ -139,6 +163,8 @@ gameRoutes.get('/today', async (c) => {
         difficulty: row.difficulty,
         prompt: row.prompt,
         options,
+        promptEn,
+        optionsEn,
         visualType: row.visual_type,
         visualPayload: row.visual_payload,
         answered: true,
@@ -148,6 +174,8 @@ gameRoutes.get('/today', async (c) => {
         correctIndex: row.correct_index,
         explanation: row.explanation,
         sourceName: row.source_name,
+        explanationEn: row.explanation_en?.trim() || undefined,
+        sourceNameEn: row.source_name_en?.trim() || undefined,
       });
     } else {
       questions.push({
@@ -158,6 +186,8 @@ gameRoutes.get('/today', async (c) => {
         difficulty: row.difficulty,
         prompt: row.prompt,
         options,
+        promptEn,
+        optionsEn,
         visualType: row.visual_type,
         visualPayload: row.visual_payload,
         answered: false,
@@ -169,6 +199,7 @@ gameRoutes.get('/today', async (c) => {
     progress: {
       gameDate,
       hebrewDate: formatHebrewDate(gameDate),
+      englishDate: formatEnglishDate(gameDate),
       answeredCount: scoreRow?.answered_count ?? 0,
       correctCount: scoreRow?.correct_count ?? 0,
       score: scoreRow?.score ?? 0,
@@ -231,10 +262,17 @@ gameRoutes.post('/answer', async (c) => {
   }
 
   const question = await c.env.DB.prepare(
-    `SELECT id, correct_index, explanation, source_name FROM questions WHERE id = ?`
+    `SELECT id, correct_index, explanation, source_name, explanation_en, source_name_en FROM questions WHERE id = ?`
   )
     .bind(questionId)
-    .first<{ id: string; correct_index: number; explanation: string; source_name: string }>();
+    .first<{
+      id: string;
+      correct_index: number;
+      explanation: string;
+      source_name: string;
+      explanation_en: string | null;
+      source_name_en: string | null;
+    }>();
 
   if (!question) {
     return c.json({ error: 'השאלה לא נמצאה במאגר' }, 404);
@@ -337,6 +375,8 @@ gameRoutes.post('/answer', async (c) => {
     correctIndex: question.correct_index,
     explanation: question.explanation,
     sourceName: question.source_name,
+    explanationEn: question.explanation_en?.trim() || undefined,
+    sourceNameEn: question.source_name_en?.trim() || undefined,
     pointsEarned: lockedIsCorrect ? POINTS_PER_CORRECT : 0,
     progress: {
       answeredCount,

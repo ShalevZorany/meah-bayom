@@ -1,6 +1,11 @@
 import { BRAND } from '../config/brand';
+import { useLanguage } from '../lib/i18n';
 
 export function BrandMark({ compact = false }: { compact?: boolean }) {
+  const { isEn } = useLanguage();
+  const title = isEn ? '100 a Day' : BRAND.name;
+  const tagline = isEn ? '100 fresh questions every midnight' : BRAND.tagline;
+
   return (
     <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
       <svg
@@ -8,6 +13,7 @@ export function BrandMark({ compact = false }: { compact?: boolean }) {
         height={compact ? 34 : 40}
         viewBox="0 0 64 64"
         aria-hidden="true"
+        style={{ flexShrink: 0 }}
       >
         <rect width="64" height="64" rx="15" fill="var(--accent-primary)" />
         <circle cx="32" cy="32" r="21" fill="#FAF8F3" />
@@ -35,13 +41,14 @@ export function BrandMark({ compact = false }: { compact?: boolean }) {
             fontWeight: 900,
             fontSize: compact ? '1.08rem' : '1.22rem',
             letterSpacing: '-0.02em',
+            whiteSpace: 'nowrap',
           }}
         >
-          {BRAND.name}
+          {title}
         </span>
         {!compact && (
-          <span style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--ink-secondary)' }}>
-            {BRAND.tagline}
+          <span className="brand-tagline" style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--ink-secondary)' }}>
+            {tagline}
           </span>
         )}
       </div>

@@ -22,6 +22,24 @@ final class AppState: ObservableObject {
     @Published var infoSheetTab: InfoTab? = nil
 
     @AppStorage("mb_color_scheme") var themePreference: String = "system"
+    // Default is ALWAYS Hebrew, independent of device language.
+    @AppStorage("mb_lang") var lang: String = "he"
+
+    var isEn: Bool { lang == "en" }
+    var layoutDirection: LayoutDirection { isEn ? .leftToRight : .rightToLeft }
+
+    /// Inline bilingual string: Hebrew is the default.
+    func t(_ he: String, _ en: String) -> String { isEn ? en : he }
+
+    func setLanguage(_ code: String) {
+        guard code == "he" || code == "en", code != lang else { return }
+        Haptics.light()
+        lang = code
+        objectWillChange.send()
+        FirebaseService.shared.logEvent("language_changed", parameters: ["language": code])
+    }
+
+    func toggleLanguage() { setLanguage(isEn ? "he" : "en") }
 
     var preferredColorScheme: ColorScheme? {
         switch themePreference {
@@ -86,6 +104,8 @@ final class AppState: ObservableObject {
             questions[idx].correctIndex = res.correctIndex
             questions[idx].explanation = res.explanation
             questions[idx].sourceName = res.sourceName
+            questions[idx].explanationEn = res.explanationEn
+            questions[idx].sourceNameEn = res.sourceNameEn
         }
         if var p = progress {
             p.answeredCount = res.progress.answeredCount

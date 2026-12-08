@@ -9,10 +9,10 @@ struct PlayView: View {
     @State private var roundSummaryNum: Int? = nil
     @State private var showPerfectAlert = false
     @State private var showReportSheet = false
-    @State private var reportReason = "טעות עובדתית בתשובה"
+    @State private var reportReason = "טעות עובדתית בתשובה" // stored value stays Hebrew for the admin queue
     @State private var reportDetails = ""
 
-    private let optionLetters = ["א", "ב", "ג", "ד"]
+    private var optionLetters: [String] { app.isEn ? ["A", "B", "C", "D"] : ["א", "ב", "ג", "ד"] }
     private let countdown = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     private var question: ClientQuestion? {
@@ -75,10 +75,10 @@ struct PlayView: View {
         .sheet(isPresented: $showReportSheet) {
             reportSheet
         }
-        .alert("מאה מתוך מאה!", isPresented: $showPerfectAlert) {
-            Button("מעולה") {}
+        .alert(app.t("מאה מתוך מאה!", "100 out of 100!"), isPresented: $showPerfectAlert) {
+            Button(app.t("מעולה", "Awesome")) {}
         } message: {
-            Text("הישג נדיר: ענית נכון על כל 100 השאלות של היום והגעת ל-1,000 נקודות מושלמות.")
+            Text(app.t("הישג נדיר: ענית נכון על כל 100 השאלות של היום והגעת ל-1,000 נקודות מושלמות.", "Rare achievement: you answered all 100 of today's questions right for a perfect 1,000 points!"))
         }
     }
 
@@ -88,7 +88,7 @@ struct PlayView: View {
                 Haptics.light()
                 app.activePlayOrder = nil
             } label: {
-                Label("ללוח", systemImage: "chevron.forward")
+                Label(app.t("ללוח", "Board"), systemImage: app.isEn ? "chevron.backward" : "chevron.forward")
                     .font(.system(size: 14, weight: .bold))
                     .padding(.horizontal, 12)
                     .padding(.vertical, 7)
@@ -98,14 +98,14 @@ struct PlayView: View {
 
             Spacer()
 
-            Text("שאלה \(q.order)/\(app.questions.count)")
+            Text(app.t("שאלה \(q.order)/\(app.questions.count)", "Q \(q.order)/\(app.questions.count)"))
                 .font(.system(size: 13, weight: .bold))
                 .monospacedDigit()
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
                 .background(Capsule().fill(AppPalette.surface).overlay(Capsule().stroke(AppPalette.borderSoft, lineWidth: 1.2)))
 
-            Text("\(progress.score) נק׳")
+            Text(app.t("\(progress.score) נק׳", "\(progress.score) pts"))
                 .font(.system(size: 13, weight: .bold))
                 .monospacedDigit()
                 .padding(.horizontal, 10)
@@ -113,7 +113,7 @@ struct PlayView: View {
                 .background(Capsule().fill(AppPalette.surface).overlay(Capsule().stroke(AppPalette.borderSoft, lineWidth: 1.2)))
 
             if progress.currentStreak > 0 {
-                Text("רצף \(progress.currentStreak)")
+                Text(app.t("רצף \(progress.currentStreak)", "Streak \(progress.currentStreak)"))
                     .font(.system(size: 13, weight: .bold))
                     .monospacedDigit()
                     .foregroundStyle(AppPalette.accentWarm)
@@ -161,7 +161,7 @@ struct PlayView: View {
             .opacity(q.answered ? 0 : 1)
 
             HStack {
-                Label(cat.nameHe, systemImage: cat.sfSymbol)
+                Label(cat.name(app.isEn), systemImage: cat.sfSymbol)
                     .font(.system(size: 12, weight: .bold))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 10)
@@ -170,7 +170,7 @@ struct PlayView: View {
 
                 Spacer()
 
-                Text("\(secondsLeft) שנ׳")
+                Text(app.t("\(secondsLeft) שנ׳", "\(secondsLeft)s"))
                     .font(.system(size: 12, weight: .heavy, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(timerColor)
@@ -179,7 +179,7 @@ struct PlayView: View {
                     .background(Capsule().fill(timerColor.opacity(0.14)))
                     .opacity(q.answered ? 0 : 1)
 
-                Text("סבב \(q.round) | \(CategoryInfo.difficultyHebrew(q.difficulty))")
+                Text(app.t("סבב \(q.round)", "Round \(q.round)") + " | " + CategoryInfo.difficultyLabel(q.difficulty, en: app.isEn))
                     .font(.system(size: 11, weight: .bold))
                     .foregroundStyle(AppPalette.inkSecondary)
                     .padding(.horizontal, 9)
@@ -187,7 +187,7 @@ struct PlayView: View {
                     .background(Capsule().fill(AppPalette.subtle))
             }
 
-            Text(q.prompt)
+            Text(q.displayPrompt(app.isEn))
                 .font(.system(size: 20, weight: .bold, design: .rounded))
                 .foregroundStyle(AppPalette.inkPrimary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -207,7 +207,7 @@ struct PlayView: View {
 
     private func answersList(_ q: ClientQuestion) -> some View {
         VStack(spacing: 8) {
-            ForEach(0..<min(4, q.options.count), id: \.self) { idx in
+            ForEach(0..<min(4, q.displayOptions(app.isEn).count), id: \.self) { idx in
                 let isCorrectOpt = q.answered && q.correctIndex == idx
                 let isWrongChosen = q.answered && q.selectedIndex == idx && !(q.isCorrect ?? false)
                 let bg: Color = isCorrectOpt ? AppPalette.correctSoft : isWrongChosen ? AppPalette.wrongSoft : AppPalette.surface
@@ -226,7 +226,7 @@ struct PlayView: View {
                             .frame(width: 30, height: 30)
                             .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(badgeBg))
 
-                        Text(q.options[idx])
+                        Text(q.displayOptions(app.isEn)[idx])
                             .font(.system(size: 16, weight: .semibold))
                             .foregroundStyle(AppPalette.inkPrimary)
                             .multilineTextAlignment(.leading)
@@ -256,18 +256,18 @@ struct PlayView: View {
         let timedOut = q.timedOut ?? false
         return VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text(ok ? "תשובה נכונה! +10 נקודות" : timedOut ? "נגמר הזמן! (0 נקודות)" : "לא הפעם")
+                Text(ok ? app.t("תשובה נכונה! +10 נקודות", "Correct! +10 points") : timedOut ? app.t("נגמר הזמן! (0 נקודות)", "Time's up! (0 points)") : app.t("לא הפעם", "Not quite"))
                     .font(.system(size: 16, weight: .heavy, design: .rounded))
                     .foregroundStyle(ok ? AppPalette.correct : AppPalette.wrong)
                 Spacer()
                 if !ok, let ci = q.correctIndex, ci < 4 {
-                    Text("הנכונה: \(optionLetters[ci])")
+                    Text(app.t("הנכונה: \(optionLetters[ci])", "Answer: \(optionLetters[ci])"))
                         .font(.system(size: 13, weight: .bold))
                         .foregroundStyle(AppPalette.inkSecondary)
                 }
             }
 
-            if let explanation = q.explanation {
+            if let explanation = q.displayExplanation(app.isEn) {
                 Text(explanation)
                     .font(.system(size: 14))
                     .foregroundStyle(AppPalette.inkPrimary)
@@ -275,8 +275,8 @@ struct PlayView: View {
             }
 
             HStack {
-                if let src = q.sourceName {
-                    Text("מקור: \(src)")
+                if let src = q.displaySource(app.isEn) {
+                    Text(app.t("מקור: \(src)", "Source: \(src)"))
                         .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(AppPalette.inkSecondary)
                 }
@@ -284,7 +284,7 @@ struct PlayView: View {
                 Button {
                     showReportSheet = true
                 } label: {
-                    Label("דווח על טעות", systemImage: "flag")
+                    Label(app.t("דווח על טעות", "Report issue"), systemImage: "flag")
                         .font(.system(size: 12, weight: .bold))
                         .foregroundStyle(AppPalette.inkSecondary)
                 }
@@ -295,8 +295,8 @@ struct PlayView: View {
                 advance(from: q)
             } label: {
                 Label(
-                    q.order % 10 == 0 ? "לסיכום סבב \(q.round)" : "לשאלה הבאה",
-                    systemImage: "arrow.left"
+                    q.order % 10 == 0 ? app.t("לסיכום סבב \(q.round)", "Round \(q.round) Summary") : app.t("לשאלה הבאה", "Next Question"),
+                    systemImage: app.isEn ? "arrow.right" : "arrow.left"
                 )
             }
             .buttonStyle(TactileButtonStyle())
@@ -365,19 +365,19 @@ struct PlayView: View {
         let qs = app.questions.filter { $0.round == roundNum }
         let cor = qs.filter { $0.isCorrect ?? false }.count
         return VStack(spacing: 16) {
-            Text("סיימת את סבב \(roundNum)")
+            Text(app.t("סיימת את סבב \(roundNum)", "Round \(roundNum) Complete!"))
                 .font(.system(size: 24, weight: .black, design: .rounded))
-            Text("ענית נכון על \(cor) מתוך 10 שאלות בסבב זה.")
+            Text(app.t("ענית נכון על \(cor) מתוך 10 שאלות בסבב זה.", "You got \(cor) out of 10 questions right in this round."))
                 .foregroundStyle(AppPalette.inkSecondary)
 
             HStack(spacing: 10) {
-                summaryBox("+\(cor * 10)", "בסבב זה")
-                summaryBox("\(app.progress?.score ?? 0)", "סה״כ היום")
-                summaryBox("\(app.progress?.bestStreak ?? 0)", "רצף שיא")
+                summaryBox("+\(cor * 10)", app.t("בסבב זה", "This Round"))
+                summaryBox("\(app.progress?.score ?? 0)", app.t("סה״כ היום", "Total Today"))
+                summaryBox("\(app.progress?.bestStreak ?? 0)", app.t("רצף שיא", "Best Streak"))
             }
 
             if roundNum < 10 {
-                Button("המשך לסבב \(roundNum + 1)") {
+                Button(app.t("המשך לסבב \(roundNum + 1)", "Continue to Round \(roundNum + 1)")) {
                     roundSummaryNum = nil
                     currentOrder = roundNum * 10 + 1
                 }
@@ -388,11 +388,11 @@ struct PlayView: View {
                 roundSummaryNum = nil
                 app.showShareSheet = true
             } label: {
-                Label("שתף ופרסם תוצאה", systemImage: "square.and.arrow.up")
+                Label(app.t("שתף ופרסם תוצאה", "Share Score"), systemImage: "square.and.arrow.up")
             }
             .buttonStyle(TactileButtonStyle(fill: AppPalette.surface, lip: AppPalette.lipSoft, textColor: AppPalette.inkPrimary, border: AppPalette.borderSoft))
 
-            Button("עצור וחזור למסך הבית") {
+            Button(app.t("עצור וחזור למסך הבית", "Pause & Return Home")) {
                 roundSummaryNum = nil
                 app.activePlayOrder = nil
             }
@@ -400,7 +400,7 @@ struct PlayView: View {
         }
         .padding(22)
         .presentationDetents([.medium])
-        .environment(\.layoutDirection, .rightToLeft)
+        .environment(\.layoutDirection, app.layoutDirection)
     }
 
     private func summaryBox(_ value: String, _ label: String) -> some View {
@@ -416,22 +416,22 @@ struct PlayView: View {
     private var reportSheet: some View {
         NavigationStack {
             Form {
-                Picker("סיבת הדיווח", selection: $reportReason) {
-                    Text("טעות עובדתית בתשובה").tag("טעות עובדתית בתשובה")
-                    Text("ניסוח לא ברור או שגיאת כתיב").tag("ניסוח לא ברור או שגיאת כתיב")
-                    Text("שאלה כפולה").tag("שאלה כפולה")
-                    Text("אחר").tag("אחר")
+                Picker(app.t("סיבת הדיווח", "Reason"), selection: $reportReason) {
+                    Text(app.t("טעות עובדתית בתשובה", "Factual error in answer")).tag("טעות עובדתית בתשובה")
+                    Text(app.t("ניסוח לא ברור או שגיאת כתיב", "Unclear wording or typo")).tag("ניסוח לא ברור או שגיאת כתיב")
+                    Text(app.t("שאלה כפולה", "Duplicate question")).tag("שאלה כפולה")
+                    Text(app.t("אחר", "Other")).tag("אחר")
                 }
-                TextField("הערה קצרה (לא חובה)", text: $reportDetails)
+                TextField(app.t("הערה קצרה (לא חובה)", "Short note (optional)"), text: $reportDetails)
             }
-            .navigationTitle("דיווח על שאלה")
+            .navigationTitle(app.t("דיווח על שאלה", "Report a Question"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("ביטול") { showReportSheet = false }
+                    Button(app.t("ביטול", "Cancel")) { showReportSheet = false }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("שלח") {
+                    Button(app.t("שלח", "Send")) {
                         Task {
                             if let q = question {
                                 try? await APIClient.shared.reportQuestion(questionId: q.id, reason: reportReason, details: reportDetails)
@@ -444,7 +444,7 @@ struct PlayView: View {
             }
         }
         .presentationDetents([.medium])
-        .environment(\.layoutDirection, .rightToLeft)
+        .environment(\.layoutDirection, app.layoutDirection)
     }
 }
 

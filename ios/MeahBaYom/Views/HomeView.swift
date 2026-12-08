@@ -25,7 +25,7 @@ struct HomeView: View {
                 roundsGrid(progress)
             } else if app.isLoading {
                 Spacer()
-                ProgressView("טוען את 100 השאלות של היום...")
+                ProgressView(app.t("טוען את 100 השאלות של היום...", "Loading today's 100 questions..."))
                     .foregroundStyle(AppPalette.inkSecondary)
                 Spacer()
             } else if let err = app.errorMessage {
@@ -34,7 +34,7 @@ struct HomeView: View {
                     Text(err)
                         .foregroundStyle(AppPalette.wrong)
                         .multilineTextAlignment(.center)
-                    Button("נסה שוב") {
+                    Button(app.t("נסה שוב", "Try again")) {
                         Task { await app.loadAll() }
                     }
                     .buttonStyle(TactileButtonStyle())
@@ -68,12 +68,12 @@ struct HomeView: View {
 
         return VStack(spacing: 10) {
             HStack {
-                Text(progress.hebrewDate)
+                Text(app.isEn ? (progress.englishDate ?? progress.hebrewDate) : progress.hebrewDate)
                     .font(.system(size: 13, weight: .bold))
                     .foregroundStyle(AppPalette.inkSecondary)
                 Spacer()
                 HStack(spacing: 4) {
-                    Text("חדש בעוד")
+                    Text(app.t("חדש בעוד", "Next in"))
                     Text(formatCountdown(msLeft))
                         .monospacedDigit()
                         .environment(\.layoutDirection, .leftToRight)
@@ -86,9 +86,9 @@ struct HomeView: View {
             }
 
             HStack(spacing: 8) {
-                metricBox(value: "\(progress.answeredCount)/\(totalQuestions)", label: "שאלות היום")
-                metricBox(value: "\(progress.score)", label: "ניקוד יומי")
-                metricBox(value: "\(progress.dayStreak)", label: "רצף ימים")
+                metricBox(value: "\(progress.answeredCount)/\(totalQuestions)", label: app.t("שאלות היום", "Today's Questions"))
+                metricBox(value: "\(progress.score)", label: app.t("ניקוד יומי", "Daily Score"))
+                metricBox(value: "\(progress.dayStreak)", label: app.t("רצף ימים", "Day Streak"))
             }
 
             GeometryReader { geo in
@@ -107,12 +107,12 @@ struct HomeView: View {
             } label: {
                 Label(
                     app.user == nil
-                        ? "התחל את 100 השאלות של היום"
+                        ? app.t("התחל את 100 השאלות של היום", "Start Today's 100 Questions")
                         : isFinished
-                            ? "צפה בשאלות היום ובהסברים"
+                            ? app.t("צפה בשאלות היום ובהסברים", "Review Today's Questions & Explanations")
                             : progress.answeredCount > 0
-                                ? "המשך משאלה \(min(progress.answeredCount + 1, totalQuestions))"
-                                : "התחל את משחק היום",
+                                ? app.t("המשך משאלה \(min(progress.answeredCount + 1, totalQuestions))", "Continue from Question \(min(progress.answeredCount + 1, totalQuestions))")
+                                : app.t("התחל את משחק היום", "Start Today's Game"),
                     systemImage: "play.fill"
                 )
             }
@@ -128,7 +128,7 @@ struct HomeView: View {
                     Haptics.light()
                     app.selectedTab = .leaderboard
                 } label: {
-                    Label("טבלת המובילים", systemImage: "trophy.fill")
+                    Label(app.t("טבלת המובילים", "Leaderboard"), systemImage: "trophy.fill")
                         .font(.system(size: 14, weight: .bold, design: .rounded))
                 }
                 .buttonStyle(
@@ -144,7 +144,7 @@ struct HomeView: View {
                     Haptics.light()
                     app.showShareSheet = true
                 } label: {
-                    Label("שתף ופרסם", systemImage: "square.and.arrow.up")
+                    Label(app.t("שתף ופרסם", "Share Score"), systemImage: "square.and.arrow.up")
                         .font(.system(size: 14, weight: .bold, design: .rounded))
                 }
                 .buttonStyle(
@@ -197,11 +197,11 @@ struct HomeView: View {
         }.count
 
         return HStack {
-            Text("לוח 10 הסבבים")
+            Text(app.t("לוח 10 הסבבים", "10 Daily Rounds"))
                 .font(.system(size: 17, weight: .heavy, design: .rounded))
                 .foregroundStyle(AppPalette.inkPrimary)
             Spacer()
-            Text("\(completedCount)/10 הושלמו")
+            Text("\(completedCount)/10 \(app.t("הושלמו", "completed"))")
                 .font(.system(size: 13, weight: .semibold))
                 .monospacedDigit()
                 .foregroundStyle(AppPalette.inkSecondary)
@@ -228,11 +228,11 @@ struct HomeView: View {
                 } label: {
                     VStack(spacing: 5) {
                         HStack {
-                            Text("סבב \(roundNum)")
+                            Text(app.t("סבב \(roundNum)", "Round \(roundNum)"))
                                 .font(.system(size: 14, weight: .heavy, design: .rounded))
                                 .foregroundStyle(AppPalette.inkPrimary)
                             Spacer()
-                            Text(answered > 0 ? "\(correct * 10) נק׳" : "10 שאלות")
+                            Text(answered > 0 ? app.t("\(correct * 10) נק׳", "\(correct * 10) pts") : app.t("10 שאלות", "10 questions"))
                                 .font(.system(size: 11, weight: .bold))
                                 .monospacedDigit()
                                 .foregroundStyle(AppPalette.inkSecondary)

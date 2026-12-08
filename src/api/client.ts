@@ -102,6 +102,8 @@ export const api = {
       correctIndex: number;
       explanation: string;
       sourceName: string;
+      explanationEn?: string;
+      sourceNameEn?: string;
       pointsEarned: number;
       progress: {
         answeredCount: number;

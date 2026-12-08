@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct LeaderboardView: View {
+    @EnvironmentObject private var app: AppState
     @State private var period: String = "daily"
     @State private var entries: [LeaderboardEntry] = []
     @State private var gameDate: String = ""
@@ -9,7 +10,7 @@ struct LeaderboardView: View {
     var body: some View {
         VStack(spacing: 10) {
             HStack {
-                Text("טבלת המובילים")
+                Text(app.t("טבלת המובילים", "Leaderboard"))
                     .font(.system(size: 21, weight: .black, design: .rounded))
                     .foregroundStyle(AppPalette.inkPrimary)
                 Spacer()
@@ -22,20 +23,20 @@ struct LeaderboardView: View {
                 }
             }
 
-            Picker("תקופה", selection: $period) {
-                Text("יומית").tag("daily")
-                Text("שבועית").tag("weekly")
-                Text("חודשית").tag("monthly")
+            Picker(app.t("תקופה", "Period"), selection: $period) {
+                Text(app.t("יומית", "Daily")).tag("daily")
+                Text(app.t("שבועית", "Weekly")).tag("weekly")
+                Text(app.t("חודשית", "Monthly")).tag("monthly")
             }
             .pickerStyle(.segmented)
 
             if isLoading {
                 Spacer()
-                ProgressView("טוען דירוגים...")
+                ProgressView(app.t("טוען דירוגים...", "Loading rankings..."))
                 Spacer()
             } else if entries.isEmpty {
                 Spacer()
-                Text("עדיין אין תוצאות לתקופה זו. התחל לשחק ותפוס את המקום הראשון!")
+                Text(app.t("עדיין אין תוצאות לתקופה זו. התחל לשחק ותפוס את המקום הראשון!", "No scores yet for this period. Start playing and claim #1!"))
                     .foregroundStyle(AppPalette.inkSecondary)
                     .multilineTextAlignment(.center)
                     .padding()
@@ -55,10 +56,10 @@ struct LeaderboardView: View {
                                 AvatarBadgeView(avatarId: entry.avatarId, size: 34)
 
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(entry.isCurrentUser ? "\(entry.nickname) (אתה)" : entry.nickname)
+                                    Text(entry.isCurrentUser ? "\(entry.nickname) \(app.t("(אתה)", "(You)"))" : entry.nickname)
                                         .font(.system(size: 15, weight: .bold))
                                         .foregroundStyle(AppPalette.inkPrimary)
-                                    Text("\(entry.correctCount)/\(entry.answeredCount) נכונות | רצף שיא \(entry.bestStreak)")
+                                    Text(app.t("\(entry.correctCount)/\(entry.answeredCount) נכונות | רצף שיא \(entry.bestStreak)", "\(entry.correctCount)/\(entry.answeredCount) correct | Best streak \(entry.bestStreak)"))
                                         .font(.system(size: 12, weight: .medium))
                                         .monospacedDigit()
                                         .foregroundStyle(AppPalette.inkSecondary)

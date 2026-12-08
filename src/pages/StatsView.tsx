@@ -18,6 +18,7 @@ import {
   type FirebaseClientConfig,
 } from '../lib/firebaseAuth';
 import { trackEvent } from '../lib/analytics';
+import { getAchievementCopy, getAvatarLabel, getCategoryLabel, useLanguage } from '../lib/i18n';
 
 export function StatsView({
   user,
@@ -34,6 +35,7 @@ export function StatsView({
   onUserUpdated: (user: UserProfile) => void;
   onLoggedOut: () => void;
 }) {
+  const { lang, isEn, setLang } = useLanguage();
   const [stats, setStats] = useState<UserStats | null>(null);
   const [statsSubTab, setStatsSubTab] = useState<'achievements' | 'categories' | 'history'>('achievements');
   const [loading, setLoading] = useState(false);
@@ -75,14 +77,28 @@ export function StatsView({
       <main className="container" style={{ paddingTop: 16 }}>
         <div className="panel" style={{ textAlign: 'center' }}>
           <h1 className="section-title" style={{ marginBottom: 8 }}>
-            {tab === 'stats' ? 'סטטיסטיקות והישגים' : 'פרופיל שחקן'}
+            {tab === 'stats'
+              ? isEn ? 'Stats & Achievements' : 'סטטיסטיקות והישגים'
+              : isEn ? 'Player Profile' : 'פרופיל שחקן'}
           </h1>
           <p style={{ color: 'var(--ink-secondary)', marginTop: 0 }}>
-            צור פרופיל אישי תוך שניות כדי לשמור התקדמות, לעקוב אחר רצף ימים ולהופיע בטבלת המובילים.
+            {isEn
+              ? 'Create a profile in seconds to save progress, track your day streak and appear on the leaderboard.'
+              : 'צור פרופיל אישי תוך שניות כדי לשמור התקדמות, לעקוב אחר רצף ימים ולהופיע בטבלת המובילים.'}
           </p>
           <button type="button" className="btn btn-primary" onClick={onOpenAuth}>
-            יצירת או שחזור פרופיל
+            {isEn ? 'Create or recover profile' : 'יצירת או שחזור פרופיל'}
           </button>
+          <div style={{ marginTop: 14 }}>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => setLang(isEn ? 'he' : 'en')}
+              data-testid="settings-lang-btn-guest"
+            >
+              {isEn ? 'שפה: עברית' : 'Language: English'}
+            </button>
+          </div>
         </div>
       </main>
     );
@@ -164,6 +180,30 @@ export function StatsView({
         {msg && <div className="alert-box info" style={{ padding: '8px 12px', marginBottom: 8 }}>{msg}</div>}
         {error && <div className="alert-box error" style={{ padding: '8px 12px', marginBottom: 8 }}>{error}</div>}
 
+        <section className="panel" style={{ padding: 13, marginBottom: 10 }}>
+          <label style={{ fontSize: '0.84rem', fontWeight: 700, display: 'block', marginBottom: 8 }}>
+            {isEn ? 'Language' : 'שפה'}
+          </label>
+          <div className="tabs-row" style={{ gridTemplateColumns: '1fr 1fr' }}>
+            <button
+              type="button"
+              className={`tab-btn ${!isEn ? 'active' : ''}`}
+              onClick={() => setLang('he')}
+              data-testid="settings-lang-he"
+            >
+              עברית
+            </button>
+            <button
+              type="button"
+              className={`tab-btn ${isEn ? 'active' : ''}`}
+              onClick={() => setLang('en')}
+              data-testid="settings-lang-en"
+            >
+              English
+            </button>
+          </div>
+        </section>
+
         <form className="panel" onSubmit={handleSaveProfile} style={{ padding: 13, marginBottom: 10 }}>
           <div className="field" style={{ marginBottom: 10 }}>
             <label htmlFor="edit-nick" style={{ fontSize: '0.84rem' }}>כינוי במשחק</label>
@@ -190,7 +230,7 @@ export function StatsView({
                   onClick={() => setAvatarId(opt.id)}
                 >
                   <AvatarIcon avatarId={opt.id} size={32} />
-                  <span>{opt.label}</span>
+                  <span>{getAvatarLabel(opt.id, lang, opt.label)}</span>
                 </button>
               ))}
             </div>
@@ -431,14 +471,14 @@ export function StatsView({
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 4 }}>
                     <span style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '0.86rem' }}>
-                      {a.title}
+                      {getAchievementCopy(a, lang).title}
                     </span>
                     <span className="tabular" style={{ fontSize: '0.72rem', fontWeight: 800 }}>
                       {a.unlocked ? 'הושג' : a.progressText}
                     </span>
                   </div>
                   <div style={{ fontSize: '0.74rem', color: 'var(--ink-secondary)', marginTop: 2 }}>
-                    {a.description}
+                    {getAchievementCopy(a, lang).description}
                   </div>
                 </div>
               ))}
@@ -459,7 +499,7 @@ export function StatsView({
               {stats.categoryStats.map((cs) => (
                 <div key={cs.categoryId}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', fontWeight: 700 }}>
-                    <span>{cs.nameHe}</span>
+                    <span>{getCategoryLabel(cs.categoryId, lang, cs.nameHe)}</span>
                     <span className="tabular">
                       {cs.answered > 0 ? `${cs.accuracy}% (${cs.correct}/${cs.answered})` : 'טרם שוחק'}
                     </span>

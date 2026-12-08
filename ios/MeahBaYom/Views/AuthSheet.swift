@@ -17,9 +17,9 @@ struct AuthSheet: View {
             ScrollView {
                 VStack(spacing: 14) {
                     if let code = createdRecoveryCode {
-                        Text("הפרופיל שלך מוכן")
+                        Text(app.t("הפרופיל שלך מוכן", "Your profile is ready"))
                             .font(.system(size: 22, weight: .black, design: .rounded))
-                        Text("שמור את קוד השחזור האישי שלך להתחברות ממכשיר אחר ללא מייל או טלפון:")
+                        Text(app.t("שמור את קוד השחזור האישי שלך להתחברות ממכשיר אחר ללא מייל או טלפון:", "Save your personal recovery code to sign in from another device without email or phone:"))
                             .foregroundStyle(AppPalette.inkSecondary)
                             .multilineTextAlignment(.center)
                         Text(code)
@@ -33,11 +33,11 @@ struct AuthSheet: View {
                             UIPasteboard.general.string = code
                             Haptics.success()
                         } label: {
-                            Label("העתק קוד שחזור", systemImage: "doc.on.doc")
+                            Label(app.t("העתק קוד שחזור", "Copy recovery code"), systemImage: "doc.on.doc")
                         }
                         .buttonStyle(TactileButtonStyle(fill: AppPalette.surface, lip: AppPalette.lipSoft, textColor: AppPalette.inkPrimary, border: AppPalette.borderSoft))
 
-                        Button("התחל לשחק") {
+                        Button(app.t("התחל לשחק", "Start playing")) {
                             dismiss()
                         }
                         .buttonStyle(TactileButtonStyle())
@@ -45,7 +45,7 @@ struct AuthSheet: View {
                         Button {
                             Task { await socialLogin(apple: true) }
                         } label: {
-                            Label("המשך עם חשבון אפל", systemImage: "apple.logo")
+                            Label(app.t("המשך עם חשבון אפל", "Continue with Apple"), systemImage: "apple.logo")
                         }
                         .buttonStyle(TactileButtonStyle(fill: Color.primary, lip: Color.primary.opacity(0.75), textColor: Color(UIColor.systemBackground)))
                         .disabled(isLoading)
@@ -53,18 +53,18 @@ struct AuthSheet: View {
                         Button {
                             Task { await socialLogin(apple: false) }
                         } label: {
-                            Label("המשך עם חשבון גוגל", systemImage: "g.circle.fill")
+                            Label(app.t("המשך עם חשבון גוגל", "Continue with Google"), systemImage: "g.circle.fill")
                         }
                         .buttonStyle(TactileButtonStyle(fill: AppPalette.surface, lip: AppPalette.lipSoft, textColor: AppPalette.inkPrimary, border: AppPalette.borderSoft))
                         .disabled(isLoading)
 
-                        Text("או באמצעות כינוי בלבד")
+                        Text(app.t("או באמצעות כינוי בלבד", "or with a nickname only"))
                             .font(.system(size: 12, weight: .bold))
                             .foregroundStyle(AppPalette.inkSecondary)
 
-                        Picker("מצב", selection: $mode) {
-                            Text("שחקן חדש").tag(0)
-                            Text("יש לי קוד שחזור").tag(1)
+                        Picker(app.t("מצב", "Mode"), selection: $mode) {
+                            Text(app.t("שחקן חדש", "New player")).tag(0)
+                            Text(app.t("יש לי קוד שחזור", "I have a recovery code")).tag(1)
                         }
                         .pickerStyle(.segmented)
 
@@ -77,7 +77,7 @@ struct AuthSheet: View {
                                 .background(RoundedRectangle(cornerRadius: 10).fill(AppPalette.wrongSoft))
                         }
 
-                        TextField("כינוי במשחק (2-24 תווים)", text: $nickname)
+                        TextField(app.t("כינוי במשחק (2-24 תווים)", "Nickname (2-24 characters)"), text: $nickname)
                             .padding(12)
                             .background(RoundedRectangle(cornerRadius: 12).fill(AppPalette.surface).overlay(RoundedRectangle(cornerRadius: 12).stroke(AppPalette.borderSoft, lineWidth: 1.5)))
 
@@ -89,7 +89,7 @@ struct AuthSheet: View {
                                     } label: {
                                         VStack(spacing: 3) {
                                             AvatarBadgeView(avatarId: opt.id, size: 34)
-                                            Text(opt.label).font(.system(size: 10, weight: .bold)).lineLimit(1)
+                                            Text(opt.name(app.isEn)).font(.system(size: 10, weight: .bold)).lineLimit(1)
                                         }
                                         .frame(maxWidth: .infinity)
                                         .padding(.vertical, 6)
@@ -111,7 +111,7 @@ struct AuthSheet: View {
                                 .environment(\.layoutDirection, .leftToRight)
                         }
 
-                        Button(mode == 0 ? "שמור והתחל לשחק" : "שחזר פרופיל") {
+                        Button(mode == 0 ? app.t("שמור והתחל לשחק", "Save & start playing") : app.t("שחזר פרופיל", "Recover profile")) {
                             Task { await submitNicknameAuth() }
                         }
                         .buttonStyle(TactileButtonStyle())
@@ -121,15 +121,15 @@ struct AuthSheet: View {
                 .padding(18)
             }
             .background(AppPalette.canvas)
-            .navigationTitle("כניסה והרשמה")
+            .navigationTitle(app.t("כניסה והרשמה", "Sign in"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("סגירה") { dismiss() }
+                    Button(app.t("סגירה", "Close")) { dismiss() }
                 }
             }
         }
-        .environment(\.layoutDirection, .rightToLeft)
+        .environment(\.layoutDirection, app.layoutDirection)
     }
 
     private func socialLogin(apple: Bool) async {

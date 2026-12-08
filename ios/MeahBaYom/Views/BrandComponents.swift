@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct BrandLogoView: View {
+    @EnvironmentObject private var app: AppState
     var compact: Bool = false
 
     var body: some View {
@@ -19,11 +20,11 @@ struct BrandLogoView: View {
             .frame(width: compact ? 32 : 38, height: compact ? 32 : 38)
 
             VStack(alignment: .leading, spacing: 1) {
-                Text("מאה ביום")
+                Text(app.t("מאה ביום", "100 a Day"))
                     .font(.system(size: compact ? 17 : 19, weight: .black, design: .rounded))
                     .foregroundStyle(AppPalette.inkPrimary)
                 if !compact {
-                    Text("מאה שאלות חדשות בכל חצות")
+                    Text(app.t("מאה שאלות חדשות בכל חצות", "100 fresh questions every midnight"))
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(AppPalette.inkSecondary)
                 }

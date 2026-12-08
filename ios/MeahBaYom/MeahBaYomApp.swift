@@ -12,7 +12,7 @@ struct MeahBaYomApp: App {
         WindowGroup {
             RootShellView()
                 .environmentObject(appState)
-                .environment(\.layoutDirection, .rightToLeft)
+                .environment(\.layoutDirection, appState.layoutDirection)
                 .preferredColorScheme(appState.preferredColorScheme)
                 .onOpenURL { url in
                     _ = FirebaseService.shared.handleOpenURL(url)
@@ -39,19 +39,19 @@ struct RootShellView: View {
 
                     TabView(selection: $app.selectedTab) {
                         HomeView()
-                            .tabItem { Label("המשחק", systemImage: "square.grid.2x2.fill") }
+                            .tabItem { Label(app.t("המשחק", "Play"), systemImage: "square.grid.2x2.fill") }
                             .tag(MainTab.home)
 
                         LeaderboardView()
-                            .tabItem { Label("מובילים", systemImage: "trophy.fill") }
+                            .tabItem { Label(app.t("מובילים", "Leaders"), systemImage: "trophy.fill") }
                             .tag(MainTab.leaderboard)
 
                         StatsView()
-                            .tabItem { Label("סטטיסטיקה", systemImage: "chart.bar.fill") }
+                            .tabItem { Label(app.t("סטטיסטיקה", "Stats"), systemImage: "chart.bar.fill") }
                             .tag(MainTab.stats)
 
                         ProfileView()
-                            .tabItem { Label("פרופיל", systemImage: "person.fill") }
+                            .tabItem { Label(app.t("פרופיל", "Profile"), systemImage: "person.fill") }
                             .tag(MainTab.profile)
                     }
                     .tint(AppPalette.accentPrimary)
@@ -73,6 +73,18 @@ struct RootShellView: View {
         HStack(spacing: 8) {
             BrandLogoView(compact: false)
             Spacer()
+
+            Button {
+                app.toggleLanguage()
+            } label: {
+                Text(app.isEn ? "עב" : "EN")
+                    .font(.system(size: 13, weight: .heavy, design: .rounded))
+                    .frame(minWidth: 36, minHeight: 36)
+                    .padding(.horizontal, 2)
+                    .background(RoundedRectangle(cornerRadius: 10).fill(AppPalette.surface).overlay(RoundedRectangle(cornerRadius: 10).stroke(AppPalette.borderSoft, lineWidth: 1.5)))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(app.isEn ? "החלף שפה לעברית" : "Switch language to English")
 
             Button {
                 Haptics.light()
@@ -114,7 +126,7 @@ struct RootShellView: View {
                 Button {
                     app.showAuthSheet = true
                 } label: {
-                    Text("כניסה")
+                    Text(app.t("כניסה", "Sign in"))
                         .font(.system(size: 13, weight: .bold))
                         .foregroundStyle(.white)
                         .padding(.horizontal, 12)

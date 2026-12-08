@@ -163,6 +163,38 @@ test.describe('מאה ביום - End-to-End, Security, Concurrency & Responsive 
     await expect(page.getByTestId('home-answered')).toHaveText('100/100');
   });
 
+  test('2b. Language switch: Hebrew by default, English on demand, persists, same answers/score', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/', { waitUntil: 'networkidle' });
+
+    // Default is Hebrew + RTL
+    await expect(page.locator('html')).toHaveAttribute('lang', 'he');
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+
+    // Switch to English from the home header
+    await page.getByTestId('header-lang-btn').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+    await expect(page.getByTestId('start-game-cta')).toContainText(/Start Today/);
+
+    // Persists across reload
+    await page.reload({ waitUntil: 'networkidle' });
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+
+    // No horizontal overflow in English
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+    );
+    expect(overflow).toBe(false);
+
+    // Settings switch (profile tab, guest) flips back to Hebrew
+    await page.getByRole('button', { name: 'Profile', exact: true }).click();
+    await page.getByTestId('settings-lang-btn-guest').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'he');
+  });
+
   test('3. Admin authentication, overview, question management & unauthorized rejection', async ({
     page,
     request,

@@ -205,6 +205,43 @@ button {
   transition: transform 0.1s ease, border-color 0.15s ease;
 }
 
+.icon-btn.lang-btn {
+  width: auto;
+  min-width: 40px;
+  padding-inline: 8px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.82rem;
+  letter-spacing: 0.02em;
+}
+
+[dir='ltr'] .dir-arrow {
+  transform: scaleX(-1);
+}
+
+@media (max-width: 410px) {
+  .header-actions {
+    gap: 5px;
+  }
+  .icon-btn {
+    width: 35px;
+    height: 35px;
+  }
+  .icon-btn.lang-btn {
+    min-width: 35px;
+    padding-inline: 6px;
+    font-size: 0.78rem;
+  }
+  .brand-tagline {
+    display: none;
+  }
+  .profile-pill {
+    height: 35px;
+    padding-inline: 8px 10px;
+    max-width: 120px;
+  }
+}
+
 .icon-btn:active {
   transform: translateY(1.5px);
   border-bottom-width: 1.5px;
@@ -519,7 +556,7 @@ button {
   border: 1.5px solid var(--border-soft);
   border-bottom: 3px solid var(--lip-soft);
   background: var(--bg-surface);
-  text-align: right;
+  text-align: start;
   transition: transform 0.1s ease;
 }
 
@@ -791,7 +828,7 @@ button {
   border: 2px solid var(--border-soft);
   border-bottom: 4px solid var(--lip-soft);
   background: var(--bg-surface);
-  text-align: right;
+  text-align: start;
   font-size: 0.98rem;
   font-weight: 600;
   line-height: 1.3;

@@ -363,16 +363,81 @@ export interface ShareParams {
   bestStreak: number;
   roundResults: Array<{ round: number; correct: number; answered: number }>;
   appUrl: string;
+  lang?: 'he' | 'en';
 }
 
 /**
  * Generates spoiler-free share copy tailored specifically to each social network.
  */
 export function buildSocialShareText(network: SocialNetwork, params: ShareParams): string {
-  const { appName, gameDate, score, answeredCount, correctCount, bestStreak, roundResults, appUrl } = params;
+  const { appName, gameDate, score, answeredCount, correctCount, bestStreak, roundResults, appUrl, lang = 'he' } = params;
   const displayDate = formatIsraelShortDate(gameDate);
   const accuracy = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0;
   const playedRounds = roundResults.filter((r) => r.answered > 0);
+
+  if (lang === 'en') {
+    const enAppName = '100 a Day';
+    const roundBarsEn = playedRounds
+      .map((r) => {
+        const filled = Math.round((r.correct / QUESTIONS_PER_ROUND) * 5);
+        const bar = '■'.repeat(filled) + '□'.repeat(5 - filled);
+        return `Round ${r.round}: ${bar} (${r.correct}/${r.answered})`;
+      })
+      .join('\n');
+
+    switch (network) {
+      case 'whatsapp':
+        return [
+          `*${enAppName}* - ${displayDate}`,
+          `I scored *${score} / 1,000 pts* (${correctCount}/${answeredCount} correct, best streak ${bestStreak}).`,
+          roundBarsEn ? `\n${roundBarsEn}` : '',
+          `\nThink you can beat my score today?\n${appUrl}`,
+        ]
+          .filter(Boolean)
+          .join('\n');
+
+      case 'telegram':
+        return [
+          `${enAppName} | Today's Results (${displayDate})`,
+          `Score: ${score} / 1,000 (${accuracy}% accuracy)`,
+          `Answered: ${answeredCount}/100 | Best streak: ${bestStreak}`,
+          roundBarsEn ? `\nRound breakdown:\n${roundBarsEn}` : '',
+          `\nPlay today's game: ${appUrl}`,
+        ]
+          .filter(Boolean)
+          .join('\n');
+
+      case 'x':
+        return [
+          `Finished today's ${enAppName} trivia challenge: ${score}/1,000 pts (${correctCount}/${answeredCount} correct, best streak ${bestStreak}).`,
+          `Can you top that? ${appUrl}`,
+          `#100aDay #DailyTrivia`,
+        ].join('\n');
+
+      case 'instagram':
+        return [
+          `My score today on ${enAppName}: ${score} / 1,000!`,
+          `${correctCount} correct out of ${answeredCount} with a best streak of ${bestStreak}.`,
+          `100 fresh trivia questions every midnight - try to beat my score:`,
+          appUrl,
+          `#100aDay #DailyTrivia #TriviaChallenge`,
+        ].join('\n');
+
+      case 'facebook':
+        return [
+          `Played ${enAppName} today and scored ${score} out of 1,000 pts (${accuracy}% accuracy, best streak ${bestStreak}).`,
+          `100 fresh daily trivia questions every midnight across 10 quick rounds.`,
+          `Give it a try and share your score:\n${appUrl}`,
+        ].join('\n\n');
+
+      case 'threads':
+        return [
+          `Daily trivia on ${enAppName}: ${score}/1,000 pts (${correctCount}/${answeredCount} correct, best streak ${bestStreak}).`,
+          `Anyone beating this score today?\n${appUrl}`,
+        ].join('\n');
+    }
+  }
+
   const roundBars = playedRounds
     .map((r) => {
       const filled = Math.round((r.correct / QUESTIONS_PER_ROUND) * 5);

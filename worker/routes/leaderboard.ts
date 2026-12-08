@@ -175,6 +175,7 @@ leaderboardRoutes.get('/stats/me', async (c) => {
     return {
       categoryId: cat.id,
       nameHe: cat.nameHe,
+      nameEn: cat.nameEn,
       answered,
       correct,
       accuracy: answered > 0 ? Math.round((correct / answered) * 100) : 0,

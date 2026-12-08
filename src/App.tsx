@@ -10,6 +10,7 @@ import {
   type FirebaseClientConfig,
 } from './lib/firebaseAuth';
 import { initAnalytics, trackEvent } from './lib/analytics';
+import { useLanguage } from './lib/i18n';
 import { HomeView } from './pages/HomeView';
 import { PlayView } from './pages/PlayView';
 import { LeaderboardView } from './pages/LeaderboardView';
@@ -25,6 +26,7 @@ import {
 type RouteView = 'home' | 'play' | 'leaderboard' | 'stats' | 'profile' | 'admin';
 
 export function App() {
+  const { isEn, toggleLang } = useLanguage();
   const [route, setRoute] = useState<RouteView>(() =>
     window.location.pathname.startsWith('/admin') ? 'admin' : 'home'
   );
@@ -170,7 +172,9 @@ export function App() {
     <div className={`app-shell ${route === 'play' ? 'no-bottom-nav' : ''}`}>
       {!isOnline && (
         <div className="banner-offline" role="status">
-          אין חיבור לאינטרנט כרגע. המשחק יסתנכרן אוטומטית כשהחיבור יחזור.
+          {isEn
+            ? 'You are currently offline. Your progress will sync automatically once reconnected.'
+            : 'אין חיבור לאינטרנט כרגע. המשחק יסתנכרן אוטומטית כשהחיבור יחזור.'}
         </div>
       )}
 
@@ -178,20 +182,33 @@ export function App() {
         <div className="container top-header-inner">
           <button
             type="button"
-            style={{ background: 'none', border: 'none', padding: 0, textAlign: 'right' }}
+            style={{ background: 'none', border: 'none', padding: 0, textAlign: 'start' }}
             onClick={() => setRoute('home')}
-            aria-label="חזרה לדף הבית"
+            aria-label={isEn ? 'Back to home' : 'חזרה לדף הבית'}
           >
             <BrandMark compact={route === 'play'} />
           </button>
 
           <div className="header-actions">
+            {route === 'home' && (
+              <button
+                type="button"
+                className="icon-btn lang-btn"
+                onClick={toggleLang}
+                aria-label={isEn ? 'החלף שפה לעברית' : 'Switch language to English'}
+                title={isEn ? 'החלף לעברית' : 'Switch to English'}
+                data-testid="header-lang-btn"
+              >
+                {isEn ? 'עב' : 'EN'}
+              </button>
+            )}
+
             <button
               type="button"
               className="icon-btn"
               onClick={() => setInfoModalTab('how')}
-              aria-label="איך לשחק, חוקים ופרטיות"
-              title="איך לשחק, חוקים ופרטיות"
+              aria-label={isEn ? 'How to play, rules & privacy' : 'איך לשחק, חוקים ופרטיות'}
+              title={isEn ? 'How to play, rules & privacy' : 'איך לשחק, חוקים ופרטיות'}
               data-testid="header-info-btn"
             >
               <HelpCircleIcon size={19} />
@@ -201,8 +218,24 @@ export function App() {
               type="button"
               className="icon-btn"
               onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
-              aria-label={theme === 'light' ? 'מעבר למצב כהה' : 'מעבר למצב בהיר'}
-              title={theme === 'light' ? 'מצב כהה' : 'מצב בהיר'}
+              aria-label={
+                theme === 'light'
+                  ? isEn
+                    ? 'Switch to dark mode'
+                    : 'מעבר למצב כהה'
+                  : isEn
+                    ? 'Switch to light mode'
+                    : 'מעבר למצב בהיר'
+              }
+              title={
+                theme === 'light'
+                  ? isEn
+                    ? 'Dark mode'
+                    : 'מצב כהה'
+                  : isEn
+                    ? 'Light mode'
+                    : 'מצב בהיר'
+              }
             >
               {theme === 'light' ? (
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
@@ -234,7 +267,7 @@ export function App() {
                 data-testid="header-login-btn"
               >
                 <UserPlusIcon size={16} />
-                <span>כניסה</span>
+                <span>{isEn ? 'Sign in' : 'כניסה'}</span>
               </button>
             )}
           </div>
@@ -244,7 +277,7 @@ export function App() {
       {loading && !progress ? (
         <main className="container" style={{ paddingTop: 24 }}>
           <div className="panel" style={{ textAlign: 'center', color: 'var(--ink-secondary)' }}>
-            טוען את 100 השאלות של היום...
+            {isEn ? "Loading today's 100 questions..." : 'טוען את 100 השאלות של היום...'}
           </div>
         </main>
       ) : error && !progress ? (
@@ -252,7 +285,7 @@ export function App() {
           <div className="panel" style={{ textAlign: 'center' }}>
             <div className="alert-box error">{error}</div>
             <button type="button" className="btn btn-primary" onClick={loadData}>
-              נסה שוב
+              {isEn ? 'Try again' : 'נסה שוב'}
             </button>
           </div>
         </main>
@@ -305,7 +338,7 @@ export function App() {
       )}
 
       {route !== 'play' && (
-        <nav className="bottom-nav" aria-label="ניווט ראשי">
+        <nav className="bottom-nav" aria-label={isEn ? 'Main navigation' : 'ניווט ראשי'}>
           <div className="bottom-nav-inner">
             <button
               type="button"
@@ -318,7 +351,7 @@ export function App() {
                 <rect x="3" y="14" width="7" height="7" rx="1.5" />
                 <rect x="14" y="14" width="7" height="7" rx="1.5" />
               </svg>
-              <span>המשחק</span>
+              <span>{isEn ? 'Play' : 'המשחק'}</span>
             </button>
             <button
               type="button"
@@ -328,7 +361,7 @@ export function App() {
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
                 <path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4Z" />
               </svg>
-              <span>מובילים</span>
+              <span>{isEn ? 'Leaders' : 'מובילים'}</span>
             </button>
             <button
               type="button"
@@ -338,7 +371,7 @@ export function App() {
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
                 <path d="M4 20h16M7 16v-5M12 16V7M17 16v-8" strokeLinecap="round" />
               </svg>
-              <span>סטטיסטיקה</span>
+              <span>{isEn ? 'Stats' : 'סטטיסטיקה'}</span>
             </button>
             <button
               type="button"
@@ -349,7 +382,7 @@ export function App() {
                 <circle cx="12" cy="8" r="4" />
                 <path d="M5 20a7 7 0 0 1 14 0" />
               </svg>
-              <span>פרופיל</span>
+              <span>{isEn ? 'Profile' : 'פרופיל'}</span>
             </button>
           </div>
         </nav>
