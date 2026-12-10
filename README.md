@@ -69,3 +69,11 @@ npm run dev
   npx wrangler d1 execute meah-bayom-db --remote --file=backup-YYYY-MM-DD.sql
   ```
 - **עדכון שם ולוגו המותג:** ערוך את `src/config/brand.ts` והחלף את `public/icon.svg`.
+
+## גרסה 2.0.0 לבדיקה פנימית (2026-12-10)
+
+אפל אימתה את הבניות שנוצרו מגרסת הקוד `9b6be8144e4c`. הן פעילות בקבוצות TestFlight המפורטות בטבלה.
+
+| פלטפורמה | גרסה | בנייה | קבוצה פנימית | מצב הפצה |
+| --- | --- | --- | --- | --- |
+| אייפון ואייפד | 2.0.0 | 6 | בדיקות פנימיות | [אומת ב-App Store Connect](https://appstoreconnect.apple.com/apps/6844099658/testflight) |
