@@ -3,9 +3,10 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { assembleDailyGame, type PoolQuestion } from '../shared/gameLogic';
 import { getIsraelDateString, shiftDateString } from '../shared/israelTime';
-import type { Difficulty } from '../shared/types';
+import { DAILY_QUESTION_COUNT, type Difficulty } from '../shared/types';
 import type { BuiltQuestion } from './build-question-bank';
 import { loadTranslations } from './translations';
+import { eligibleQuestionRow } from '../shared/questionQuality';
 
 function sqlStr(val: string | null | undefined): string {
   if (val === null || val === undefined) return 'NULL';
@@ -15,6 +16,7 @@ function sqlStr(val: string | null | undefined): string {
 function runD1Sql(flag: string, sql: string): string {
   return execFileSync('npx', ['wrangler', 'd1', 'execute', 'DB', flag, '--json', '--command', sql], {
     encoding: 'utf8',
+    maxBuffer: 16 * 1024 * 1024,
     env: { ...process.env, CI: 'true' },
   });
 }
@@ -63,12 +65,12 @@ function main() {
   // Query canonical active verified pool from D1 so IDs match existing rows exactly
   const rawPoolOut = runD1Sql(
     flag,
-    "SELECT id, category_id, difficulty FROM questions WHERE active = 1 AND verification_status = 'verified'"
+    "SELECT id, category_id, difficulty, prompt, options_json, correct_index, prompt_en, options_en_json FROM questions WHERE active = 1 AND verification_status = 'verified'"
   );
   const parsedPool = JSON.parse(rawPoolOut) as Array<{
-    results: Array<{ id: string; category_id: string; difficulty: Difficulty }>;
+    results: Array<{ id: string; category_id: string; difficulty: Difficulty } & Parameters<typeof eligibleQuestionRow>[0]>;
   }>;
-  const pool: PoolQuestion[] = (parsedPool[0]?.results ?? []).map((r) => ({
+  const pool: PoolQuestion[] = (parsedPool[0]?.results ?? []).filter(eligibleQuestionRow).map((r) => ({
     id: r.id,
     categoryId: r.category_id,
     difficulty: r.difficulty,
@@ -103,6 +105,7 @@ function main() {
       continue;
     }
     const chosen = assembleDailyGame(pool, `meah-bayom:${gameDate}`, used);
+    if (chosen.length !== DAILY_QUESTION_COUNT) break;
     for (const q of chosen) used.add(q.id);
     const idsJson = JSON.stringify(chosen.map((q) => q.id));
     const verb = d === 0 ? 'INSERT OR IGNORE' : 'INSERT OR REPLACE';

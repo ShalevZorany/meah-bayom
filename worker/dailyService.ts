@@ -1,6 +1,15 @@
 import { assembleDailyGame, type PoolQuestion } from '../shared/gameLogic';
 import { DAILY_QUESTION_COUNT, type Difficulty } from '../shared/types';
 import { shiftDateString } from '../shared/israelTime';
+import { eligibleQuestionRow } from '../shared/questionQuality';
+
+type QuestionRow = Parameters<typeof eligibleQuestionRow>[0] & {
+  id: string;
+  category_id: string;
+  difficulty: Difficulty;
+};
+
+const QUESTION_POOL = 'SELECT id, category_id, difficulty, prompt, options_json, correct_index, prompt_en, options_en_json FROM questions WHERE active = 1';
 
 /**
  * Ensures a 100-question daily game exists in D1 for the given Israel date (YYYY-MM-DD).
@@ -37,25 +46,18 @@ export async function ensureDailyGame(db: D1Database, gameDate: string): Promise
     }
   }
 
-  // Prefer verified active questions
-  let poolRows = await db
-    .prepare(
-      "SELECT id, category_id, difficulty FROM questions WHERE active = 1 AND verification_status = 'verified'"
-    )
-    .all<{ id: string; category_id: string; difficulty: Difficulty }>();
-
-  // If verified pool has fewer than 100 active questions (e.g. fresh dev DB), include pending active
-  if (poolRows.results.length < DAILY_QUESTION_COUNT) {
-    poolRows = await db
-      .prepare('SELECT id, category_id, difficulty FROM questions WHERE active = 1')
-      .all<{ id: string; category_id: string; difficulty: Difficulty }>();
-  }
-
-  const pool: PoolQuestion[] = poolRows.results.map((r) => ({
+  const toPool = (rows: QuestionRow[]): PoolQuestion[] => rows.filter(eligibleQuestionRow).map((r) => ({
     id: r.id,
     categoryId: r.category_id,
     difficulty: r.difficulty,
   }));
+  const verified = await db.prepare(`${QUESTION_POOL} AND verification_status = 'verified'`).all<QuestionRow>();
+  let pool = toPool(verified.results);
+  // Fresh databases may need active pending questions to fill a complete game.
+  if (pool.length < DAILY_QUESTION_COUNT) {
+    const active = await db.prepare(QUESTION_POOL).all<QuestionRow>();
+    pool = toPool(active.results);
+  }
 
   if (pool.length === 0) {
     return [];
