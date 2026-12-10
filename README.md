@@ -76,4 +76,4 @@ npm run dev
 
 | פלטפורמה | גרסה | בנייה | קבוצה פנימית | מצב הפצה |
 | --- | --- | --- | --- | --- |
-| אייפון ואייפד | 2.0.0 | 6 | בדיקות פנימיות | [אומת ב-App Store Connect](https://appstoreconnect.apple.com/apps/6844099658/testflight) |
+| מערכת iOS | 2.0.0 | 6 | בדיקות פנימיות | [אומת ב-App Store Connect](https://appstoreconnect.apple.com/apps/6844099658/testflight) |
