@@ -123,6 +123,16 @@ struct HomeView: View {
                 )
             )
 
+            Text(app.t(
+                "השאלות נכתבו בעזרת בינה מלאכותית ועשויות לכלול טעויות.",
+                "The questions were written with the help of AI and may contain errors."
+            ))
+            .font(.footnote)
+            .foregroundStyle(AppPalette.inkSecondary)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier("question-ai-disclosure")
+
             HStack(spacing: 8) {
                 Button {
                     Haptics.light()

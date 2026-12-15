@@ -161,6 +161,15 @@ export function HomeView({
             </span>
           </button>
 
+          <p
+            data-testid="question-ai-disclosure"
+            style={{ margin: 0, fontSize: '0.78rem', lineHeight: 1.4, color: 'var(--ink-secondary)', textAlign: 'center' }}
+          >
+            {isEn
+              ? 'The questions were written with the help of AI and may contain errors.'
+              : 'השאלות נכתבו בעזרת בינה מלאכותית ועשויות לכלול טעויות.'}
+          </p>
+
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
             <button type="button" className="btn btn-secondary btn-sm" onClick={onOpenLeaderboard}>
               <TrophyIcon size={16} />
