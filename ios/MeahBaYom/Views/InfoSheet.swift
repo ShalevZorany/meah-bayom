@@ -27,7 +27,7 @@ struct InfoSheet: View {
                         if tab == .how {
                             bullet(app.t("בכל יום בחצות לפי שעון ישראל נפתח סט חדש של 100 שאלות טריוויה בעברית, זהה לכל השחקנים.", "Every day at midnight Israel time a new set of 100 trivia questions opens, identical for all players. You can play in Hebrew or English."))
                             bullet(app.t("10 סבבים של 10 שאלות: אפשר להשלים את כל הסבבים ברצף או לעצור ולחזור בהמשך היום מאותה נקודה.", "10 rounds of 10 questions: finish them all in one go, or pause and come back later today from the same spot."))
-                            bullet(app.t("30 שניות לכל שאלה: לכל שאלה מוקצבות 30 שניות לבחירת תשובה. אם הזמן נגמר לפני הבחירה, השאלה ננעלת (0 נקודות) ומוצגים התשובה הנכונה, ההסבר והמקור העובדתי.", "30 seconds per question: if time runs out before you choose, the question locks (0 points) and the correct answer, explanation and source are shown."))
+                            bullet(app.t("דקה אחת לכל שאלה: לכל שאלה מוקצבת דקה אחת (60 שניות) לבחירת תשובה. אם הזמן נגמר לפני הבחירה, השאלה ננעלת (0 נקודות) ומוצגים התשובה הנכונה, ההסבר והמקור העובדתי.", "1 minute per question: each question has 60 seconds. If time runs out before you choose, the question locks (0 points) and the correct answer, explanation and source are shown."))
                             bullet(app.t("ניקוד ורצפים: כל תשובה נכונה מזכה ב-10 נקודות, עד ניקוד יומי מרבי של 1,000 נקודות.", "Scoring & streaks: each correct answer is worth 10 points, up to a daily maximum of 1,000."))
                         } else if tab == .rules {
                             Text(app.t("חל איסור מוחלט על שימוש בבוטים, סקריפטים, אוטומציות או כל כלי אוטומטי אחר לצורך מענה לשאלות, צבירת ניקוד או השפעה על טבלת המובילים.", "Using bots, scripts, automation or any other automated tool to answer questions, earn points or affect the leaderboard is strictly prohibited."))
@@ -38,7 +38,7 @@ struct InfoSheet: View {
                                 .background(RoundedRectangle(cornerRadius: 12).fill(AppPalette.wrongSoft))
 
                             bullet(app.t("משחק הוגן: כל השאלות נבדקות ומחושבות בצד השרת בלבד.", "Fair play: all answers are checked and scored on the server only."))
-                            bullet(app.t("זמן ונעילת תשובה: לכל שאלה יש 30 שניות למענה. לאחר בחירה או בסיום הזמן השאלה ננעלת.", "Time & answer lock: each question has 30 seconds. After you choose, or when time ends, the question locks."))
+                            bullet(app.t("זמן ונעילת תשובה: לכל שאלה יש דקה אחת (60 שניות) למענה. לאחר בחירה או בסיום הזמן השאלה ננעלת.", "Time & answer lock: each question has 60 seconds. After you choose, or when time ends, the question locks."))
                             bullet(app.t("כינוי מכבד: הנהלת המשחק רשאית להסיר מטבלת המובילים או למחוק פרופילים שמפרים את חוקי המשחק ההוגן.", "Respectful nickname: the game team may remove players from the leaderboard or delete profiles that violate fair-play rules."))
                         } else {
                             bullet(app.t("איזה מידע נשמר: כינוי השחקן, דמות הפרופיל, תשובות המשחק, ניקוד וסטטיסטיקות בלבד. אין חובה למסור מייל או מספר טלפון.", "Data stored: nickname, avatar, game answers, scores and statistics only. No email or phone number is required."))

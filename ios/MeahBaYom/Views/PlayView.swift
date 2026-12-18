@@ -3,7 +3,7 @@ import SwiftUI
 struct PlayView: View {
     @EnvironmentObject private var app: AppState
     @State var currentOrder: Int
-    @State private var secondsLeft: Int = 30
+    @State private var secondsLeft: Int = 60
     @State private var isSubmitting = false
     @State private var errorMsg: String?
     @State private var roundSummaryNum: Int? = nil
@@ -54,7 +54,7 @@ struct PlayView: View {
         .padding(.bottom, 12)
         .background(AppPalette.canvas.ignoresSafeArea())
         .onChange(of: currentOrder) { _, _ in
-            secondsLeft = 30
+            secondsLeft = 60
             errorMsg = nil
         }
         .onReceive(countdown) { _ in
@@ -144,7 +144,7 @@ struct PlayView: View {
 
     private func questionCard(_ q: ClientQuestion) -> some View {
         let cat = CategoryInfo.all[q.categoryId] ?? CategoryInfo(id: q.categoryId, nameHe: q.categoryId, hex: "#0E6BA8", sfSymbol: "safari")
-        let timerColor: Color = secondsLeft <= 5 ? AppPalette.wrong : secondsLeft <= 10 ? AppPalette.accentWarm : AppPalette.accentPrimary
+        let timerColor: Color = secondsLeft <= 10 ? AppPalette.wrong : secondsLeft <= 20 ? AppPalette.accentWarm : AppPalette.accentPrimary
 
         return VStack(alignment: .leading, spacing: 10) {
             GeometryReader { geo in
@@ -152,7 +152,7 @@ struct PlayView: View {
                     Rectangle().fill(AppPalette.subtle)
                     Rectangle()
                         .fill(timerColor)
-                        .frame(width: geo.size.width * CGFloat(secondsLeft) / 30.0)
+                        .frame(width: geo.size.width * CGFloat(secondsLeft) / 60.0)
                         .animation(.linear(duration: 0.9), value: secondsLeft)
                 }
             }
