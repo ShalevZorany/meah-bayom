@@ -10,6 +10,9 @@ export interface Env {
   FIREBASE_PROJECT_ID?: string;
   FIREBASE_APP_ID?: string;
   GA_MEASUREMENT_ID?: string;
+  VAPID_PUBLIC_KEY?: string;
+  VAPID_PRIVATE_KEY?: string;
+  VAPID_SUBJECT?: string;
   ASSETS?: Fetcher;
 }
 

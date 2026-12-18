@@ -10,7 +10,7 @@ import {
 import { formatEnglishDate } from '../../shared/israelTime';
 import { BRAND } from '../config/brand';
 import { ShareModal } from '../components/ShareModal';
-import { PlayIcon, ShareIcon, TrophyIcon } from '../components/UiIcons';
+import { BellIcon, PlayIcon, ShareIcon, SmartphoneIcon, TrophyIcon } from '../components/UiIcons';
 import { useLanguage } from '../lib/i18n';
 
 function formatCountdown(ms: number): string {
@@ -29,6 +29,9 @@ export function HomeView({
   onOpenRound,
   onOpenLeaderboard,
   onOpenAuth,
+  onOpenInstallGuide,
+  onOpenReminder,
+  showInstallBanner = false,
   onMidnightRollover,
 }: {
   user: UserProfile | null;
@@ -38,11 +41,21 @@ export function HomeView({
   onOpenRound: (roundNum: number) => void;
   onOpenLeaderboard: () => void;
   onOpenAuth: () => void;
+  onOpenInstallGuide?: () => void;
+  onOpenReminder?: () => void;
+  showInstallBanner?: boolean;
   onMidnightRollover: () => void;
 }) {
   const { lang, isEn } = useLanguage();
   const [msLeft, setMsLeft] = useState(progress.msUntilMidnight);
   const [shareOpen, setShareOpen] = useState(false);
+  const [bannerDismissed, setBannerDismissed] = useState(() => {
+    try {
+      return localStorage.getItem('pwa_banner_dismissed') === '1';
+    } catch {
+      return false;
+    }
+  });
 
   useEffect(() => {
     setMsLeft(progress.msUntilMidnight);
@@ -187,6 +200,56 @@ export function HomeView({
           </div>
         </div>
       </section>
+
+      {showInstallBanner && !bannerDismissed && onOpenInstallGuide && (
+        <section className="pwa-banner" aria-label={isEn ? 'Add to Home Screen' : 'הוספה למסך הבית'}>
+          <div className="pwa-banner-text">
+            <SmartphoneIcon size={18} />
+            <span>
+              {isEn
+                ? 'Add to Home Screen (iPhone / Android) for app mode & reminders'
+                : 'הוסיפו למסך הבית (אייפון / אנדרואיד) לגישה מהירה והתראות'}
+            </span>
+          </div>
+          <div className="pwa-banner-actions">
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={onOpenInstallGuide}
+              data-testid="home-install-guide-btn"
+            >
+              {isEn ? 'How?' : 'איך מוסיפים?'}
+            </button>
+            {onOpenReminder && (
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={onOpenReminder}
+                data-testid="home-reminder-btn"
+                title={isEn ? 'Daily reminder' : 'תזכורת יומית'}
+              >
+                <BellIcon size={15} />
+              </button>
+            )}
+            <button
+              type="button"
+              className="icon-btn"
+              style={{ width: 32, height: 32 }}
+              aria-label={isEn ? 'Dismiss' : 'סגירה'}
+              onClick={() => {
+                setBannerDismissed(true);
+                try {
+                  localStorage.setItem('pwa_banner_dismissed', '1');
+                } catch {
+                  // ignore
+                }
+              }}
+            >
+              ✕
+            </button>
+          </div>
+        </section>
+      )}
 
       <div className="section-head home-rounds-head">
         <h2 className="section-title">{isEn ? '10 Daily Rounds' : 'לוח 10 הסבבים'}</h2>

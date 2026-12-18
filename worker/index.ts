@@ -5,6 +5,12 @@ import { authRoutes } from './routes/auth';
 import { gameRoutes } from './routes/game';
 import { leaderboardRoutes } from './routes/leaderboard';
 import { adminRoutes } from './routes/admin';
+import { createNotificationRoutes, sendHourlyReminders } from './routes/notifications';
+
+const REMINDER_COPY = {
+  title: 'מאה ביום',
+  body: 'המשחק היומי מחכה לך - 100 שאלות טריוויה בעברית בעשרה סבבים',
+};
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -34,6 +40,10 @@ app.get('/api/health', async (c) => {
 
 app.route('/api/auth', authRoutes);
 app.route('/api/game', gameRoutes);
+app.route('/api/notifications', createNotificationRoutes({
+  testTitle: 'מאה ביום - התראת ניסיון',
+  testBody: 'התראות התזכורת היומית מופעלות בהצלחה במכשיר זה.',
+}));
 app.route('/api', leaderboardRoutes);
 app.route('/api/admin', adminRoutes);
 
@@ -44,4 +54,9 @@ app.onError((err, c) => {
   return c.json({ error: 'אירעה שגיאה בלתי צפויה בשרת' }, 500);
 });
 
-export default app;
+export default {
+  fetch: app.fetch,
+  scheduled: async (_controller: ScheduledController, env: Env, ctx: ExecutionContext) => {
+    ctx.waitUntil(sendHourlyReminders(env, REMINDER_COPY));
+  },
+};

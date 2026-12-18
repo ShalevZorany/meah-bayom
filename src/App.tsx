@@ -4,7 +4,10 @@ import { BrandMark } from './components/BrandMark';
 import { AvatarIcon } from './components/Avatars';
 import { AuthModal } from './components/AuthModal';
 import { InfoModal, type InfoTab } from './components/InfoModal';
-import { HelpCircleIcon, UserPlusIcon } from './components/UiIcons';
+import { InstallGuideModal } from './components/InstallGuideModal';
+import { ReminderModal } from './components/ReminderModal';
+import { BellIcon, HelpCircleIcon, UserPlusIcon } from './components/UiIcons';
+import { type BeforeInstallPromptEvent, isStandaloneWebApp, supportsWebPush } from './lib/pwa';
 import {
   checkFirebaseRedirectToken,
   type FirebaseClientConfig,
@@ -53,6 +56,10 @@ export function App() {
     return null;
   });
   const [isOnline, setIsOnline] = useState(() => navigator.onLine);
+  const [installGuideOpen, setInstallGuideOpen] = useState(false);
+  const [reminderModalOpen, setReminderModalOpen] = useState(false);
+  const [reminderActive, setReminderActive] = useState(false);
+  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -66,12 +73,29 @@ export function App() {
   useEffect(() => {
     const onOnline = () => setIsOnline(true);
     const onOffline = () => setIsOnline(false);
+    const onBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setDeferredPrompt(e as BeforeInstallPromptEvent);
+    };
     window.addEventListener('online', onOnline);
     window.addEventListener('offline', onOffline);
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
     return () => {
       window.removeEventListener('online', onOnline);
       window.removeEventListener('offline', onOffline);
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
     };
+  }, []);
+
+  useEffect(() => {
+    if (!('serviceWorker' in navigator) || !supportsWebPush()) return;
+    navigator.serviceWorker.ready
+      .then((reg) => reg.pushManager.getSubscription())
+      .then((sub) => {
+        if (!sub) return;
+        return api.getNotificationStatus(sub.endpoint).then((st) => setReminderActive(st.enabled));
+      })
+      .catch(() => {});
   }, []);
 
   const loadData = useCallback(async () => {
@@ -205,6 +229,18 @@ export function App() {
 
             <button
               type="button"
+              className="icon-btn bell-btn"
+              onClick={() => setReminderModalOpen(true)}
+              aria-label={isEn ? 'Daily reminder' : 'התראת תזכורת יומית'}
+              title={isEn ? 'Daily reminder' : 'התראת תזכורת יומית'}
+              data-testid="header-reminder-btn"
+            >
+              <BellIcon size={19} />
+              {reminderActive && <span className="bell-dot" aria-hidden="true" />}
+            </button>
+
+            <button
+              type="button"
               className="icon-btn"
               onClick={() => setInfoModalTab('how')}
               aria-label={isEn ? 'How to play, rules & privacy' : 'איך לשחק, חוקים ופרטיות'}
@@ -300,6 +336,9 @@ export function App() {
               onOpenRound={handleOpenRound}
               onOpenLeaderboard={() => setRoute('leaderboard')}
               onOpenAuth={() => setAuthModalOpen(true)}
+              onOpenInstallGuide={() => setInstallGuideOpen(true)}
+              onOpenReminder={() => setReminderModalOpen(true)}
+              showInstallBanner={!isStandaloneWebApp()}
               onMidnightRollover={loadData}
             />
           )}
@@ -326,6 +365,8 @@ export function App() {
               tab={route}
               firebaseConfig={firebaseConfig}
               onOpenAuth={() => setAuthModalOpen(true)}
+              onOpenInstallGuide={() => setInstallGuideOpen(true)}
+              onOpenReminder={() => setReminderModalOpen(true)}
               onUserUpdated={(u) => setUser(u)}
               onLoggedOut={() => {
                 setUser(null);
@@ -408,6 +449,20 @@ export function App() {
             window.history.replaceState({}, '', '/');
           }
         }}
+      />
+
+      <InstallGuideModal
+        open={installGuideOpen}
+        deferredPrompt={deferredPrompt}
+        onClearDeferredPrompt={() => setDeferredPrompt(null)}
+        onClose={() => setInstallGuideOpen(false)}
+      />
+
+      <ReminderModal
+        open={reminderModalOpen}
+        onClose={() => setReminderModalOpen(false)}
+        onOpenInstallGuide={() => setInstallGuideOpen(true)}
+        onStatusChanged={setReminderActive}
       />
     </div>
   );

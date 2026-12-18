@@ -133,6 +133,39 @@ export const api = {
 
   getMyStats: () => requestJson<UserStats>('/api/stats/me'),
 
+  getNotificationConfig: () =>
+    requestJson<{ configured: boolean; vapidPublicKey: string | null; defaultHour: number }>(
+      '/api/notifications/config'
+    ),
+
+  getNotificationStatus: (endpoint: string) =>
+    requestJson<{ subscribed: boolean; enabled: boolean; reminderHour: number }>(
+      '/api/notifications/status',
+      { method: 'POST', body: JSON.stringify({ endpoint }) }
+    ),
+
+  subscribeNotifications: (payload: {
+    endpoint: string;
+    keys: { p256dh: string; auth: string };
+    reminderHour: number;
+  }) =>
+    requestJson<{ ok: boolean; reminderHour: number }>('/api/notifications/subscribe', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  unsubscribeNotifications: (endpoint: string) =>
+    requestJson<{ ok: boolean }>('/api/notifications/unsubscribe', {
+      method: 'POST',
+      body: JSON.stringify({ endpoint }),
+    }),
+
+  sendTestNotification: (endpoint: string) =>
+    requestJson<{ ok: boolean }>('/api/notifications/test', {
+      method: 'POST',
+      body: JSON.stringify({ endpoint }),
+    }),
+
   // Admin API
   adminSession: () =>
     requestJson<{ authenticated: boolean; configured: boolean }>('/api/admin/session'),

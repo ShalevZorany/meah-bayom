@@ -5,11 +5,13 @@ import { formatIsraelShortDate } from '../../shared/israelTime';
 import { AVATAR_OPTIONS, AvatarIcon } from '../components/Avatars';
 import {
   AppleLogoIcon,
+  BellIcon,
   CheckIcon,
   CopyIcon,
   GoogleColorIcon,
   KeyIcon,
   LogoutIcon,
+  SmartphoneIcon,
   TrashIcon,
 } from '../components/UiIcons';
 import {
@@ -25,6 +27,8 @@ export function StatsView({
   tab,
   firebaseConfig,
   onOpenAuth,
+  onOpenInstallGuide,
+  onOpenReminder,
   onUserUpdated,
   onLoggedOut,
 }: {
@@ -32,6 +36,8 @@ export function StatsView({
   tab: 'stats' | 'profile';
   firebaseConfig: FirebaseClientConfig | null;
   onOpenAuth: () => void;
+  onOpenInstallGuide?: () => void;
+  onOpenReminder?: () => void;
   onUserUpdated: (user: UserProfile) => void;
   onLoggedOut: () => void;
 }) {
@@ -290,6 +296,21 @@ export function StatsView({
                 </button>
               </div>
             )}
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+              {onOpenReminder && (
+                <button type="button" className="btn btn-secondary btn-sm" onClick={onOpenReminder}>
+                  <BellIcon size={16} />
+                  <span>תזכורת יומית</span>
+                </button>
+              )}
+              {onOpenInstallGuide && (
+                <button type="button" className="btn btn-secondary btn-sm" onClick={onOpenInstallGuide}>
+                  <SmartphoneIcon size={16} />
+                  <span>הוספה למסך הבית</span>
+                </button>
+              )}
+            </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
               <button type="button" className="btn btn-secondary btn-sm" onClick={handleRotateCode}>

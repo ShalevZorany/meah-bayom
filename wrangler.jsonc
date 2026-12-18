@@ -22,6 +22,9 @@
       "migrations_dir": "migrations"
     }
   ],
+  "triggers": {
+    "crons": ["0 * * * *"]
+  },
   "vars": {
     "APP_NAME": "מאה ביום",
     "TURNSTILE_SITEKEY": "",
@@ -30,6 +33,8 @@
     "FIREBASE_AUTH_DOMAIN": "meah-bayom.firebaseapp.com",
     "FIREBASE_PROJECT_ID": "meah-bayom",
     "FIREBASE_APP_ID": "1:342901776278:web:0bf627cc2888cddf70c7b7",
-    "GA_MEASUREMENT_ID": "G-SZ0NHF1L7V"
+    "GA_MEASUREMENT_ID": "G-SZ0NHF1L7V",
+    "VAPID_PUBLIC_KEY": "BMDDG0L0FwMUBmEyLOPShD66dRtEgpL71ikj2zV7xN68Bp0R3pDAAAhQKCCLIYFdm8RNY_oOa6CVhEkm8Yxd-qs",
+    "VAPID_SUBJECT": "mailto:alerts@hamishimbayom.il"
   }
 }

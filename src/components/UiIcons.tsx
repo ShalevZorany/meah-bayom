@@ -154,3 +154,31 @@ export function HelpCircleIcon({ size = 19 }: { size?: number }) {
     </svg>
   );
 }
+
+export function BellIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg {...base(size)}>
+      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+      <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+    </svg>
+  );
+}
+
+export function SmartphoneIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg {...base(size)}>
+      <rect x="5" y="2" width="14" height="20" rx="2.5" />
+      <line x1="12" y1="18" x2="12.01" y2="18" />
+    </svg>
+  );
+}
+
+export function ShareIosIcon({ size = 16 }: { size?: number }) {
+  return (
+    <svg {...base(size)}>
+      <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" />
+      <polyline points="16 6 12 2 8 6" />
+      <line x1="12" y1="2" x2="12" y2="15" />
+    </svg>
+  );
+}
