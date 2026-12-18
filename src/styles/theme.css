@@ -1453,13 +1453,14 @@ button {
 html[data-display='standalone'],
 html[data-display='standalone'] body,
 html[data-display='standalone'] #root {
-  height: 100%;
+  height: var(--standalone-height, 100vh);
+  max-height: var(--standalone-height, 100vh);
   overflow: hidden;
 }
 
 html[data-display='standalone'] .app-shell {
-  height: 100%;
-  min-height: 100%;
+  height: var(--standalone-height, 100vh);
+  min-height: var(--standalone-height, 100vh);
   padding-bottom: 0;
   overflow: hidden;
 }
@@ -1491,5 +1492,5 @@ html[data-display='standalone'] .bottom-nav {
   bottom: auto;
   inset-inline: auto;
   flex-shrink: 0;
-  padding-bottom: max(var(--safe-bottom), 14px);
+  padding-bottom: max(var(--safe-bottom), 20px);
 }
