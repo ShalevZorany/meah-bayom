@@ -71,6 +71,13 @@ export function App() {
   }, [theme]);
 
   useEffect(() => {
+    document.documentElement.setAttribute(
+      'data-display',
+      isStandaloneWebApp() ? 'standalone' : 'browser'
+    );
+  }, []);
+
+  useEffect(() => {
     const onOnline = () => setIsOnline(true);
     const onOffline = () => setIsOnline(false);
     const onBeforeInstall = (e: Event) => {
