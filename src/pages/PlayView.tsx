@@ -167,7 +167,7 @@ export function PlayView({
     [question, submitting, progress.gameDate, questions.length, onQuestionAnswered, onDayRolledOver, isEn]
   );
 
-  // 30-second countdown timer per unanswered question
+  // 60-second countdown timer per unanswered question
   useEffect(() => {
     if (!question || question.answered || roundSummaryNum !== null) {
       return;
@@ -306,7 +306,7 @@ export function PlayView({
           style={{ visibility: question.answered ? 'hidden' : 'visible' }}
         >
           <div
-            className={`q-timer-fill ${secondsLeft <= 5 ? 'danger' : secondsLeft <= 10 ? 'warn' : ''}`}
+            className={`q-timer-fill ${secondsLeft <= 10 ? 'danger' : secondsLeft <= 20 ? 'warn' : ''}`}
             style={{ width: `${Math.max(0, (secondsLeft / QUESTION_TIME_SECONDS) * 100)}%` }}
           />
         </div>
@@ -320,7 +320,7 @@ export function PlayView({
           </span>
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
             <span
-              className={`q-timer-pill tabular ${secondsLeft <= 5 ? 'danger' : secondsLeft <= 10 ? 'warn' : ''}`}
+              className={`q-timer-pill tabular ${secondsLeft <= 10 ? 'danger' : secondsLeft <= 20 ? 'warn' : ''}`}
               data-testid="question-timer"
               aria-label={isEn ? `${secondsLeft} seconds left` : `נותרו ${secondsLeft} שניות`}
               style={{ visibility: question.answered ? 'hidden' : 'visible' }}
