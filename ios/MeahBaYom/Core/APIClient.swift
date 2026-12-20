@@ -18,6 +18,7 @@ final class APIClient {
     ) async throws -> T {
         var req = URLRequest(url: baseURL.appendingPathComponent(path))
         req.httpMethod = method
+        req.timeoutInterval = 15
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         if let token = KeychainStore.loadToken() {
             req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
@@ -110,23 +111,31 @@ final class APIClient {
 
     func submitAnswer(
         questionOrder: Int,
+        questionId: String,
+        playerId: String,
+        version: String?,
         selectedIndex: Int?,
         timedOut: Bool,
         gameDate: String
     ) async throws -> SubmitAnswerResponse {
         var payload: [String: Any] = [
             "questionOrder": questionOrder,
+            "playerId": playerId,
+            "questionId": questionId,
             "timedOut": timedOut,
             "gameDate": gameDate
         ]
+        if let version { payload["version"] = version }
         if let selectedIndex {
             payload["selectedIndex"] = selectedIndex
         }
         return try await request("/api/game/answer", method: "POST", body: payload)
     }
 
+    private struct ReportResponse: Decodable { let id: String }
+
     func reportQuestion(questionId: String, reason: String, details: String) async throws {
-        let _: [String: Bool] = try await request(
+        let _: ReportResponse = try await request(
             "/api/game/report",
             method: "POST",
             body: ["questionId": questionId, "reason": reason, "details": details]

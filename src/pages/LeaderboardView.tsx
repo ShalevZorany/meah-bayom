@@ -1,46 +1,49 @@
 import { useEffect, useState } from 'react';
-import { api } from '../api/client';
-import type { LeaderboardEntry } from '../../shared/types';
+import { api, ApiError } from '../api/client';
 import { formatIsraelShortDate } from '../../shared/israelTime';
 import { AvatarIcon } from '../components/Avatars';
 import { useLanguage } from '../lib/i18n';
 
+type Leaderboard = Awaited<ReturnType<typeof api.getLeaderboard>>;
+
 export function LeaderboardView() {
   const { isEn } = useLanguage();
-  const [period, setPeriod] = useState<'daily' | 'weekly' | 'monthly'>('daily');
-  const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
-  const [gameDate, setGameDate] = useState('');
-  const [loading, setLoading] = useState(true);
+  const [period, setPeriod] = useState<Leaderboard['period']>('daily');
+  const [result, setResult] = useState<Leaderboard | null>(null);
+  const [retry, setRetry] = useState(0);
   const [error, setError] = useState('');
+
+  const selectPeriod = (next: Leaderboard['period']) => {
+    if (next === period && !error) return;
+    setResult(null);
+    setError('');
+    if (next === period) setRetry((n) => n + 1);
+    else setPeriod(next);
+  };
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
-    setError('');
     api
       .getLeaderboard(period)
       .then((res) => {
         if (!active) return;
-        setEntries(res.entries);
-        setGameDate(res.gameDate);
+        if (res.period !== period || !Array.isArray(res.entries)) throw new Error();
+        setResult(res);
       })
       .catch((err) => {
         if (!active) return;
         setError(
-          err instanceof Error
+          err instanceof ApiError
             ? err.message
             : isEn
               ? 'Error loading leaderboard'
-              : 'שגיאה בטעינת טבלת המובילים'
+              : 'לא ניתן לטעון את טבלת המובילים. בדקו את החיבור לאינטרנט ונסו שוב.'
         );
-      })
-      .finally(() => {
-        if (active) setLoading(false);
       });
     return () => {
       active = false;
     };
-  }, [period, isEn]);
+  }, [period, isEn, retry]);
 
   return (
     <main className="container" style={{ paddingTop: 16 }}>
@@ -48,9 +51,9 @@ export function LeaderboardView() {
         <h1 className="section-title" style={{ fontSize: '1.35rem' }}>
           {isEn ? 'Leaderboard' : 'טבלת המובילים'}
         </h1>
-        {gameDate && (
+        {result && (
           <span className="section-meta tabular" dir="ltr">
-            {formatIsraelShortDate(gameDate)}
+            {formatIsraelShortDate(result.gameDate)}
           </span>
         )}
       </div>
@@ -61,7 +64,7 @@ export function LeaderboardView() {
           role="tab"
           aria-selected={period === 'daily'}
           className={`tab-btn ${period === 'daily' ? 'active' : ''}`}
-          onClick={() => setPeriod('daily')}
+          onClick={() => selectPeriod('daily')}
         >
           {isEn ? 'Daily' : 'יומית'}
         </button>
@@ -70,7 +73,7 @@ export function LeaderboardView() {
           role="tab"
           aria-selected={period === 'weekly'}
           className={`tab-btn ${period === 'weekly' ? 'active' : ''}`}
-          onClick={() => setPeriod('weekly')}
+          onClick={() => selectPeriod('weekly')}
         >
           {isEn ? 'Weekly' : 'שבועית'}
         </button>
@@ -79,27 +82,32 @@ export function LeaderboardView() {
           role="tab"
           aria-selected={period === 'monthly'}
           className={`tab-btn ${period === 'monthly' ? 'active' : ''}`}
-          onClick={() => setPeriod('monthly')}
+          onClick={() => selectPeriod('monthly')}
         >
           {isEn ? 'Monthly' : 'חודשית'}
         </button>
       </div>
 
-      {error && <div className="alert-box error">{error}</div>}
-
-      {loading ? (
-        <div className="panel" style={{ textAlign: 'center', color: 'var(--ink-secondary)' }}>
+      {error ? (
+        <div className="panel" style={{ textAlign: 'center' }}>
+          <div className="alert-box error" role="alert">{error}</div>
+          <button type="button" className="btn btn-primary" onClick={() => selectPeriod(period)}>
+            {isEn ? 'Try again' : 'ניסיון חוזר'}
+          </button>
+        </div>
+      ) : !result ? (
+        <div className="panel" role="status" style={{ textAlign: 'center', color: 'var(--ink-secondary)' }}>
           {isEn ? 'Loading rankings...' : 'טוען דירוגים...'}
         </div>
-      ) : entries.length === 0 ? (
-        <div className="panel" style={{ textAlign: 'center', color: 'var(--ink-secondary)' }}>
+      ) : result.entries.length === 0 ? (
+        <div className="panel" role="status" style={{ textAlign: 'center', color: 'var(--ink-secondary)' }}>
           {isEn
             ? 'No scores yet for this period. Start playing and claim #1!'
             : 'עדיין אין תוצאות לתקופה זו. התחל לשחק ותפוס את המקום הראשון!'}
         </div>
       ) : (
         <div role="list" aria-label={isEn ? 'Player rankings' : 'דירוג שחקנים'}>
-          {entries.map((entry) => {
+          {result.entries.map((entry) => {
             const rankCls =
               entry.rank === 1 ? 'top1' : entry.rank === 2 ? 'top2' : entry.rank === 3 ? 'top3' : '';
             return (

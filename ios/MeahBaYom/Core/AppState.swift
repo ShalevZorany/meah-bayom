@@ -9,7 +9,26 @@ enum MainTab: Int {
 
 @MainActor
 final class AppState: ObservableObject {
-    @Published var user: UserProfile?
+    @Published var user: UserProfile? {
+        didSet {
+            if oldValue?.id != user?.id {
+                loadGeneration += 1
+                isLoading = false
+                clearBoard()
+            }
+        }
+    }
+    @Published private(set) var midnight: Date?
+    private var loadGeneration = 0
+    private var pendingRound: Int?
+
+    private func clearBoard() {
+        progress = nil
+        midnight = nil
+        questions = []
+        activePlayOrder = nil
+    }
+
     @Published var progress: DailyProgress?
     @Published var questions: [ClientQuestion] = []
     @Published var isLoading = true
@@ -59,40 +78,58 @@ final class AppState: ObservableObject {
     }
 
     func loadAll() async {
+        loadGeneration += 1
+        let generation = loadGeneration
         isLoading = true
         errorMessage = nil
+        if let midnight, midnight <= Date() { clearBoard() }
         do {
             async let meTask = APIClient.shared.getMe()
             async let gameTask = APIClient.shared.getTodayGame()
             let (meRes, gameRes) = try await (meTask, gameTask)
-            self.user = meRes.user
-            self.progress = gameRes.progress
-            self.questions = gameRes.questions
+            guard generation == loadGeneration else { return }
+            let board = gameRes.questions
+            let p = gameRes.progress
+            guard gameRes.playerId == nil || gameRes.playerId == meRes.user?.id,
+                  board.count == GameRules.dailyQuestionCount,
+                  Set(board.map(\.id)).count == board.count,
+                  board.enumerated().allSatisfy({ i, q in
+                      q.order == i + 1 && q.round == i / GameRules.questionsPerRound + 1 &&
+                      q.options.count == 4 && !q.prompt.isEmpty && !q.options.contains(where: \.isEmpty)
+                  }),
+                  board.filter(\.answered).count == p.answeredCount,
+                  board.filter({ $0.isCorrect == true }).count == p.correctCount,
+                  p.score == p.correctCount * 10, (1...90_000_000).contains(p.msUntilMidnight)
+            else { throw URLError(.cannotParseResponse) }
+            if p.gameDate != progress?.gameDate { activePlayOrder = nil }
+            user = meRes.user
+            midnight = Date().addingTimeInterval(Double(p.msUntilMidnight) / 1000)
+            progress = p
+            questions = board
         } catch {
-            self.errorMessage = error.localizedDescription
+            guard generation == loadGeneration else { return }
+            errorMessage = t("לא הצלחנו לטעון את שאלות היום. בדקו את החיבור ונסו שוב.",
+                             "Could not load today's questions. Check your connection and retry.")
         }
         isLoading = false
     }
 
-    func startPlay(atOrder order: Int? = nil) {
-        guard user != nil else {
-            showAuthSheet = true
-            return
-        }
-        let target = order ?? (questions.first(where: { !$0.answered })?.order ?? 1)
-        activePlayOrder = target
-        FirebaseService.shared.logEvent("game_start", parameters: ["start_order": target])
+    func resumeAfterAuth() {
+        defer { pendingRound = nil }
+        guard user != nil, progress != nil, let pendingRound else { return }
+        startPlay(round: pendingRound == 0 ? nil : pendingRound)
     }
 
-    func startRound(_ round: Int) {
+    func startPlay(round: Int? = nil) {
+        guard !isLoading, progress != nil else { return }
         guard user != nil else {
+            pendingRound = round ?? 0
             showAuthSheet = true
             return
         }
-        let start = (round - 1) * 10 + 1
-        let end = round * 10
-        let firstUnanswered = questions.first { $0.order >= start && $0.order <= end && !$0.answered }?.order
-        startPlay(atOrder: firstUnanswered ?? start)
+        guard let target = DailyPlay.start(questions, round: round) else { return }
+        activePlayOrder = target.order
+        FirebaseService.shared.logEvent("game_start", parameters: ["start_order": target.order])
     }
 
     func applyAnswerResult(_ res: SubmitAnswerResponse) {
@@ -104,10 +141,12 @@ final class AppState: ObservableObject {
             questions[idx].correctIndex = res.correctIndex
             questions[idx].explanation = res.explanation
             questions[idx].sourceName = res.sourceName
+            questions[idx].sourceUrl = res.sourceUrl
             questions[idx].explanationEn = res.explanationEn
             questions[idx].sourceNameEn = res.sourceNameEn
         }
         if var p = progress {
+            p.dayStreak = res.progress.dayStreak ?? p.dayStreak
             p.answeredCount = res.progress.answeredCount
             p.correctCount = res.progress.correctCount
             p.score = res.progress.score

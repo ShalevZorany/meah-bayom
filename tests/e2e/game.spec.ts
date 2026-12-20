@@ -65,6 +65,9 @@ test.describe('מאה ביום - End-to-End, Security, Concurrency & Responsive 
       expect(q.explanation).toBeUndefined();
     }
 
+    await expect(page.getByTestId('round-tile-1')).toBeEnabled();
+    await expect(page.getByTestId('round-tile-2')).toBeDisabled();
+
     // Register player via UI
     const nick = `שחקן_${Date.now().toString().slice(-4)}`;
     await page.getByTestId('start-game-cta').click();
@@ -76,7 +79,6 @@ test.describe('מאה ביום - End-to-End, Security, Concurrency & Responsive 
     await page.getByRole('button', { name: 'התחל לשחק' }).click();
 
     // Start playing Round 1 (first 10 questions via UI to test UI interactions, locking & round summary)
-    await page.getByTestId('start-game-cta').click();
     await expect(page.getByTestId('question-prompt')).toBeVisible();
 
     await page.screenshot({
@@ -111,6 +113,15 @@ test.describe('מאה ביום - End-to-End, Security, Concurrency & Responsive 
     // Reload page and verify progress persisted (10/100)
     await page.reload({ waitUntil: 'networkidle' });
     await expect(page.getByTestId('home-answered')).toHaveText('10/100');
+
+    await expect(page.getByTestId('round-tile-1')).toBeEnabled();
+    await expect(page.getByTestId('round-tile-2')).toBeEnabled();
+    await expect(page.getByTestId('round-tile-3')).toBeDisabled();
+    const future = await page.request.post('/api/game/answer', {
+      data: { questionOrder: 21, selectedIndex: 0, gameDate: todayData.progress.gameDate },
+    });
+    expect(future.status()).toBe(409);
+    expect((await future.json()).code).toBe('ROUND_LOCKED');
 
     // Verify server-side duplicate answer rejection via API using session cookie
     const dupRes = await page.request.post('/api/game/answer', {

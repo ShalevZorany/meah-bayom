@@ -9,6 +9,7 @@ export default defineConfig({
   reporter: [['list']],
   use: {
     baseURL: 'http://127.0.0.1:5179',
+    channel: process.env.PLAYWRIGHT_CHANNEL,
     trace: 'on-first-retry',
     locale: 'he-IL',
     timezoneId: 'Asia/Jerusalem',

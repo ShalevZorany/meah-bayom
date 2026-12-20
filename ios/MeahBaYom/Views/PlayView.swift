@@ -1,8 +1,13 @@
+import Combine
 import SwiftUI
 
 struct PlayView: View {
     @EnvironmentObject private var app: AppState
     @State var currentOrder: Int
+    @State private var turn = QuestionTurn()
+    @State private var daily = DailyTurns(owner: "", date: "")
+    @State private var turnKey = ""
+    @State private var justAnswered = false
     @State private var secondsLeft: Int = 60
     @State private var isSubmitting = false
     @State private var errorMsg: String?
@@ -11,6 +16,9 @@ struct PlayView: View {
     @State private var showReportSheet = false
     @State private var reportReason = "טעות עובדתית בתשובה" // stored value stays Hebrew for the admin queue
     @State private var reportDetails = ""
+    @State private var reportSubmitting = false
+    @State private var reportSent = false
+    @State private var reportError = false
 
     private var optionLetters: [String] { app.isEn ? ["A", "B", "C", "D"] : ["א", "ב", "ג", "ד"] }
     private let countdown = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
@@ -22,22 +30,28 @@ struct PlayView: View {
     var body: some View {
         VStack(spacing: 10) {
             if let q = question, let progress = app.progress {
-                topBar(q: q, progress: progress)
-                roundStrip(round: q.round, activeOrder: q.order)
-
-                if let errorMsg {
-                    Text(errorMsg)
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(AppPalette.wrong)
-                        .padding(8)
-                        .frame(maxWidth: .infinity)
-                        .background(RoundedRectangle(cornerRadius: 10).fill(AppPalette.wrongSoft))
-                }
+                topBar(q: q, progress: progress).disabled(isSubmitting)
+                roundStrip(round: q.round, activeOrder: q.order).disabled(isSubmitting)
 
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 10) {
                         questionCard(q)
                         answersList(q)
+
+                        if !q.answered, let errorMsg {
+                            Text(errorMsg)
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(AppPalette.wrong)
+                                .padding(8)
+                                .frame(maxWidth: .infinity)
+                                .background(RoundedRectangle(cornerRadius: 10).fill(AppPalette.wrongSoft))
+
+                            if turn.choice != nil {
+                                Button(app.t("נסו לשמור שוב", "Retry saving")) { submit() }
+                                    .buttonStyle(TactileButtonStyle())
+                                    .disabled(isSubmitting)
+                            }
+                        }
 
                         if q.answered {
                             feedbackCard(q)
@@ -46,6 +60,7 @@ struct PlayView: View {
                     }
                     .padding(.bottom, 12)
                 }
+                .id(q.id)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             }
         }
@@ -53,19 +68,9 @@ struct PlayView: View {
         .padding(.top, 8)
         .padding(.bottom, 12)
         .background(AppPalette.canvas.ignoresSafeArea())
-        .onChange(of: currentOrder) { _, _ in
-            secondsLeft = 60
-            errorMsg = nil
-        }
-        .onReceive(countdown) { _ in
-            guard let q = question, !q.answered, !isSubmitting, roundSummaryNum == nil else { return }
-            if secondsLeft > 1 {
-                secondsLeft -= 1
-            } else {
-                secondsLeft = 0
-                Task { await submit(selectedIndex: nil, timedOut: true) }
-            }
-        }
+        .onChange(of: question?.id, initial: true) { _, _ in openQuestion() }
+        .onDisappear { storeCurrent() }
+        .onReceive(countdown) { _ in tick() }
         .sheet(item: Binding(
             get: { roundSummaryNum.map { RoundSummaryID(id: $0) } },
             set: { roundSummaryNum = $0?.id }
@@ -126,18 +131,30 @@ struct PlayView: View {
 
     private func roundStrip(round: Int, activeOrder: Int) -> some View {
         let qs = app.questions.filter { $0.round == round }
-        return HStack(spacing: 4) {
+        return HStack(spacing: 3) {
             ForEach(qs) { rq in
-                let fill: Color = rq.order == activeOrder
-                    ? AppPalette.accentPrimary
-                    : !rq.answered ? AppPalette.subtle : (rq.isCorrect ?? false) ? AppPalette.correct : AppPalette.wrong
-                Capsule()
-                    .fill(fill)
-                    .frame(height: rq.order == activeOrder ? 8 : 6)
-                    .onTapGesture {
-                        Haptics.light()
-                        currentOrder = rq.order
+                let active = rq.order == activeOrder
+                let color = rq.isCorrect == true ? AppPalette.correct : AppPalette.wrong
+                let status = rq.answered
+                    ? (rq.isCorrect == true ? app.t("נכון", "Correct") : app.t("טעות", "Incorrect"))
+                    : app.t("ללא תשובה", "Unanswered")
+                Button {
+                    Haptics.light()
+                    currentOrder = rq.order
+                } label: {
+                    VStack(spacing: 4) {
+                        Text("\(rq.order)").font(.system(size: 13, weight: .bold)).monospacedDigit()
+                        Capsule().fill(rq.answered ? color : AppPalette.borderSoft).frame(height: 4)
                     }
+                    .padding(.horizontal, 3)
+                    .frame(maxWidth: .infinity, minHeight: 38)
+                    .foregroundStyle(active ? AppPalette.accentPrimary : AppPalette.inkPrimary)
+                    .background(RoundedRectangle(cornerRadius: 8).fill(active ? AppPalette.accentPrimarySoft : AppPalette.surface))
+                    .overlay(RoundedRectangle(cornerRadius: 8).stroke(active ? AppPalette.accentPrimary : Color.clear, lineWidth: 2))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(app.t("שאלה \(rq.order), \(status)", "Question \(rq.order), \(status)"))
+                .accessibilityAddTraits(active ? .isSelected : [])
             }
         }
     }
@@ -158,7 +175,7 @@ struct PlayView: View {
             }
             .frame(height: 4)
             .clipShape(Capsule())
-            .opacity(q.answered ? 0 : 1)
+            .opacity(q.answered || turn.choice != nil ? 0 : 1)
 
             HStack {
                 Label(cat.name(app.isEn), systemImage: cat.sfSymbol)
@@ -170,14 +187,27 @@ struct PlayView: View {
 
                 Spacer()
 
-                Text(app.t("\(secondsLeft) שנ׳", "\(secondsLeft)s"))
+                // Keep the timer slot in the layout while switching its content.
+                Text(app.t("60 שנ׳", "60s"))
                     .font(.system(size: 12, weight: .heavy, design: .rounded))
                     .monospacedDigit()
-                    .foregroundStyle(timerColor)
                     .padding(.horizontal, 9)
                     .padding(.vertical, 4)
-                    .background(Capsule().fill(timerColor.opacity(0.14)))
-                    .opacity(q.answered ? 0 : 1)
+                    .hidden()
+                    .overlay {
+                        if isSubmitting && !q.answered {
+                            ProgressView()
+                                .controlSize(.mini)
+                                .accessibilityLabel(app.t("התשובה נשמרת", "Saving answer"))
+                        } else if !q.answered && turn.choice == nil {
+                            Text(app.t("\(secondsLeft) שנ׳", "\(secondsLeft)s"))
+                                .font(.system(size: 12, weight: .heavy, design: .rounded))
+                                .monospacedDigit()
+                                .foregroundStyle(timerColor)
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                .background(Capsule().fill(timerColor.opacity(0.14)))
+                        }
+                    }
 
                 Text(app.t("סבב \(q.round)", "Round \(q.round)") + " | " + CategoryInfo.difficultyLabel(q.difficulty, en: app.isEn))
                     .font(.system(size: 11, weight: .bold))
@@ -211,13 +241,12 @@ struct PlayView: View {
                 let isCorrectOpt = q.answered && q.correctIndex == idx
                 let isWrongChosen = q.answered && q.selectedIndex == idx && !(q.isCorrect ?? false)
                 let bg: Color = isCorrectOpt ? AppPalette.correctSoft : isWrongChosen ? AppPalette.wrongSoft : AppPalette.surface
-                let border: Color = isCorrectOpt ? AppPalette.correct : isWrongChosen ? AppPalette.wrong : AppPalette.borderSoft
+                let border: Color = !q.answered && turn.choice == idx ? AppPalette.accentPrimary : isCorrectOpt ? AppPalette.correct : isWrongChosen ? AppPalette.wrong : AppPalette.borderSoft
                 let badgeBg: Color = isCorrectOpt ? AppPalette.correct : isWrongChosen ? AppPalette.wrong : AppPalette.subtle
                 let badgeFg: Color = (isCorrectOpt || isWrongChosen) ? .white : AppPalette.inkSecondary
 
                 Button {
-                    guard !q.answered && !isSubmitting else { return }
-                    Task { await submit(selectedIndex: idx, timedOut: false) }
+                    select(idx)
                 } label: {
                     HStack(spacing: 12) {
                         Text(optionLetters[idx])
@@ -231,7 +260,13 @@ struct PlayView: View {
                             .foregroundStyle(AppPalette.inkPrimary)
                             .multilineTextAlignment(.leading)
 
-                        Spacer()
+                        Spacer(minLength: 0)
+                        Image(systemName: isCorrectOpt ? "checkmark.circle.fill" : "xmark.circle.fill")
+                            .frame(width: 17)
+                            .foregroundStyle(border)
+                            .opacity(isCorrectOpt || isWrongChosen ? 1 : 0)
+                            .accessibilityHidden(!isCorrectOpt && !isWrongChosen)
+                            .accessibilityLabel(isCorrectOpt ? app.t("התשובה הנכונה", "Correct answer") : app.t("התשובה שבחרת", "Your answer"))
                     }
                     .padding(.horizontal, 12)
                     .padding(.vertical, 11)
@@ -246,7 +281,7 @@ struct PlayView: View {
                     .opacity(q.answered && !isCorrectOpt && !isWrongChosen ? 0.55 : 1.0)
                 }
                 .buttonStyle(.plain)
-                .disabled(q.answered || isSubmitting)
+                .disabled(q.answered || isSubmitting || turn.choice != nil)
             }
         }
     }
@@ -276,12 +311,21 @@ struct PlayView: View {
 
             HStack {
                 if let src = q.displaySource(app.isEn) {
-                    Text(app.t("מקור: \(src)", "Source: \(src)"))
-                        .font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(AppPalette.inkSecondary)
+                    let label = app.t("מקור: \(src)", "Source: \(src)")
+                    Group {
+                        if let url = q.sourceUrl, url.scheme == "https" {
+                            Link(label, destination: url)
+                        } else {
+                            Text(label)
+                                .foregroundStyle(AppPalette.inkSecondary)
+                        }
+                    }
+                    .font(.system(size: 11, weight: .medium))
                 }
                 Spacer()
                 Button {
+                    reportSent = false
+                    reportError = false
                     showReportSheet = true
                 } label: {
                     Label(app.t("דווח על טעות", "Report issue"), systemImage: "flag")
@@ -295,7 +339,7 @@ struct PlayView: View {
                 advance(from: q)
             } label: {
                 Label(
-                    q.order % 10 == 0 ? app.t("לסיכום סבב \(q.round)", "Round \(q.round) Summary") : app.t("לשאלה הבאה", "Next Question"),
+                    DailyPlay.next(app.questions, after: q, justAnswered: justAnswered) == nil ? app.t("לסיכום סבב \(q.round)", "Round \(q.round) Summary") : app.t("לשאלה הבאה", "Next Question"),
                     systemImage: app.isEn ? "arrow.right" : "arrow.left"
                 )
             }
@@ -313,61 +357,125 @@ struct PlayView: View {
         )
     }
 
-    private func submit(selectedIndex: Int?, timedOut: Bool) async {
-        guard let q = question, let progress = app.progress else { return }
-        isSubmitting = true
+    private func storeCurrent() {
+        guard !turnKey.isEmpty else { return }
+        turn.pause(now: Date())
+        daily.store(turn, key: turnKey)
+        turnKey = ""
+    }
+
+    private func openQuestion() {
+        storeCurrent()
+        justAnswered = false
         errorMsg = nil
-        do {
-            let res = try await APIClient.shared.submitAnswer(
-                questionOrder: q.order,
-                selectedIndex: selectedIndex,
-                timedOut: timedOut,
-                gameDate: progress.gameDate
-            )
-            app.applyAnswerResult(res)
-            if res.isCorrect {
-                Haptics.success()
-            } else {
-                Haptics.error()
-            }
-            FirebaseService.shared.logEvent("question_answered", parameters: [
-                "question_order": q.order,
-                "category_id": q.categoryId,
-                "is_correct": res.isCorrect,
-                "timed_out": timedOut
-            ])
-            if res.progress.answeredCount >= app.questions.count && res.progress.score >= 1000 {
-                showPerfectAlert = true
-            }
-        } catch let err as APIError where err.code == "DAY_ROLLED_OVER" {
-            app.activePlayOrder = nil
-            await app.loadAll()
-        } catch {
-            errorMsg = error.localizedDescription
+        reportDetails = ""
+        reportReason = "טעות עובדתית בתשובה"
+        guard let q = question, let owner = app.user?.id, let date = app.progress?.gameDate else { return }
+        daily = DailyTurns.load(owner: owner, date: date)
+        let key = q.id + ":" + (q.version ?? "")
+        if q.answered {
+            daily.store(nil, key: key)
+            turn = QuestionTurn()
+            return
         }
-        isSubmitting = false
+        turnKey = key
+        turn = daily.turns[key] ?? QuestionTurn()
+        turn.resume(now: Date())
+        secondsLeft = turn.seconds(at: Date())
+        daily.store(turn, key: key)
+        if turn.choice != nil {
+            errorMsg = app.t("שמירת התשובה טרם אושרה.", "Your answer has not been confirmed.")
+        }
+    }
+
+    private func tick() {
+        if let midnight = app.midnight, midnight <= Date(), !isSubmitting {
+            app.activePlayOrder = nil
+            Task { await app.loadAll() }
+            return
+        }
+        guard let q = question, !q.answered, !isSubmitting, turn.choice == nil,
+              roundSummaryNum == nil, !turnKey.isEmpty else { return }
+        secondsLeft = turn.seconds(at: Date())
+        if secondsLeft == 0 { select(QuestionTurn.timeout) }
+    }
+
+    private func select(_ index: Int) {
+        guard turn.choice == nil, !turnKey.isEmpty, !isSubmitting, question?.answered == false else { return }
+        turn.select(index, now: Date())
+        daily.store(turn, key: turnKey)
+        submit()
+    }
+
+    private func submit() {
+        guard let q = question, !q.answered, !isSubmitting, let index = turn.choice,
+              let progress = app.progress, let user = app.user, user.id == daily.owner,
+              progress.gameDate == daily.date else { return }
+        let timedOut = index == QuestionTurn.timeout
+        let key = turnKey
+        isSubmitting = true
+        Task { @MainActor in
+            defer { isSubmitting = false }
+            do {
+                let res = try await APIClient.shared.submitAnswer(
+                    questionOrder: q.order, questionId: q.id, playerId: user.id, version: q.version,
+                    selectedIndex: timedOut ? nil : index, timedOut: timedOut, gameDate: progress.gameDate
+                )
+                guard app.user?.id == user.id, app.progress?.gameDate == progress.gameDate,
+                      question?.id == q.id, turnKey == key else { return }
+                guard res.questionOrder == q.order, q.options.indices.contains(res.correctIndex),
+                      res.timedOut == true || res.selectedIndex.map(q.options.indices.contains) == true,
+                      res.isCorrect == (res.selectedIndex == res.correctIndex && res.timedOut != true),
+                      (1...app.questions.count).contains(res.progress.answeredCount),
+                      (0...res.progress.answeredCount).contains(res.progress.correctCount),
+                      res.progress.score == res.progress.correctCount * 10 else {
+                    errorMsg = app.t("לא התקבל אישור מלא לשמירה.", "Incomplete save confirmation.")
+                    return
+                }
+                errorMsg = nil
+                daily.store(nil, key: key)
+                turnKey = ""
+                turn = QuestionTurn()
+                justAnswered = true
+                let needsSync = res.progress.answeredCount != app.questions.filter(\.answered).count + 1
+                app.applyAnswerResult(res)
+                if res.isCorrect { Haptics.success() } else { Haptics.error() }
+                if !res.alreadyAnswered {
+                    FirebaseService.shared.logEvent("question_answered", parameters: [
+                        "question_order": q.order, "category_id": q.categoryId,
+                        "is_correct": res.isCorrect, "timed_out": timedOut
+                    ])
+                    if res.progress.answeredCount == app.questions.count && res.progress.score == GameRules.maxScore {
+                        showPerfectAlert = true
+                    }
+                }
+                if needsSync { await app.loadAll() }
+            } catch let err as APIError where err.statusCode == 401 || err.statusCode == 409 {
+                app.activePlayOrder = nil
+                await app.loadAll()
+            } catch {
+                errorMsg = app.t("לא התקבל אישור שמירה. בדקו את החיבור ונסו שוב.", "Save not confirmed. Check your connection and retry.")
+            }
+        }
     }
 
     private func advance(from q: ClientQuestion) {
-        let roundQs = app.questions.filter { $0.round == q.round }
-        if q.order % 10 == 0 && roundQs.allSatisfy({ $0.answered }) {
-            roundSummaryNum = q.round
-            return
-        }
-        if currentOrder < app.questions.count {
-            currentOrder += 1
+        if let next = DailyPlay.next(app.questions, after: q, justAnswered: justAnswered) {
+            currentOrder = next.order
         } else {
-            app.activePlayOrder = nil
+            roundSummaryNum = q.round
         }
     }
 
     private func roundSummarySheet(roundNum: Int) -> some View {
         let qs = app.questions.filter { $0.round == roundNum }
+        let isDayComplete = (app.progress?.answeredCount ?? 0) >= GameRules.dailyQuestionCount
         let cor = qs.filter { $0.isCorrect ?? false }.count
-        return VStack(spacing: 16) {
+        return ScrollView {
+            VStack(spacing: 16) {
             Text(app.t("סיימת את סבב \(roundNum)", "Round \(roundNum) Complete!"))
                 .font(.system(size: 24, weight: .black, design: .rounded))
-            Text(app.t("ענית נכון על \(cor) מתוך 10 שאלות בסבב זה.", "You got \(cor) out of 10 questions right in this round."))
+            Text(app.t("ענית נכון על \(cor) מתוך \(GameRules.questionsPerRound) שאלות בסבב זה.", "You got \(cor) out of \(GameRules.questionsPerRound) questions right in this round."))
                 .foregroundStyle(AppPalette.inkSecondary)
 
             HStack(spacing: 10) {
@@ -376,10 +484,12 @@ struct PlayView: View {
                 summaryBox("\(app.progress?.bestStreak ?? 0)", app.t("רצף שיא", "Best Streak"))
             }
 
-            if roundNum < 10 {
-                Button(app.t("המשך לסבב \(roundNum + 1)", "Continue to Round \(roundNum + 1)")) {
+            MistakeReviewButton(questions: qs, round: roundNum)
+
+            if let next = DailyPlay.nextRound(app.questions, after: roundNum) {
+                Button(app.t("המשך לסבב \(next.round)", "Continue to Round \(next.round)")) {
                     roundSummaryNum = nil
-                    currentOrder = roundNum * 10 + 1
+                    currentOrder = next.order
                 }
                 .buttonStyle(TactileButtonStyle())
             }
@@ -392,14 +502,15 @@ struct PlayView: View {
             }
             .buttonStyle(TactileButtonStyle(fill: AppPalette.surface, lip: AppPalette.lipSoft, textColor: AppPalette.inkPrimary, border: AppPalette.borderSoft))
 
-            Button(app.t("עצור וחזור למסך הבית", "Pause & Return Home")) {
+            Button(isDayComplete ? app.t("חזרה למסך הבית", "Return Home") : app.t("עצור וחזור למסך הבית", "Pause & Return Home")) {
                 roundSummaryNum = nil
                 app.activePlayOrder = nil
             }
             .foregroundStyle(AppPalette.inkSecondary)
         }
-        .padding(22)
-        .presentationDetents([.medium])
+            .padding(22)
+        }
+        .presentationDetents([.large])
         .environment(\.layoutDirection, app.layoutDirection)
     }
 
@@ -416,33 +527,56 @@ struct PlayView: View {
     private var reportSheet: some View {
         NavigationStack {
             Form {
-                Picker(app.t("סיבת הדיווח", "Reason"), selection: $reportReason) {
-                    Text(app.t("טעות עובדתית בתשובה", "Factual error in answer")).tag("טעות עובדתית בתשובה")
-                    Text(app.t("ניסוח לא ברור או שגיאת כתיב", "Unclear wording or typo")).tag("ניסוח לא ברור או שגיאת כתיב")
-                    Text(app.t("שאלה כפולה", "Duplicate question")).tag("שאלה כפולה")
-                    Text(app.t("אחר", "Other")).tag("אחר")
+                if reportSent {
+                    Label(app.t("הדיווח התקבל ונשלח לבדיקה", "Report received for review"), systemImage: "checkmark.circle")
+                } else {
+                    Picker(app.t("סיבת הדיווח", "Reason"), selection: $reportReason) {
+                        Text(app.t("טעות עובדתית בתשובה", "Factual error in answer")).tag("טעות עובדתית בתשובה")
+                        Text(app.t("ניסוח לא ברור או שגיאת כתיב", "Unclear wording or typo")).tag("ניסוח לא ברור או שגיאת כתיב")
+                        Text(app.t("שאלה כפולה", "Duplicate question")).tag("שאלה כפולה")
+                        Text(app.t("אחר", "Other")).tag("אחר")
+                    }
+                    TextField(app.t("הערה קצרה (לא חובה)", "Short note (optional)"), text: $reportDetails)
+                    if reportError {
+                        Text(app.t("שליחת הדיווח נכשלה. אפשר לנסות שוב.", "Could not send the report. Please try again."))
+                            .foregroundStyle(.red)
+                    }
                 }
-                TextField(app.t("הערה קצרה (לא חובה)", "Short note (optional)"), text: $reportDetails)
             }
             .navigationTitle(app.t("דיווח על שאלה", "Report a Question"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(app.t("ביטול", "Cancel")) { showReportSheet = false }
+                    if !reportSent {
+                        Button(app.t("ביטול", "Cancel")) { showReportSheet = false }
+                            .disabled(reportSubmitting)
+                    }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(app.t("שלח", "Send")) {
-                        Task {
-                            if let q = question {
-                                try? await APIClient.shared.reportQuestion(questionId: q.id, reason: reportReason, details: reportDetails)
+                    if reportSent {
+                        Button(app.t("סיום", "Done")) { showReportSheet = false }
+                    } else {
+                        Button(app.t("שלח", "Send")) {
+                            guard let q = question, !reportSubmitting else { return }
+                            reportSubmitting = true
+                            reportError = false
+                            Task {
+                                defer { reportSubmitting = false }
+                                do {
+                                    try await APIClient.shared.reportQuestion(questionId: q.id, reason: reportReason, details: reportDetails)
+                                    reportDetails = ""
+                                    reportSent = true
+                                } catch {
+                                    reportError = true
+                                }
                             }
-                            reportDetails = ""
-                            showReportSheet = false
                         }
+                        .disabled(reportSubmitting)
                     }
                 }
             }
         }
+        .interactiveDismissDisabled(reportSubmitting)
         .presentationDetents([.medium])
         .environment(\.layoutDirection, app.layoutDirection)
     }
@@ -450,4 +584,104 @@ struct PlayView: View {
 
 private struct RoundSummaryID: Identifiable {
     let id: Int
+}
+
+struct MistakeReviewButton: View {
+    @EnvironmentObject private var app: AppState
+    let questions: [ClientQuestion]
+    var round: Int? = nil
+    @State private var showReview = false
+
+    var body: some View {
+        let missed = DailyPlay.missed(questions)
+        if !missed.isEmpty {
+            let title = round.map { app.t("חזרה על טעויות בסבב \($0)", "Round \($0) review") }
+                ?? app.t("חזרה על טעויות היום", "Review today's mistakes")
+            Button { showReview = true } label: {
+                Label("\(title) (\(missed.count))", systemImage: "book")
+            }
+            .buttonStyle(TactileButtonStyle(fill: AppPalette.surface, lip: AppPalette.lipSoft,
+                                            textColor: AppPalette.inkPrimary, border: AppPalette.borderSoft))
+            .accessibilityIdentifier("review-mistakes")
+            .sheet(isPresented: $showReview) {
+                MistakeReview(missed: missed, title: title)
+                    .environment(\.layoutDirection, app.layoutDirection)
+            }
+        }
+    }
+}
+
+private struct MistakeReview: View {
+    @EnvironmentObject private var app: AppState
+    @Environment(\.dismiss) private var dismiss
+    let missed: [ClientQuestion]
+    let title: String
+    @State private var index = 0
+
+    var body: some View {
+        NavigationStack {
+            if missed.indices.contains(index) {
+                let q = missed[index]
+                let options = q.displayOptions(app.isEn)
+                VStack(spacing: 12) {
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 14) {
+                            Text(app.t("שאלה \(q.order) · \(index + 1) מתוך \(missed.count) לחזרה",
+                                       "Question \(q.order) · \(index + 1) of \(missed.count)"))
+                                .font(.subheadline.weight(.semibold)).foregroundStyle(AppPalette.inkSecondary)
+                            Text(q.displayPrompt(app.isEn)).font(.title3.bold())
+                            VisualPromptView(visualType: q.visualType, visualPayload: q.visualPayload)
+                            if let choice = q.selectedIndex, options.indices.contains(choice), q.timedOut != true {
+                                answer(app.t("התשובה שבחרת", "Your answer"), options[choice], AppPalette.wrongSoft)
+                            } else {
+                                answer(app.t("הזמן נגמר לפני שבחרת תשובה", "Time ran out"), "", AppPalette.wrongSoft)
+                            }
+                            if let correct = q.correctIndex, options.indices.contains(correct) {
+                                answer(app.t("התשובה הנכונה", "Correct answer"), options[correct], AppPalette.correctSoft)
+                            }
+                            if let explanation = q.displayExplanation(app.isEn) { Text(explanation) }
+                            if let source = q.displaySource(app.isEn) {
+                                Divider()
+                                let label = app.t("מקור: \(source)", "Source: \(source)")
+                                if let url = q.sourceUrl, url.scheme == "https" {
+                                    Link(label, destination: url).font(.footnote)
+                                } else { Text(label).font(.footnote) }
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding()
+                    }
+                    .id(q.id)
+                    HStack {
+                        if index > 0 {
+                            Button(app.t("לקודמת", "Previous")) { index -= 1 }
+                                .buttonStyle(TactileButtonStyle(fill: AppPalette.surface, lip: AppPalette.lipSoft,
+                                                                textColor: AppPalette.inkPrimary, border: AppPalette.borderSoft))
+                        }
+                        let more = index + 1 < missed.count
+                        Button(more ? app.t("לבאה", "Next") : app.t("סיום החזרה", "Done")) {
+                            if more { index += 1 } else { dismiss() }
+                        }.buttonStyle(TactileButtonStyle())
+                    }
+                    .padding(.horizontal).padding(.bottom, 8)
+                }
+                .background(AppPalette.canvas)
+                .foregroundStyle(AppPalette.inkPrimary)
+                .navigationTitle(title)
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar { ToolbarItem(placement: .cancellationAction) {
+                    Button(app.t("סגירה", "Close")) { dismiss() }
+                }}
+            }
+        }
+    }
+
+    private func answer(_ heading: String, _ text: String, _ color: Color) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(heading).font(.subheadline.bold())
+            if !text.isEmpty { Text(text).fontWeight(.semibold) }
+        }
+        .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 12).fill(color))
+    }
 }

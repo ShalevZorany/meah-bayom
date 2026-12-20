@@ -2,19 +2,22 @@ import { useEffect, useState } from 'react';
 import {
   DAILY_QUESTION_COUNT,
   QUESTIONS_PER_ROUND,
+  POINTS_PER_CORRECT,
   ROUNDS_PER_DAY,
   type ClientQuestion,
   type DailyProgress,
   type UserProfile,
 } from '../../shared/types';
 import { formatEnglishDate } from '../../shared/israelTime';
+import type { PlayTarget } from '../lib/playSession';
 import { BRAND } from '../config/brand';
 import { ShareModal } from '../components/ShareModal';
-import { BellIcon, PlayIcon, ShareIcon, SmartphoneIcon, TrophyIcon } from '../components/UiIcons';
+import { MistakeReview } from '../components/QuestionReview';
+import { BellIcon, LockIcon, PlayIcon, ShareIcon, SmartphoneIcon, TrophyIcon } from '../components/UiIcons';
 import { useLanguage } from '../lib/i18n';
 
 function formatCountdown(ms: number): string {
-  const totalSec = Math.max(0, Math.floor(ms / 1000));
+  const totalSec = Math.max(0, Math.ceil(ms / 1000));
   const h = Math.floor(totalSec / 3600);
   const m = Math.floor((totalSec % 3600) / 60);
   const s = totalSec % 60;
@@ -24,11 +27,12 @@ function formatCountdown(ms: number): string {
 export function HomeView({
   user,
   progress,
+  rolloverAt,
   questions,
+  notice,
+  onRetrySync,
   onStartPlay,
-  onOpenRound,
   onOpenLeaderboard,
-  onOpenAuth,
   onOpenInstallGuide,
   onOpenReminder,
   showInstallBanner = false,
@@ -36,18 +40,19 @@ export function HomeView({
 }: {
   user: UserProfile | null;
   progress: DailyProgress;
+  rolloverAt: number;
   questions: ClientQuestion[];
-  onStartPlay: () => void;
-  onOpenRound: (roundNum: number) => void;
+  notice: string;
+  onRetrySync?: () => void;
+  onStartPlay: (target: PlayTarget) => void;
   onOpenLeaderboard: () => void;
-  onOpenAuth: () => void;
   onOpenInstallGuide?: () => void;
   onOpenReminder?: () => void;
   showInstallBanner?: boolean;
   onMidnightRollover: () => void;
 }) {
   const { lang, isEn } = useLanguage();
-  const [msLeft, setMsLeft] = useState(progress.msUntilMidnight);
+  const [msLeft, setMsLeft] = useState(() => rolloverAt - Date.now());
   const [shareOpen, setShareOpen] = useState(false);
   const [bannerDismissed, setBannerDismissed] = useState(() => {
     try {
@@ -58,10 +63,9 @@ export function HomeView({
   });
 
   useEffect(() => {
-    setMsLeft(progress.msUntilMidnight);
-    const startedAt = Date.now();
+    setMsLeft(rolloverAt - Date.now());
     const timer = window.setInterval(() => {
-      const next = progress.msUntilMidnight - (Date.now() - startedAt);
+      const next = rolloverAt - Date.now();
       if (next <= 0) {
         window.clearInterval(timer);
         onMidnightRollover();
@@ -70,7 +74,7 @@ export function HomeView({
       }
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [progress.msUntilMidnight, progress.gameDate, onMidnightRollover]);
+  }, [rolloverAt, onMidnightRollover]);
 
   const totalQuestions = questions.length || DAILY_QUESTION_COUNT;
   const pct = Math.min(100, Math.round((progress.answeredCount / totalQuestions) * 100));
@@ -86,13 +90,14 @@ export function HomeView({
       questions: qs,
       answered,
       correct,
-      score: correct * 10,
+      score: correct * POINTS_PER_CORRECT,
       completed: qs.length > 0 && answered === qs.length,
     };
   });
 
-  const nextActiveRound =
-    rounds.find((r) => !r.completed)?.round ?? ROUNDS_PER_DAY;
+  const firstUnanswered = questions.find(q => !q.answered);
+  const nextActiveRound = firstUnanswered?.round ?? ROUNDS_PER_DAY;
+  const resumeOrder = firstUnanswered?.order ?? 1;
 
   const displayDate = isEn
     ? progress.englishDate || formatEnglishDate(progress.gameDate)
@@ -100,6 +105,13 @@ export function HomeView({
 
   return (
     <main className="container home-fit">
+      {notice && <div className="alert-box info" role="status">{notice}</div>}
+      {onRetrySync && (
+        <div className="alert-box info" role="status">
+          {isEn ? 'Could not refresh. Showing the last available results.' : 'לא הצלחנו לעדכן את הלוח. מוצגים הנתונים האחרונים שהתקבלו.'}{' '}
+          <button type="button" className="text-link-btn" onClick={onRetrySync}>{isEn ? 'Refresh' : 'עדכון הלוח'}</button>
+        </div>
+      )}
       <section className="hero-board" aria-label={isEn ? 'Daily game summary' : 'תקציר המשחק היומי'}>
         <div className="hero-date-row">
           <span className="date-chip">{displayDate}</span>
@@ -152,22 +164,22 @@ export function HomeView({
             type="button"
             className={`btn ${isFinished ? 'btn-warm' : 'btn-primary'} btn-block`}
             data-testid="start-game-cta"
-            onClick={user ? onStartPlay : onOpenAuth}
+            onClick={() => onStartPlay('resume')}
           >
             <PlayIcon size={17} />
             <span>
               {!user
                 ? isEn
-                  ? "Start Today's 100 Questions"
-                  : 'התחל את 100 השאלות של היום'
+                  ? `Start Today's ${DAILY_QUESTION_COUNT} Questions`
+                  : `התחל את ${DAILY_QUESTION_COUNT} השאלות של היום`
                 : isFinished
                   ? isEn
                     ? "Review Today's Questions & Explanations"
                     : 'צפה בשאלות היום ובהסברים'
                   : progress.answeredCount > 0
                     ? isEn
-                      ? `Continue from Question ${Math.min(progress.answeredCount + 1, totalQuestions)} (Round ${nextActiveRound})`
-                      : `המשך משאלה ${Math.min(progress.answeredCount + 1, totalQuestions)} (סבב ${nextActiveRound})`
+                      ? `Continue from Question ${resumeOrder} (Round ${nextActiveRound})`
+                      : `המשך משאלה ${resumeOrder} (סבב\u00a0${nextActiveRound})`
                     : isEn
                       ? "Start Today's Game"
                       : 'התחל את משחק היום'}
@@ -183,7 +195,8 @@ export function HomeView({
               : 'השאלות נכתבו בעזרת בינה מלאכותית ועשויות לכלול טעויות.'}
           </p>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+          {user && <MistakeReview key={user.id + progress.gameDate} questions={questions} />}
+          <div className="home-secondary-actions">
             <button type="button" className="btn btn-secondary btn-sm" onClick={onOpenLeaderboard}>
               <TrophyIcon size={16} />
               <span>{isEn ? 'Leaderboard' : 'טבלת המובילים'}</span>
@@ -192,6 +205,7 @@ export function HomeView({
               type="button"
               className="btn btn-secondary btn-sm"
               onClick={() => setShareOpen(true)}
+              disabled={!progress.answeredCount}
               data-testid="open-share-btn"
             >
               <ShareIcon size={16} />
@@ -258,27 +272,33 @@ export function HomeView({
         </span>
       </div>
 
-      <section className="rounds-grid" aria-label={isEn ? 'Ten daily rounds' : 'עשרת הסבבים היומיים'}>
+      <section className="rounds-grid" aria-label={isEn ? 'Daily rounds' : 'סבבי המשחק היומי'}>
         {rounds.map((r) => {
-          const isCurrent = !isFinished && r.round === nextActiveRound;
+          const isCurrent = r.round === firstUnanswered?.round;
+          const isLocked = r.round > nextActiveRound;
           return (
             <button
               key={r.round}
               type="button"
-              className={`round-tile ${r.completed ? 'completed' : isCurrent ? 'active' : ''}`}
-              onClick={() => (user ? onOpenRound(r.round) : onOpenAuth())}
+              className={`round-tile ${isLocked ? '' : r.completed ? 'completed' : isCurrent ? 'active' : ''}`}
+              disabled={isLocked}
+              onClick={() => onStartPlay(r.round)}
+              aria-label={isLocked
+                ? isEn ? `Round ${r.round}, locked` : `סבב ${r.round} נעול`
+                : isEn ? `Round ${r.round}, ${r.answered} of ${QUESTIONS_PER_ROUND} answered, ${r.score} points`
+                  : `סבב ${r.round}, נענו ${r.answered} מתוך ${QUESTIONS_PER_ROUND} שאלות, ${r.score} נקודות`}
               data-testid={`round-tile-${r.round}`}
             >
               <div className="round-tile-top">
-                <span className="round-num">{isEn ? `Round ${r.round}` : `סבב ${r.round}`}</span>
+                <span className="round-num">{isLocked && <LockIcon size={13} />}{isEn ? `Round ${r.round}` : `סבב ${r.round}`}</span>
                 <span className="round-score tabular">
                   {r.answered > 0
                     ? isEn
                       ? `${r.score} pts`
                       : `${r.score} נק'`
                     : isEn
-                      ? '10 questions'
-                      : '10 שאלות'}
+                      ? `${QUESTIONS_PER_ROUND} questions`
+                      : `${QUESTIONS_PER_ROUND} שאלות`}
                 </span>
               </div>
               <div className="round-dots" aria-hidden="true">

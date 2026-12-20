@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { Modal } from './Modal';
+import { useState } from 'react';
 
 export function ConfettiCelebration({
   open,
@@ -21,19 +22,10 @@ export function ConfettiCelebration({
     }))
   );
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
-
   if (!open) return null;
 
   return (
-    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label={title}>
+    <Modal aria-label={title}>
       <div
         style={{
           position: 'fixed',
@@ -83,10 +75,10 @@ export function ConfettiCelebration({
         </svg>
         <h2 className="modal-title">{title}</h2>
         <p style={{ color: 'var(--ink-secondary)', marginTop: 0 }}>{subtitle}</p>
-        <button type="button" className="btn btn-warm btn-block" onClick={onClose}>
+        <button type="button" className="btn btn-warm btn-block" data-modal-close onClick={onClose}>
           מעולה, המשך
         </button>
       </div>
-    </div>
+    </Modal>
   );
 }

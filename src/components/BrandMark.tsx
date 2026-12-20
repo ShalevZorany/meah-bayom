@@ -7,7 +7,7 @@ export function BrandMark({ compact = false }: { compact?: boolean }) {
   const tagline = isEn ? '100 fresh questions every midnight' : BRAND.tagline;
 
   return (
-    <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+    <div className={compact ? 'brand-mark brand-mark-compact' : 'brand-mark'}>
       <svg
         width={compact ? 34 : 40}
         height={compact ? 34 : 40}
@@ -35,17 +35,7 @@ export function BrandMark({ compact = false }: { compact?: boolean }) {
         </text>
       </svg>
       <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.1 }}>
-        <span
-          style={{
-            fontFamily: 'var(--font-display)',
-            fontWeight: 900,
-            fontSize: compact ? '1.08rem' : '1.22rem',
-            letterSpacing: '-0.02em',
-            whiteSpace: 'nowrap',
-          }}
-        >
-          {title}
-        </span>
+        <span className="brand-title">{title}</span>
         {!compact && (
           <span className="brand-tagline" style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--ink-secondary)' }}>
             {tagline}

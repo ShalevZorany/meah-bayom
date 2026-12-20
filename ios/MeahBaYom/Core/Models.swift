@@ -1,5 +1,11 @@
 import Foundation
 
+enum GameRules {
+    static let dailyQuestionCount = 100
+    static let questionsPerRound = 10
+    static let maxScore = dailyQuestionCount * 10
+}
+
 struct UserProfile: Codable, Equatable {
     let id: String
     var nickname: String
@@ -10,6 +16,7 @@ struct UserProfile: Codable, Equatable {
 }
 
 struct ClientQuestion: Codable, Identifiable, Equatable {
+    let version: String?
     let order: Int
     let round: Int
     let id: String
@@ -29,6 +36,7 @@ struct ClientQuestion: Codable, Identifiable, Equatable {
     var correctIndex: Int?
     var explanation: String?
     var sourceName: String?
+    var sourceUrl: URL?
     var explanationEn: String?
     var sourceNameEn: String?
 
@@ -62,6 +70,7 @@ struct DailyProgress: Codable, Equatable {
 }
 
 struct TodayGameResponse: Codable {
+    let playerId: String?
     let progress: DailyProgress
     let questions: [ClientQuestion]
 }
@@ -100,12 +109,14 @@ struct SubmitAnswerResponse: Codable {
     let correctIndex: Int
     let explanation: String
     let sourceName: String
+    let sourceUrl: URL?
     let explanationEn: String?
     let sourceNameEn: String?
     let pointsEarned: Int
     let progress: ProgressPatch
 
     struct ProgressPatch: Codable {
+        let dayStreak: Int?
         let answeredCount: Int
         let correctCount: Int
         let score: Int
@@ -334,6 +345,87 @@ enum SocialNetwork: String, CaseIterable, Identifiable {
             return "שיחקתי היום ב-מאה ביום והגעתי ל-\(progress.score) נקודות מתוך 1,000 (\(accuracy)% דיוק, רצף שיא \(progress.bestStreak)).\n\nהמשחק כולל 100 שאלות טריוויה חדשות בעברית בכל יום בחצות, בחלוקה ל-10 סבבים קצרים.\n\nמוזמנים לנסות ולשתף בתגובות כמה הוצאתם:\n\(appUrl)"
         case .threads:
             return "משחק הטריוויה היומי ב-מאה ביום: \(progress.score)/1,000 נקודות (\(progress.correctCount)/\(progress.answeredCount) נכונות, רצף שיא \(progress.bestStreak)).\nמישהו כאן עוקף את התוצאה הזו היום?\n\(appUrl)"
+        }
+    }
+}
+
+// The same navigation rules apply when a player jumps over a question or starts a later round.
+enum DailyPlay {
+    static func start(_ questions: [ClientQuestion], round: Int? = nil) -> ClientQuestion? {
+        let firstOpen = questions.first { !$0.answered }
+        if let round, round < (firstOpen?.round ?? Int.max) {
+            return questions.first { $0.round == round }
+        }
+        return firstOpen ?? questions.first
+    }
+
+    static func next(_ questions: [ClientQuestion], after q: ClientQuestion, justAnswered: Bool) -> ClientQuestion? {
+        let round = questions.filter { $0.round == q.round }
+        let open = round.filter { !$0.answered }
+        if !open.isEmpty { return open.first { $0.order > q.order } ?? open.first }
+        return justAnswered ? nil : round.first { $0.order > q.order }
+    }
+
+    static func nextRound(_ questions: [ClientQuestion], after round: Int) -> ClientQuestion? {
+        if let firstOpen = questions.first(where: { !$0.answered }) {
+            return firstOpen.round == round ? nil : firstOpen
+        }
+        return questions.first { $0.round > round }
+    }
+
+    static func missed(_ questions: [ClientQuestion]) -> [ClientQuestion] {
+        questions.filter { q in
+            guard q.answered, q.isCorrect == false, let correct = q.correctIndex,
+                  q.options.indices.contains(correct) else { return false }
+            return q.timedOut == true || q.selectedIndex.map(q.options.indices.contains) == true
+        }
+    }
+}
+
+struct QuestionTurn: Codable {
+    static let limit: TimeInterval = 60
+    static let timeout = -1
+    var deadline: Date?
+    var remaining = limit
+    var choice: Int?
+
+    mutating func resume(now: Date) {
+        guard choice == nil else { return }
+        deadline = min(deadline ?? now.addingTimeInterval(max(0, remaining)), now.addingTimeInterval(Self.limit))
+    }
+
+    func seconds(at now: Date) -> Int {
+        Int(ceil(min(Self.limit, max(0, deadline?.timeIntervalSince(now) ?? remaining))))
+    }
+
+    mutating func pause(now: Date) {
+        guard let deadline, choice == nil else { return }
+        remaining = min(Self.limit, max(0, deadline.timeIntervalSince(now)))
+        self.deadline = nil
+    }
+
+    mutating func select(_ index: Int, now: Date) {
+        guard choice == nil, (Self.timeout...3).contains(index) else { return }
+        choice = seconds(at: now) == 0 ? Self.timeout : index
+    }
+}
+
+struct DailyTurns: Codable {
+    var owner: String
+    var date: String
+    var turns: [String: QuestionTurn] = [:]
+
+    static func load(owner: String, date: String) -> Self {
+        if let data = UserDefaults.standard.data(forKey: "dailyTurns"),
+           let saved = try? JSONDecoder().decode(Self.self, from: data),
+           saved.owner == owner, saved.date == date { return saved }
+        return Self(owner: owner, date: date)
+    }
+
+    mutating func store(_ turn: QuestionTurn?, key: String) {
+        turns[key] = turn
+        if let data = try? JSONEncoder().encode(self) {
+            UserDefaults.standard.set(data, forKey: "dailyTurns")
         }
     }
 }

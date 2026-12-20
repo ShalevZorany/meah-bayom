@@ -409,7 +409,7 @@ export function buildSocialShareText(network: SocialNetwork, params: ShareParams
 
       case 'x':
         return [
-          `Finished today's ${enAppName} trivia challenge: ${score}/1,000 pts (${correctCount}/${answeredCount} correct, best streak ${bestStreak}).`,
+          `Played ${enAppName} today and scored ${score}/1,000 pts (${correctCount}/${answeredCount} correct, best streak ${bestStreak}).`,
           `Can you top that? ${appUrl}`,
           `#100aDay #DailyTrivia`,
         ].join('\n');
@@ -470,7 +470,7 @@ export function buildSocialShareText(network: SocialNetwork, params: ShareParams
 
     case 'x':
       return [
-        `סיימתי את משחק היום ב-${appName}: ${score} מתוך 1,000 נקודות (${correctCount}/${answeredCount} נכונות, רצף שיא ${bestStreak}).`,
+        `שיחקתי היום ב״${appName}״ וצברתי ${score} מתוך 1,000 נקודות (${correctCount}/${answeredCount} נכונות, רצף שיא ${bestStreak}).`,
         `חושבים שתוציאו יותר? ${appUrl}`,
         `#מאה_ביום #טריוויה`,
       ].join('\n');

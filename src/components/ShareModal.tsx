@@ -1,3 +1,4 @@
+import { Modal } from './Modal';
 import { useEffect, useMemo, useState } from 'react';
 import {
   buildSocialShareText,
@@ -27,6 +28,7 @@ export function ShareModal({
 }) {
   const [network, setNetwork] = useState<SocialNetwork>('whatsapp');
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
 
   const generatedText = useMemo(
     () => buildSocialShareText(network, params),
@@ -38,35 +40,42 @@ export function ShareModal({
   useEffect(() => {
     setDraftText(generatedText);
     setCopied(false);
-  }, [generatedText]);
+    setCopyFailed(false);
+  }, [generatedText, open]);
+
+  useEffect(() => {
+    if (!copied) return;
+    const timeout = window.setTimeout(() => setCopied(false), 2600);
+    return () => window.clearTimeout(timeout);
+  }, [copied]);
 
   if (!open) return null;
 
   const activeLabel = NETWORKS.find((n) => n.id === network)?.label ?? '';
 
   const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(draftText);
+    } catch {
+      // Keep the visible text selected if the browser requires manual copying.
+      const preview = document.querySelector<HTMLTextAreaElement>('#share-preview-text');
+      preview?.focus();
+      preview?.select();
+      try {
+        if (!document.execCommand('copy')) throw new Error();
+      } catch {
+        setCopied(false);
+        setCopyFailed(true);
+        return;
+      }
+    }
+    setCopyFailed(false);
+    setCopied(true);
     trackEvent('share_copied', {
       social_network: network,
       score: params.score,
       answered_count: params.answeredCount,
     });
-    try {
-      await navigator.clipboard.writeText(draftText);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2600);
-    } catch {
-      // Fallback copy via temporary textarea
-      const ta = document.createElement('textarea');
-      ta.value = draftText;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2600);
-    }
   };
 
   const handleNativeShare = async () => {
@@ -82,7 +91,7 @@ export function ShareModal({
   };
 
   return (
-    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="שיתוף ופרסום תוצאה">
+    <Modal aria-label="שיתוף ופרסום תוצאה">
       <div className="modal-sheet" style={{ maxWidth: 460 }}>
         <div
           style={{
@@ -96,7 +105,7 @@ export function ShareModal({
             <ShareIcon size={20} />
             <span>שיתוף ופרסום תוצאה</span>
           </h2>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="סגירה">
+          <button type="button" className="icon-btn" data-modal-close onClick={onClose} aria-label="סגירה">
             ✕
           </button>
         </div>
@@ -129,16 +138,22 @@ export function ShareModal({
             rows={6}
             style={{ fontSize: '0.9rem', lineHeight: 1.45, resize: 'none' }}
             value={draftText}
-            onChange={(e) => setDraftText(e.target.value)}
+            onChange={(e) => {
+              setDraftText(e.target.value);
+              setCopied(false);
+              setCopyFailed(false);
+            }}
             data-testid="share-preview-textarea"
           />
         </div>
 
+        {copyFailed && <p role="alert">ההעתקה נכשלה. אפשר להעתיק את הטקסט המסומן ידנית.</p>}
         <div style={{ display: 'grid', gap: 8 }}>
           <button
             type="button"
             className={`btn ${copied ? 'btn-warm' : 'btn-primary'} btn-block`}
             onClick={handleCopy}
+            disabled={!draftText.trim()}
             data-testid="share-copy-btn"
           >
             {copied ? <CheckIcon size={18} /> : <CopyIcon size={18} />}
@@ -157,6 +172,6 @@ export function ShareModal({
           )}
         </div>
       </div>
-    </div>
+    </Modal>
   );
 }

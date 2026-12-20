@@ -77,6 +77,7 @@ export interface UserProfile {
 }
 
 export interface ClientQuestion {
+  version?: string;
   order: number; // 1..100
   round: number; // 1..10
   id: string;
@@ -96,6 +97,7 @@ export interface ClientQuestion {
   correctIndex?: number;
   explanation?: string;
   sourceName?: string;
+  sourceUrl?: string;
   explanationEn?: string;
   sourceNameEn?: string;
 }

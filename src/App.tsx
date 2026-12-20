@@ -1,32 +1,32 @@
-import { useCallback, useEffect, useState } from 'react';
-import { api } from './api/client';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { api, ApiError } from './api/client';
 import { BrandMark } from './components/BrandMark';
 import { AvatarIcon } from './components/Avatars';
+import { checkFirebaseRedirectToken, type FirebaseClientConfig } from './lib/firebaseAuth';
 import { AuthModal } from './components/AuthModal';
 import { InfoModal, type InfoTab } from './components/InfoModal';
 import { InstallGuideModal } from './components/InstallGuideModal';
 import { ReminderModal } from './components/ReminderModal';
 import { BellIcon, HelpCircleIcon, UserPlusIcon } from './components/UiIcons';
 import { type BeforeInstallPromptEvent, detectMobilePlatform, isStandaloneWebApp, supportsWebPush } from './lib/pwa';
-import {
-  checkFirebaseRedirectToken,
-  type FirebaseClientConfig,
-} from './lib/firebaseAuth';
 import { initAnalytics, trackEvent } from './lib/analytics';
 import { useLanguage } from './lib/i18n';
+import { startQuestion, type PlayTarget } from './lib/playSession';
 import { HomeView } from './pages/HomeView';
 import { PlayView } from './pages/PlayView';
 import { LeaderboardView } from './pages/LeaderboardView';
 import { StatsView } from './pages/StatsView';
-import { AdminView } from './pages/AdminView';
 import {
-  QUESTIONS_PER_ROUND,
   type ClientQuestion,
   type DailyProgress,
   type UserProfile,
 } from '../shared/types';
 
+const AdminView = lazy(() => import('./pages/AdminView').then(({ AdminView }) => ({ default: AdminView })));
+
 type RouteView = 'home' | 'play' | 'leaderboard' | 'stats' | 'profile' | 'admin';
+
+type Board = Awaited<ReturnType<typeof api.getTodayGame>> & { rolloverAt: number };
 
 export function App() {
   const { isEn, toggleLang } = useLanguage();
@@ -34,20 +34,28 @@ export function App() {
     window.location.pathname.startsWith('/admin') ? 'admin' : 'home'
   );
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
-    const saved = localStorage.getItem('mb_theme');
-    if (saved === 'dark' || saved === 'light') return saved;
+    try {
+      const saved = localStorage.getItem('mb_theme');
+      if (saved === 'dark' || saved === 'light') return saved;
+    } catch { /* Storage may be disabled. */ }
     return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   });
 
+  const [firebaseConfig, setFirebaseConfig] = useState<FirebaseClientConfig | null>(null);
   const [user, setUser] = useState<UserProfile | null>(null);
   const [turnstileSiteKey, setTurnstileSiteKey] = useState<string | null>(null);
-  const [firebaseConfig, setFirebaseConfig] = useState<FirebaseClientConfig | null>(null);
-  const [progress, setProgress] = useState<DailyProgress | null>(null);
-  const [questions, setQuestions] = useState<ClientQuestion[]>([]);
+  const [board, setBoard] = useState<Board | null>(null);
+  const progress = board?.progress;
+  const questions = board?.questions ?? [];
   const [playStartOrder, setPlayStartOrder] = useState(1);
+  const [savingAnswer, setSavingAnswer] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [gameNotice, setGameNotice] = useState('');
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const loadVersion = useRef(0);
+  const updates = useRef<BroadcastChannel | null>(null);
+  const playAfterAuth = useRef<PlayTarget | null>(null);
   const [infoModalTab, setInfoModalTab] = useState<InfoTab | null>(() => {
     const p = window.location.pathname;
     if (p === '/privacy') return 'privacy';
@@ -63,7 +71,7 @@ export function App() {
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('mb_theme', theme);
+    try { localStorage.setItem('mb_theme', theme); } catch { /* Use the in-memory preference. */ }
     const meta = document.getElementById('theme-color-meta');
     if (meta) {
       meta.setAttribute('content', theme === 'dark' ? '#111822' : '#FAF8F3');
@@ -122,51 +130,67 @@ export function App() {
       .catch(() => {});
   }, []);
 
-  const loadData = useCallback(async () => {
+  const loadData = useCallback(async (requestedRound: PlayTarget | null = null) => {
+    const version = ++loadVersion.current;
     setLoading(true);
     setError('');
     try {
-      const [meRes, gameRes] = await Promise.all([api.getMe(), api.getTodayGame()]);
-      setUser(meRes.user);
-      setTurnstileSiteKey(meRes.turnstileSiteKey);
+      const meRes = await api.getMe();
+      if (version !== loadVersion.current) return;
       setFirebaseConfig(meRes.firebaseConfig);
-      if (meRes.gaMeasurementId) {
-        initAnalytics(meRes.gaMeasurementId);
-      }
-      setProgress(gameRes.progress);
-      setQuestions(gameRes.questions);
+      setTurnstileSiteKey(meRes.turnstileSiteKey);
+      if (meRes.gaMeasurementId) initAnalytics(meRes.gaMeasurementId);
 
-      // Complete pending Firebase redirect (either login or linking existing account)
+      let currentUser = meRes.user;
       if (meRes.firebaseConfig) {
-        const isLinking = localStorage.getItem('mb_link_provider') !== null;
-        const redirectToken = await checkFirebaseRedirectToken(meRes.firebaseConfig, isLinking);
-        if (redirectToken) {
-          localStorage.removeItem('mb_link_provider');
-          if (isLinking && meRes.user) {
-            const linkRes = await api.linkGoogle({ idToken: redirectToken });
-            setUser(linkRes.user);
-          } else if (!meRes.user) {
-            const authRes = await api.loginWithFirebaseGoogle({ idToken: redirectToken });
-            setUser(authRes.user);
-            const refreshed = await api.getTodayGame();
-            setProgress(refreshed.progress);
-            setQuestions(refreshed.questions);
+        let isLinking = false;
+        try { isLinking = localStorage.getItem('mb_link_provider') !== null; } catch { /* storage unavailable */ }
+        const token = await checkFirebaseRedirectToken(meRes.firebaseConfig, isLinking);
+        if (version !== loadVersion.current) return;
+        if (token) {
+          try { localStorage.removeItem('mb_link_provider'); } catch { /* storage unavailable */ }
+          if (isLinking && currentUser) {
+            currentUser = (await api.linkGoogle({ idToken: token })).user;
+          } else if (!currentUser) {
+            currentUser = (await api.loginWithFirebaseGoogle({ idToken: token })).user;
           }
         }
       }
+      if (version !== loadVersion.current) return;
+      setUser(currentUser);
+      const owner = currentUser?.id ?? null;
+      setBoard(prev => prev?.playerId === owner ? prev : null);
+      const gameRes = await api.getTodayGame();
+      if (version !== loadVersion.current) return;
+      if (gameRes.playerId !== owner) {
+        setUser(null);
+        throw new Error('הפרופיל הפעיל השתנה. יש לטעון את המשחק מחדש.');
+      }
+      const snapshot = { ...gameRes, rolloverAt: Date.now() + gameRes.progress.msUntilMidnight };
+      setBoard(prev => prev && prev.playerId === owner && prev.progress.gameDate === gameRes.progress.gameDate
+        && prev.progress.answeredCount > gameRes.progress.answeredCount ? prev : snapshot);
+      if (requestedRound !== null && currentUser) {
+        setPlayStartOrder(startQuestion(gameRes.questions, requestedRound).order);
+        setRoute('play');
+      }
     } catch (err) {
+      if (version !== loadVersion.current) return;
+      // Only keep this tab's in-memory board during a temporary outage, never after
+      // a player switch, an access error or the server's midnight deadline.
+      if (err instanceof ApiError && (err.status === 0 || err.status >= 500)) {
+        const now = Date.now();
+        setBoard(prev => prev && prev.rolloverAt > now ? prev : null);
+      } else {
+        setBoard(null);
+      }
       setError(err instanceof Error ? err.message : 'שגיאה בטעינת נתוני המשחק');
     } finally {
-      setLoading(false);
+      if (version === loadVersion.current) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    if (route !== 'admin') {
-      loadData();
-    } else {
-      setLoading(false);
-    }
+    if (route === 'home') void loadData();
   }, [route, loadData]);
 
   useEffect(() => {
@@ -174,21 +198,94 @@ export function App() {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
   }, [route]);
 
-  const handleStartPlay = () => {
-    const firstUnanswered = questions.find((q) => !q.answered);
-    const startOrder = firstUnanswered ? firstUnanswered.order : 1;
-    setPlayStartOrder(startOrder);
-    trackEvent('game_start', { start_order: startOrder });
-    setRoute('play');
+  // Tabs exchange only change notices. The saved answers always come from the server.
+  const playerId = user?.id ?? null;
+  const gameDate = progress?.gameDate;
+  // Expire an open question at the same server-provided deadline as the board.
+  const rolloverAt = board?.rolloverAt;
+  useEffect(() => {
+    if (!rolloverAt || route !== 'play' || savingAnswer) return;
+    const rollover = () => {
+      if (Date.now() < rolloverAt) return;
+      setBoard(null);
+      setRoute('home');
+    };
+    const timer = window.setTimeout(rollover, Math.max(0, rolloverAt - Date.now()) + 10);
+    document.addEventListener('visibilitychange', rollover);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', rollover);
+    };
+  }, [route, rolloverAt, savingAnswer]);
+
+  const isAdmin = route === 'admin';
+  const refreshProgress = useCallback(async () => {
+    if (!gameDate || !playerId) return;
+    const version = loadVersion.current;
+    try {
+      const game = await api.getTodayGame();
+      if (version !== loadVersion.current) return;
+      if (game.playerId !== playerId || game.progress.gameDate !== gameDate) {
+        window.location.reload();
+        return;
+      }
+      // A slower response must not undo an answer committed while this request was in flight.
+      const snapshot = { ...game, rolloverAt: Date.now() + game.progress.msUntilMidnight };
+      setBoard(prev => prev && prev.playerId === playerId && prev.progress.gameDate === gameDate
+        && prev.progress.answeredCount <= game.progress.answeredCount ? snapshot : prev);
+      setError('');
+    } catch {
+      // Keep the active question and the retry controls usable during a network failure.
+    }
+  }, [playerId, gameDate]);
+
+  useEffect(() => {
+    const reconnect = () => {
+      if (route === 'home') void loadData();
+      else if (route === 'play') void refreshProgress();
+    };
+    window.addEventListener('online', reconnect);
+    return () => window.removeEventListener('online', reconnect);
+  }, [route, loadData, refreshProgress]);
+
+  useEffect(() => {
+    if (isAdmin) return;
+    const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('meah-bayom-game') : null;
+    updates.current = channel;
+    if (channel) {
+      channel.onmessage = ({ data }) => {
+        if (data === 'session') window.location.reload();
+        else if (data === 'answer') void refreshProgress();
+      };
+    }
+    const onVisible = () => {
+      if (!document.hidden) void refreshProgress();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible);
+      channel?.close();
+      updates.current = null;
+    };
+  }, [isAdmin, refreshProgress]);
+
+  const openAuth = (round: PlayTarget | null = null) => {
+    playAfterAuth.current = round;
+    setAuthModalOpen(true);
   };
 
-  const handleOpenRound = (roundNum: number) => {
-    const start = (roundNum - 1) * QUESTIONS_PER_ROUND + 1;
-    const end = roundNum * QUESTIONS_PER_ROUND;
-    const firstUnansweredInRound = questions.find(
-      (q) => q.order >= start && q.order <= end && !q.answered
-    );
-    setPlayStartOrder(firstUnansweredInRound ? firstUnansweredInRound.order : start);
+  const handleStartPlay = (target: PlayTarget) => {
+    if (!user) {
+      openAuth(target);
+      return;
+    }
+    setGameNotice('');
+    // Ignore an earlier home refresh that could overwrite the next submission.
+    ++loadVersion.current;
+    setLoading(false);
+    const startOrder = startQuestion(questions, target).order;
+    setPlayStartOrder(startOrder);
+    trackEvent('game_start', { start_order: startOrder });
     setRoute('play');
   };
 
@@ -197,21 +294,32 @@ export function App() {
     patch: Partial<ClientQuestion>,
     nextProgress: Partial<DailyProgress>
   ) => {
-    setQuestions((prev) =>
-      prev.map((q) => (q.order === order ? { ...q, ...patch } : q))
-    );
-    setProgress((prev) => (prev ? { ...prev, ...nextProgress } : prev));
+    setBoard(prev => {
+      if (!prev || prev.playerId !== playerId || prev.progress.gameDate !== gameDate) return prev;
+      return {
+        ...prev,
+        questions: prev.questions.map(q => q.order === order ? { ...q, ...patch } : q),
+        progress: prev.progress.answeredCount <= (nextProgress.answeredCount ?? 0)
+          ? { ...prev.progress, ...nextProgress } : prev.progress,
+      };
+    });
+    updates.current?.postMessage('answer');
+    if (nextProgress.answeredCount !== questions.filter(q => q.answered).length + 1) {
+      void refreshProgress();
+    }
   };
 
   if (route === 'admin') {
     return (
       <div className="app-shell no-bottom-nav admin-shell">
-        <AdminView
-          onExitAdmin={() => {
-            window.history.pushState({}, '', '/');
-            setRoute('home');
-          }}
-        />
+        <Suspense fallback={<p role="status">טוען את מסך הניהול...</p>}>
+          <AdminView
+            onExitAdmin={() => {
+              window.history.pushState({}, '', '/');
+              setRoute('home');
+            }}
+          />
+        </Suspense>
       </div>
     );
   }
@@ -221,16 +329,16 @@ export function App() {
       {!isOnline && (
         <div className="banner-offline" role="status">
           {isEn
-            ? 'You are currently offline. Your progress will sync automatically once reconnected.'
-            : 'אין חיבור לאינטרנט כרגע. המשחק יסתנכרן אוטומטית כשהחיבור יחזור.'}
+            ? 'You are currently offline. Reconnect to save answers.'
+            : 'אין חיבור לאינטרנט. כדי לשמור תשובות יש להתחבר מחדש.'}
         </div>
       )}
 
-      <header className="top-header">
+      <header className="top-header" inert={!progress || savingAnswer}>
         <div className="container top-header-inner">
           <button
             type="button"
-            style={{ background: 'none', border: 'none', padding: 0, textAlign: 'start' }}
+            className="brand-home"
             onClick={() => setRoute('home')}
             aria-label={isEn ? 'Back to home' : 'חזרה לדף הבית'}
           >
@@ -313,6 +421,7 @@ export function App() {
               <button
                 type="button"
                 className="profile-pill"
+                aria-label={isEn ? 'Open profile' : 'פתיחת פרופיל'}
                 onClick={() => setRoute('profile')}
                 data-testid="header-profile-btn"
               >
@@ -322,8 +431,9 @@ export function App() {
             ) : (
               <button
                 type="button"
-                className="btn btn-primary btn-sm"
-                onClick={() => setAuthModalOpen(true)}
+                className="btn btn-primary btn-sm header-login"
+                aria-label={isEn ? 'Sign in' : 'כניסה'}
+                onClick={() => openAuth()}
                 data-testid="header-login-btn"
               >
                 <UserPlusIcon size={16} />
@@ -337,29 +447,30 @@ export function App() {
       {loading && !progress ? (
         <main className="container" style={{ paddingTop: 24 }}>
           <div className="panel" style={{ textAlign: 'center', color: 'var(--ink-secondary)' }}>
-            {isEn ? "Loading today's 100 questions..." : 'טוען את 100 השאלות של היום...'}
+            {isEn ? "Loading today's game..." : 'טוען את המשחק היומי...'}
           </div>
         </main>
       ) : error && !progress ? (
         <main className="container" style={{ paddingTop: 24 }}>
           <div className="panel" style={{ textAlign: 'center' }}>
             <div className="alert-box error">{error}</div>
-            <button type="button" className="btn btn-primary" onClick={loadData}>
+            <button type="button" className="btn btn-primary" onClick={() => loadData()}>
               {isEn ? 'Try again' : 'נסה שוב'}
             </button>
           </div>
         </main>
       ) : (
         <>
-          {route === 'home' && progress && (
+          {route === 'home' && board && (
             <HomeView
               user={user}
-              progress={progress}
+              progress={board.progress}
+              rolloverAt={board.rolloverAt}
               questions={questions}
+              notice={gameNotice}
+              onRetrySync={error && isOnline ? () => void loadData() : undefined}
               onStartPlay={handleStartPlay}
-              onOpenRound={handleOpenRound}
               onOpenLeaderboard={() => setRoute('leaderboard')}
-              onOpenAuth={() => setAuthModalOpen(true)}
               onOpenInstallGuide={() => setInstallGuideOpen(true)}
               onOpenReminder={() => setReminderModalOpen(true)}
               showInstallBanner={!isStandaloneWebApp()}
@@ -367,35 +478,41 @@ export function App() {
             />
           )}
 
-          {route === 'play' && progress && (
+          {route === 'play' && progress && user && (
             <PlayView
+              key={`${user.id}:${progress.gameDate}`}
+              playerId={user.id}
+              onSavingChange={setSavingAnswer}
               progress={progress}
               questions={questions}
               initialOrder={playStartOrder}
               onBackHome={() => setRoute('home')}
               onQuestionAnswered={handleQuestionAnswered}
-              onDayRolledOver={() => {
+              onGameChanged={(message) => {
+                setGameNotice(message);
+                setBoard(null);
                 setRoute('home');
-                loadData();
               }}
             />
           )}
 
-          {route === 'leaderboard' && <LeaderboardView />}
+          {route === 'leaderboard' && <LeaderboardView key={`${playerId}:${progress?.answeredCount}`} />}
 
           {(route === 'stats' || route === 'profile') && (
             <StatsView
+              key={route === 'stats' ? progress?.answeredCount : 'profile'}
               user={user}
               tab={route}
               firebaseConfig={firebaseConfig}
-              onOpenAuth={() => setAuthModalOpen(true)}
+              onOpenAuth={() => openAuth()}
               onOpenInstallGuide={() => setInstallGuideOpen(true)}
               onOpenReminder={() => setReminderModalOpen(true)}
               onUserUpdated={(u) => setUser(u)}
               onLoggedOut={() => {
+                updates.current?.postMessage('session');
                 setUser(null);
+                setBoard(null);
                 setRoute('home');
-                loadData();
               }}
             />
           )}
@@ -403,7 +520,7 @@ export function App() {
       )}
 
       {route !== 'play' && (
-        <nav className="bottom-nav" aria-label={isEn ? 'Main navigation' : 'ניווט ראשי'}>
+        <nav className="bottom-nav" inert={!progress} aria-label={isEn ? 'Main navigation' : 'ניווט ראשי'}>
           <div className="bottom-nav-inner">
             <button
               type="button"
@@ -453,16 +570,20 @@ export function App() {
         </nav>
       )}
 
-      <AuthModal
-        open={authModalOpen}
-        turnstileSiteKey={turnstileSiteKey}
-        firebaseConfig={firebaseConfig}
-        onClose={() => setAuthModalOpen(false)}
-        onAuthenticated={(u) => {
-          setUser(u);
-          loadData();
-        }}
-      />
+      {authModalOpen && (
+        <AuthModal
+          open
+          turnstileSiteKey={turnstileSiteKey}
+          firebaseConfig={firebaseConfig}
+          onClose={() => setAuthModalOpen(false)}
+          onAuthenticated={(u) => {
+            updates.current?.postMessage('session');
+            setUser(u);
+            setBoard(null);
+            void loadData(playAfterAuth.current);
+          }}
+        />
+      )}
 
       <InfoModal
         open={infoModalTab !== null}

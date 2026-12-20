@@ -1,3 +1,4 @@
+import { DAILY_QUESTION_COUNT, POINTS_PER_CORRECT, QUESTIONS_PER_ROUND } from '../../shared/types';
 import type {
   AdminQuestionRecord,
   ClientQuestion,
@@ -19,15 +20,27 @@ export class ApiError extends Error {
 }
 
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, {
-    ...init,
-    credentials: 'same-origin',
-    headers: {
-      'Content-Type': 'application/json',
-      ...(init?.headers || {}),
-    },
-  });
-  const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 20000);
+  let res: Response | undefined;
+  let data: Record<string, unknown>;
+  try {
+    res = await fetch(url, {
+      signal: controller.signal,
+      ...init,
+      credentials: 'same-origin',
+      headers: {
+        'Content-Type': 'application/json',
+        ...init?.headers,
+      },
+    });
+    data = await res.json();
+    if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error();
+  } catch {
+    throw new ApiError('לא התקבלה תשובה מהשרת. בדקו את החיבור לאינטרנט ונסו שוב.', res && !res.ok ? res.status : 0);
+  } finally {
+    window.clearTimeout(timeout);
+  }
   if (!res.ok) {
     throw new ApiError(
       typeof data.error === 'string' ? data.error : 'אירעה שגיאה בתקשורת עם השרת',
@@ -38,6 +51,25 @@ async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
   return data as T;
 }
 
+type Score = Omit<DailyProgress, 'gameDate' | 'hebrewDate' | 'englishDate' | 'msUntilMidnight'>;
+
+function validScore(score: Score) {
+  if (!score) return false;
+  const { answeredCount, correctCount, currentStreak, bestStreak, dayStreak } = score;
+  return [answeredCount, correctCount, currentStreak, bestStreak, dayStreak].every(n => Number.isInteger(n) && n >= 0)
+    && currentStreak <= bestStreak && bestStreak <= correctCount
+    && correctCount <= answeredCount && answeredCount <= DAILY_QUESTION_COUNT
+    && score.score === correctCount * POINTS_PER_CORRECT;
+}
+
+function validResult(result: Pick<ClientQuestion, 'selectedIndex' | 'correctIndex' | 'timedOut' | 'isCorrect' | 'explanation' | 'sourceName'>) {
+  const option = (n?: number) => n !== undefined && Number.isInteger(n) && n >= 0 && n < 4;
+  return typeof result.timedOut === 'boolean' && option(result.correctIndex)
+    && (result.timedOut ? result.selectedIndex === undefined : option(result.selectedIndex))
+    && result.isCorrect === (result.selectedIndex === result.correctIndex)
+    && typeof result.explanation === 'string' && typeof result.sourceName === 'string';
+}
+
 export const api = {
   getMe: () =>
     requestJson<{
@@ -45,7 +77,12 @@ export const api = {
       turnstileSiteKey: string | null;
       gaMeasurementId: string | null;
       firebaseConfig: FirebaseClientConfig | null;
-    }>('/api/auth/me'),
+    }>('/api/auth/me').then(me => {
+      if (me.user !== null && typeof me.user?.id !== 'string') {
+        throw new ApiError('לא התקבלו פרטי הכניסה. נסו שוב.', 0);
+      }
+      return me;
+    }),
 
   loginWithFirebaseGoogle: (payload: { idToken: string; avatarId?: string }) =>
     requestJson<{ user: UserProfile; isNewUser: boolean }>('/api/auth/firebase-google', {
@@ -84,16 +121,33 @@ export const api = {
 
   deleteAccount: () => requestJson<{ ok: boolean }>('/api/auth/me', { method: 'DELETE' }),
 
-  getTodayGame: () =>
-    requestJson<{ progress: DailyProgress; questions: ClientQuestion[] }>('/api/game/today'),
+  getTodayGame: async () => {
+    const game = await requestJson<{ playerId: string | null; progress: DailyProgress; questions: ClientQuestion[] }>('/api/game/today');
+    const { questions, progress } = game;
+    if (!validScore(progress) || typeof progress.gameDate !== 'string' || !Number.isFinite(progress.msUntilMidnight)
+      || !Array.isArray(questions) || questions.length !== DAILY_QUESTION_COUNT
+      || new Set(questions.map(q => q?.id)).size !== questions.length
+      || !questions.every((q, i) => q?.order === i + 1 && q.round === Math.floor(i / QUESTIONS_PER_ROUND) + 1
+        && typeof q.id === 'string' && typeof q.prompt === 'string' && Array.isArray(q.options)
+        && q.options.length === 4 && q.options.every(o => typeof o === 'string')
+        && (q.answered === false || (q.answered === true && validResult(q))))
+      || questions.filter(q => q.answered).length !== progress.answeredCount
+      || questions.filter(q => q.answered && q.isCorrect).length !== progress.correctCount) {
+      throw new ApiError('לא התקבל משחק יומי מלא. נסו לטעון את המשחק שוב.', 0);
+    }
+    return game;
+  },
 
-  submitAnswer: (payload: {
+  submitAnswer: async (payload: {
+    playerId: string;
+    version?: string;
     questionOrder: number;
+    questionId: string;
     selectedIndex?: number;
     timedOut?: boolean;
     gameDate: string;
-  }) =>
-    requestJson<{
+  }) => {
+    const saved = await requestJson<{
       alreadyAnswered: boolean;
       questionOrder: number;
       selectedIndex?: number;
@@ -102,21 +156,23 @@ export const api = {
       correctIndex: number;
       explanation: string;
       sourceName: string;
+      sourceUrl?: string;
       explanationEn?: string;
       sourceNameEn?: string;
       pointsEarned: number;
-      progress: {
-        answeredCount: number;
-        correctCount: number;
-        score: number;
-        currentStreak: number;
-        bestStreak: number;
-        completedAt: string | null;
-      };
+      progress: Score;
     }>('/api/game/answer', {
       method: 'POST',
       body: JSON.stringify(payload),
-    }),
+    });
+    // A replay may return a different choice already committed by another tab.
+    if (saved.questionOrder !== payload.questionOrder || typeof saved.alreadyAnswered !== 'boolean'
+      || !validResult(saved) || !validScore(saved.progress) || saved.progress.answeredCount < 1
+      || (saved.isCorrect ? saved.progress.correctCount === 0 : saved.progress.correctCount === saved.progress.answeredCount)) {
+      throw new ApiError('לא התקבל אישור מלא לשמירת התשובה. נסו לשמור שוב.', 0);
+    }
+    return saved;
+  },
 
   reportQuestion: (payload: { questionId: string; reason: string; details?: string }) =>
     requestJson<{ ok: boolean }>('/api/game/report', {

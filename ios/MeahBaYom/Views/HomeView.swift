@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 
 struct HomeView: View {
@@ -20,9 +21,15 @@ struct HomeView: View {
     var body: some View {
         VStack(spacing: 10) {
             if let progress = app.progress {
-                heroCard(progress)
-                roundsHeader
-                roundsGrid(progress)
+                ScrollView {
+                    VStack(spacing: 10) {
+                        heroCard(progress)
+                        roundsHeader
+                        roundsGrid(progress)
+                    }
+                    .padding(.bottom, 10)
+                }
+                .disabled(app.isLoading)
             } else if app.isLoading {
                 Spacer()
                 ProgressView(app.t("טוען את 100 השאלות של היום...", "Loading today's 100 questions..."))
@@ -46,24 +53,19 @@ struct HomeView: View {
         .padding(.horizontal, 14)
         .padding(.top, 8)
         .padding(.bottom, 6)
-        .onAppear {
-            msLeft = app.progress?.msUntilMidnight ?? 0
-        }
-        .onChange(of: app.progress?.msUntilMidnight) { _, newVal in
-            if let newVal { msLeft = newVal }
-        }
-        .onReceive(timerTick) { _ in
-            if msLeft > 1000 {
-                msLeft -= 1000
-            } else if msLeft > 0 {
-                msLeft = 0
-                Task { await app.loadAll() }
-            }
-        }
+        .onChange(of: app.midnight, initial: true) { _, _ in updateClock() }
+        .onReceive(timerTick) { _ in updateClock() }
+    }
+
+    private func updateClock() {
+        guard let midnight = app.midnight else { msLeft = 0; return }
+        msLeft = max(0, Int(ceil(midnight.timeIntervalSinceNow * 1000)))
+        if msLeft == 0 && !app.isLoading { Task { await app.loadAll() } }
     }
 
     private func heroCard(_ progress: DailyProgress) -> some View {
         let pct = min(1.0, Double(progress.answeredCount) / Double(totalQuestions))
+        let resumeOrder = app.questions.first(where: { !$0.answered })?.order ?? 1
         let isFinished = progress.answeredCount >= totalQuestions
 
         return VStack(spacing: 10) {
@@ -111,7 +113,7 @@ struct HomeView: View {
                         : isFinished
                             ? app.t("צפה בשאלות היום ובהסברים", "Review Today's Questions & Explanations")
                             : progress.answeredCount > 0
-                                ? app.t("המשך משאלה \(min(progress.answeredCount + 1, totalQuestions))", "Continue from Question \(min(progress.answeredCount + 1, totalQuestions))")
+                                ? app.t("המשך משאלה \(resumeOrder)", "Continue from Question \(resumeOrder)")
                                 : app.t("התחל את משחק היום", "Start Today's Game"),
                     systemImage: "play.fill"
                 )
@@ -122,6 +124,8 @@ struct HomeView: View {
                     lip: isFinished ? AppPalette.accentWarm.opacity(0.75) : AppPalette.accentPrimaryDark
                 )
             )
+
+            MistakeReviewButton(questions: app.questions)
 
             Text(app.t(
                 "השאלות נכתבו בעזרת בינה מלאכותית ועשויות לכלול טעויות.",
@@ -219,10 +223,7 @@ struct HomeView: View {
     }
 
     private func roundsGrid(_ progress: DailyProgress) -> some View {
-        let nextActive = (1...10).first { r in
-            let qs = app.questions.filter { $0.round == r }
-            return qs.contains { !$0.answered }
-        } ?? 10
+        let nextActive = app.questions.first { !$0.answered }?.round
 
         return LazyVGrid(columns: [GridItem(.flexible(), spacing: 7), GridItem(.flexible(), spacing: 7)], spacing: 7) {
             ForEach(1...10, id: \.self) { roundNum in
@@ -230,17 +231,24 @@ struct HomeView: View {
                 let answered = qs.filter { $0.answered }.count
                 let correct = qs.filter { $0.answered && ($0.isCorrect ?? false) }.count
                 let completed = !qs.isEmpty && answered == qs.count
-                let isCurrent = !completed && roundNum == nextActive
+                let isCurrent = roundNum == nextActive
+                let isLocked = roundNum > (nextActive ?? Int.max)
 
                 Button {
                     Haptics.light()
-                    app.startRound(roundNum)
+                    app.startPlay(round: roundNum)
                 } label: {
                     VStack(spacing: 5) {
                         HStack {
                             Text(app.t("סבב \(roundNum)", "Round \(roundNum)"))
                                 .font(.system(size: 14, weight: .heavy, design: .rounded))
                                 .foregroundStyle(AppPalette.inkPrimary)
+                            if isLocked {
+                                Image(systemName: "lock.fill")
+                                    .font(.caption2)
+                                    .foregroundStyle(AppPalette.inkSecondary)
+                                    .accessibilityLabel(app.t("נעול", "Locked"))
+                            }
                             Spacer()
                             Text(answered > 0 ? app.t("\(correct * 10) נק׳", "\(correct * 10) pts") : app.t("10 שאלות", "10 questions"))
                                 .font(.system(size: 11, weight: .bold))
@@ -271,6 +279,7 @@ struct HomeView: View {
                     )
                 }
                 .buttonStyle(.plain)
+                .disabled(isLocked)
             }
         }
     }

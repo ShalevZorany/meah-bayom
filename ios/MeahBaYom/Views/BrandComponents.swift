@@ -5,7 +5,7 @@ struct BrandLogoView: View {
     var compact: Bool = false
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: compact ? 7 : 9) {
             ZStack {
                 RoundedRectangle(cornerRadius: compact ? 10 : 12, style: .continuous)
                     .fill(AppPalette.accentPrimary)
@@ -17,16 +17,20 @@ struct BrandLogoView: View {
                     .foregroundStyle(Color(hexString: "#162133"))
                     .kerning(-0.5)
             }
-            .frame(width: compact ? 32 : 38, height: compact ? 32 : 38)
+            .frame(width: compact ? 34 : 38, height: compact ? 34 : 38)
 
             VStack(alignment: .leading, spacing: 1) {
                 Text(app.t("מאה ביום", "100 a Day"))
-                    .font(.system(size: compact ? 17 : 19, weight: .black, design: .rounded))
+                    .font(.system(size: compact ? 18 : 19, weight: .black, design: .rounded))
                     .foregroundStyle(AppPalette.inkPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .allowsTightening(true)
                 if !compact {
                     Text(app.t("מאה שאלות חדשות בכל חצות", "100 fresh questions every midnight"))
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(AppPalette.inkSecondary)
+                        .lineLimit(1)
                 }
             }
         }

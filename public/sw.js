@@ -1,7 +1,7 @@
-const CACHE_NAME = 'meah-bayom-shell-v4';
+const CACHE_PREFIX = 'meah-bayom-shell-';
+const CACHE_NAME = CACHE_PREFIX + 'v6';
 const SHELL_ASSETS = [
   '/',
-  '/index.html',
   '/icon.svg',
   '/icon-192.png',
   '/icon-512.png',
@@ -10,36 +10,50 @@ const SHELL_ASSETS = [
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL_ASSETS)).then(() => self.skipWaiting())
-  );
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await cache.addAll(SHELL_ASSETS);
+    // Vite names the entry script and stylesheet by content hash. On the first
+    // visit they have already loaded before this worker starts controlling pages.
+    const html = await (await cache.match('/')).text();
+    const entries = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+\.(?:js|css))"/g)];
+    await cache.addAll(entries.map(match => match[1]));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches
-      .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(k => k.startsWith(CACHE_PREFIX) && k !== CACHE_NAME).map(k => caches.delete(k)));
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener('fetch', (event) => {
-  const url = new URL(event.request.url);
-  if (event.request.method !== 'GET' || url.pathname.startsWith('/api/')) {
-    return;
-  }
-  event.respondWith(
-    fetch(event.request)
-      .then((resp) => {
-        if (resp.ok && url.origin === self.location.origin) {
-          const copy = resp.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-        }
-        return resp;
-      })
-      .catch(() => caches.match(event.request).then((cached) => cached || caches.match('/index.html')))
-  );
+  const { request } = event;
+  const url = new URL(request.url);
+  const navigation = request.mode === 'navigate';
+  if (request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
+  if (!navigation && !url.pathname.startsWith('/assets/') && !SHELL_ASSETS.includes(url.pathname + url.search)) return;
+
+  // Never cache API responses, player data or navigation query parameters.
+  const key = navigation ? '/' : request;
+  event.respondWith((async () => {
+    try {
+      const response = await fetch(request);
+      if (response.ok && (!navigation || response.headers.get('content-type')?.includes('text/html'))) {
+        try {
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(key, response.clone());
+        } catch { /* A storage error must not block a successful online load. */ }
+      }
+      return response;
+    } catch {
+      const cache = await caches.open(CACHE_NAME);
+      return (await cache.match(key)) || Response.error();
+    }
+  })());
 });
 
 self.addEventListener('push', (event) => {

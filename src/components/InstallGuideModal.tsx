@@ -1,3 +1,4 @@
+import { Modal } from './Modal';
 import { useEffect, useState } from 'react';
 import { BRAND } from '../config/brand';
 import { useLanguage } from '../lib/i18n';
@@ -31,15 +32,6 @@ export function InstallGuideModal({
     }
   }, [open]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
-
   if (!open) return null;
 
   const inApp = isInAppBrowser();
@@ -60,11 +52,7 @@ export function InstallGuideModal({
   };
 
   return (
-    <div
-      className="modal-backdrop"
-      role="dialog"
-      aria-modal="true"
-      aria-label={isEn ? 'Add to Home Screen' : 'הוספה למסך הבית'}
+    <Modal aria-label={isEn ? 'Add to Home Screen' : 'הוספה למסך הבית'}
     >
       <div className="modal-sheet" style={{ maxWidth: 460 }}>
         <div
@@ -82,6 +70,7 @@ export function InstallGuideModal({
           <button
             type="button"
             className="icon-btn"
+            data-modal-close
             onClick={onClose}
             aria-label={isEn ? 'Close' : 'סגירה'}
           >
@@ -222,6 +211,6 @@ export function InstallGuideModal({
           </div>
         )}
       </div>
-    </div>
+    </Modal>
   );
 }

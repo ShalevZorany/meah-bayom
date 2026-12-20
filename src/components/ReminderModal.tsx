@@ -1,3 +1,4 @@
+import { Modal } from './Modal';
 import { useEffect, useState } from 'react';
 import { api } from '../api/client';
 import { useLanguage } from '../lib/i18n';
@@ -29,7 +30,7 @@ export function ReminderModal({
   const { isEn } = useLanguage();
   const [hour, setHour] = useState<number>(12);
   const [enabled, setEnabled] = useState(false);
-  const [configured, setConfigured] = useState(true);
+  const [configured, setConfigured] = useState<boolean | null>(null);
   const [vapidPublicKey, setVapidPublicKey] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -50,6 +51,8 @@ export function ReminderModal({
     setError('');
     setMsg('');
     setLoading(true);
+    setConfigured(null);
+    setEnabled(false);
 
     (async () => {
       try {
@@ -60,7 +63,7 @@ export function ReminderModal({
         setHour(cfg.defaultHour ?? 12);
 
         if ('serviceWorker' in navigator && pushSupported) {
-          const reg = await navigator.serviceWorker.ready.catch(() => null);
+          const reg = await navigator.serviceWorker.getRegistration().catch(() => null);
           const sub = reg ? await reg.pushManager.getSubscription().catch(() => null) : null;
           if (sub && active) {
             const st = await api.getNotificationStatus(sub.endpoint).catch(() => null);
@@ -75,7 +78,7 @@ export function ReminderModal({
           }
         }
       } catch {
-        // Ignore transient status fetch failure
+        if (active) setError('לא ניתן לטעון את הגדרות התזכורת. נסו לפתוח את החלון שוב.');
       } finally {
         if (active) setLoading(false);
       }
@@ -85,15 +88,6 @@ export function ReminderModal({
       active = false;
     };
   }, [open, pushSupported, onStatusChanged]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
 
   if (!open) return null;
 
@@ -213,11 +207,7 @@ export function ReminderModal({
   };
 
   return (
-    <div
-      className="modal-backdrop"
-      role="dialog"
-      aria-modal="true"
-      aria-label={isEn ? 'Daily Reminder Notification' : 'התראת תזכורת יומית'}
+    <Modal aria-label={isEn ? 'Daily Reminder Notification' : 'התראת תזכורת יומית'}
     >
       <div className="modal-sheet" style={{ maxWidth: 440 }}>
         <div
@@ -232,7 +222,7 @@ export function ReminderModal({
             <BellIcon size={20} />
             <span>{isEn ? 'Daily Reminder' : 'התראת תזכורת יומית'}</span>
           </h2>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label={isEn ? 'Close' : 'סגירה'}>
+          <button type="button" className="icon-btn" data-modal-close onClick={onClose} aria-label={isEn ? 'Close' : 'סגירה'}>
             ✕
           </button>
         </div>
@@ -264,6 +254,10 @@ export function ReminderModal({
           </div>
         )}
 
+        {!needsIosInstall && !pushSupported && (
+          <div className="alert-box info">הדפדפן הנוכחי אינו תומך בהתראות.</div>
+        )}
+
         {permissionDenied && (
           <div className="alert-box error">
             {isEn
@@ -272,7 +266,7 @@ export function ReminderModal({
           </div>
         )}
 
-        {!configured && (
+        {configured === false && (
           <div className="alert-box error">
             {isEn ? 'Push notifications are not configured yet on the server.' : 'שליחת ההתראות טרם הוגדרה בשרת.'}
           </div>
@@ -325,7 +319,7 @@ export function ReminderModal({
           <button
             type="submit"
             className="btn btn-primary btn-block"
-            disabled={loading || saving || !configured || needsIosInstall}
+            disabled={loading || saving || !configured || !pushSupported || permissionDenied}
             data-testid="reminder-save-btn"
           >
             <BellIcon size={17} />
@@ -362,6 +356,6 @@ export function ReminderModal({
           )}
         </form>
       </div>
-    </div>
+    </Modal>
   );
 }

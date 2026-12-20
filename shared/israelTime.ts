@@ -1,17 +1,22 @@
 export const ISRAEL_TIMEZONE = 'Asia/Jerusalem';
 
+const israelClock = new Intl.DateTimeFormat('en-GB', {
+  timeZone: ISRAEL_TIMEZONE,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hour12: false,
+});
+
 /**
  * Returns YYYY-MM-DD for a given Date in Israel timezone (Asia/Jerusalem),
  * automatically handling Israel Summer Time (IDT, UTC+3) and Winter Time (IST, UTC+2).
  */
 export function getIsraelDateString(now: Date = new Date()): string {
-  const formatter = new Intl.DateTimeFormat('en-CA', {
-    timeZone: ISRAEL_TIMEZONE,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  });
-  return formatter.format(now);
+  return getIsraelTimeParts(now).date;
 }
 
 /**
@@ -75,16 +80,7 @@ export function getIsraelTimeParts(now: Date = new Date()): {
   minute: number;
   second: number;
 } {
-  const parts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: ISRAEL_TIMEZONE,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false,
-  }).formatToParts(now);
+  const parts = israelClock.formatToParts(now);
 
   const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '00';
   const hour = Number(get('hour')) % 24;
@@ -104,19 +100,19 @@ export function getMsUntilNextIsraelMidnight(now: Date = new Date()): number {
   const today = getIsraelDateString(now);
   const tomorrow = shiftDateString(today, 1);
 
-  // Binary search in [now, now + 26h] for the exact second where Israel date becomes tomorrow
-  let lo = now.getTime();
-  let hi = lo + 26 * 60 * 60 * 1000;
+  // Search whole UTC seconds so the result lands exactly on the midnight boundary.
+  let lo = Math.floor(now.getTime() / 1000);
+  let hi = lo + 26 * 60 * 60;
 
-  while (hi - lo > 1000) {
+  while (hi - lo > 1) {
     const mid = Math.floor((lo + hi) / 2);
-    if (getIsraelDateString(new Date(mid)) >= tomorrow) {
+    if (getIsraelDateString(new Date(mid * 1000)) >= tomorrow) {
       hi = mid;
     } else {
       lo = mid;
     }
   }
-  return Math.max(0, hi - now.getTime());
+  return hi * 1000 - now.getTime();
 }
 
 /**

@@ -1,3 +1,4 @@
+import { Modal } from './Modal';
 import { useEffect, useRef, useState } from 'react';
 import { AVATAR_OPTIONS, AvatarIcon } from './Avatars';
 import { api } from '../api/client';
@@ -151,7 +152,7 @@ export function AuthModal({
 
   if (createdCode && createdUser) {
     return (
-      <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="שמירת קוד שחזור">
+      <Modal aria-label="שמירת קוד שחזור">
         <div className="modal-sheet">
           <h2 className="modal-title">הפרופיל שלך מוכן</h2>
           <p style={{ color: 'var(--ink-secondary)', marginTop: 0 }}>
@@ -191,15 +192,12 @@ export function AuthModal({
             <span>התחל לשחק</span>
           </button>
         </div>
-      </div>
+      </Modal>
     );
   }
 
   return (
-    <div
-      className="modal-backdrop"
-      role="dialog"
-      aria-modal="true"
+    <Modal
       aria-label={mode === 'register' ? 'יצירת פרופיל שחקן' : 'שחזור פרופיל קיים'}
     >
       <div className="modal-sheet">
@@ -207,7 +205,7 @@ export function AuthModal({
           <h2 className="modal-title" style={{ margin: 0 }}>
             {mode === 'register' ? 'כניסה והרשמה' : 'שחזור פרופיל קיים'}
           </h2>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="סגירה">
+          <button type="button" className="icon-btn" data-modal-close onClick={onClose} disabled={loading} aria-label="סגירה">
             ✕
           </button>
         </div>
@@ -324,6 +322,6 @@ export function AuthModal({
           </button>
         </form>
       </div>
-    </div>
+    </Modal>
   );
 }
