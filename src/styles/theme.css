@@ -244,7 +244,7 @@ button {
   letter-spacing: 0.02em;
 }
 
-@media (max-width: 520px) {
+@media (max-width: 560px) {
   .brand-mark {
     gap: 7px;
   }
@@ -258,7 +258,7 @@ button {
   transform: scaleX(-1);
 }
 
-@media (max-width: 520px) {
+@media (max-width: 560px) {
   .top-header-inner {
     padding-inline: 10px;
     gap: 5px;
@@ -329,6 +329,7 @@ button {
 }
 
 @media (max-width: 380px) {
+  .header-actions { gap: 2px; }
   .top-header-inner,
   .play-hud {
     gap: 4px;
@@ -343,7 +344,7 @@ button {
 }
 
 /* Keep the complete name above the controls on very narrow phones. */
-@media (max-width: 344px) {
+@media (max-width: 358px) {
   .top-header-inner {
     justify-content: center;
     row-gap: 6px;
@@ -683,6 +684,30 @@ button {
 
 .home-rounds-head {
   margin: 12px 0 8px;
+}
+
+.app-store-link {
+  display: inline-flex;
+  align-self: center;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-top: 12px;
+  padding-inline: 12px;
+  border-radius: var(--radius-sm);
+  color: var(--ink-secondary);
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+
+.app-store-link strong {
+  color: var(--accent-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.app-store-link:hover {
+  background: var(--accent-primary-soft);
 }
 
 .rounds-grid,
@@ -1847,4 +1872,20 @@ html[data-display='standalone'] .bottom-nav {
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 4px;
   }
+}
+
+.game-copy-status {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.game-copy-status:not(:empty) {
+  padding: 8px 14px;
+  background: var(--ink-primary);
+  color: var(--bg-surface);
+  border-radius: var(--radius-sm);
 }

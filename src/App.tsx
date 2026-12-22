@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError } from './api/client';
+import { GameShareButton } from './components/ShareModal';
 import { BrandMark } from './components/BrandMark';
 import { AvatarIcon } from './components/Avatars';
 import { checkFirebaseRedirectToken, type FirebaseClientConfig } from './lib/firebaseAuth';
@@ -346,6 +347,7 @@ export function App() {
           </button>
 
           <div className="header-actions">
+            <GameShareButton />
             {route === 'home' && (
               <button
                 type="button"

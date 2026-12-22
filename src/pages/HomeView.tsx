@@ -13,7 +13,7 @@ import type { PlayTarget } from '../lib/playSession';
 import { BRAND } from '../config/brand';
 import { ShareModal } from '../components/ShareModal';
 import { MistakeReview } from '../components/QuestionReview';
-import { BellIcon, LockIcon, PlayIcon, ShareIcon, SmartphoneIcon, TrophyIcon } from '../components/UiIcons';
+import { AppleLogoIcon, BellIcon, LockIcon, PlayIcon, ShareIcon, SmartphoneIcon, TrophyIcon } from '../components/UiIcons';
 import { useLanguage } from '../lib/i18n';
 
 function formatCountdown(ms: number): string {
@@ -22,6 +22,27 @@ function formatCountdown(ms: number): string {
   const m = Math.floor((totalSec % 3600) / 60);
   const s = totalSec % 60;
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+function DailyCountdown({ rolloverAt, onMidnightRollover }: {
+  rolloverAt: number;
+  onMidnightRollover: () => void;
+}) {
+  const [msLeft, setMsLeft] = useState(() => rolloverAt - Date.now());
+  useEffect(() => {
+    setMsLeft(rolloverAt - Date.now());
+    const timer = window.setInterval(() => {
+      const next = rolloverAt - Date.now();
+      if (next <= 0) {
+        window.clearInterval(timer);
+        onMidnightRollover();
+      } else {
+        setMsLeft(next);
+      }
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [rolloverAt, onMidnightRollover]);
+  return <span dir="ltr">{formatCountdown(msLeft)}</span>;
 }
 
 export function HomeView({
@@ -52,7 +73,6 @@ export function HomeView({
   onMidnightRollover: () => void;
 }) {
   const { lang, isEn } = useLanguage();
-  const [msLeft, setMsLeft] = useState(() => rolloverAt - Date.now());
   const [shareOpen, setShareOpen] = useState(false);
   const [bannerDismissed, setBannerDismissed] = useState(() => {
     try {
@@ -61,20 +81,6 @@ export function HomeView({
       return false;
     }
   });
-
-  useEffect(() => {
-    setMsLeft(rolloverAt - Date.now());
-    const timer = window.setInterval(() => {
-      const next = rolloverAt - Date.now();
-      if (next <= 0) {
-        window.clearInterval(timer);
-        onMidnightRollover();
-      } else {
-        setMsLeft(next);
-      }
-    }, 1000);
-    return () => window.clearInterval(timer);
-  }, [rolloverAt, onMidnightRollover]);
 
   const totalQuestions = questions.length || DAILY_QUESTION_COUNT;
   const pct = Math.min(100, Math.round((progress.answeredCount / totalQuestions) * 100));
@@ -120,7 +126,7 @@ export function HomeView({
             title={isEn ? 'Time until next game at midnight Israel time' : 'זמן למשחק הבא בחצות שעון ישראל'}
           >
             {isEn ? 'Next in ' : 'חדש בעוד '}
-            <span dir="ltr">{formatCountdown(msLeft)}</span>
+            <DailyCountdown rolloverAt={rolloverAt} onMidnightRollover={onMidnightRollover} />
           </span>
         </div>
 
@@ -312,6 +318,14 @@ export function HomeView({
           );
         })}
       </section>
+
+      <a className="app-store-link" href={BRAND.appStoreUrl} target="_blank" rel="noopener noreferrer">
+        <AppleLogoIcon />
+        <span>
+          {isEn ? 'On iPhone?' : 'משתמשי אייפון?'}{' '}
+          <strong>{isEn ? 'Download here' : 'הורידו כאן'}</strong>
+        </span>
+      </a>
 
       <ShareModal
         open={shareOpen}

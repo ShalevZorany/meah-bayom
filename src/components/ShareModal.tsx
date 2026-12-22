@@ -1,3 +1,5 @@
+import { BRAND } from '../config/brand';
+import { useLanguage } from '../lib/i18n';
 import { Modal } from './Modal';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -173,5 +175,65 @@ export function ShareModal({
         </div>
       </div>
     </Modal>
+  );
+}
+
+export function GameShareButton() {
+  const { isEn } = useLanguage();
+  const [copied, setCopied] = useState(false);
+  const [manualText, setManualText] = useState('');
+  const label = isEn ? 'Share game - copy links' : 'שיתוף המשחק - העתקת הקישורים';
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = window.setTimeout(() => setCopied(false), 2500);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
+
+  async function copyGame() {
+    const text = isEn
+      ? `Israeli trivia game | 100 a Day
+Take on 100 new trivia questions every day. How many can you get right?
+
+Play online: ${BRAND.gameUrl}
+Get the app: ${BRAND.appStoreUrl}`
+      : `משחק טריוויה ישראלי | ${BRAND.name}
+בכל יום מחכות לכם 100 שאלות טריוויה חדשות. על כמה תצליחו לענות נכון?
+
+בדפדפן: ${BRAND.gameUrl}
+אפליקציה: ${BRAND.appStoreUrl}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+      setManualText(text);
+    }
+  }
+
+  return (
+    <>
+      <button type="button" className="icon-btn" onClick={copyGame}
+        title={label} aria-label={label} data-testid="header-share-btn">
+        {copied ? <CheckIcon size={19} /> : <ShareIcon size={19} />}
+      </button>
+      <span className="game-copy-status" role="status">
+        {copied && (isEn ? 'Game invitation copied' : 'ההזמנה למשחק הועתקה')}
+      </span>
+      {manualText && (
+        <Modal aria-label={label}>
+          <div className="modal-sheet">
+            <label htmlFor="game-invite">
+              {isEn ? 'Copy this invitation manually' : 'אפשר להעתיק את ההזמנה ידנית'}
+            </label>
+            <textarea id="game-invite" readOnly rows={8} value={manualText}
+              style={{ width: '100%' }} data-initial-focus onFocus={event => event.currentTarget.select()} />
+            <button type="button" className="btn btn-primary" data-modal-close onClick={() => setManualText('')}>
+              {isEn ? 'Close' : 'סגירה'}
+            </button>
+          </div>
+        </Modal>
+      )}
+    </>
   );
 }
