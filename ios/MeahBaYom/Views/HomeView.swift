@@ -3,19 +3,9 @@ import SwiftUI
 
 struct HomeView: View {
     @EnvironmentObject private var app: AppState
-    @State private var msLeft: Int = 0
-    @State private var timerTick = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     private var totalQuestions: Int {
         max(app.questions.count, 100)
-    }
-
-    private func formatCountdown(_ ms: Int) -> String {
-        let totalSec = max(0, ms / 1000)
-        let h = totalSec / 3600
-        let m = (totalSec % 3600) / 60
-        let s = totalSec % 60
-        return String(format: "%02d:%02d:%02d", h, m, s)
     }
 
     var body: some View {
@@ -53,14 +43,6 @@ struct HomeView: View {
         .padding(.horizontal, 14)
         .padding(.top, 8)
         .padding(.bottom, 6)
-        .onChange(of: app.midnight, initial: true) { _, _ in updateClock() }
-        .onReceive(timerTick) { _ in updateClock() }
-    }
-
-    private func updateClock() {
-        guard let midnight = app.midnight else { msLeft = 0; return }
-        msLeft = max(0, Int(ceil(midnight.timeIntervalSinceNow * 1000)))
-        if msLeft == 0 && !app.isLoading { Task { await app.loadAll() } }
     }
 
     private func heroCard(_ progress: DailyProgress) -> some View {
@@ -76,9 +58,7 @@ struct HomeView: View {
                 Spacer()
                 HStack(spacing: 4) {
                     Text(app.t("חדש בעוד", "Next in"))
-                    Text(formatCountdown(msLeft))
-                        .monospacedDigit()
-                        .environment(\.layoutDirection, .leftToRight)
+                    DailyCountdown()
                 }
                 .font(.system(size: 12, weight: .bold))
                 .foregroundStyle(AppPalette.accentPrimary)
@@ -288,4 +268,33 @@ struct HomeView: View {
         guard let q, q.answered else { return AppPalette.subtle }
         return (q.isCorrect ?? false) ? AppPalette.correct : AppPalette.wrong
     }
+}
+
+private struct DailyCountdown: View {
+    @EnvironmentObject private var app: AppState
+    @State private var msLeft: Int = 0
+    @State private var timerTick = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
+
+    private func formatCountdown(_ ms: Int) -> String {
+        let totalSec = max(0, ms / 1000)
+        let h = totalSec / 3600
+        let m = (totalSec % 3600) / 60
+        let s = totalSec % 60
+        return String(format: "%02d:%02d:%02d", h, m, s)
+    }
+
+    var body: some View {
+        Text(formatCountdown(msLeft))
+            .monospacedDigit()
+            .environment(\.layoutDirection, .leftToRight)
+        .onChange(of: app.midnight, initial: true) { _, _ in updateClock() }
+        .onReceive(timerTick) { _ in updateClock() }
+    }
+
+    private func updateClock() {
+        guard let midnight = app.midnight else { msLeft = 0; return }
+        msLeft = max(0, Int(ceil(midnight.timeIntervalSinceNow * 1000)))
+        if msLeft == 0 && !app.isLoading { Task { await app.loadAll() } }
+    }
+
 }
