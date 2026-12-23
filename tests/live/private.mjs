@@ -46,6 +46,14 @@ let a = connect(0),
 await until(() => a.online && b.online);
 a.action('join', { private: true });
 await until(() => a.duel?.code);
+const room = a.duel.code;
+// Host leaves the page (for example to share the link) and returns: the room must survive.
+a.close();
+await sleep(800);
+a = connect(0);
+await until(() => a.online);
+a.action('join', { code: room, resume: true });
+await until(() => a.duel?.phase === 'waiting' && a.duel.code === room);
 b.action('join', { code: a.duel.code });
 await until(() => b.duel?.phase === 'play' && a.duel?.phase === 'play');
 assert(!b.duel.ranked);

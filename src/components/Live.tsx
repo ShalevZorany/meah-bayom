@@ -29,6 +29,7 @@ export function Live({
   const [seconds, tick] = useState(0);
   const [copied, copy] = useState(false);
   const privateWait = useRef(false);
+  const roomCode = useRef('');
   const deadline = useRef(0);
   const send = (action: string, extra = {}) => {
     if (socket.current?.readyState === 1) socket.current.send(JSON.stringify({ action, ...extra }));
@@ -44,6 +45,7 @@ export function Live({
       ws.onopen = () => {
         fail('');
         ws.send(JSON.stringify({ action: 'lang', en }));
+        if (roomCode.current) ws.send(JSON.stringify({ action: 'join', code: roomCode.current, resume: true }));
       };
       ws.onmessage = (e) => {
         if (socket.current !== ws) return;
@@ -57,9 +59,15 @@ export function Live({
           deadline.current = performance.now() + (data.duel?.remaining ?? 0);
           tick(Math.ceil((data.duel?.remaining ?? 0) / 1000));
           privateWait.current = !!data.duel?.code;
+          roomCode.current = data.duel?.phase === 'waiting' ? data.duel.code || '' : '';
           set(data.duel);
           show('');
           copy(false);
+        }
+        if (data.error === 'code' && roomCode.current) {
+          roomCode.current = '';
+          privateWait.current = false;
+          set(null);
         }
         if (data.error) fail(data.error);
       };
@@ -67,7 +75,7 @@ export function Live({
         if (socket.current !== ws) return;
         count(undefined);
         socket.current = null;
-        set((d) => (d?.phase === 'done' ? d : null));
+        set((d) => (d?.phase === 'done' || (d?.phase === 'waiting' && roomCode.current) ? d : null));
         if (!stopped) retry = window.setTimeout(open, 1800);
       };
     }
@@ -122,6 +130,7 @@ export function Live({
       send('leave', { match: duel.match });
     }
     privateWait.current = false;
+    roomCode.current = '';
     set(null);
     show('');
     fail('');

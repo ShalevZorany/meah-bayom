@@ -39,6 +39,7 @@ private struct Update: Decodable {
   @Published var error = ""
   @Published var page = ""
   var until = Date()
+  private var roomCode = ""
   private var socket: URLSessionWebSocketTask?
 
   func listen(english: Bool) async {
@@ -60,6 +61,7 @@ private struct Update: Decodable {
       await withTaskCancellationHandler {
         do {
           send("lang", ["en": english])
+          if !roomCode.isEmpty { send("join", ["code": roomCode, "resume": true]) }
           while !Task.isCancelled {
             let message = try await ws.receive()
             guard socket === ws, !Task.isCancelled else { break }
@@ -67,6 +69,7 @@ private struct Update: Decodable {
             let data = try JSONDecoder().decode(Update.self, from: Data(text.utf8))
             if let count = data.online { online = count }
             if let d = data.duel {
+              roomCode = d.phase == "waiting" ? (d.code ?? "") : ""
               until = Date().addingTimeInterval(Double(d.remaining ?? 0) / 1000)
               duel = d
               page = "duel"
@@ -78,6 +81,11 @@ private struct Update: Decodable {
             }
             if let issue = data.error {
               error = issue
+              if issue == "code", !roomCode.isEmpty {
+                roomCode = ""
+                page = ""
+                duel = nil
+              }
               if issue == "pool" {
                 page = ""
                 duel = nil
@@ -90,7 +98,7 @@ private struct Update: Decodable {
       }
       guard socket === ws else { return }
       online = nil
-      if duel?.phase != "done" && page == "duel" {
+      if duel?.phase != "done" && page == "duel" && roomCode.isEmpty {
         duel = nil
         page = ""
       }
@@ -111,6 +119,7 @@ private struct Update: Decodable {
 
   func close() {
     if page == "duel", duel?.phase != "done" { send("leave") }
+    roomCode = ""
     duel = nil
     error = ""
     page = ""

@@ -46,6 +46,7 @@ export class Arena extends DurableObject<Env> {
     this.sql.exec(
       'CREATE TABLE IF NOT EXISTS history(id TEXT,day TEXT,opponent TEXT,score INTEGER,other INTEGER,outcome INTEGER,ranked INTEGER)',
     );
+    this.sql.exec('CREATE TABLE IF NOT EXISTS rooms(code TEXT PRIMARY KEY,id TEXT,until INTEGER)');
     this.sql.exec('CREATE INDEX IF NOT EXISTS by_day ON history(day)');
     this.sql.exec('CREATE INDEX IF NOT EXISTS by_player ON history(id)');
   }
@@ -305,6 +306,7 @@ export class Arena extends DurableObject<Env> {
       return;
     }
     if (m.action === 'leave') {
+      this.sql.exec('DELETE FROM rooms WHERE id=?', id);
       delete c.wait;
       w.serializeAttachment(c);
       send(w, { duel: null });
@@ -315,6 +317,13 @@ export class Arena extends DurableObject<Env> {
     if (Date.now() - (c.last ?? 0) < 300) return send(w, { error: 'busy' });
     c.last = Date.now();
     w.serializeAttachment(c);
+    if (m.resume === true)
+      for (const x of this.sockets(id))
+        if (x !== w) {
+          const o = client(x);
+          delete o.wait;
+          x.serializeAttachment(o);
+        }
     if (this.sockets(id).some((x) => client(x).wait)) return send(w, { error: 'busy' });
     if (m.code !== undefined && (typeof m.code !== 'string' || !m.code))
       return send(w, { error: 'code' });
@@ -325,11 +334,22 @@ export class Arena extends DurableObject<Env> {
       (x) => client(x).wait === key && (client(x).seen ?? 0) > Date.now() - 45000 && client(x).id !== id,
     );
     if (!rival) {
-      if (code && !m.private) return send(w, { error: 'code' });
+      // A private room outlives its host's connection (for example while the host shares the link
+      // in another app), so a returning host can resume it instead of losing the room.
+      if (m.private) {
+        this.sql.exec('DELETE FROM rooms WHERE until<=?', Date.now());
+        this.sql.exec('INSERT OR REPLACE INTO rooms VALUES(?,?,?)', code, id, Date.now() + 20 * 60000);
+      } else if (code) {
+        const room = this.sql
+          .exec('SELECT id FROM rooms WHERE code=? AND until>?', code, Date.now())
+          .toArray()[0];
+        if (!room || (m.resume === true && room.id !== id)) return send(w, { error: 'code' });
+      }
       c.wait = key;
       w.serializeAttachment(c);
       return send(w, { duel: { phase: 'waiting', code } });
     }
+    if (code) this.sql.exec('DELETE FROM rooms WHERE code=?', code);
     const other = client(rival);
     delete other.wait;
     rival.serializeAttachment(other);
