@@ -60,7 +60,7 @@ async function flush() {
     for (const [key, value] of outbox) {
       if (!enabled) break;
       const { body, headers } = JSON.parse(value);
-      if (body.owner !== owner) continue;
+      if (body.owner != null && body.owner !== owner) continue;
       const res = await fetch('/api/engagement', {
         method: 'POST',
         headers: { ...headers, 'Content-Type': 'application/json' },

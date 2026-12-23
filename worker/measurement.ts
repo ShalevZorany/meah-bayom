@@ -7,7 +7,12 @@ export function tags(req: Request) {
   const version = read('version');
   const visit = read('visit');
   const source = read('source');
-  const platform = read('platform');
+  // Previous native builds used URLSession and bearer authentication.
+  // Never persist a raw User-Agent, URL or IP address as an analytics attribute.
+  const legacyIOS = /^MeahBaYom\/[0-9.]+ CFNetwork\//i.test(req.headers.get('User-Agent') ?? '')
+    && /^Bearer /i.test(req.headers.get('Authorization') ?? '');
+  const legacyWeb = req.headers.get('Origin') === url.origin && req.headers.get('Sec-Fetch-Site') === 'same-origin';
+  const platform = read('platform') ?? (legacyIOS ? 'ios' : legacyWeb ? 'web' : null);
   return {
     platform: platform === 'ios' || platform === 'web' ? platform : null,
     version: version && /^[0-9.]{1,24}$/.test(version) ? version : null,

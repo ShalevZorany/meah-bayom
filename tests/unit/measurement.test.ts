@@ -17,3 +17,13 @@ describe('measurement boundaries', () => {
     expect(fact('id', 'game_start', 'private', 'g', 'p', t)[0]).toBe('id');
   });
 });
+
+it('recognizes old first-party transports while leaving version unknown', () => {
+  const url = 'https://example.org/api/game/answer';
+  const web = tags(new Request(url, { headers: { Origin: 'https://example.org', 'Sec-Fetch-Site': 'same-origin' } }));
+  expect(web.platform).toBe('web');
+  const ios = tags(new Request(url, { headers: { Authorization:'Bearer mock', 'User-Agent':'MeahBaYom/21 CFNetwork/1 Darwin/1' } }));
+  expect(ios.platform).toBe('ios');
+  expect(ios.version).toBeNull();
+  expect(JSON.stringify(ios)).not.toContain('Darwin');
+});

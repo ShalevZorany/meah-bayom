@@ -55,7 +55,9 @@ app.post('/api/engagement', async (c) => {
   )
     return c.body(null, 400);
   const u = await getAuthedUser(c.req.raw, c.env.DB);
-  if (u?.measurementExcluded || (u?.id ?? null) !== (b.owner ?? null)) return c.body(null, 204);
+  if (u?.measurementExcluded || (b.owner != null && u?.id !== b.owner)) return c.body(null, 204);
+  // An anonymous visit can finish uploading after login. Keep it anonymous.
+  const player = b.owner == null ? null : u?.id ?? null;
   const day = getIsraelDateString();
   if (
     !(
@@ -70,15 +72,15 @@ app.post('/api/engagement', async (c) => {
     return c.body(null, 429);
   const mode = ['daily', 'private', 'random'].includes(b.mode) ? b.mode : 'other';
   const game =
-    mode === 'daily' && u
-      ? day + ':' + u.id
+    mode === 'daily' && player
+      ? day + ':' + player
       : typeof b.game === 'string' && /^[a-f0-9-]{36}$/i.test(b.game)
         ? b.game
         : null;
   const seconds =
     b.event === 'active_time' && Number.isFinite(b.seconds) ? Math.max(0, Math.min(31, b.seconds)) : null;
   await c.env.DB.prepare(insertFact)
-    .bind(...fact('client:' + b.id, b.event, mode, game, u?.id ?? null, t, null, null, seconds))
+    .bind(...fact('client:' + b.id, b.event, mode, game, player, t, null, null, seconds))
     .run();
   return c.body(null, 204);
 });
