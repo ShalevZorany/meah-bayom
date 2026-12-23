@@ -82,32 +82,41 @@ def rows(sql):
 
 
 def fetch_ga4_summary(start_date, end_date):
+    token = ''
     try:
-        user_token = subprocess.check_output(
-            ['gcloud', 'auth', 'print-access-token', '--quiet'],
+        token = subprocess.check_output(
+            ['gcloud', 'auth', 'application-default', 'print-access-token', '--quiet'],
             stderr=subprocess.DEVNULL,
         ).decode('utf-8').strip()
-        iam_url = (
-            f'https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/'
-            f'{GA4_READER_SA}:generateAccessToken'
-        )
-        iam_req = urllib.request.Request(
-            iam_url,
-            data=json.dumps({
-                'scope': ['https://www.googleapis.com/auth/analytics.readonly'],
-                'lifetime': '300s',
-            }).encode('utf-8'),
-            headers={
-                'Authorization': f'Bearer {user_token}',
-                'Content-Type': 'application/json',
-                'x-goog-user-project': GA4_GCP_PROJECT,
-            },
-            method='POST',
-        )
-        with urllib.request.urlopen(iam_req, timeout=15) as resp:
-            token = json.loads(resp.read().decode('utf-8'))['accessToken']
-    except Exception as exc:
-        return {'ok': False, 'error': f'לא ניתן להפיק אסימון קריאה ל-Google Analytics ({exc})'}
+    except Exception:
+        pass
+    if not token:
+        try:
+            user_token = subprocess.check_output(
+                ['gcloud', 'auth', 'print-access-token', '--quiet'],
+                stderr=subprocess.DEVNULL,
+            ).decode('utf-8').strip()
+            iam_url = (
+                f'https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/'
+                f'{GA4_READER_SA}:generateAccessToken'
+            )
+            iam_req = urllib.request.Request(
+                iam_url,
+                data=json.dumps({
+                    'scope': ['https://www.googleapis.com/auth/analytics.readonly'],
+                    'lifetime': '300s',
+                }).encode('utf-8'),
+                headers={
+                    'Authorization': f'Bearer {user_token}',
+                    'Content-Type': 'application/json',
+                    'x-goog-user-project': GA4_GCP_PROJECT,
+                },
+                method='POST',
+            )
+            with urllib.request.urlopen(iam_req, timeout=15) as resp:
+                token = json.loads(resp.read().decode('utf-8'))['accessToken']
+        except Exception as exc:
+            return {'ok': False, 'error': f'לא ניתן להפיק אסימון קריאה ל-Google Analytics ({exc})'}
     url = f'https://analyticsdata.googleapis.com/v1beta/properties/{GA4_PROPERTY_ID}:runReport'
     body = json.dumps({
         'dateRanges': [{'startDate': start_date.isoformat(), 'endDate': end_date.isoformat()}],
