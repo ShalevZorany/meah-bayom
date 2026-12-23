@@ -10,10 +10,17 @@ export type Player = {
   time: number;
   answered: boolean;
   gain?: number;
+  ready?: boolean;
+  isHost?: boolean;
+  left?: boolean;
+  place?: number;
 };
+
 export function compare(a: Player, b: Player) {
+  if (!!a.left !== !!b.left) return a.left ? -1 : 1;
   return a.score - b.score || a.hits - b.hits || b.time - a.time;
 }
+
 export type Duel = {
   phase: 'waiting' | 'ready' | 'play' | 'review' | 'done';
   code?: string;
@@ -21,12 +28,18 @@ export type Duel = {
   round?: number;
   remaining?: number;
   players?: Player[];
+  lobby?: Player[];
+  minPlayers?: number;
+  maxPlayers?: number;
+  selfReady?: boolean;
   prompt?: string;
   options?: string[];
   selected?: number;
   correct?: number;
   outcome?: number;
+  place?: number;
   quit?: boolean;
   ranked?: boolean;
 };
+
 export type Rank = { name: string; games: number; wins: number; rating: number };

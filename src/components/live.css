@@ -472,3 +472,88 @@
   background: var(--bg-subtle);
   color: var(--ink-secondary);
 }
+
+/* 2-4 player private lobby */
+.liveLobbyMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+.liveLobbyGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.liveLobbySlot {
+  background: var(--bg-canvas);
+  border: 1.5px solid var(--border-soft);
+  border-radius: 14px;
+  padding: 10px 8px;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-height: 92px;
+  align-content: center;
+}
+.liveLobbySlot.ready {
+  background: var(--correct-soft);
+  border-color: var(--correct);
+}
+.liveLobbySlot.empty {
+  border-style: dashed;
+  opacity: 0.65;
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.liveLobbyName {
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 800;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.liveReadyBadge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  color: var(--ink-secondary);
+}
+.liveReadyBadge.ok {
+  background: var(--correct);
+  color: #fff;
+}
+.livePlayer.left {
+  opacity: 0.55;
+}
+.livePlaceBadge {
+  font-size: 0.72rem;
+  font-weight: 900;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--accent-warm-soft);
+  color: var(--accent-warm-dark);
+}
+[data-theme='dark'] .livePlaceBadge {
+  color: var(--accent-warm);
+}
+.btn-ready {
+  background: var(--correct);
+  color: #fff;
+  border-color: var(--correct-dark);
+  border-bottom-width: 4px;
+}
+.btn-ready:active:not(:disabled) {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+[data-theme='dark'] .btn-ready {
+  color: #111822;
+}

@@ -6,12 +6,18 @@ private struct LivePlayer: Decodable {
   let score, hits: Int
   let answered: Bool
   let gain: Int?
+  let ready: Bool?
+  let isHost: Bool?
+  let left: Bool?
+  let place: Int?
 }
 private struct LiveMatch: Decodable {
   let phase: String
   let match, code, prompt: String?
-  let round, selected, correct, outcome, remaining: Int?
+  let round, selected, correct, outcome, remaining, place, minPlayers, maxPlayers: Int?
   let players: [LivePlayer]?
+  let lobby: [LivePlayer]?
+  let selfReady: Bool?
   let options: [String]?
   let quit: Bool?
 }
@@ -151,9 +157,13 @@ struct LiveView: View {
     n > 0 ? t("ניצחת!", "You won!") : n < 0 ? t("הפסדת", "You lost") : t("תיקו", "Draw")
   }
   private var issue: String {
-    live.error == "code"
-      ? t("הקוד שגוי או שהחדר נסגר", "Invalid or expired code")
-      : t("לא ניתן להצטרף כרגע", "Unable to join")
+    if live.error == "code" {
+      return t("הקוד שגוי או שהחדר נסגר", "Invalid or expired code")
+    }
+    if live.error == "full" {
+      return t("החדר מלא (עד 4 שחקנים)", "Room is full (up to 4 players)")
+    }
+    return t("לא ניתן להצטרף כרגע", "Unable to join")
   }
   private func table() {
     live.duel = nil
@@ -335,10 +345,10 @@ struct LiveView: View {
             .font(.system(size: 24, weight: .bold))
             .foregroundStyle(AppPalette.accentPrimary)
         }
-        Text(t("משחק פרטי מול חבר", "Private match with a friend"))
-          .font(.system(size: 21, weight: .black, design: .rounded))
+        Text(t("חדר פרטי ל-2 עד 4 שחקנים", "Private room for 2-4 players"))
+          .font(.system(size: 20, weight: .black, design: .rounded))
           .foregroundStyle(AppPalette.inkPrimary)
-        Text(t("צרו חדר פרטי וקבלו קישור וקוד לשליחה בוואטסאפ או בכל אפליקציה אחרת.", "Create a private room and get a link and code to share with your friend."))
+        Text(t("צרו חדר פרטי ושתפו את הקוד עם חברים. כשכולם לוחצים \"מוכן\" המשחק מתחיל יחד.", "Create a private room and share the code. Once everyone taps Ready, the match starts together."))
           .font(.system(size: 14))
           .foregroundStyle(AppPalette.inkSecondary)
           .multilineTextAlignment(.center)
@@ -346,7 +356,7 @@ struct LiveView: View {
           Haptics.medium()
           live.send("join", ["private": true])
         } label: {
-          Label(t("יצירת חדר והזמנת חבר", "Create a room"), systemImage: "play.fill")
+          Label(t("יצירת חדר והזמנת חברים", "Create a room"), systemImage: "play.fill")
         }
         .buttonStyle(TactileButtonStyle())
       }
@@ -394,11 +404,18 @@ struct LiveView: View {
 
   @ViewBuilder private func game(_ d: LiveMatch) -> some View {
     if d.phase == "waiting" {
+      let members = d.lobby ?? []
+      let maxP = d.maxPlayers ?? 4
+      let minP = d.minPlayers ?? 2
+      let readyCount = members.filter { $0.ready == true }.count
+      let selfReady = d.selfReady == true
+      let emptyCount = max(0, maxP - members.count)
+
       VStack(spacing: 14) {
         ProgressView()
           .tint(AppPalette.accentPrimary)
-          .scaleEffect(1.2)
-        Text(d.code != nil ? t("ממתינים לחבר...", "Waiting for a friend...") : t("מחפש יריב...", "Finding an opponent..."))
+          .scaleEffect(1.15)
+        Text(d.code != nil ? t("לובי החדר הפרטי", "Private room lobby") : t("מחפש יריב...", "Finding an opponent..."))
           .font(.system(size: 21, weight: .black, design: .rounded))
           .foregroundStyle(AppPalette.inkPrimary)
 
@@ -409,7 +426,7 @@ struct LiveView: View {
             .textSelection(.enabled)
             .foregroundStyle(AppPalette.accentPrimary)
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 14)
+            .padding(.vertical, 13)
             .background(
               RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .fill(AppPalette.accentPrimarySoft)
@@ -420,9 +437,9 @@ struct LiveView: View {
           HStack(spacing: 8) {
             if let url = URL(string: "https://meah-bayom.connection-lab-il.workers.dev/?duel=" + key) {
               ShareLink(item: url, message: Text(t("קוד החדר במשחק מאה ביום", "Room code") + " " + key)) {
-                Label(t("הזמנת חבר", "Invite friend"), systemImage: "square.and.arrow.up")
+                Label(t("הזמנת חברים", "Invite friends"), systemImage: "square.and.arrow.up")
               }
-              .buttonStyle(TactileButtonStyle())
+              .buttonStyle(TactileButtonStyle(fill: AppPalette.surface, lip: AppPalette.lipSoft, textColor: AppPalette.inkPrimary, border: AppPalette.borderSoft))
             }
             Button {
               UIPasteboard.general.string = key
@@ -432,7 +449,80 @@ struct LiveView: View {
               Label(copiedCode ? t("הועתק", "Copied") : t("קוד", "Code"), systemImage: copiedCode ? "checkmark" : "doc.on.doc")
             }
             .buttonStyle(TactileButtonStyle(fill: AppPalette.surface, lip: AppPalette.lipSoft, textColor: AppPalette.inkPrimary, border: AppPalette.borderSoft))
-            .frame(maxWidth: 118)
+            .frame(maxWidth: 112)
+          }
+
+          HStack {
+            Text(t("\(members.count)/\(maxP) שחקנים בחדר", "\(members.count)/\(maxP) players joined"))
+            Spacer()
+            Text(t("\(readyCount)/\(members.count) מוכנים", "\(readyCount)/\(members.count) ready"))
+              .monospacedDigit()
+          }
+          .font(.system(size: 12, weight: .bold))
+          .foregroundStyle(AppPalette.inkSecondary)
+
+          LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
+            ForEach(members.indices, id: \.self) { i in
+              let m = members[i]
+              let isReady = m.ready == true
+              VStack(spacing: 5) {
+                AvatarBadgeView(avatarId: m.avatar, size: 32)
+                Text(m.name + (m.isHost == true ? t(" (מארח)", " (Host)") : ""))
+                  .font(.system(size: 13, weight: .heavy, design: .rounded))
+                  .lineLimit(1)
+                Text(isReady ? t("מוכן!", "Ready!") : t("ממתין", "Waiting"))
+                  .font(.system(size: 11, weight: .heavy))
+                  .foregroundStyle(isReady ? .white : AppPalette.inkSecondary)
+                  .padding(.horizontal, 8)
+                  .padding(.vertical, 2)
+                  .background(Capsule().fill(isReady ? AppPalette.correct : AppPalette.subtle))
+              }
+              .padding(10)
+              .frame(maxWidth: .infinity, minHeight: 96)
+              .background(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                  .fill(isReady ? AppPalette.correctSoft : AppPalette.canvas)
+                  .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(isReady ? AppPalette.correct : AppPalette.borderSoft, lineWidth: 1.5))
+              )
+            }
+            ForEach(0..<emptyCount, id: \.self) { _ in
+              VStack {
+                Text(t("מקום פנוי", "Open slot"))
+                  .font(.system(size: 12, weight: .bold))
+                  .foregroundStyle(AppPalette.inkSecondary)
+              }
+              .frame(maxWidth: .infinity, minHeight: 96)
+              .background(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                  .fill(AppPalette.canvas.opacity(0.6))
+                  .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(AppPalette.borderSoft, style: StrokeStyle(lineWidth: 1.5, dash: [5])))
+              )
+            }
+          }
+
+          Button {
+            Haptics.medium()
+            live.send("ready", ["ready": !selfReady])
+          } label: {
+            Label(
+              selfReady ? t("ביטול מוכנות", "Cancel ready") : t("מוכן!", "Ready!"),
+              systemImage: selfReady ? "xmark.circle" : "checkmark.circle.fill"
+            )
+          }
+          .buttonStyle(
+            TactileButtonStyle(
+              fill: selfReady ? AppPalette.surface : AppPalette.correct,
+              lip: selfReady ? AppPalette.lipSoft : AppPalette.correct.opacity(0.75),
+              textColor: selfReady ? AppPalette.inkPrimary : .white,
+              border: selfReady ? AppPalette.borderSoft : AppPalette.correct
+            )
+          )
+
+          if members.count < minP {
+            Text(t("צריך לפחות 2 שחקנים בחדר. המשחק יתחיל אוטומטית כשכולם ילחצו \"מוכן\".", "Need at least 2 players. The game starts automatically once everyone taps Ready."))
+              .font(.system(size: 12))
+              .foregroundStyle(AppPalette.inkSecondary)
+              .multilineTextAlignment(.center)
           }
         }
 
@@ -447,12 +537,12 @@ struct LiveView: View {
         .frame(maxWidth: .infinity)
         .background(RoundedRectangle(cornerRadius: 12).fill(AppPalette.subtle))
 
-        Button(t("ביטול חיפוש", "Cancel")) {
+        Button(d.code != nil ? t("יציאה מהחדר", "Leave room") : t("ביטול חיפוש", "Cancel")) {
           live.close()
         }
         .buttonStyle(TactileButtonStyle(fill: AppPalette.surface, lip: AppPalette.lipSoft, textColor: AppPalette.inkPrimary, border: AppPalette.borderSoft))
       }
-      .padding(18)
+      .padding(16)
       .background(
         RoundedRectangle(cornerRadius: 18, style: .continuous)
           .fill(AppPalette.surface)
@@ -461,25 +551,28 @@ struct LiveView: View {
     }
 
     if let players = d.players {
-      HStack(spacing: 8) {
+      LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
         ForEach(players.indices, id: \.self) { i in
           let p = players[i]
           let isSelf = i == 0
+          let isLeft = p.left == true
           VStack(spacing: 4) {
-            AvatarBadgeView(avatarId: p.avatar, size: 34)
+            AvatarBadgeView(avatarId: p.avatar, size: 32)
             Text(p.name + (isSelf ? t(" (אני)", " (me)") : ""))
               .font(.system(size: 13, weight: .heavy, design: .rounded))
               .lineLimit(1)
             Text("\(p.score)")
-              .font(.system(size: 26, weight: .black, design: .rounded))
+              .font(.system(size: 24, weight: .black, design: .rounded))
               .monospacedDigit()
             Text(
-              d.phase == "done"
-                ? "\(p.hits)/10"
-                : d.phase == "review" ? "+\(p.gain ?? 0)" : p.answered ? t("ענה", "Answered") : t("חושב...", "Thinking...")
+              isLeft
+                ? t("פרש", "Left")
+                : d.phase == "done"
+                  ? "\(p.place.map { "#\($0) · " } ?? "")\(p.hits)/10"
+                  : d.phase == "review" ? "+\(p.gain ?? 0)" : p.answered ? t("ענה", "Answered") : t("חושב...", "Thinking...")
             )
             .font(.system(size: 11, weight: .bold))
-            .foregroundStyle(p.answered && d.phase == "play" ? AppPalette.correct : AppPalette.inkSecondary)
+            .foregroundStyle(p.answered && d.phase == "play" && !isLeft ? AppPalette.correct : AppPalette.inkSecondary)
             .padding(.horizontal, 8)
             .padding(.vertical, 2)
             .background(Capsule().fill(AppPalette.canvas.opacity(0.75)))
@@ -487,6 +580,7 @@ struct LiveView: View {
           .padding(.vertical, 10)
           .padding(.horizontal, 8)
           .frame(maxWidth: .infinity)
+          .opacity(isLeft ? 0.55 : 1)
           .background(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
               .fill(isSelf ? AppPalette.accentPrimarySoft : AppPalette.surface)
@@ -499,6 +593,14 @@ struct LiveView: View {
       }
 
       if let outcome = d.outcome {
+        let heading: String = {
+          if players.count > 2, let place = d.place {
+            if outcome > 0 { return t("ניצחת! מקום 1", "You won! #1") }
+            if outcome == 0 { return t("תיקו במקום הראשון!", "Tied for 1st!") }
+            return t("סיימת במקום \(place)", "Finished #\(place)")
+          }
+          return result(outcome)
+        }()
         VStack(spacing: 12) {
           ZStack {
             RoundedRectangle(cornerRadius: 16, style: .continuous)
@@ -508,15 +610,27 @@ struct LiveView: View {
               .font(.system(size: 24, weight: .bold))
               .foregroundStyle(outcome > 0 ? AppPalette.correct : outcome < 0 ? AppPalette.wrong : AppPalette.accentWarm)
           }
-          Text(result(outcome)).font(.system(size: 26, weight: .black, design: .rounded))
+          Text(heading).font(.system(size: 25, weight: .black, design: .rounded))
           if d.quit == true {
-            Text(t("המשחק הסתיים בפרישה", "A player left the match"))
+            Text(t("שחקן עזב את המשחק", "A player left the match"))
               .font(.system(size: 14))
               .foregroundStyle(AppPalette.inkSecondary)
           }
-          Button(t("משחק חוזר ללא דירוג", "Unranked rematch")) { live.send("join", ["again": true]) }
-            .buttonStyle(TactileButtonStyle())
-          Button(t("חיפוש יריב חדש", "Find another opponent")) { live.send("join") }
+          if players.count == 2 {
+            Button(t("משחק חוזר ללא דירוג", "Unranked rematch")) { live.send("join", ["again": true]) }
+              .buttonStyle(TactileButtonStyle())
+          }
+          Button(t("חדר פרטי חדש (2-4)", "New private room (2-4)")) {
+            live.duel = nil
+            live.page = "invite"
+          }
+          .buttonStyle(TactileButtonStyle(
+            fill: players.count == 2 ? AppPalette.surface : AppPalette.accentPrimary,
+            lip: players.count == 2 ? AppPalette.lipSoft : AppPalette.accentPrimaryDark,
+            textColor: players.count == 2 ? AppPalette.inkPrimary : .white,
+            border: players.count == 2 ? AppPalette.borderSoft : AppPalette.accentPrimaryDark
+          ))
+          Button(t("חיפוש יריב אקראי", "Find random opponent")) { live.send("join") }
             .buttonStyle(TactileButtonStyle(fill: AppPalette.surface, lip: AppPalette.lipSoft, textColor: AppPalette.inkPrimary, border: AppPalette.borderSoft))
           Button(t("דירוג רשת", "Rankings"), action: table)
             .buttonStyle(TactileButtonStyle(fill: AppPalette.surface, lip: AppPalette.lipSoft, textColor: AppPalette.inkPrimary, border: AppPalette.borderSoft))

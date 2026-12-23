@@ -156,11 +156,13 @@ export function Live({
   const message =
     error === 'code'
       ? t('הקוד שגוי או שהחדר נסגר', 'Invalid or expired code')
-      : error === 'busy'
-        ? t('החיפוש כבר פתוח במכשיר אחר', 'Already searching elsewhere')
-        : error
-          ? t('החיבור נכשל, נסו שוב', 'Connection failed, try again')
-          : '';
+      : error === 'full'
+        ? t('החדר מלא (עד 4 שחקנים)', 'Room is full (up to 4 players)')
+        : error === 'busy'
+          ? t('החיפוש כבר פתוח במכשיר אחר', 'Already searching elsewhere')
+          : error
+            ? t('החיבור נכשל, נסו שוב', 'Connection failed, try again')
+            : '';
   return (
     <>
       {home && (
@@ -232,16 +234,16 @@ export function Live({
                   <div className="liveIconCircle">
                     <LockIcon size={24} />
                   </div>
-                  <h2 className="liveCardTitle">{t('משחק פרטי מול חבר', 'Private match with a friend')}</h2>
+                  <h2 className="liveCardTitle">{t('חדר פרטי ל-2 עד 4 שחקנים', 'Private room for 2-4 players')}</h2>
                   <p className="liveCardSub">
                     {t(
-                      'צרו חדר פרטי וקבלו קישור וקוד לשליחה בוואטסאפ או בכל אפליקציה אחרת.',
-                      'Create a private room and get a link and code to send to your friend.',
+                      'צרו חדר פרטי ושתפו את הקוד עם חברים. כשכולם לוחצים "מוכן" המשחק מתחיל יחד.',
+                      'Create a private room and share the code. Once everyone taps Ready, the match starts together.',
                     )}
                   </p>
                   <button type="button" className="btn btn-primary btn-block" onClick={() => join({ private: true })}>
                     <PlayIcon size={17} />
-                    <span>{t('יצירת חדר והזמנת חבר', 'Create a room')}</span>
+                    <span>{t('יצירת חדר והזמנת חברים', 'Create a room')}</span>
                   </button>
                 </div>
 
@@ -344,68 +346,121 @@ export function Live({
               </>
             )}
 
-            {d?.phase === 'waiting' && (
-              <div className="liveCard">
-                <div className="livePulseDot" aria-hidden="true" />
-                <h2 className="liveCardTitle">
-                  {d.code
-                    ? t('ממתינים לחבר...', 'Waiting for a friend...')
-                    : t('מחפש יריב...', 'Finding an opponent...')}
-                </h2>
-                {d.code && (
-                  <>
-                    <div className="liveCodeBox" data-testid="private-room-code">{d.code}</div>
-                    <button
-                      type="button"
-                      className={`btn ${copied ? 'btn-warm' : 'btn-primary'} btn-block`}
-                      onClick={async () => {
-                        try {
-                          await navigator.clipboard.writeText(link);
-                          copy(true);
-                        } catch {
-                          prompt(t('העתקת קישור', 'Copy link'), link);
-                        }
-                      }}
-                    >
-                      {copied ? <CheckIcon size={17} /> : <CopyIcon size={17} />}
-                      <span>
-                        {copied
-                          ? t('הקישור הועתק ללוח!', 'Invite link copied!')
-                          : t('העתקת קישור להזמנה', 'Copy invite link')}
-                      </span>
-                    </button>
-                  </>
-                )}
-                <p className="liveRulesBox">
-                  {t(
-                    'במשחק 10 שאלות ו-30 שניות לכל שאלה. תשובה נכונה שווה 10 נקודות ועוד בונוס מהירות של עד 30 נקודות.',
-                    '10 questions, 30 seconds each. Correct answers earn 10 points plus up to 30 speed bonus points.',
+            {d?.phase === 'waiting' && (() => {
+              const members = d.lobby ?? [];
+              const maxP = d.maxPlayers ?? 4;
+              const minP = d.minPlayers ?? 2;
+              const readyCount = members.filter((m) => m.ready).length;
+              const selfReady = Boolean(d.selfReady);
+              const emptySlots = Math.max(0, maxP - members.length);
+              return (
+                <div className="liveCard">
+                  <div className="livePulseDot" aria-hidden="true" />
+                  <h2 className="liveCardTitle">
+                    {d.code
+                      ? t('לובי החדר הפרטי', 'Private room lobby')
+                      : t('מחפש יריב...', 'Finding an opponent...')}
+                  </h2>
+                  {d.code && (
+                    <>
+                      <div className="liveCodeBox" data-testid="private-room-code">{d.code}</div>
+                      <button
+                        type="button"
+                        className={`btn ${copied ? 'btn-warm' : 'btn-secondary'} btn-block`}
+                        onClick={async () => {
+                          try {
+                            await navigator.clipboard.writeText(link);
+                            copy(true);
+                          } catch {
+                            prompt(t('העתקת קישור', 'Copy link'), link);
+                          }
+                        }}
+                      >
+                        {copied ? <CheckIcon size={17} /> : <CopyIcon size={17} />}
+                        <span>
+                          {copied
+                            ? t('הקישור הועתק ללוח!', 'Invite link copied!')
+                            : t('העתקת קישור להזמנה', 'Copy invite link')}
+                        </span>
+                      </button>
+
+                      <div className="liveLobbyMeta">
+                        <span>{t(`${members.length}/${maxP} שחקנים בחדר`, `${members.length}/${maxP} players joined`)}</span>
+                        <span className="tabular">{t(`${readyCount}/${members.length} מוכנים`, `${readyCount}/${members.length} ready`)}</span>
+                      </div>
+
+                      <div className="liveLobbyGrid">
+                        {members.map((m, i) => (
+                          <div className={`liveLobbySlot ${m.ready ? 'ready' : ''}`} key={i}>
+                            <AvatarIcon avatarId={m.avatar} size={34} />
+                            <span className="liveLobbyName">
+                              {m.name} {m.isHost ? t('(מארח)', '(Host)') : ''}
+                            </span>
+                            <span className={`liveReadyBadge ${m.ready ? 'ok' : ''}`}>
+                              {m.ready ? t('מוכן!', 'Ready!') : t('ממתין', 'Waiting')}
+                            </span>
+                          </div>
+                        ))}
+                        {Array.from({ length: emptySlots }, (_, i) => (
+                          <div className="liveLobbySlot empty" key={`e-${i}`}>
+                            <span>{t('מקום פנוי', 'Open slot')}</span>
+                          </div>
+                        ))}
+                      </div>
+
+                      <button
+                        type="button"
+                        className={`btn ${selfReady ? 'btn-secondary' : 'btn-ready'} btn-block`}
+                        data-testid="live-ready-btn"
+                        onClick={() => send('ready', { ready: !selfReady })}
+                      >
+                        <CheckIcon size={17} />
+                        <span>
+                          {selfReady
+                            ? t('ביטול מוכנות', 'Cancel ready')
+                            : t('מוכן!', 'Ready!')}
+                        </span>
+                      </button>
+                      {members.length < minP && (
+                        <p className="liveCardSub" style={{ fontSize: '0.8rem' }}>
+                          {t('צריך לפחות 2 שחקנים בחדר. המשחק יתחיל אוטומטית כשכולם ילחצו "מוכן".', 'Need at least 2 players. The game starts automatically once everyone taps Ready.')}
+                        </p>
+                      )}
+                    </>
                   )}
-                </p>
-                <button type="button" className="btn btn-secondary btn-block" onClick={close}>
-                  {t('ביטול חיפוש', 'Cancel')}
-                </button>
-              </div>
-            )}
+                  <p className="liveRulesBox">
+                    {t(
+                      'במשחק 10 שאלות ו-30 שניות לכל שאלה. תשובה נכונה שווה 10 נקודות ועוד בונוס מהירות של עד 30 נקודות.',
+                      '10 questions, 30 seconds each. Correct answers earn 10 points plus up to 30 speed bonus points.',
+                    )}
+                  </p>
+                  <button type="button" className="btn btn-secondary btn-block" onClick={close}>
+                    {d.code ? t('יציאה מהחדר', 'Leave room') : t('ביטול חיפוש', 'Cancel')}
+                  </button>
+                </div>
+              );
+            })()}
 
             {d?.players && (
               <>
                 <div className="livePlayersGrid">
                   {d.players.map((p, i) => (
-                    <div className={`livePlayer ${i === 0 ? 'self' : ''}`} key={i}>
-                      <AvatarIcon avatarId={p.avatar} size={36} />
+                    <div className={`livePlayer ${i === 0 ? 'self' : ''} ${p.left ? 'left' : ''}`} key={i}>
+                      <AvatarIcon avatarId={p.avatar} size={34} />
                       <span className="livePlayerName">
                         {p.name} {i === 0 && t('(אני)', '(me)')}
                       </span>
                       <span className="livePlayerScore">{p.score}</span>
-                      <span className={`livePlayerMeta ${p.answered && !done && !review ? 'done' : ''}`}>
-                        {done
-                          ? `${p.hits}/10`
-                          : review
-                            ? `+${p.gain ?? 0}`
-                            : p.answered
-                              ? t('ענה', 'Answered')
-                              : t('חושב...', 'Thinking...')}
+                      <span className={`livePlayerMeta ${p.answered && !done && !review && !p.left ? 'done' : ''}`}>
+                        {p.left
+                          ? t('פרש', 'Left')
+                          : done
+                            ? `${p.place ? `#${p.place} · ` : ''}${p.hits}/10`
+                            : review
+                              ? `+${p.gain ?? 0}`
+                              : p.answered
+                                ? t('ענה', 'Answered')
+                                : t('חושב...', 'Thinking...')}
                       </span>
                     </div>
                   ))}
@@ -416,16 +471,29 @@ export function Live({
                     <div className={`liveIconCircle ${d.outcome! > 0 ? 'ok' : d.outcome! < 0 ? 'bad' : 'warm'}`}>
                       <TrophyIcon size={24} />
                     </div>
-                    <h2 className="liveCardTitle">{outcome(d.outcome!)}</h2>
+                    <h2 className="liveCardTitle">
+                      {d.players.length > 2 && d.place
+                        ? d.outcome! > 0
+                          ? t('ניצחת! מקום 1', 'You won! #1')
+                          : d.outcome === 0
+                            ? t('תיקו במקום הראשון!', 'Tied for 1st!')
+                            : t(`סיימת במקום ${d.place}`, `Finished #${d.place}`)
+                        : outcome(d.outcome!)}
+                    </h2>
                     {d.quit && (
-                      <p className="liveCardSub">{t('המשחק הסתיים בפרישה', 'A player left the match')}</p>
+                      <p className="liveCardSub">{t('שחקן עזב את המשחק', 'A player left the match')}</p>
                     )}
                     <div style={{ display: 'grid', gap: 8 }}>
-                      <button type="button" className="btn btn-primary btn-block" onClick={() => join({ again: true })}>
-                        {t('משחק חוזר ללא דירוג', 'Unranked rematch')}
+                      {d.players.length === 2 && (
+                        <button type="button" className="btn btn-primary btn-block" onClick={() => join({ again: true })}>
+                          {t('משחק חוזר ללא דירוג', 'Unranked rematch')}
+                        </button>
+                      )}
+                      <button type="button" className={`btn ${d.players.length === 2 ? 'btn-secondary' : 'btn-primary'} btn-block`} onClick={() => show('invite')}>
+                        {t('חדר פרטי חדש (2-4)', 'New private room (2-4)')}
                       </button>
                       <button type="button" className="btn btn-secondary btn-block" onClick={() => join()}>
-                        {t('חיפוש יריב חדש', 'Find another opponent')}
+                        {t('חיפוש יריב אקראי', 'Find random opponent')}
                       </button>
                       <button type="button" className="btn btn-secondary btn-block" onClick={() => table()}>
                         {t('דירוג רשת', 'Rankings')}
