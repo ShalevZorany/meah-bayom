@@ -144,7 +144,9 @@ struct LiveView: View {
   @State private var period = "all"
   @State private var code = ""
   @State private var confirmExit = false
+  @State private var copiedCode = false
   private func t(_ he: String, _ en: String) -> String { app.t(he, en) }
+  private var letters: [String] { app.isEn ? ["A", "B", "C", "D"] : ["א", "ב", "ג", "ד"] }
   private func result(_ n: Int) -> String {
     n > 0 ? t("ניצחת!", "You won!") : n < 0 ? t("הפסדת", "You lost") : t("תיקו", "Draw")
   }
@@ -158,8 +160,9 @@ struct LiveView: View {
     live.page = "table"
     live.send("table", ["period": period])
   }
+
   private var multiplayerBar: some View {
-    VStack(spacing: 8) {
+    VStack(spacing: 9) {
       HStack {
         Label(t("משחק ברשת", "Online play"), systemImage: "person.2.fill")
           .font(.system(size: 14, weight: .heavy, design: .rounded))
@@ -168,9 +171,12 @@ struct LiveView: View {
         HStack(spacing: 5) {
           Circle().fill(live.online == nil ? Color.gray : AppPalette.correct).frame(width: 7, height: 7)
           Text(presenceNow)
-            .font(.system(size: 12, weight: .semibold))
+            .font(.system(size: 12, weight: .bold))
             .foregroundStyle(AppPalette.inkSecondary)
         }
+        .padding(.horizontal, 9)
+        .padding(.vertical, 4)
+        .background(Capsule().fill(AppPalette.subtle))
       }
       HStack(spacing: 8) {
         action(t("שחק נגד חבר", "Play a friend"), icon: "play.fill", primary: true) {
@@ -182,15 +188,21 @@ struct LiveView: View {
         action(t("דירוג רשת", "Rankings"), icon: "trophy.fill", action: table)
       }
       if !live.error.isEmpty && live.page.isEmpty {
-        Text(issue).font(.footnote).foregroundStyle(AppPalette.wrong)
+        Text(issue).font(.footnote.weight(.semibold)).foregroundStyle(AppPalette.wrong)
       }
     }
     .padding(.horizontal, 12)
-    .padding(.vertical, 10)
-    .background(AppPalette.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-    .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(AppPalette.borderSoft, lineWidth: 1.2))
+    .padding(.vertical, 11)
+    .background(
+      RoundedRectangle(cornerRadius: 18, style: .continuous)
+        .fill(AppPalette.surface)
+        .overlay(
+          RoundedRectangle(cornerRadius: 18, style: .continuous)
+            .stroke(AppPalette.borderSoft, lineWidth: 1.4)
+        )
+    )
     .disabled(live.online == nil)
-    .opacity(live.online == nil ? 0.75 : 1)
+    .opacity(live.online == nil ? 0.72 : 1)
   }
 
   private var presenceNow: String {
@@ -205,170 +217,523 @@ struct LiveView: View {
         Text(title).font(.system(size: 13, weight: .heavy, design: .rounded))
           .lineLimit(1).minimumScaleFactor(0.72)
       }
-      .frame(maxWidth: .infinity, minHeight: 52)
+      .frame(maxWidth: .infinity, minHeight: 54)
       .foregroundStyle(primary ? AppPalette.accentPrimary : AppPalette.inkPrimary)
-      .background(primary ? AppPalette.accentPrimarySoft : AppPalette.surface,
-                  in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-      .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
-        .stroke(primary ? AppPalette.accentPrimary : AppPalette.borderSoft, lineWidth: 1.5))
+      .background(
+        ZStack {
+          RoundedRectangle(cornerRadius: 12, style: .continuous)
+            .fill(primary ? AppPalette.accentPrimaryDark : AppPalette.lipSoft)
+            .offset(y: 2.5)
+          RoundedRectangle(cornerRadius: 12, style: .continuous)
+            .fill(primary ? AppPalette.accentPrimarySoft : AppPalette.surface)
+            .overlay(
+              RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .stroke(primary ? AppPalette.accentPrimary : AppPalette.borderSoft, lineWidth: 1.5)
+            )
+        }
+      )
       .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
   }
 
+  private var screenTitle: String {
+    if live.page == "invite" { return t("חדר פרטי", "Private room") }
+    if live.page == "table" { return t("מובילי הרשת", "Online rankings") }
+    return t("משחק ברשת", "Online match")
+  }
+
   var body: some View {
     multiplayerBar
-    .fullScreenCover(
-      isPresented: Binding(get: { !live.page.isEmpty }, set: { if !$0 { live.close() } })
-    ) {
-      ScrollView {
-        VStack(spacing: 16) {
+      .fullScreenCover(
+        isPresented: Binding(get: { !live.page.isEmpty }, set: { if !$0 { live.close() } })
+      ) {
+        VStack(spacing: 0) {
+          // Cohesive sticky top bar
           HStack {
-            Text(t("משחק ברשת", "Online match")).bold()
+            Label(screenTitle, systemImage: "person.2.fill")
+              .font(.system(size: 17, weight: .black, design: .rounded))
+              .foregroundStyle(AppPalette.inkPrimary)
             Spacer()
-            Button(t("סגירה", "Close")) {
+            Button {
               if live.duel?.match != nil && live.duel?.phase != "done" {
                 confirmExit = true
               } else {
                 live.close()
               }
+            } label: {
+              Text(live.duel?.match != nil && live.duel?.phase != "done" ? t("פרישה", "Leave") : t("סגירה", "Close"))
+                .font(.system(size: 13, weight: .bold))
+                .foregroundStyle(AppPalette.inkPrimary)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 7)
+                .background(
+                  RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(AppPalette.surface)
+                    .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(AppPalette.borderSoft, lineWidth: 1.5))
+                )
             }
+            .buttonStyle(.plain)
           }
-          if live.online == nil { Text(t("מתחבר מחדש...", "Reconnecting...")) }
-          if !live.error.isEmpty { Text(issue).foregroundStyle(AppPalette.wrong) }
-          if live.page == "invite" {
-            Button(t("יצירת חדר פרטי", "Create private room")) {
-              live.send("join", ["private": true])
+          .padding(.horizontal, 14)
+          .padding(.vertical, 10)
+          .background(AppPalette.canvas)
+          .overlay(Divider(), alignment: .bottom)
+
+          ScrollView {
+            VStack(spacing: 12) {
+              if live.online == nil {
+                HStack(spacing: 8) {
+                  ProgressView().controlSize(.small)
+                  Text(t("מתחבר מחדש...", "Reconnecting...")).font(.system(size: 13, weight: .bold))
+                }
+                .foregroundStyle(AppPalette.inkPrimary)
+                .padding(10)
+                .frame(maxWidth: .infinity)
+                .background(RoundedRectangle(cornerRadius: 12).fill(AppPalette.accentPrimarySoft))
+              }
+              if !live.error.isEmpty {
+                Text(issue)
+                  .font(.system(size: 13, weight: .bold))
+                  .foregroundStyle(AppPalette.wrong)
+                  .padding(10)
+                  .frame(maxWidth: .infinity)
+                  .background(RoundedRectangle(cornerRadius: 12).fill(AppPalette.wrongSoft).overlay(RoundedRectangle(cornerRadius: 12).stroke(AppPalette.wrong, lineWidth: 1.2)))
+              }
+
+              if live.page == "invite" {
+                inviteSection
+              } else if live.page == "table" {
+                standings
+              } else if let d = live.duel {
+                game(d)
+              }
             }
-            TextField(t("קוד חדר", "Room code"), text: $code).textFieldStyle(.roundedBorder)
-              .textInputAutocapitalization(.never).autocorrectionDisabled()
-            Button(t("הצטרפות עם קוד", "Join with code")) {
-              live.send(
-                "join", ["code": code.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)])
-            }.disabled(code.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-          } else if live.page == "table" {
-            standings
-          } else if let d = live.duel {
-            game(d)
+            .padding(14)
           }
-        }.padding().buttonStyle(.bordered).tint(AppPalette.accentPrimary)
-      }
-      .background(AppPalette.canvas)
-      .confirmationDialog(
-        t("פרישה תיחשב להפסד. לפרוש?", "Leaving counts as a loss. Leave?"),
-        isPresented: $confirmExit, titleVisibility: .visible
-      ) {
-        Button(t("פרישה", "Leave"), role: .destructive) { live.close() }
-      }
-    }
-  }
-  @ViewBuilder private func game(_ d: LiveMatch) -> some View {
-    if d.phase == "waiting" {
-      ProgressView()
-      Text(t("ממתינים ליריב...", "Waiting for opponent...")).font(.title2.bold())
-      if let key = d.code, !key.isEmpty {
-        Text(key).font(.title.monospaced()).textSelection(.enabled)
-        if let url = URL(string: "https://meah-bayom.connection-lab-il.workers.dev/?duel=" + key) {
-          ShareLink(item: url, message: Text(t("קוד החדר במשחק מאה ביום", "Room code") + " " + key))
-          { Text(t("הזמנת חבר", "Invite friend")) }
+        }
+        .background(AppPalette.canvas.ignoresSafeArea())
+        .environment(\.layoutDirection, app.layoutDirection)
+        .confirmationDialog(
+          t("פרישה תיחשב להפסד. לפרוש?", "Leaving counts as a loss. Leave?"),
+          isPresented: $confirmExit, titleVisibility: .visible
+        ) {
+          Button(t("פרישה", "Leave"), role: .destructive) { live.close() }
         }
       }
-      Text(
-        t(
-          "במשחק 10 שאלות ו-30 שניות לכל שאלה. תשובה נכונה שווה 10 נקודות ועוד בונוס של 30 נקודות שיורד ב-5 כל חמש שניות.",
-          "10 questions, 30 seconds each. Earn 10 points plus a 30-point bonus that drops by 5 every five seconds."
-        ))
+  }
+
+  private var inviteSection: some View {
+    VStack(spacing: 12) {
+      VStack(spacing: 12) {
+        ZStack {
+          RoundedRectangle(cornerRadius: 16, style: .continuous)
+            .fill(AppPalette.accentPrimarySoft)
+            .frame(width: 56, height: 56)
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(AppPalette.accentPrimary, lineWidth: 1.5))
+          Image(systemName: "lock.fill")
+            .font(.system(size: 24, weight: .bold))
+            .foregroundStyle(AppPalette.accentPrimary)
+        }
+        Text(t("משחק פרטי מול חבר", "Private match with a friend"))
+          .font(.system(size: 21, weight: .black, design: .rounded))
+          .foregroundStyle(AppPalette.inkPrimary)
+        Text(t("צרו חדר פרטי וקבלו קישור וקוד לשליחה בוואטסאפ או בכל אפליקציה אחרת.", "Create a private room and get a link and code to share with your friend."))
+          .font(.system(size: 14))
+          .foregroundStyle(AppPalette.inkSecondary)
+          .multilineTextAlignment(.center)
+        Button {
+          Haptics.medium()
+          live.send("join", ["private": true])
+        } label: {
+          Label(t("יצירת חדר והזמנת חבר", "Create a room"), systemImage: "play.fill")
+        }
+        .buttonStyle(TactileButtonStyle())
+      }
+      .padding(18)
+      .background(
+        RoundedRectangle(cornerRadius: 18, style: .continuous)
+          .fill(AppPalette.surface)
+          .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(AppPalette.borderSoft, lineWidth: 1.5))
+      )
+
+      VStack(spacing: 12) {
+        Text(t("או הצטרפות עם קוד", "or join with a code"))
+          .font(.system(size: 13, weight: .bold))
+          .foregroundStyle(AppPalette.inkSecondary)
+        TextField(t("הזינו קוד חדר", "Enter room code"), text: $code)
+          .font(.system(size: 18, weight: .bold, design: .monospaced))
+          .multilineTextAlignment(.center)
+          .textInputAutocapitalization(.never)
+          .autocorrectionDisabled()
+          .environment(\.layoutDirection, .leftToRight)
+          .padding(12)
+          .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+              .fill(AppPalette.canvas)
+              .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(AppPalette.borderSoft, lineWidth: 1.5))
+          )
+        Button {
+          Haptics.light()
+          live.send("join", ["code": code.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)])
+        } label: {
+          Text(t("הצטרפות לחדר", "Join room"))
+        }
+        .buttonStyle(TactileButtonStyle(fill: AppPalette.surface, lip: AppPalette.lipSoft, textColor: AppPalette.inkPrimary, border: AppPalette.borderSoft))
+        .disabled(code.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        .opacity(code.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? 0.55 : 1)
+      }
+      .padding(18)
+      .background(
+        RoundedRectangle(cornerRadius: 18, style: .continuous)
+          .fill(AppPalette.surface)
+          .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(AppPalette.borderSoft, lineWidth: 1.5))
+      )
     }
+  }
+
+  @ViewBuilder private func game(_ d: LiveMatch) -> some View {
+    if d.phase == "waiting" {
+      VStack(spacing: 14) {
+        ProgressView()
+          .tint(AppPalette.accentPrimary)
+          .scaleEffect(1.2)
+        Text(d.code != nil ? t("ממתינים לחבר...", "Waiting for a friend...") : t("מחפש יריב...", "Finding an opponent..."))
+          .font(.system(size: 21, weight: .black, design: .rounded))
+          .foregroundStyle(AppPalette.inkPrimary)
+
+        if let key = d.code, !key.isEmpty {
+          Text(key)
+            .font(.system(size: 26, weight: .black, design: .monospaced))
+            .tracking(3)
+            .textSelection(.enabled)
+            .foregroundStyle(AppPalette.accentPrimary)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 14)
+            .background(
+              RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(AppPalette.accentPrimarySoft)
+                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(AppPalette.accentPrimary, style: StrokeStyle(lineWidth: 2, dash: [6])))
+            )
+            .environment(\.layoutDirection, .leftToRight)
+
+          HStack(spacing: 8) {
+            if let url = URL(string: "https://meah-bayom.connection-lab-il.workers.dev/?duel=" + key) {
+              ShareLink(item: url, message: Text(t("קוד החדר במשחק מאה ביום", "Room code") + " " + key)) {
+                Label(t("הזמנת חבר", "Invite friend"), systemImage: "square.and.arrow.up")
+              }
+              .buttonStyle(TactileButtonStyle())
+            }
+            Button {
+              UIPasteboard.general.string = key
+              Haptics.success()
+              copiedCode = true
+            } label: {
+              Label(copiedCode ? t("הועתק", "Copied") : t("קוד", "Code"), systemImage: copiedCode ? "checkmark" : "doc.on.doc")
+            }
+            .buttonStyle(TactileButtonStyle(fill: AppPalette.surface, lip: AppPalette.lipSoft, textColor: AppPalette.inkPrimary, border: AppPalette.borderSoft))
+            .frame(maxWidth: 118)
+          }
+        }
+
+        Text(t(
+          "במשחק 10 שאלות ו-30 שניות לכל שאלה. תשובה נכונה שווה 10 נקודות ועוד בונוס מהירות של עד 30 נקודות.",
+          "10 questions, 30 seconds each. Correct answers earn 10 points plus up to 30 speed bonus points."
+        ))
+        .font(.system(size: 13))
+        .foregroundStyle(AppPalette.inkSecondary)
+        .multilineTextAlignment(.center)
+        .padding(12)
+        .frame(maxWidth: .infinity)
+        .background(RoundedRectangle(cornerRadius: 12).fill(AppPalette.subtle))
+
+        Button(t("ביטול חיפוש", "Cancel")) {
+          live.close()
+        }
+        .buttonStyle(TactileButtonStyle(fill: AppPalette.surface, lip: AppPalette.lipSoft, textColor: AppPalette.inkPrimary, border: AppPalette.borderSoft))
+      }
+      .padding(18)
+      .background(
+        RoundedRectangle(cornerRadius: 18, style: .continuous)
+          .fill(AppPalette.surface)
+          .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(AppPalette.borderSoft, lineWidth: 1.5))
+      )
+    }
+
     if let players = d.players {
-      HStack {
+      HStack(spacing: 8) {
         ForEach(players.indices, id: \.self) { i in
           let p = players[i]
-          VStack {
-            AvatarBadgeView(avatarId: p.avatar)
-            Text(p.name + (i == 0 ? t(" (אני)", " (me)") : "")).bold()
-            Text("\(p.score)").font(.title.bold())
+          let isSelf = i == 0
+          VStack(spacing: 4) {
+            AvatarBadgeView(avatarId: p.avatar, size: 34)
+            Text(p.name + (isSelf ? t(" (אני)", " (me)") : ""))
+              .font(.system(size: 13, weight: .heavy, design: .rounded))
+              .lineLimit(1)
+            Text("\(p.score)")
+              .font(.system(size: 26, weight: .black, design: .rounded))
+              .monospacedDigit()
             Text(
               d.phase == "done"
                 ? "\(p.hits)/10"
-                : d.phase == "review" ? "+\(p.gain ?? 0)" : p.answered ? t("ענה", "Answered") : " ")
-          }.padding(8).frame(maxWidth: .infinity).background(
-            AppPalette.accentPrimarySoft, in: RoundedRectangle(cornerRadius: 16))
+                : d.phase == "review" ? "+\(p.gain ?? 0)" : p.answered ? t("ענה", "Answered") : t("חושב...", "Thinking...")
+            )
+            .font(.system(size: 11, weight: .bold))
+            .foregroundStyle(p.answered && d.phase == "play" ? AppPalette.correct : AppPalette.inkSecondary)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 2)
+            .background(Capsule().fill(AppPalette.canvas.opacity(0.75)))
+          }
+          .padding(.vertical, 10)
+          .padding(.horizontal, 8)
+          .frame(maxWidth: .infinity)
+          .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+              .fill(isSelf ? AppPalette.accentPrimarySoft : AppPalette.surface)
+              .overlay(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                  .stroke(isSelf ? AppPalette.accentPrimary : AppPalette.borderSoft, lineWidth: 1.6)
+              )
+          )
         }
       }
+
       if let outcome = d.outcome {
-        Text(result(outcome)).font(.largeTitle.bold())
-        if d.quit == true { Text(t("המשחק הסתיים בפרישה", "A player left")) }
-        Button(t("משחק חוזר ללא דירוג", "Unranked rematch")) { live.send("join", ["again": true]) }
-        Button(t("חיפוש יריב חדש", "Find another opponent")) { live.send("join") }
-        Button(t("דירוג רשת", "Rankings"), action: table)
+        VStack(spacing: 12) {
+          ZStack {
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+              .fill(outcome > 0 ? AppPalette.correctSoft : outcome < 0 ? AppPalette.wrongSoft : AppPalette.accentWarmSoft)
+              .frame(width: 56, height: 56)
+            Image(systemName: outcome > 0 ? "trophy.fill" : outcome < 0 ? "flag.fill" : "equal.circle.fill")
+              .font(.system(size: 24, weight: .bold))
+              .foregroundStyle(outcome > 0 ? AppPalette.correct : outcome < 0 ? AppPalette.wrong : AppPalette.accentWarm)
+          }
+          Text(result(outcome)).font(.system(size: 26, weight: .black, design: .rounded))
+          if d.quit == true {
+            Text(t("המשחק הסתיים בפרישה", "A player left the match"))
+              .font(.system(size: 14))
+              .foregroundStyle(AppPalette.inkSecondary)
+          }
+          Button(t("משחק חוזר ללא דירוג", "Unranked rematch")) { live.send("join", ["again": true]) }
+            .buttonStyle(TactileButtonStyle())
+          Button(t("חיפוש יריב חדש", "Find another opponent")) { live.send("join") }
+            .buttonStyle(TactileButtonStyle(fill: AppPalette.surface, lip: AppPalette.lipSoft, textColor: AppPalette.inkPrimary, border: AppPalette.borderSoft))
+          Button(t("דירוג רשת", "Rankings"), action: table)
+            .buttonStyle(TactileButtonStyle(fill: AppPalette.surface, lip: AppPalette.lipSoft, textColor: AppPalette.inkPrimary, border: AppPalette.borderSoft))
+        }
+        .padding(18)
+        .background(
+          RoundedRectangle(cornerRadius: 18, style: .continuous)
+            .fill(AppPalette.surface)
+            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(AppPalette.borderSoft, lineWidth: 1.5))
+        )
       } else {
         TimelineView(.periodic(from: .now, by: 0.25)) { context in
           let seconds = max(0, Int(ceil(live.until.timeIntervalSince(context.date))))
-          Text(
-            d.phase == "ready"
-              ? t("מתחילים בעוד ", "Starting in ") + "\(seconds)"
-              : t("שאלה ", "Question ") + "\(d.round ?? 1)/10  |  \(seconds) " + t("שניות", "sec")
-          ).bold()
-        }
-        if let prompt = d.prompt, let options = d.options {
-          Text(prompt).font(.title3.bold()).multilineTextAlignment(.center)
-          ForEach(options.indices, id: \.self) { i in
-            Button {
-              live.send("answer", ["choice": i])
-            } label: {
-              Text(options[i]).bold().frame(maxWidth: .infinity).padding(14)
-                .background(answerColor(d, i), in: RoundedRectangle(cornerRadius: 14))
-            }.buttonStyle(.plain).disabled(
-              d.selected != nil || d.phase != "play" || live.online == nil)
+          let timerColor: Color = seconds <= 7 ? AppPalette.wrong : seconds <= 15 ? AppPalette.accentWarm : AppPalette.accentPrimary
+          if d.phase == "ready" {
+            VStack(spacing: 10) {
+              ProgressView().tint(AppPalette.accentPrimary)
+              Text(t("מתחילים בעוד ", "Starting in ") + "\(seconds)")
+                .font(.system(size: 22, weight: .black, design: .rounded))
+                .monospacedDigit()
+            }
+            .padding(24)
+            .frame(maxWidth: .infinity)
+            .background(RoundedRectangle(cornerRadius: 18).fill(AppPalette.surface).overlay(RoundedRectangle(cornerRadius: 18).stroke(AppPalette.borderSoft, lineWidth: 1.5)))
+          } else {
+            VStack(spacing: 10) {
+              VStack(alignment: .leading, spacing: 10) {
+                GeometryReader { geo in
+                  ZStack(alignment: .leading) {
+                    Capsule().fill(AppPalette.subtle)
+                    Capsule().fill(timerColor)
+                      .frame(width: geo.size.width * min(1, CGFloat(seconds) / 30.0))
+                  }
+                }
+                .frame(height: 5)
+                .opacity(d.phase == "review" ? 0 : 1)
+
+                HStack {
+                  Text(t("שאלה ", "Question ") + "\(d.round ?? 1)/10")
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundStyle(AppPalette.inkSecondary)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 4)
+                    .background(Capsule().fill(AppPalette.subtle))
+                  Spacer()
+                  Text(d.phase == "review" ? t("תוצאה", "Result") : "\(seconds) " + t("שנ׳", "s"))
+                    .font(.system(size: 12, weight: .heavy, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(d.phase == "review" ? AppPalette.inkSecondary : timerColor)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 4)
+                    .background(Capsule().fill((d.phase == "review" ? AppPalette.subtle : timerColor.opacity(0.14))))
+                }
+
+                if let prompt = d.prompt {
+                  Text(prompt)
+                    .font(.system(size: 19, weight: .bold, design: .rounded))
+                    .foregroundStyle(AppPalette.inkPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                }
+              }
+              .padding(14)
+              .background(
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                  .fill(AppPalette.surface)
+                  .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(AppPalette.borderStrong, lineWidth: 2))
+              )
+
+              if let options = d.options {
+                VStack(spacing: 8) {
+                  ForEach(options.indices, id: \.self) { i in
+                    let isRight = d.correct == i
+                    let isChosen = d.selected == i
+                    let isWrong = isChosen && d.correct != nil && !isRight
+                    let bg: Color = isRight ? AppPalette.correctSoft : isWrong ? AppPalette.wrongSoft : isChosen ? AppPalette.accentPrimarySoft : AppPalette.surface
+                    let border: Color = isRight ? AppPalette.correct : isWrong ? AppPalette.wrong : isChosen ? AppPalette.accentPrimary : AppPalette.borderSoft
+                    let badgeBg: Color = isRight ? AppPalette.correct : isWrong ? AppPalette.wrong : isChosen ? AppPalette.accentPrimary : AppPalette.subtle
+                    let badgeFg: Color = (isRight || isWrong || isChosen) ? .white : AppPalette.inkSecondary
+
+                    Button {
+                      Haptics.light()
+                      live.send("answer", ["choice": i])
+                    } label: {
+                      HStack(spacing: 12) {
+                        Text(letters[i])
+                          .font(.system(size: 14, weight: .heavy, design: .rounded))
+                          .foregroundStyle(badgeFg)
+                          .frame(width: 30, height: 30)
+                          .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(badgeBg))
+                        Text(options[i])
+                          .font(.system(size: 16, weight: .semibold))
+                          .foregroundStyle(AppPalette.inkPrimary)
+                          .multilineTextAlignment(.leading)
+                        Spacer(minLength: 0)
+                      }
+                      .padding(.horizontal, 12)
+                      .padding(.vertical, 11)
+                      .background(
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                          .fill(bg)
+                          .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(border, lineWidth: isRight || isWrong || isChosen ? 2 : 1.5))
+                      )
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(d.selected != nil || d.phase != "play" || live.online == nil)
+                  }
+                }
+              }
+
+              if d.selected != nil && d.phase == "play" {
+                Text(t("התשובה נשמרה. ממתינים ליריב...", "Answer saved. Waiting for opponent..."))
+                  .font(.system(size: 13, weight: .bold))
+                  .foregroundStyle(AppPalette.inkPrimary)
+                  .padding(10)
+                  .frame(maxWidth: .infinity)
+                  .background(RoundedRectangle(cornerRadius: 12).fill(AppPalette.accentPrimarySoft))
+              }
+            }
           }
         }
       }
     }
   }
-  private func answerColor(_ d: LiveMatch, _ i: Int) -> Color {
-    if d.correct == i { return AppPalette.correct.opacity(0.3) }
-    if d.selected == i {
-      return d.correct == nil ? AppPalette.accentPrimarySoft : AppPalette.wrong.opacity(0.25)
-    }
-    return AppPalette.subtle
-  }
+
   @ViewBuilder private var standings: some View {
-    Text(t("מובילי הרשת", "Online rankings")).font(.title2.bold())
-    Text(
-      t(
-        "הדירוג מתחיל ב-1,000 ומושפע רק ממשחקים מול יריבים אקראיים.",
-        "Start at 1,000. Only random matches affect ratings.")
-    ).font(.footnote)
-    Picker(t("תקופה", "Period"), selection: $period) {
-      Text(t("כללי", "All")).tag("all")
-      Text(t("היום", "Day")).tag("day")
-      Text(t("השבוע", "Week")).tag("week")
-      Text(t("החודש", "Month")).tag("month")
-    }.pickerStyle(.segmented).onChange(of: period) { _, _ in table() }
-    Text(
-      period == "all"
-        ? t("דירוג כללי", "Rating") : t("נקודות בתקופה שנבחרה", "Points in this period")
-    ).font(.caption)
-    if live.ranks.isEmpty { Text(t("עדיין אין תוצאות", "No results yet")) }
-    ForEach(live.ranks.indices, id: \.self) { i in
-      let r = live.ranks[i]
-      HStack {
-        Text("\(i+1). \(r.name)")
-        Spacer()
-        Text("\(r.wins)/\(r.games) " + t("ניצחונות", "wins")).font(.caption)
-        Text("\(r.rating)").bold()
+    VStack(spacing: 10) {
+      Text(t("הדירוג מתחיל ב-1,000 ומושפע רק ממשחקים מול יריבים אקראיים.", "Start at 1,000. Only random matches affect ratings."))
+        .font(.system(size: 13))
+        .foregroundStyle(AppPalette.inkSecondary)
+        .multilineTextAlignment(.center)
+      Picker(t("תקופה", "Period"), selection: $period) {
+        Text(t("כללי", "All")).tag("all")
+        Text(t("היום", "Day")).tag("day")
+        Text(t("השבוע", "Week")).tag("week")
+        Text(t("החודש", "Month")).tag("month")
+      }
+      .pickerStyle(.segmented)
+      .onChange(of: period) { _, _ in table() }
+    }
+    .padding(13)
+    .background(RoundedRectangle(cornerRadius: 16).fill(AppPalette.surface).overlay(RoundedRectangle(cornerRadius: 16).stroke(AppPalette.borderSoft, lineWidth: 1.5)))
+
+    if live.ranks.isEmpty {
+      Text(t("עדיין אין תוצאות לתקופה זו.", "No results for this period yet."))
+        .font(.system(size: 14))
+        .foregroundStyle(AppPalette.inkSecondary)
+        .padding(24)
+        .frame(maxWidth: .infinity)
+        .background(RoundedRectangle(cornerRadius: 16).fill(AppPalette.surface).overlay(RoundedRectangle(cornerRadius: 16).stroke(AppPalette.borderSoft, lineWidth: 1.5)))
+    } else {
+      LazyVStack(spacing: 7) {
+        ForEach(live.ranks.indices, id: \.self) { i in
+          let r = live.ranks[i]
+          HStack(spacing: 10) {
+            Text("\(i + 1)")
+              .font(.system(size: 14, weight: .heavy, design: .rounded))
+              .monospacedDigit()
+              .frame(width: 30, height: 30)
+              .background(RoundedRectangle(cornerRadius: 8).fill(rankBadgeColor(i + 1)))
+              .foregroundStyle(i < 3 ? Color(hexString: "#1F2A3A") : AppPalette.inkPrimary)
+            VStack(alignment: .leading, spacing: 2) {
+              Text(r.name).font(.system(size: 15, weight: .bold))
+              Text("\(r.wins)/\(r.games) " + t("ניצחונות", "wins"))
+                .font(.system(size: 12))
+                .foregroundStyle(AppPalette.inkSecondary)
+            }
+            Spacer()
+            Text("\(r.rating)")
+              .font(.system(size: 18, weight: .heavy, design: .rounded))
+              .monospacedDigit()
+              .foregroundStyle(AppPalette.accentPrimary)
+          }
+          .padding(.horizontal, 12)
+          .padding(.vertical, 9)
+          .background(RoundedRectangle(cornerRadius: 14).fill(AppPalette.surface).overlay(RoundedRectangle(cornerRadius: 14).stroke(AppPalette.borderSoft, lineWidth: 1.5)))
+        }
       }
     }
-    if !live.history.isEmpty { Text(t("המשחקים האחרונים שלי", "My recent matches")).bold() }
-    ForEach(live.history.indices, id: \.self) { i in
-      let r = live.history[i]
-      HStack {
-        Text(r.day).font(.caption)
-        Text(r.opponent)
-        Spacer()
-        Text("\(r.score) : \(r.other)").environment(\.layoutDirection, .leftToRight)
-        Text(result(r.outcome))
+
+    if !live.history.isEmpty {
+      Text(t("המשחקים האחרונים שלי", "My recent matches"))
+        .font(.system(size: 16, weight: .heavy, design: .rounded))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, 4)
+      ForEach(live.history.indices, id: \.self) { i in
+        let r = live.history[i]
+        HStack {
+          VStack(alignment: .leading, spacing: 1) {
+            Text(r.opponent).font(.system(size: 14, weight: .bold))
+            Text(formatIsraelShortDate(r.day)).font(.caption).foregroundStyle(AppPalette.inkSecondary)
+              .environment(\.layoutDirection, .leftToRight)
+          }
+          Spacer()
+          Text("\(r.score) : \(r.other)")
+            .font(.system(size: 15, weight: .heavy, design: .rounded))
+            .monospacedDigit()
+            .environment(\.layoutDirection, .leftToRight)
+          Text(result(r.outcome))
+            .font(.system(size: 11, weight: .heavy))
+            .foregroundStyle(r.outcome > 0 ? AppPalette.correct : r.outcome < 0 ? AppPalette.wrong : AppPalette.inkSecondary)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(Capsule().fill(r.outcome > 0 ? AppPalette.correctSoft : r.outcome < 0 ? AppPalette.wrongSoft : AppPalette.subtle))
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 9)
+        .background(RoundedRectangle(cornerRadius: 13).fill(AppPalette.surface).overlay(RoundedRectangle(cornerRadius: 13).stroke(AppPalette.borderSoft, lineWidth: 1.4)))
       }
+    }
+  }
+
+  private func rankBadgeColor(_ rank: Int) -> Color {
+    switch rank {
+    case 1: return Color(hexString: "#F4C44E")
+    case 2: return Color(hexString: "#D3DBE5")
+    case 3: return Color(hexString: "#DF9E6C")
+    default: return AppPalette.subtle
     }
   }
 }
