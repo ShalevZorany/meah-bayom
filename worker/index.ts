@@ -49,7 +49,7 @@ app.post('/api/engagement', async (c) => {
   const b = await c.req.json().catch(() => null);
   if (
     !b ||
-    !['visit', 'play_open', 'active_time', 'share', 'login', 'sign_up', 'play_exit'].includes(b.event) ||
+    !['visit', 'play_open', 'active_time', 'share', 'login', 'sign_up', 'play_exit', 'client_error'].includes(b.event) ||
     typeof b.id !== 'string' ||
     !/^[a-f0-9-]{36}$/i.test(b.id)
   )
@@ -113,6 +113,16 @@ app.all('/api/*', (c) => c.json({ error: 'נתיב API לא נמצא' }, 404));
 
 app.onError((err, c) => {
   console.error(JSON.stringify({ level: 'error', message: err.message, path: c.req.path }));
+  const t = tags(c.req.raw);
+  const recordError = c.env.DB.prepare(insertFact)
+    .bind(...fact('err:' + crypto.randomUUID(), 'server_error', 'other', null, null, t, 500))
+    .run()
+    .catch(() => {});
+  try {
+    c.executionCtx.waitUntil(recordError);
+  } catch {
+    // Non-Worker test context
+  }
   return c.json({ error: 'אירעה שגיאה בלתי צפויה בשרת' }, 500);
 });
 

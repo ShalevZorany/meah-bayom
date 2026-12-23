@@ -152,7 +152,18 @@ export function trackEvent(name: string, params: Params = {}) {
       traffic_source_group: source,
       game_version: tags.version,
     });
-  if (!['visit', 'play_open', 'active_time', 'play_exit', 'share', 'login', 'sign_up'].includes(event))
+  if (
+    ![
+      'visit',
+      'play_open',
+      'active_time',
+      'play_exit',
+      'share',
+      'login',
+      'sign_up',
+      'client_error',
+    ].includes(event)
+  )
     return;
   const value = JSON.stringify({
     body: { id, event, owner, mode, game, seconds: params.seconds },
@@ -207,6 +218,14 @@ export function liveMetric(d?: Duel | null) {
     play();
   }
 }
+let errorReports = 0;
+function reportClientError(errorType: string) {
+  if (errorReports >= 5 || !enabled) return;
+  errorReports += 1;
+  trackEvent('client_error', { error_type: errorType });
+}
+window.addEventListener('error', () => reportClientError('runtime'));
+window.addEventListener('unhandledrejection', () => reportClientError('promise'));
 window.addEventListener('online', flush);
 window.addEventListener('pagehide', tick);
 document.addEventListener('visibilitychange', tick);
