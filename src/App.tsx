@@ -35,7 +35,6 @@ export function App() {
   const [route, setRoute] = useState<RouteView>(() =>
     window.location.pathname.startsWith('/admin') ? 'admin' : 'home'
   );
-  const [network, setNetwork] = useState(false);
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     try {
       const saved = localStorage.getItem('mb_theme');
@@ -447,7 +446,7 @@ export function App() {
           </div>
         </div>
       </header>
-      <Live network={network} setNetwork={setNetwork} home={route==="home"} id={playerId} en={isEn} login={()=>setAuthModalOpen(true)} />
+      <Live home={route==="home"} id={playerId} en={isEn} login={()=>setAuthModalOpen(true)} />
 
       {loading && !progress ? (
         <main className="container" style={{ paddingTop: 24 }}>
@@ -466,7 +465,7 @@ export function App() {
         </main>
       ) : (
         <>
-          {route === 'home' && !network && board && (
+          {route === 'home' && board && (
             <HomeView
               user={user}
               progress={board.progress}
@@ -475,7 +474,6 @@ export function App() {
               notice={gameNotice}
               onRetrySync={error && isOnline ? () => void loadData() : undefined}
               onStartPlay={handleStartPlay}
-              onOpenLeaderboard={() => setRoute('leaderboard')}
               onOpenInstallGuide={() => setInstallGuideOpen(true)}
               onOpenReminder={() => setReminderModalOpen(true)}
               showInstallBanner={!isStandaloneWebApp()}

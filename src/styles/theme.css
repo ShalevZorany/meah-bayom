@@ -1915,3 +1915,30 @@ html[data-display='standalone'] .bottom-nav {
     gap: 2px;
   }
 }
+
+
+/* Home: one clear hierarchy, symmetric spacing */
+.top-header-inner { min-height: 48px; padding-block: 5px; }
+.header-actions { gap: 6px; }
+.top-header .icon-btn { width: 36px; height: 36px; border-radius: 10px; }
+.home-fit { gap: 0; }
+.hero-board { margin-top: 10px; padding: 14px; border-radius: 18px; }
+.hero-date-row { flex-wrap: nowrap; margin-bottom: 10px; }
+.date-chip { font-size: .84rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.countdown-chip { flex: none; }
+.hero-board .hero-metrics { margin-bottom: 8px; padding-block: 9px; border-radius: 12px; }
+.hero-board .metric-value { font-size: 1.28rem; }
+.daily-meter-track { height: 6px; border: 0; margin-bottom: 12px; }
+.home-review-share { display: flex; gap: 8px; align-items: stretch; }
+.home-review-share .review-open { flex: 1 1 auto; min-width: 0; }
+.home-share-btn { flex: 0 0 auto; width: auto; padding-inline: 14px; }
+.home-share-btn:only-child { flex: 1 1 auto; }
+.home-rounds-head { margin: 14px 0 8px; align-items: center; }
+.home-rounds-head .section-title { font-size: 1.05rem; }
+.rounds-grid { gap: 7px; }
+.round-tile { min-height: 54px; padding: 8px 10px; border-radius: 12px; border-width: 1.5px; }
+.round-tile:disabled { opacity: .55; }
+.round-tile.completed { background: var(--bg-surface); }
+.round-dot { height: 5px; border: 0; }
+.homeDisclosure { margin: 12px 0 2px; font-size: .74rem; color: var(--ink-muted); }
+.bottom-nav-inner { height: 58px; }

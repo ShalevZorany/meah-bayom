@@ -49,8 +49,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: il.meahbayom.web
         DEVELOPMENT_TEAM: NPF2MJRR93
-        MARKETING_VERSION: "2.1.0"
-        CURRENT_PROJECT_VERSION: "16"
+        MARKETING_VERSION: "2.1.1"
+        CURRENT_PROJECT_VERSION: "17"
         SWIFT_VERSION: "5.9"
         CODE_SIGN_STYLE: Automatic
         TARGETED_DEVICE_FAMILY: "1"

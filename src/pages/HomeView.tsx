@@ -13,7 +13,7 @@ import type { PlayTarget } from '../lib/playSession';
 import { BRAND } from '../config/brand';
 import { ShareModal } from '../components/ShareModal';
 import { MistakeReview } from '../components/QuestionReview';
-import { AppleLogoIcon, BellIcon, LockIcon, PlayIcon, ShareIcon, SmartphoneIcon, TrophyIcon } from '../components/UiIcons';
+import { AppleLogoIcon, BellIcon, LockIcon, PlayIcon, ShareIcon, SmartphoneIcon } from '../components/UiIcons';
 import { useLanguage } from '../lib/i18n';
 
 function formatCountdown(ms: number): string {
@@ -53,7 +53,6 @@ export function HomeView({
   notice,
   onRetrySync,
   onStartPlay,
-  onOpenLeaderboard,
   onOpenInstallGuide,
   onOpenReminder,
   showInstallBanner = false,
@@ -66,7 +65,6 @@ export function HomeView({
   notice: string;
   onRetrySync?: () => void;
   onStartPlay: (target: PlayTarget) => void;
-  onOpenLeaderboard: () => void;
   onOpenInstallGuide?: () => void;
   onOpenReminder?: () => void;
   showInstallBanner?: boolean;
@@ -192,28 +190,24 @@ export function HomeView({
             </span>
           </button>
 
-          {user && <MistakeReview key={user.id + progress.gameDate} questions={questions} />}
-          <div className="home-secondary-actions">
-            <button type="button" className="btn btn-secondary btn-sm" onClick={onOpenLeaderboard}>
-              <TrophyIcon size={16} />
-              <span>{isEn ? 'Leaderboard' : 'מובילים'}</span>
-            </button>
+          <div className="home-review-share">
+            {user && <MistakeReview key={user.id + progress.gameDate} questions={questions} />}
             <button
               type="button"
-              className="btn btn-secondary btn-sm"
+              className="btn btn-secondary btn-sm home-share-btn"
               onClick={() => setShareOpen(true)}
               disabled={!progress.answeredCount}
               data-testid="open-share-btn"
             >
               <ShareIcon size={16} />
-              <span>{isEn ? 'Share Score' : 'שיתוף תוצאה'}</span>
+              <span>{isEn ? 'Share' : 'שיתוף'}</span>
             </button>
           </div>
         </div>
       </section>
 
       <div className="section-head home-rounds-head">
-        <h2 className="section-title">{isEn ? 'Daily rounds' : 'סבבי היום'}</h2>
+        <h2 className="section-title">{isEn ? '10 daily rounds' : 'לוח 10 הסבבים'}</h2>
         <span className="section-meta tabular">
           {rounds.filter((r) => r.completed).length}/10 {isEn ? 'completed' : 'הושלמו'}
         </span>

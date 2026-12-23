@@ -596,7 +596,7 @@ struct MistakeReviewButton: View {
         let missed = DailyPlay.missed(questions)
         if !missed.isEmpty {
             let title = round.map { app.t("חזרה על טעויות בסבב \($0)", "Round \($0) review") }
-                ?? app.t("חזרה על טעויות היום", "Review today's mistakes")
+                ?? app.t("חזרה על טעויות", "Review today's mistakes")
             Button { showReview = true } label: {
                 Label("\(title) (\(missed.count))", systemImage: "book")
             }

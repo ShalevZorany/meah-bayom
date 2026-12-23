@@ -10,10 +10,9 @@ try {
       });
       assert(r.ok(), String(r.status()));
       await p.goto('http://localhost:5187');
-      await p.getByTestId('online-mode').click();
-      await p.locator('.liveBar .btn-primary:enabled').waitFor({ timeout: 8000 });
+      await p.locator('.multiplayerAction.primary:enabled').waitFor({ timeout: 8000 });
       await p.waitForTimeout(900);
-      await p.locator('.liveBar .btn-primary').click({ timeout: 4000 });
+      await p.locator('.multiplayerAction.primary').click({ timeout: 4000 });
       return p;
     }),
   );

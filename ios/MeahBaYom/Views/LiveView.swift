@@ -149,90 +149,66 @@ struct LiveView: View {
     live.page = "table"
     live.send("table", ["period": period])
   }
-  @Binding var network: Bool
-
-  private var presence: String {
-    guard let n = live.online else { return t("מתחבר...", "Connecting...") }
-    return t(n == 1 ? "מחובר אחד" : "\(n) מחוברים", "\(n) online")
+  private var multiplayerBar: some View {
+    VStack(spacing: 8) {
+      HStack {
+        Label(t("משחק ברשת", "Online play"), systemImage: "person.2.fill")
+          .font(.system(size: 14, weight: .heavy, design: .rounded))
+          .foregroundStyle(AppPalette.inkPrimary)
+        Spacer()
+        HStack(spacing: 5) {
+          Circle().fill(live.online == nil ? Color.gray : AppPalette.correct).frame(width: 7, height: 7)
+          Text(presenceNow)
+            .font(.system(size: 12, weight: .semibold))
+            .foregroundStyle(AppPalette.inkSecondary)
+        }
+      }
+      HStack(spacing: 8) {
+        action(t("שחק נגד חבר", "Play a friend"), icon: "play.fill", primary: true) {
+          if app.user == nil { app.showAuthSheet = true } else { live.send("join") }
+        }
+        action(t("חדר פרטי", "Private room"), icon: "lock.fill") {
+          if app.user == nil { app.showAuthSheet = true } else { live.page = "invite" }
+        }
+        action(t("דירוג רשת", "Rankings"), icon: "trophy.fill", action: table)
+      }
+      if !live.error.isEmpty && live.page.isEmpty {
+        Text(issue).font(.footnote).foregroundStyle(AppPalette.wrong)
+      }
+    }
+    .padding(.horizontal, 12)
+    .padding(.vertical, 10)
+    .background(AppPalette.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+    .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(AppPalette.borderSoft, lineWidth: 1.2))
+    .disabled(live.online == nil)
+    .opacity(live.online == nil ? 0.75 : 1)
   }
 
-  private func mode(_ isLive: Bool) -> some View {
-    let selected = network == isLive
-    return Button {
-      network = isLive
-    } label: {
-      HStack(spacing: 8) {
-        Image(systemName: isLive ? "person.2.fill" : "calendar")
-          .font(.system(size: 18, weight: .semibold))
-        VStack(spacing: 3) {
-          Text(isLive ? t("משחק ברשת", "Online play") : t("המשחק היומי", "Daily game"))
-            .font(.system(size: 15, weight: .heavy, design: .rounded))
-          HStack(spacing: 4) {
-            if isLive {
-              Circle().fill(live.online == nil ? Color.gray : AppPalette.correct).frame(width: 7, height: 7)
-            }
-            Text(isLive ? presence : t("100 שאלות", "100 questions"))
-              .font(.system(size: 12, weight: .medium)).foregroundStyle(AppPalette.inkSecondary)
-          }
-        }
-        .lineLimit(1).minimumScaleFactor(0.76)
+  private var presenceNow: String {
+    guard let n = live.online else { return t("מתחבר...", "Connecting...") }
+    return t(n == 1 ? "מחובר אחד כעת" : "\(n) מחוברים כעת", n == 1 ? "1 online now" : "\(n) online now")
+  }
+
+  private func action(_ title: String, icon: String, primary: Bool = false, action: @escaping () -> Void) -> some View {
+    Button(action: action) {
+      VStack(spacing: 3) {
+        Image(systemName: icon).font(.system(size: 15, weight: .bold))
+        Text(title).font(.system(size: 13, weight: .heavy, design: .rounded))
+          .lineLimit(1).minimumScaleFactor(0.72)
       }
       .frame(maxWidth: .infinity, minHeight: 52)
-      .foregroundStyle(selected ? AppPalette.accentPrimary : AppPalette.inkSecondary)
-      .background(selected ? AppPalette.surface : Color.clear, in: RoundedRectangle(cornerRadius: 12))
-      .overlay(RoundedRectangle(cornerRadius: 12).stroke(selected ? AppPalette.accentPrimary : .clear, lineWidth: 1.5))
+      .foregroundStyle(primary ? AppPalette.accentPrimary : AppPalette.inkPrimary)
+      .background(primary ? AppPalette.accentPrimarySoft : AppPalette.surface,
+                  in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+      .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+        .stroke(primary ? AppPalette.accentPrimary : AppPalette.borderSoft, lineWidth: 1.5))
       .contentShape(Rectangle())
-    }.buttonStyle(.plain).accessibilityAddTraits(selected ? .isSelected : [])
-  }
-
-  private var onlineCard: some View {
-    VStack(spacing: 16) {
-      Image(systemName: "person.2.fill").font(.title).foregroundStyle(AppPalette.accentPrimary)
-        .frame(width: 64, height: 64).background(AppPalette.accentPrimarySoft, in: Circle())
-      Text(t("ראש בראש", "Head to head")).font(.title2.bold())
-      Text(t("שחקו מול יריב אקראי או הזמינו חבר לחדר פרטי.", "Find a random opponent or invite a friend to a private room."))
-        .multilineTextAlignment(.center).foregroundStyle(AppPalette.inkSecondary)
-      HStack(spacing: 0) {
-        stat("10", t("שאלות", "Questions"))
-        Divider().frame(height: 30)
-        stat("30", t("שניות לשאלה", "Seconds each"))
-        Divider().frame(height: 30)
-        stat("400", t("שיא אפשרי", "Max points"))
-      }.background(AppPalette.subtle, in: RoundedRectangle(cornerRadius: 12))
-      Button {
-        if app.user == nil { app.showAuthSheet = true } else { live.send("join") }
-      } label: { Label(t("שחק נגד חבר", "Play a friend"), systemImage: "play.fill") }
-        .buttonStyle(TactileButtonStyle())
-      HStack(spacing: 8) {
-        Button {
-          if app.user == nil { app.showAuthSheet = true } else { live.page = "invite" }
-        } label: { Label(t("חדר פרטי", "Private room"), systemImage: "lock.fill") }
-        Button(action: table) { Label(t("דירוג רשת", "Rankings"), systemImage: "trophy.fill") }
-      }
-      .buttonStyle(TactileButtonStyle(fill: AppPalette.surface, lip: AppPalette.lipSoft,
-                                      textColor: AppPalette.inkPrimary, border: AppPalette.borderSoft))
-      .lineLimit(1).minimumScaleFactor(0.65)
-      if !live.error.isEmpty { Text(issue).foregroundStyle(AppPalette.wrong) }
     }
-    .padding(16)
-    .background(AppPalette.surface, in: RoundedRectangle(cornerRadius: 20))
-    .overlay(RoundedRectangle(cornerRadius: 20).stroke(AppPalette.borderSoft, lineWidth: 1.2))
-    .disabled(live.online == nil)
-  }
-
-  private func stat(_ value: String, _ title: String) -> some View {
-    VStack(spacing: 3) {
-      Text(value).font(.system(size: 20, weight: .heavy, design: .rounded))
-      Text(title).font(.system(size: 11, weight: .semibold)).foregroundStyle(AppPalette.inkSecondary)
-    }.frame(maxWidth: .infinity).padding(.vertical, 9)
+    .buttonStyle(.plain)
   }
 
   var body: some View {
-    VStack(spacing: 10) {
-      HStack(spacing: 4) { mode(false); mode(true) }
-        .padding(4).background(AppPalette.subtle, in: RoundedRectangle(cornerRadius: 16))
-      if network { onlineCard }
-    }
+    multiplayerBar
     .fullScreenCover(
       isPresented: Binding(get: { !live.page.isEmpty }, set: { if !$0 { live.close() } })
     ) {

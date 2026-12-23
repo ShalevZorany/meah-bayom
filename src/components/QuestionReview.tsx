@@ -36,7 +36,7 @@ export function MistakeReview({ questions, round }: { questions: ClientQuestion[
   if (!missed.length) return null;
   const title = round
     ? (isEn ? `Round ${round} review` : `חזרה על טעויות בסבב ${round}`)
-    : (isEn ? 'Review missed questions' : 'חזרה על טעויות היום');
+    : (isEn ? 'Review missed questions' : 'חזרה על טעויות');
   const close = () => setActiveId(null);
   const next = missed[index + 1];
   const options = question && getQuestionOptions(question, lang);

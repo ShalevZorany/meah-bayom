@@ -1,20 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Duel, Rank } from '../../shared/duel';
 import { AvatarIcon } from './Avatars';
-import { DailyIcon, PlayersIcon, PlayIcon, LockIcon, TrophyIcon } from './UiIcons';
+import { PlayersIcon, PlayIcon, LockIcon, TrophyIcon } from './UiIcons';
 import './live.css';
 
 type Row = { day: string; opponent: string; score: number; other: number; outcome: number };
 export function Live({
-  network,
-  setNetwork,
   home,
   id,
   en,
   login,
 }: {
-  network: boolean;
-  setNetwork: (value: boolean) => void;
   home: boolean;
   id: string | null;
   en: boolean;
@@ -153,88 +149,40 @@ export function Live({
   return (
     <>
       {home && (
-        <div className="container modeArea">
-          <div className="modeSwitch" role="group" aria-label={t('מצב משחק', 'Game mode')}>
-            <button aria-pressed={!network} onClick={() => setNetwork(false)}>
-              <DailyIcon />
-              <span>
-                {t('המשחק היומי', 'Daily game')}
-                <small>{t('100 שאלות', '100 questions')}</small>
-              </span>
-            </button>
-            <button data-testid="online-mode" aria-pressed={network} onClick={() => setNetwork(true)}>
-              <PlayersIcon />
-              <span>
+        <section className="container modeArea" aria-label={t('משחק ברשת', 'Online play')}>
+          <div className="multiplayerBar">
+            <div className="multiplayerHead">
+              <span className="multiplayerTitle">
+                <PlayersIcon size={17} />
                 {t('משחק ברשת', 'Online play')}
-                <small>
-                  {online == null ? (
-                    t('מתחבר...', 'Connecting...')
-                  ) : (
-                    <>
-                      <i />
-                      {t(online === 1 ? 'מחובר אחד' : online + ' מחוברים', online + ' online')}
-                    </>
-                  )}
-                </small>
               </span>
-            </button>
-          </div>
-          {network && (
-            <main className="hero-board liveBar">
-              <div className="duelMark">
-                <PlayersIcon size={32} />
-              </div>
-              <h2>{t('ראש בראש', 'Head to head')}</h2>
-              <p>
-                {t(
-                  'שחקו מול יריב אקראי או הזמינו חבר לחדר פרטי.',
-                  'Find a random opponent or invite a friend to a private room.',
-                )}
-              </p>
-              <div className="hero-metrics">
-                {['10', '30', '400'].map((value, i) => (
-                  <div key={value} className="metric-box">
-                    <span className="metric-value">{value}</span>
-                    <span className="metric-label">
-                      {
-                        (en
-                          ? ['Questions', 'Seconds each', 'Max points']
-                          : ['שאלות', 'שניות לשאלה', 'שיא אפשרי'])[i]
-                      }
-                    </span>
-                  </div>
-                ))}
-              </div>
-              <button className="btn btn-primary btn-block" disabled={!online} onClick={() => join()}>
-                <PlayIcon />
-                {t('שחק נגד חבר', 'Play a friend')}
+              <span className="multiplayerPresence" role="status">
+                <i aria-hidden="true" />
+                {online == null
+                  ? t('מתחבר...', 'Connecting...')
+                  : t(
+                      online === 1 ? 'מחובר אחד כעת' : online + ' מחוברים כעת',
+                      online === 1 ? '1 online now' : online + ' online now',
+                    )}
+              </span>
+            </div>
+            <div className="multiplayerActions">
+              <button type="button" className="multiplayerAction primary" disabled={!online} onClick={() => join()}>
+                <PlayIcon size={17} />
+                <span>{t('שחק נגד חבר', 'Play a friend')}</span>
               </button>
-              <div className="home-secondary-actions">
-                <button
-                  className="btn btn-secondary btn-sm"
-                  disabled={!online}
-                  onClick={() => show('invite')}
-                >
-                  <LockIcon />
-                  {t('חדר פרטי', 'Private room')}
-                </button>
-                <button className="btn btn-secondary btn-sm" disabled={!online} onClick={() => table()}>
-                  <TrophyIcon />
-                  {t('דירוג רשת', 'Rankings')}
-                </button>
-              </div>
-              {message && !page && <small role="alert">{message}</small>}
-            </main>
-          )}
-          {network && (
-            <p className="homeDisclosure">
-              {t(
-                'השאלות נכתבו בעזרת בינה מלאכותית ועשויות לכלול טעויות.',
-                'The questions were written with the help of AI and may contain errors.',
-              )}
-            </p>
-          )}
-        </div>
+              <button type="button" className="multiplayerAction" disabled={!online} onClick={() => show('invite')}>
+                <LockIcon size={16} />
+                <span>{t('חדר פרטי', 'Private room')}</span>
+              </button>
+              <button type="button" className="multiplayerAction" disabled={!online} onClick={() => table()}>
+                <TrophyIcon size={16} />
+                <span>{t('דירוג רשת', 'Rankings')}</span>
+              </button>
+            </div>
+            {message && !page && <small className="multiplayerError" role="alert">{message}</small>}
+          </div>
+        </section>
       )}
       {(page || d) && (
         <div className="liveCover" role="dialog" aria-modal="true">

@@ -4,8 +4,6 @@ import SwiftUI
 struct HomeView: View {
     @EnvironmentObject private var app: AppState
 
-    @State private var network = false
-
     private var totalQuestions: Int {
         max(app.questions.count, 100)
     }
@@ -15,12 +13,10 @@ struct HomeView: View {
             if let progress = app.progress {
                 ScrollView {
                     VStack(spacing: 10) {
-                        LiveView(network: $network)
-                        if !network {
-                            heroCard(progress)
-                            roundsHeader.padding(.top, 4)
-                            roundsGrid(progress)
-                        }
+                        LiveView()
+                        heroCard(progress)
+                        roundsHeader.padding(.top, 4)
+                        roundsGrid(progress)
                         disclosure.padding(.vertical, 5)
                     }
                     .padding(.bottom, 10)
@@ -126,31 +122,13 @@ struct HomeView: View {
                 )
             )
 
-            MistakeReviewButton(questions: app.questions)
-
             HStack(spacing: 8) {
-                Button {
-                    Haptics.light()
-                    app.selectedTab = .leaderboard
-                } label: {
-                    Label(app.t("מובילים", "Leaderboard"), systemImage: "trophy.fill")
-                        .font(.system(size: 14, weight: .bold, design: .rounded))
-                        .lineLimit(1).minimumScaleFactor(0.76)
-                }
-                .buttonStyle(
-                    TactileButtonStyle(
-                        fill: AppPalette.surface,
-                        lip: AppPalette.lipSoft,
-                        textColor: AppPalette.inkPrimary,
-                        border: AppPalette.borderSoft
-                    )
-                )
-
+                MistakeReviewButton(questions: app.questions)
                 Button {
                     Haptics.light()
                     app.showShareSheet = true
                 } label: {
-                    Label(app.t("שיתוף תוצאה", "Share Score"), systemImage: "square.and.arrow.up")
+                    Label(app.t("שיתוף", "Share"), systemImage: "square.and.arrow.up")
                         .font(.system(size: 14, weight: .bold, design: .rounded))
                         .lineLimit(1).minimumScaleFactor(0.76)
                 }
@@ -162,6 +140,7 @@ struct HomeView: View {
                         border: AppPalette.borderSoft
                     )
                 )
+                .frame(maxWidth: app.questions.contains(where: { $0.answered && !($0.isCorrect ?? true) }) ? 118 : .infinity)
             }
         }
         .padding(13)
@@ -196,8 +175,8 @@ struct HomeView: View {
         }.count
 
         return HStack {
-            Text(app.t("סבבי היום", "Daily rounds"))
-                .font(.system(size: 17, weight: .heavy, design: .rounded))
+            Text(app.t("לוח 10 הסבבים", "10 daily rounds"))
+                .font(.system(size: 16, weight: .heavy, design: .rounded))
                 .foregroundStyle(AppPalette.inkPrimary)
             Spacer()
             Text("\(completedCount)/10 \(app.t("הושלמו", "completed"))")
@@ -245,12 +224,13 @@ struct HomeView: View {
                                 let q = i < qs.count ? qs[i] : nil
                                 RoundedRectangle(cornerRadius: 2.5)
                                     .fill(dotColor(q))
-                                    .frame(height: 6)
+                                    .frame(height: 5)
                             }
                         }
                     }
                     .padding(.horizontal, 10)
                     .padding(.vertical, 8)
+                    .frame(minHeight: 54)
                     .background(
                         RoundedRectangle(cornerRadius: 13, style: .continuous)
                             .fill(isCurrent ? AppPalette.accentPrimarySoft : AppPalette.surface)
@@ -265,6 +245,7 @@ struct HomeView: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(isLocked)
+                .opacity(isLocked ? 0.55 : 1)
             }
         }
     }

@@ -5,76 +5,48 @@
   justify-content: space-between;
   flex-wrap: wrap;
 }
-.modeSwitch {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  padding: 4px;
-  gap: 4px;
-  background: var(--bg-subtle);
-  border-radius: 16px;
-  margin-top: 10px;
-}
-.modeSwitch button {
-  display: flex;
-  gap: 8px;
-  justify-content: center;
-  align-items: center;
-  background: transparent;
-  color: var(--ink-secondary);
-  min-height: 52px;
-  cursor: pointer;
-  font: inherit;
-  font-weight: 800;
-  font-size: clamp(13px, 3.9vw, 15px);
-  border: 1.5px solid transparent;
-  border-radius: 12px;
-  padding: 4px;
-}
-.modeSwitch button[aria-pressed='true'] {
+.modeArea { margin-top: 10px; }
+.multiplayerBar {
   background: var(--bg-surface);
-  border-color: var(--accent-primary);
+  border: 1px solid var(--border-soft);
+  border-radius: 18px;
+  padding: 10px 12px 12px;
+}
+.multiplayerHead {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; min-height: 24px; margin-bottom: 8px;
+}
+.multiplayerTitle {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font-display); font-weight: 800; font-size: .92rem;
+}
+.multiplayerTitle svg { color: var(--accent-primary); }
+.multiplayerPresence {
+  display: inline-flex; align-items: center; gap: 6px;
+  color: var(--ink-secondary); font-size: .8rem; font-weight: 600; white-space: nowrap;
+}
+.multiplayerPresence i {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--correct); flex: none;
+}
+.multiplayerActions {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+}
+.multiplayerAction {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px; min-height: 52px; padding: 6px 4px;
+  border: 1.5px solid var(--border-soft); border-bottom-width: 3px; border-radius: 12px;
+  background: var(--bg-surface); color: var(--ink-primary);
+  font: inherit; font-size: .84rem; font-weight: 800; line-height: 1.15; text-align: center;
+}
+.multiplayerAction.primary {
+  background: var(--accent-primary-soft); border-color: var(--accent-primary);
   color: var(--accent-primary);
 }
-.modeSwitch small {
-  display: block;
-  color: var(--ink-secondary);
-  font-size: 12px;
-  font-weight: 500;
-  margin-top: 2px;
-}
-.liveBar {
-  display: grid;
-  gap: 14px;
-  text-align: center;
-  padding-block: 20px;
-}
-.liveBar p {
-  color: var(--ink-secondary);
-  margin: 0;
-}
-.liveBar h2 {
-  margin: 0;
-}
-.liveBar .hero-metrics {
-  margin: 0;
-}
-.duelMark {
-  display: grid;
-  place-items: center;
-  width: 64px;
-  height: 64px;
-  margin: auto;
-  border-radius: 50%;
-  color: var(--accent-primary);
-  background: var(--accent-primary-soft);
-}
-.modeSwitch i {
-  display: inline-block;
-  border-radius: 50%;
-  background: var(--correct);
-  width: 8px;
-  height: 8px;
-  margin-inline-end: 5px;
+.multiplayerAction:disabled { opacity: .5; cursor: default; }
+.multiplayerAction:active:not(:disabled) { transform: translateY(1.5px); border-bottom-width: 1.5px; }
+.multiplayerError { display: block; margin-top: 8px; color: var(--wrong); text-align: center; }
+@media (max-width: 380px) {
+  .multiplayerAction { font-size: .78rem; padding-inline: 2px; }
 }
 .liveCover {
   position: fixed;
