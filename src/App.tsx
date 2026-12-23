@@ -35,6 +35,7 @@ export function App() {
   const [route, setRoute] = useState<RouteView>(() =>
     window.location.pathname.startsWith('/admin') ? 'admin' : 'home'
   );
+  const [network, setNetwork] = useState(false);
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     try {
       const saved = localStorage.getItem('mb_theme');
@@ -446,7 +447,7 @@ export function App() {
           </div>
         </div>
       </header>
-      <Live home={route==="home"} id={playerId} en={isEn} login={()=>setAuthModalOpen(true)} />
+      <Live network={network} setNetwork={setNetwork} home={route==="home"} id={playerId} en={isEn} login={()=>setAuthModalOpen(true)} />
 
       {loading && !progress ? (
         <main className="container" style={{ paddingTop: 24 }}>
@@ -465,7 +466,7 @@ export function App() {
         </main>
       ) : (
         <>
-          {route === 'home' && board && (
+          {route === 'home' && !network && board && (
             <HomeView
               user={user}
               progress={board.progress}

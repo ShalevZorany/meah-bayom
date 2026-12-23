@@ -184,28 +184,19 @@ export function HomeView({
                     : 'צפה בשאלות היום ובהסברים'
                   : progress.answeredCount > 0
                     ? isEn
-                      ? `Continue from Question ${resumeOrder} (Round ${nextActiveRound})`
-                      : `המשך משאלה ${resumeOrder} (סבב\u00a0${nextActiveRound})`
+                      ? `Continue from Question ${resumeOrder}`
+                      : `המשך משאלה ${resumeOrder}`
                     : isEn
                       ? "Start Today's Game"
                       : 'התחל את משחק היום'}
             </span>
           </button>
 
-          <p
-            data-testid="question-ai-disclosure"
-            style={{ margin: 0, fontSize: '0.78rem', lineHeight: 1.4, color: 'var(--ink-secondary)', textAlign: 'center' }}
-          >
-            {isEn
-              ? 'The questions were written with the help of AI and may contain errors.'
-              : 'השאלות נכתבו בעזרת בינה מלאכותית ועשויות לכלול טעויות.'}
-          </p>
-
           {user && <MistakeReview key={user.id + progress.gameDate} questions={questions} />}
           <div className="home-secondary-actions">
             <button type="button" className="btn btn-secondary btn-sm" onClick={onOpenLeaderboard}>
               <TrophyIcon size={16} />
-              <span>{isEn ? 'Leaderboard' : 'טבלת המובילים'}</span>
+              <span>{isEn ? 'Leaderboard' : 'מובילים'}</span>
             </button>
             <button
               type="button"
@@ -215,11 +206,68 @@ export function HomeView({
               data-testid="open-share-btn"
             >
               <ShareIcon size={16} />
-              <span>{isEn ? 'Share Score' : 'שתף ופרסם'}</span>
+              <span>{isEn ? 'Share Score' : 'שיתוף תוצאה'}</span>
             </button>
           </div>
         </div>
       </section>
+
+      <div className="section-head home-rounds-head">
+        <h2 className="section-title">{isEn ? 'Daily rounds' : 'סבבי היום'}</h2>
+        <span className="section-meta tabular">
+          {rounds.filter((r) => r.completed).length}/10 {isEn ? 'completed' : 'הושלמו'}
+        </span>
+      </div>
+
+      <section className="rounds-grid" aria-label={isEn ? 'Daily rounds' : 'סבבי המשחק היומי'}>
+        {rounds.map((r) => {
+          const isCurrent = r.round === firstUnanswered?.round;
+          const isLocked = r.round > nextActiveRound;
+          return (
+            <button
+              key={r.round}
+              type="button"
+              className={`round-tile ${isLocked ? '' : r.completed ? 'completed' : isCurrent ? 'active' : ''}`}
+              disabled={isLocked}
+              onClick={() => onStartPlay(r.round)}
+              aria-label={isLocked
+                ? isEn ? `Round ${r.round}, locked` : `סבב ${r.round} נעול`
+                : isEn ? `Round ${r.round}, ${r.answered} of ${QUESTIONS_PER_ROUND} answered, ${r.score} points`
+                  : `סבב ${r.round}, נענו ${r.answered} מתוך ${QUESTIONS_PER_ROUND} שאלות, ${r.score} נקודות`}
+              data-testid={`round-tile-${r.round}`}
+            >
+              <div className="round-tile-top">
+                <span className="round-num">{isLocked && <LockIcon size={13} />}{isEn ? `Round ${r.round}` : `סבב ${r.round}`}</span>
+                <span className="round-score tabular">
+                  {r.answered > 0
+                    ? isEn
+                      ? `${r.score} pts`
+                      : `${r.score} נק'`
+                    : isEn
+                      ? `${QUESTIONS_PER_ROUND} questions`
+                      : `${QUESTIONS_PER_ROUND} שאלות`}
+                </span>
+              </div>
+              <div className="round-dots" aria-hidden="true">
+                {Array.from({ length: QUESTIONS_PER_ROUND }, (_, i) => {
+                  const q = r.questions[i];
+                  const cls = !q || !q.answered ? '' : q.isCorrect ? 'ok' : 'bad';
+                  return <span key={i} className={`round-dot ${cls}`} />;
+                })}
+              </div>
+            </button>
+          );
+        })}
+      </section>
+
+          <p
+            data-testid="question-ai-disclosure"
+            className="homeDisclosure"
+          >
+            {isEn
+              ? 'The questions were written with the help of AI and may contain errors.'
+              : 'השאלות נכתבו בעזרת בינה מלאכותית ועשויות לכלול טעויות.'}
+          </p>
 
       {showInstallBanner && !bannerDismissed && onOpenInstallGuide && (
         <section className="pwa-banner" aria-label={isEn ? 'Add to Home Screen' : 'הוספה למסך הבית'}>
@@ -270,54 +318,6 @@ export function HomeView({
           </div>
         </section>
       )}
-
-      <div className="section-head home-rounds-head">
-        <h2 className="section-title">{isEn ? '10 Daily Rounds' : 'לוח 10 הסבבים'}</h2>
-        <span className="section-meta tabular">
-          {rounds.filter((r) => r.completed).length}/10 {isEn ? 'completed' : 'הושלמו'}
-        </span>
-      </div>
-
-      <section className="rounds-grid" aria-label={isEn ? 'Daily rounds' : 'סבבי המשחק היומי'}>
-        {rounds.map((r) => {
-          const isCurrent = r.round === firstUnanswered?.round;
-          const isLocked = r.round > nextActiveRound;
-          return (
-            <button
-              key={r.round}
-              type="button"
-              className={`round-tile ${isLocked ? '' : r.completed ? 'completed' : isCurrent ? 'active' : ''}`}
-              disabled={isLocked}
-              onClick={() => onStartPlay(r.round)}
-              aria-label={isLocked
-                ? isEn ? `Round ${r.round}, locked` : `סבב ${r.round} נעול`
-                : isEn ? `Round ${r.round}, ${r.answered} of ${QUESTIONS_PER_ROUND} answered, ${r.score} points`
-                  : `סבב ${r.round}, נענו ${r.answered} מתוך ${QUESTIONS_PER_ROUND} שאלות, ${r.score} נקודות`}
-              data-testid={`round-tile-${r.round}`}
-            >
-              <div className="round-tile-top">
-                <span className="round-num">{isLocked && <LockIcon size={13} />}{isEn ? `Round ${r.round}` : `סבב ${r.round}`}</span>
-                <span className="round-score tabular">
-                  {r.answered > 0
-                    ? isEn
-                      ? `${r.score} pts`
-                      : `${r.score} נק'`
-                    : isEn
-                      ? `${QUESTIONS_PER_ROUND} questions`
-                      : `${QUESTIONS_PER_ROUND} שאלות`}
-                </span>
-              </div>
-              <div className="round-dots" aria-hidden="true">
-                {Array.from({ length: QUESTIONS_PER_ROUND }, (_, i) => {
-                  const q = r.questions[i];
-                  const cls = !q || !q.answered ? '' : q.isCorrect ? 'ok' : 'bad';
-                  return <span key={i} className={`round-dot ${cls}`} />;
-                })}
-              </div>
-            </button>
-          );
-        })}
-      </section>
 
       <a className="app-store-link" href={BRAND.appStoreUrl} target="_blank" rel="noopener noreferrer">
         <AppleLogoIcon />

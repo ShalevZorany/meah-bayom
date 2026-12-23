@@ -539,10 +539,9 @@ button {
 .hero-board {
   margin-top: 10px;
   background: var(--bg-surface);
-  border: 2px solid var(--border-strong);
-  border-bottom-width: 4px;
+  border: 1px solid var(--border-soft);
   border-radius: var(--radius-lg);
-  padding: 13px 14px;
+  padding: 14px;
   position: relative;
   overflow: hidden;
 }
@@ -558,7 +557,7 @@ button {
 
 .home-secondary-actions {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.6rem), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
 
@@ -1888,4 +1887,31 @@ html[data-display='standalone'] .bottom-nav {
   background: var(--ink-primary);
   color: var(--bg-surface);
   border-radius: var(--radius-sm);
+}
+
+.homeDisclosure {
+  margin: 14px 0 6px;
+  color: var(--ink-secondary);
+  text-align: center;
+  font-size: .78rem;
+  line-height: 1.45;
+}
+.hero-board .hero-metrics {
+  background: var(--bg-subtle);
+  border-radius: 12px;
+  gap: 0;
+  padding-block: 8px;
+}
+.hero-board .metric-box { border: 0; border-radius: 0; padding: 1px 4px; }
+.hero-board .metric-box + .metric-box { border-inline-start: 1px solid var(--border-soft); }
+@media (max-width: 420px) {
+  .home-secondary-actions .btn { padding-inline: 4px; font-size: .83rem; gap: 5px; }
+  .round-score { font-size: .71rem; }
+}
+@media (max-width: 420px), (min-width: 661px) {
+  html[dir="ltr"] .round-tile-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
 }

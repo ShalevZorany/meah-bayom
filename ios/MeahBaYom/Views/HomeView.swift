@@ -4,6 +4,8 @@ import SwiftUI
 struct HomeView: View {
     @EnvironmentObject private var app: AppState
 
+    @State private var network = false
+
     private var totalQuestions: Int {
         max(app.questions.count, 100)
     }
@@ -13,10 +15,13 @@ struct HomeView: View {
             if let progress = app.progress {
                 ScrollView {
                     VStack(spacing: 10) {
-                        LiveView()
-                        heroCard(progress)
-                        roundsHeader
-                        roundsGrid(progress)
+                        LiveView(network: $network)
+                        if !network {
+                            heroCard(progress)
+                            roundsHeader.padding(.top, 4)
+                            roundsGrid(progress)
+                        }
+                        disclosure.padding(.vertical, 5)
                     }
                     .padding(.bottom, 10)
                 }
@@ -46,6 +51,18 @@ struct HomeView: View {
         .padding(.bottom, 6)
     }
 
+    private var disclosure: some View {
+        Text(app.t(
+                "השאלות נכתבו בעזרת בינה מלאכותית ועשויות לכלול טעויות.",
+                "The questions were written with the help of AI and may contain errors."
+            ))
+            .font(.footnote)
+            .foregroundStyle(AppPalette.inkSecondary)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier("question-ai-disclosure")
+    }
+
     private func heroCard(_ progress: DailyProgress) -> some View {
         let pct = min(1.0, Double(progress.answeredCount) / Double(totalQuestions))
         let resumeOrder = app.questions.first(where: { !$0.answered })?.order ?? 1
@@ -68,11 +85,14 @@ struct HomeView: View {
                 .background(Capsule().fill(AppPalette.accentPrimarySoft))
             }
 
-            HStack(spacing: 8) {
+            HStack(spacing: 0) {
                 metricBox(value: "\(progress.answeredCount)/\(totalQuestions)", label: app.t("שאלות היום", "Today's Questions"))
+                Divider().frame(height: 30)
                 metricBox(value: "\(progress.score)", label: app.t("ניקוד יומי", "Daily Score"))
+                Divider().frame(height: 30)
                 metricBox(value: "\(progress.dayStreak)", label: app.t("רצף ימים", "Day Streak"))
             }
+            .background(AppPalette.subtle, in: RoundedRectangle(cornerRadius: 12))
 
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
@@ -108,23 +128,14 @@ struct HomeView: View {
 
             MistakeReviewButton(questions: app.questions)
 
-            Text(app.t(
-                "השאלות נכתבו בעזרת בינה מלאכותית ועשויות לכלול טעויות.",
-                "The questions were written with the help of AI and may contain errors."
-            ))
-            .font(.footnote)
-            .foregroundStyle(AppPalette.inkSecondary)
-            .multilineTextAlignment(.center)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityIdentifier("question-ai-disclosure")
-
             HStack(spacing: 8) {
                 Button {
                     Haptics.light()
                     app.selectedTab = .leaderboard
                 } label: {
-                    Label(app.t("טבלת המובילים", "Leaderboard"), systemImage: "trophy.fill")
+                    Label(app.t("מובילים", "Leaderboard"), systemImage: "trophy.fill")
                         .font(.system(size: 14, weight: .bold, design: .rounded))
+                        .lineLimit(1).minimumScaleFactor(0.76)
                 }
                 .buttonStyle(
                     TactileButtonStyle(
@@ -139,8 +150,9 @@ struct HomeView: View {
                     Haptics.light()
                     app.showShareSheet = true
                 } label: {
-                    Label(app.t("שתף ופרסם", "Share Score"), systemImage: "square.and.arrow.up")
+                    Label(app.t("שיתוף תוצאה", "Share Score"), systemImage: "square.and.arrow.up")
                         .font(.system(size: 14, weight: .bold, design: .rounded))
+                        .lineLimit(1).minimumScaleFactor(0.76)
                 }
                 .buttonStyle(
                     TactileButtonStyle(
@@ -158,7 +170,7 @@ struct HomeView: View {
                 .fill(AppPalette.surface)
                 .overlay(
                     RoundedRectangle(cornerRadius: 20, style: .continuous)
-                        .stroke(AppPalette.borderStrong, lineWidth: 2)
+                        .stroke(AppPalette.borderSoft, lineWidth: 1.2)
                 )
         )
     }
@@ -175,14 +187,6 @@ struct HomeView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 7)
-        .background(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(AppPalette.subtle)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .stroke(AppPalette.borderSoft, lineWidth: 1.2)
-                )
-        )
     }
 
     private var roundsHeader: some View {
@@ -192,7 +196,7 @@ struct HomeView: View {
         }.count
 
         return HStack {
-            Text(app.t("לוח 10 הסבבים", "10 Daily Rounds"))
+            Text(app.t("סבבי היום", "Daily rounds"))
                 .font(.system(size: 17, weight: .heavy, design: .rounded))
                 .foregroundStyle(AppPalette.inkPrimary)
             Spacer()
@@ -231,7 +235,7 @@ struct HomeView: View {
                                     .accessibilityLabel(app.t("נעול", "Locked"))
                             }
                             Spacer()
-                            Text(answered > 0 ? app.t("\(correct * 10) נק׳", "\(correct * 10) pts") : app.t("10 שאלות", "10 questions"))
+                            Text(answered > 0 ? app.t("\(correct * 10) נק׳", "\(correct * 10) pts") : app.t("10 שאלות", "10 Qs"))
                                 .font(.system(size: 11, weight: .bold))
                                 .monospacedDigit()
                                 .foregroundStyle(AppPalette.inkSecondary)
