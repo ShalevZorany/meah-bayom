@@ -10,7 +10,7 @@ import { InfoModal, type InfoTab } from './components/InfoModal';
 import { InstallGuideModal } from './components/InstallGuideModal';
 import { ReminderModal } from './components/ReminderModal';
 import { BellIcon, HelpCircleIcon, UserPlusIcon } from './components/UiIcons';
-import { type BeforeInstallPromptEvent, detectMobilePlatform, isStandaloneWebApp, supportsWebPush } from './lib/pwa';
+import { type BeforeInstallPromptEvent, isStandaloneWebApp, supportsWebPush } from './lib/pwa';
 import { initAnalytics, trackEvent } from './lib/analytics';
 import { useLanguage } from './lib/i18n';
 import { startQuestion, type PlayTarget } from './lib/playSession';
@@ -83,25 +83,6 @@ export function App() {
   useEffect(() => {
     const standalone = isStandaloneWebApp();
     document.documentElement.setAttribute('data-display', standalone ? 'standalone' : 'browser');
-    if (!standalone) return;
-
-    const updateHeight = () => {
-      const isIos = detectMobilePlatform() === 'ios';
-      const isLandscape = window.innerWidth > window.innerHeight;
-      const screenH = isLandscape
-        ? Math.min(window.screen.width, window.screen.height)
-        : Math.max(window.screen.width, window.screen.height);
-      const h = isIos ? Math.max(window.innerHeight, screenH) : window.innerHeight;
-      document.documentElement.style.setProperty('--standalone-height', `${h}px`);
-    };
-
-    updateHeight();
-    window.addEventListener('resize', updateHeight);
-    window.addEventListener('orientationchange', updateHeight);
-    return () => {
-      window.removeEventListener('resize', updateHeight);
-      window.removeEventListener('orientationchange', updateHeight);
-    };
   }, []);
 
   useEffect(() => {

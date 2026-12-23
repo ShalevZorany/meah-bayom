@@ -135,7 +135,7 @@ button {
   overflow-x: clip;
   display: flex;
   flex-direction: column;
-  padding-bottom: calc(max(80px, 4rem) + var(--safe-bottom));
+  padding-bottom: calc(76px + var(--safe-bottom));
 }
 
 .app-shell.no-bottom-nav {
@@ -531,9 +531,8 @@ button {
 
 /* Home Hero — compact full-screen fit without scrolling */
 .home-fit {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
+  display: block;
+  padding-bottom: 24px;
 }
 
 .hero-board {
@@ -543,7 +542,9 @@ button {
   border-radius: var(--radius-lg);
   padding: 14px;
   position: relative;
-  overflow: hidden;
+  height: auto;
+  max-height: none;
+  overflow: visible;
 }
 
 .hero-board, .round-summary {
@@ -1812,50 +1813,44 @@ div.modal-backdrop { background: rgba(16, 24, 38, 0.62); }
   gap: 6px;
 }
 
-/* Dedicated standalone WebApp shell layout (iOS / Android Home Screen) */
+/* Standalone WebApp: natural document scrolling only, no nested scroll area. */
 html[data-display='standalone'],
 html[data-display='standalone'] body,
 html[data-display='standalone'] #root {
-  height: var(--standalone-height, 100vh);
-  max-height: var(--standalone-height, 100vh);
-  overflow: hidden;
+  height: auto;
+  max-height: none;
+  overflow: visible;
 }
 
 html[data-display='standalone'] .app-shell {
-  height: var(--standalone-height, 100vh);
-  min-height: var(--standalone-height, 100vh);
-  padding-bottom: 0;
-  overflow: hidden;
-}
-
-html[data-display='standalone'] .app-shell.admin-shell {
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
+  height: auto;
+  min-height: 100dvh;
+  padding-bottom: calc(76px + var(--safe-bottom));
+  overflow: visible;
 }
 
 html[data-display='standalone'] .top-header {
-  position: relative;
-  flex-shrink: 0;
+  position: sticky;
+  top: 0;
 }
 
 html[data-display='standalone'] .app-shell > main {
-  flex: 1 1 auto;
+  flex: none;
   min-height: 0;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  padding-bottom: 16px;
+  overflow: visible;
+  padding-bottom: 24px;
+}
+
+html[data-display='standalone'] .app-shell.no-bottom-nav {
+  padding-bottom: calc(14px + var(--safe-bottom));
 }
 
 html[data-display='standalone'] .app-shell.no-bottom-nav > main {
   padding-bottom: calc(16px + var(--safe-bottom));
 }
 
-html[data-display='standalone'] .bottom-nav {
-  position: relative;
-  bottom: auto;
-  inset-inline: auto;
-  flex-shrink: 0;
-  padding-bottom: max(var(--safe-bottom), 20px);
+.review-open {
+  scroll-margin-bottom: calc(96px + var(--safe-bottom));
 }
 
 /* A full day has five or ten rounds, with ten targets per round. */
