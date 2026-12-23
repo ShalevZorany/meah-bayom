@@ -39,6 +39,7 @@ export type Duel = {
   outcome?: number;
   place?: number;
   quit?: boolean;
+  mode?: string;
   ranked?: boolean;
 };
 

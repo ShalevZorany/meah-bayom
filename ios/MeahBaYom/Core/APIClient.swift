@@ -9,8 +9,38 @@ struct APIError: LocalizedError {
 
 final class APIClient {
     static let shared = APIClient()
+    static let visit = UUID().uuidString
+    static let version = (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0") + "." + (Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "0")
+    #if DEBUG || MB_INTERNAL || targetEnvironment(simulator)
+    static let testing = true
+    #else
+    static let testing = Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt"
+    #endif
+    static func tag(_ req: inout URLRequest) {
+        for (key,value) in ["platform":"ios","visit":visit,"version":version,"source":"app","test":testing ? "1":"0"] {
+            req.setValue(value, forHTTPHeaderField: "X-MB-" + key)
+        }
+    }
+    #if DEBUG && targetEnvironment(simulator)
+    private let baseURL = URL(string: "http://127.0.0.1:5179")!
+    #else
     private let baseURL = URL(string: "https://meah-bayom.connection-lab-il.workers.dev")!
-    var liveURL: URL { URL(string: baseURL.appendingPathComponent("api/live").absoluteString.replacingOccurrences(of: "https://", with: "wss://"))! }
+    #endif
+    func engagement(_ data: Data) async throws {
+        var req = URLRequest(url: baseURL.appendingPathComponent("api/engagement"))
+        Self.tag(&req)
+        if let body = try? JSONSerialization.jsonObject(with:data) as? [String:Any],
+           let visit = body["visit"] as? String {
+            req.setValue(visit, forHTTPHeaderField:"X-MB-visit")
+        }
+        req.httpMethod = "POST"
+        req.httpBody = data
+        req.setValue("application/json", forHTTPHeaderField:"Content-Type")
+        if let token = KeychainStore.loadToken() { req.setValue("Bearer " + token, forHTTPHeaderField: "Authorization") }
+        let (_,response) = try await URLSession.shared.data(for:req)
+        guard (response as? HTTPURLResponse)?.statusCode == 204 else { throw URLError(.badServerResponse) }
+    }
+    var liveURL: URL { URL(string: baseURL.appendingPathComponent("api/live").absoluteString.replacingOccurrences(of: "https://", with: "wss://").replacingOccurrences(of:"http://",with:"ws://"))! }
 
     private func request<T: Decodable>(
         _ path: String,
@@ -18,6 +48,7 @@ final class APIClient {
         body: [String: Any]? = nil
     ) async throws -> T {
         var req = URLRequest(url: baseURL.appendingPathComponent(path))
+        Self.tag(&req)
         req.httpMethod = method
         req.timeoutInterval = 15
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")

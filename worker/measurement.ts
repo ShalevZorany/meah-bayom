@@ -1,0 +1,53 @@
+import { getIsraelDateString } from '../shared/israelTime';
+
+export type Tags = ReturnType<typeof tags>;
+export function tags(req: Request) {
+  const url = new URL(req.url);
+  const read = (key: string) => req.headers.get('X-MB-' + key) || url.searchParams.get(key);
+  const version = read('version');
+  const visit = read('visit');
+  const source = read('source');
+  const platform = read('platform');
+  return {
+    platform: platform === 'ios' || platform === 'web' ? platform : null,
+    version: version && /^[0-9.]{1,24}$/.test(version) ? version : null,
+    source: source && /^(direct|invite|search|social|referral|campaign|app)$/.test(source) ? source : null,
+    visit: visit && /^[a-f0-9-]{36}$/i.test(visit) ? visit : null,
+    test: Number(read('test') === '1' || ['localhost', '127.0.0.1'].includes(url.hostname)),
+  };
+}
+
+export function fact(
+  id: string,
+  event: string,
+  mode: string,
+  game: string | null,
+  player: string | null,
+  t?: Tags,
+  n: number | null = null,
+  correct: number | null = null,
+  seconds: number | null = null,
+  day = getIsraelDateString(),
+) {
+  return [
+    id,
+    day,
+    event,
+    mode,
+    game,
+    player,
+    t?.platform ?? null,
+    t?.version ?? null,
+    t?.source ?? null,
+    t?.visit ?? null,
+    n,
+    correct,
+    seconds,
+    t?.test ?? 0,
+  ];
+}
+export const insertFact =
+  'INSERT OR IGNORE INTO mb_events(id,day,event,mode,game,player,platform,version,source,visit,n,correct,seconds,test) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,?';
+export async function excluded(db: D1Database, id: string) {
+  return !!(await db.prepare('SELECT 1 FROM mb_excluded WHERE user_id=?').bind(id).first());
+}

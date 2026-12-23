@@ -9,6 +9,7 @@ import type {
 } from '../../shared/types';
 import type { FirebaseClientConfig } from '../lib/firebaseAuth';
 
+import { identify, measurementHeaders } from '../lib/analytics';
 export class ApiError extends Error {
   status: number;
   code?: string;
@@ -31,6 +32,7 @@ async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
       credentials: 'same-origin',
       headers: {
         'Content-Type': 'application/json',
+        ...measurementHeaders,
         ...init?.headers,
       },
     });
@@ -48,6 +50,7 @@ async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
       typeof data.code === 'string' ? data.code : undefined
     );
   }
+  if(url.startsWith('/api/auth/') && data.user && url!=='/api/auth/me') identify(data.user as UserProfile);
   return data as T;
 }
 

@@ -176,23 +176,12 @@ function PlayQuestion({
         );
 
         if (!res.alreadyAnswered) {
-          trackEvent('question_answered', {
-            question_order: question.order,
-            category_id: question.categoryId,
-            difficulty: question.difficulty,
-            is_correct: res.isCorrect,
-            timed_out: Boolean(res.timedOut),
-          });
-          if (res.progress.answeredCount === 1) {
-            trackEvent('daily_game_started');
-          } else if (res.progress.answeredCount === DAILY_QUESTION_COUNT) {
-            trackEvent('daily_game_completed', {
-              total_score: res.progress.score,
-              correct_count: res.progress.correctCount,
-              best_streak: res.progress.bestStreak,
-              is_perfect_100: res.progress.score >= MAX_DAILY_SCORE,
-            });
-          }
+          const count=res.progress.answeredCount;
+          if(count===1) trackEvent('game_start',{mode:'daily'});
+          trackEvent('question_answered',{mode:'daily',question_order:question.order,category_id:question.categoryId,
+            is_correct:Number(res.isCorrect),timed_out:Number(!!res.timedOut)});
+          if(count%QUESTIONS_PER_ROUND===0) trackEvent('round_completed',{mode:'daily',round_number:count/QUESTIONS_PER_ROUND});
+          if(count===DAILY_QUESTION_COUNT) trackEvent('game_completed',{mode:'daily'});
         }
 
         if (!res.alreadyAnswered && res.progress.answeredCount >= questions.length && res.progress.score >= MAX_DAILY_SCORE) {
@@ -256,13 +245,6 @@ function PlayQuestion({
     if (next) {
       setOrder(next.order);
       return;
-    }
-    if (justAnswered) {
-      trackEvent('round_completed', {
-        round_number: roundNum,
-        round_score: roundQuestions.filter(q => q.isCorrect).length * POINTS_PER_CORRECT,
-        total_score: progress.score,
-      });
     }
     setShowSummary(true);
   };

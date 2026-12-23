@@ -12,6 +12,7 @@ private struct LivePlayer: Decodable {
   let place: Int?
 }
 private struct LiveMatch: Decodable {
+  let mode: String?
   let phase: String
   let match, code, prompt: String?
   let round, selected, correct, outcome, remaining, place, minPlayers, maxPlayers: Int?
@@ -51,6 +52,7 @@ private struct Update: Decodable {
   func listen(english: Bool) async {
     while !Task.isCancelled {
       var req = URLRequest(url: APIClient.shared.liveURL)
+      APIClient.tag(&req)
       if let token = KeychainStore.loadToken() {
         req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
       }
@@ -77,6 +79,19 @@ private struct Update: Decodable {
             if let d = data.duel {
               roomCode = d.phase == "waiting" ? (d.code ?? "") : ""
               until = Date().addingTimeInterval(Double(d.remaining ?? 0) / 1000)
+              if let game = d.match {
+                let metrics = FirebaseService.shared
+                let mode = d.mode ?? "unknown"
+                if d.phase != "done" { metrics.play(mode,game:game) }
+                if d.phase == "ready" { metrics.logEvent("game_start",parameters:["mode":mode,"participants":d.players?.count ?? 0],once:game) }
+                if d.phase == "review", let round = d.round {
+                  metrics.logEvent("question_answered",parameters:["mode":mode,"question_order":round,"is_correct":d.selected == d.correct ? 1:0,"timed_out":d.selected == nil ? 1:0],once:game+"q"+String(round))
+                }
+                if d.phase == "done" {
+                  metrics.logEvent(d.quit == true || d.players?.first?.left == true ? "game_abandoned":"game_completed",parameters:["mode":mode],once:game+"end")
+                  metrics.play(nil)
+                }
+              }
               duel = d
               page = "duel"
               error = ""
@@ -124,7 +139,7 @@ private struct Update: Decodable {
   }
 
   func close() {
-    if page == "duel", duel?.phase != "done" { send("leave") }
+    if page == "duel", duel?.phase != "done" { send("leave"); FirebaseService.shared.play(nil) }
     roomCode = ""
     duel = nil
     error = ""
@@ -443,6 +458,7 @@ struct LiveView: View {
             }
             Button {
               UIPasteboard.general.string = key
+              FirebaseService.shared.logEvent("share",parameters:["mode":"private"])
               Haptics.success()
               copiedCode = true
             } label: {

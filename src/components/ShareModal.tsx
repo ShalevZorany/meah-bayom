@@ -204,6 +204,7 @@ Get the app: ${BRAND.appStoreUrl}`
 אפליקציה: ${BRAND.appStoreUrl}`;
     try {
       await navigator.clipboard.writeText(text);
+      trackEvent('share');
       setCopied(true);
     } catch {
       setCopied(false);

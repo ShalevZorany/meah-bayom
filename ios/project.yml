@@ -27,6 +27,7 @@ targets:
     info:
       path: MeahBaYom/Info.plist
       properties:
+        FIREBASE_ANALYTICS_COLLECTION_ENABLED: false
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         CFBundleDisplayName: "מאה ביום"
@@ -50,7 +51,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: il.meahbayom.web
         DEVELOPMENT_TEAM: NPF2MJRR93
         MARKETING_VERSION: "2.1.1"
-        CURRENT_PROJECT_VERSION: "21"
+        CURRENT_PROJECT_VERSION: "22"
         SWIFT_VERSION: "5.9"
         CODE_SIGN_STYLE: Automatic
         TARGETED_DEVICE_FAMILY: "1"

@@ -11,7 +11,7 @@ import { InstallGuideModal } from './components/InstallGuideModal';
 import { ReminderModal } from './components/ReminderModal';
 import { BellIcon, HelpCircleIcon, UserPlusIcon } from './components/UiIcons';
 import { type BeforeInstallPromptEvent, isStandaloneWebApp, supportsWebPush } from './lib/pwa';
-import { initAnalytics, trackEvent } from './lib/analytics';
+import { initAnalytics, play, trackEvent } from './lib/analytics';
 import { useLanguage } from './lib/i18n';
 import { startQuestion, type PlayTarget } from './lib/playSession';
 import { HomeView } from './pages/HomeView';
@@ -122,7 +122,7 @@ export function App() {
       if (version !== loadVersion.current) return;
       setFirebaseConfig(meRes.firebaseConfig);
       setTurnstileSiteKey(meRes.turnstileSiteKey);
-      if (meRes.gaMeasurementId) initAnalytics(meRes.gaMeasurementId);
+
 
       let currentUser = meRes.user;
       if (meRes.firebaseConfig) {
@@ -135,11 +135,15 @@ export function App() {
           if (isLinking && currentUser) {
             currentUser = (await api.linkGoogle({ idToken: token })).user;
           } else if (!currentUser) {
-            currentUser = (await api.loginWithFirebaseGoogle({ idToken: token })).user;
+            const login=await api.loginWithFirebaseGoogle({idToken:token});
+            currentUser=login.user;
+            initAnalytics(meRes.gaMeasurementId,currentUser);
+            trackEvent(login.isNewUser?'sign_up':'login',{method:'google'});
           }
         }
       }
       if (version !== loadVersion.current) return;
+      initAnalytics(meRes.gaMeasurementId,currentUser);
       setUser(currentUser);
       const owner = currentUser?.id ?? null;
       setBoard(prev => prev?.playerId === owner ? prev : null);
@@ -174,6 +178,7 @@ export function App() {
 
   useEffect(() => {
     if (route === 'home') void loadData();
+    if (route === 'play') { play('daily'); return () => play(); }
   }, [route, loadData]);
 
   useEffect(() => {
@@ -268,7 +273,6 @@ export function App() {
     setLoading(false);
     const startOrder = startQuestion(questions, target).order;
     setPlayStartOrder(startOrder);
-    trackEvent('game_start', { start_order: startOrder });
     setRoute('play');
   };
 

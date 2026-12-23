@@ -18,6 +18,7 @@ export interface Env {
 }
 
 export interface AuthedUser {
+  measurementExcluded?: boolean;
   id: string;
   nickname: string;
   avatarId: string;

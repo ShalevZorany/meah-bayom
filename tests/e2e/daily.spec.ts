@@ -44,7 +44,7 @@ test('Daily play keeps the same choice on retry and returns to missed questions'
   await byId('next-question-btn').click();
   await at(first + 1);
   await page.getByRole('button', { name: 'ללוח', exact: true }).click();
-  await expect(byId('start-game-cta')).toContainText(/המשך משאלה 2 /);
+  await expect(byId('start-game-cta')).toContainText(/המשך משאלה 2(?: |$)/);
   await expect(byId('home-answered')).toHaveText('2/' + DAILY_QUESTION_COUNT);
   const before = await byId('home-score').innerText();
   await byId('review-mistakes').click();

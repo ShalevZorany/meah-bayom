@@ -1,3 +1,5 @@
+import type { Duel } from '../../shared/duel';
+
 declare global {
   interface Window {
     dataLayer?: unknown[];
@@ -5,36 +7,207 @@ declare global {
   }
 }
 
-let initializedId: string | null = null;
-
-/**
- * Loads Google Analytics 4 (gtag.js) dynamically once a measurementId is available.
- */
-export function initAnalytics(measurementId: string | null | undefined) {
-  const id = measurementId?.trim();
-  if (!id || initializedId === id || typeof window === 'undefined') return;
-  initializedId = id;
-
-  window.dataLayer = window.dataLayer || [];
-  window.gtag = function gtag(...args: unknown[]) {
-    window.dataLayer!.push(args);
-  };
-  window.gtag('js', new Date());
-  window.gtag('config', id, {
-    send_page_view: true,
-    anonymize_ip: true,
-  });
-
-  if (!document.querySelector(`script[data-ga-id="${id}"]`)) {
-    const script = document.createElement('script');
-    script.async = true;
-    script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
-    script.dataset.gaId = id;
-    document.head.appendChild(script);
+type Params = Record<string, string | number | boolean>;
+const qa = import.meta.env.DEV && location.hostname === '127.0.0.1' && location.search.includes('qa_debug=1');
+const property = qa ? 'G-TEC89YFMBY' : 'G-SZ0NHF1L7V';
+const testing = location.hostname !== 'meah-bayom.connection-lab-il.workers.dev' || navigator.webdriver;
+const query = new URLSearchParams(location.search);
+const source = query.has('duel')
+  ? 'invite'
+  : query.has('utm_source')
+    ? 'campaign'
+    : !document.referrer
+      ? 'direct'
+      : /google\.|bing\./.test(document.referrer)
+        ? 'search'
+        : /facebook\.|instagram\.|t\.co\//.test(document.referrer)
+          ? 'social'
+          : 'referral';
+const tags = {
+  platform: 'web',
+  version: '2.1.1.22',
+  source,
+  visit: crypto.randomUUID(),
+  test: testing ? '1' : '0',
+};
+export const liveQuery = new URLSearchParams(tags).toString();
+export const measurementHeaders = Object.fromEntries(Object.entries(tags).map(([k, v]) => ['X-MB-' + k, v]));
+let owner: string | null = null;
+let enabled: boolean | undefined;
+let entered = false;
+let lastScreen: Params['screen_name'];
+let pending: [string, Params][] = [];
+let playing: string | undefined;
+let game: string | undefined;
+let since: number | undefined;
+const outbox = new Map<string, string>();
+const prefix = 'mb.engagement.';
+try {
+  for (const key of Object.keys(localStorage)
+    .filter((k) => k.startsWith(prefix))
+    .slice(-200)) {
+    const payload = localStorage.getItem(key);
+    if (payload) outbox.set(key, payload);
+  }
+} catch {
+  /* private browsing */
+}
+let sending = false;
+async function flush() {
+  if (!enabled || sending || !outbox.size) return;
+  sending = true;
+  try {
+    for (const [key, value] of outbox) {
+      if (!enabled) break;
+      const { body, headers } = JSON.parse(value);
+      if (body.owner !== owner) continue;
+      const res = await fetch('/api/engagement', {
+        method: 'POST',
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        keepalive: true,
+        signal: AbortSignal.timeout(12000),
+      });
+      if (!res.ok && res.status !== 400) break;
+      outbox.delete(key);
+      try {
+        localStorage.removeItem(key);
+      } catch {
+        /* memory only */
+      }
+    }
+  } catch {
+    /* retry on foreground, connectivity or timer */
+  } finally {
+    sending = false;
   }
 }
 
-export function trackEvent(name: string, params?: Record<string, string | number | boolean>) {
-  if (typeof window === 'undefined' || typeof window.gtag !== 'function') return;
-  window.gtag('event', name, params || {});
+export function identify(user: { id: string; measurementExcluded?: boolean } | null) {
+  owner = user?.id ?? null;
+  enabled = !user?.measurementExcluded;
+  try {
+    if (user?.measurementExcluded) localStorage.setItem('mb.optout', '1');
+    else if (user) localStorage.removeItem('mb.optout');
+    else if (localStorage.getItem('mb.optout')) enabled = false;
+  } catch {
+    /* storage is optional */
+  }
+  Reflect.set(window, 'ga-disable-' + property, (testing && !qa) || !enabled);
+  if (!enabled) pending = [];
 }
+
+export function initAnalytics(
+  id: string | null | undefined,
+  user: { id: string; measurementExcluded?: boolean } | null,
+) {
+  identify(user);
+  if (!enabled) return;
+  if ((qa || (!testing && id === property)) && !window.gtag) {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function gtag() {
+      window.dataLayer!.push(arguments);
+    };
+    window.gtag('js', new Date());
+    if (qa) window.gtag('set', 'debug_mode', true);
+    window.gtag('config', property, {
+      ...(qa ? { debug_mode: true } : {}),
+      page_location: location.origin + location.pathname,
+      page_referrer: document.referrer.split('?')[0],
+    });
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://www.googletagmanager.com/gtag/js?id=' + property;
+    document.head.appendChild(script);
+  }
+  if (!entered) {
+    entered = true;
+    trackEvent('visit');
+  }
+  for (const [name, p] of pending.splice(0)) trackEvent(name, p);
+  void flush();
+}
+
+export function trackEvent(name: string, params: Params = {}) {
+  if (enabled === undefined) {
+    pending.push([name, params]);
+    return;
+  }
+  if (!enabled) return;
+  if (name === 'screen_view') {
+    if (lastScreen === params.screen_name) return;
+    lastScreen = params.screen_name;
+  }
+  const event = name === 'share_copied' ? 'share' : name;
+  const id = crypto.randomUUID();
+  const mode = params.mode ?? playing ?? 'other';
+  if (!testing || qa)
+    window.gtag?.('event', event, {
+      ...params,
+      ...(qa ? { debug_mode: true } : {}),
+      mode,
+      game_id: game,
+      event_id: id,
+      client_platform: 'web',
+      traffic_source_group: source,
+      game_version: tags.version,
+    });
+  if (!['visit', 'play_open', 'active_time', 'play_exit', 'share', 'login', 'sign_up'].includes(event))
+    return;
+  const value = JSON.stringify({
+    body: { id, event, owner, mode, game, seconds: params.seconds },
+    headers: measurementHeaders,
+  });
+  const key = prefix + id;
+  outbox.set(key, value);
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    /* memory only */
+  }
+  void flush();
+}
+
+function tick() {
+  const now = performance.now();
+  if (since !== undefined && now - since > 50)
+    trackEvent('active_time', { seconds: Math.min(30, (now - since) / 1000) });
+  since = playing && !document.hidden ? now : undefined;
+  void flush();
+}
+export function play(mode?: string, id?: string) {
+  if (mode === playing && id === game) return;
+  tick();
+  if (playing) trackEvent('play_exit');
+  playing = mode;
+  game = id;
+  since = mode && !document.hidden ? performance.now() : undefined;
+  if (mode) trackEvent('play_open');
+}
+
+const seen = new Set<string>();
+export function liveMetric(d?: Duel | null) {
+  if (!d?.match) {
+    if (game) play();
+    return;
+  }
+  if (d.phase !== 'done') play(d.mode ?? 'unknown', d.match);
+  const key = [d.match, d.phase, d.round].join(':');
+  if (seen.has(key)) return;
+  seen.add(key);
+  if (d.phase === 'ready') trackEvent('game_start', { participants: d.players?.length ?? 0 });
+  if (d.phase === 'review')
+    trackEvent('question_answered', {
+      question_order: d.round!,
+      is_correct: Number(d.selected === d.correct),
+      timed_out: Number(d.selected === undefined),
+    });
+  if (d.phase === 'done') {
+    trackEvent(d.quit || d.players?.[0].left ? 'game_abandoned' : 'game_completed');
+    play();
+  }
+}
+window.addEventListener('online', flush);
+window.addEventListener('pagehide', tick);
+document.addEventListener('visibilitychange', tick);
+setInterval(tick, 15000);

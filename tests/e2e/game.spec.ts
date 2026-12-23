@@ -153,7 +153,7 @@ test.describe('מאה ביום - End-to-End, Security, Concurrency & Responsive 
 
     // Check Stats view
     await page.getByRole('button', { name: 'סטטיסטיקה', exact: true }).click();
-    await expect(page.getByRole('button', { name: /הישגים/ })).toBeVisible();
+    await expect(page.getByRole('tab', { name: /הישגים/ })).toBeVisible();
 
     // Offline / Online resilience check
     await context.setOffline(true);

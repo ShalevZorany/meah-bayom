@@ -1,5 +1,6 @@
 import SwiftUI
 import AppIntents
+import Combine
 
 @main
 struct MeahBaYomApp: App {
@@ -27,10 +28,14 @@ struct MeahBaYomApp: App {
                 .onOpenURL { url in
                     _ = FirebaseService.shared.handleOpenURL(url)
                 }
+                .onReceive(Timer.publish(every: 15, on: .main, in: .common).autoconnect()) { _ in
+                    FirebaseService.shared.tick(scenePhase == .active)
+                }
                 .task {
                     await appState.loadAll()
                 }
                 .onChange(of: scenePhase) { _, phase in
+                    FirebaseService.shared.tick(phase == .active)
                     if phase == .background { needsForegroundRefresh = true }
                     if phase == .active && needsForegroundRefresh {
                         needsForegroundRefresh = false

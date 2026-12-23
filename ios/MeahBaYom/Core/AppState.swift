@@ -11,6 +11,7 @@ enum MainTab: Int {
 final class AppState: ObservableObject {
     @Published var user: UserProfile? {
         didSet {
+            FirebaseService.shared.identify(user)
             if oldValue?.id != user?.id {
                 loadGeneration += 1
                 isLoading = false
@@ -35,7 +36,9 @@ final class AppState: ObservableObject {
     @Published var errorMessage: String?
 
     @Published var selectedTab: MainTab = .home
-    @Published var activePlayOrder: Int? = nil
+    @Published var activePlayOrder: Int? = nil {
+        didSet { if oldValue != nil && activePlayOrder == nil { FirebaseService.shared.play(nil) } }
+    }
     @Published var showAuthSheet = false
     @Published var showShareSheet = false
     @Published var infoSheetTab: InfoTab? = nil
@@ -129,7 +132,7 @@ final class AppState: ObservableObject {
         }
         guard let target = DailyPlay.start(questions, round: round) else { return }
         activePlayOrder = target.order
-        FirebaseService.shared.logEvent("game_start", parameters: ["start_order": target.order])
+        FirebaseService.shared.play("daily")
     }
 
     func applyAnswerResult(_ res: SubmitAnswerResponse) {

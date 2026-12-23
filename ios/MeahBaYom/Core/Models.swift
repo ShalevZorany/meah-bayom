@@ -12,6 +12,7 @@ struct UserProfile: Codable, Equatable {
     var avatarId: String
     let createdAt: String
     var hasGoogle: Bool?
+    var measurementExcluded: Bool?
     var authProvider: String?
 }
 

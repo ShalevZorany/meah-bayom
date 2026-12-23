@@ -16,11 +16,86 @@ final class FirebaseService: NSObject {
     func configure() {
         if FirebaseApp.app() == nil {
             FirebaseApp.configure()
+            Analytics.setAnalyticsCollectionEnabled(false)
         }
     }
 
-    func logEvent(_ name: String, parameters: [String: Any]? = nil) {
-        Analytics.logEvent(name, parameters: parameters)
+    private var enabled = false
+    private var owner: String?
+    private var entered = false
+    private var sending = false
+    private var queue: [Data] = UserDefaults.standard.array(forKey:"mb.pending") as? [Data] ?? [] {
+        didSet { UserDefaults.standard.set(queue,forKey:"mb.pending") }
+    }
+    private var seen = Set<String>()
+    private var activeSince: TimeInterval?
+    private var playing: String?
+    private var match: String?
+
+    func identify(_ user: UserProfile?) {
+        owner = user?.id
+        enabled = user == nil || user?.measurementExcluded == false
+        Analytics.setAnalyticsCollectionEnabled(enabled && !APIClient.testing)
+        if !enabled { queue = []; return }
+        if !entered { entered = true; logEvent("visit") }
+        drain()
+    }
+
+    private func drain() {
+        guard enabled, !sending, !queue.isEmpty else { return }
+        sending = true
+        Task {
+            defer { sending = false }
+            while enabled, let first = queue.first {
+                do {
+                    try await APIClient.shared.engagement(first)
+                    if queue.first == first { queue.removeFirst() }
+                } catch { return }
+            }
+        }
+    }
+
+    func play(_ mode: String?, game: String? = nil) {
+        if mode == playing && game == match { return }
+        tick(false)
+        if playing != nil { logEvent("play_exit") }
+        playing = mode
+        match = game
+        if mode != nil { logEvent("play_open"); tick(true) }
+    }
+
+    func tick(_ foreground: Bool) {
+        let now = ProcessInfo.processInfo.systemUptime
+        if let since = activeSince, now > since + 0.05 {
+            logEvent("active_time", parameters:["seconds":min(30,now-since)])
+        }
+        activeSince = foreground && playing != nil ? now : nil
+        drain()
+    }
+
+    func logEvent(_ name: String, parameters: [String: Any]? = nil, once: String? = nil) {
+        guard enabled else { return }
+        if let once, !seen.insert(once).inserted { return }
+        var p = parameters ?? [:]
+        p["client_platform"] = "ios"
+        p["game_version"] = APIClient.version
+        p["mode"] = p["mode"] ?? playing ?? "other"
+        p["game_id"] = match
+        p["traffic_source_group"] = "app"
+        let event = name == "share_copied" ? "share" : name
+        let id = UUID().uuidString
+        p["event_id"] = id
+        if !APIClient.testing { Analytics.logEvent(event,parameters:p) }
+        guard ["visit","play_open","active_time","play_exit","share","login","sign_up"].contains(event) else { return }
+        var body: [String:Any] = ["event":event,"id":id,"visit":APIClient.visit]
+        body["mode"] = p["mode"]
+        body["game"] = match
+        body["seconds"] = p["seconds"]
+        body["owner"] = owner
+        if let data = try? JSONSerialization.data(withJSONObject:body) {
+            queue = Array(queue.suffix(199)) + [data]
+            drain()
+        }
     }
 
     func handleOpenURL(_ url: URL) -> Bool {

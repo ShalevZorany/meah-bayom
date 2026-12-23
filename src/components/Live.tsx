@@ -4,6 +4,7 @@ import { formatIsraelShortDate } from '../../shared/israelTime';
 import { AvatarIcon } from './Avatars';
 import { CheckIcon, CopyIcon, PlayersIcon, PlayIcon, LockIcon, TrophyIcon } from './UiIcons';
 import './live.css';
+import { liveMetric,liveQuery,trackEvent } from '../lib/analytics';
 
 const OPTION_LETTERS_HE = ['א', 'ב', 'ג', 'ד'] as const;
 const OPTION_LETTERS_EN = ['A', 'B', 'C', 'D'] as const;
@@ -45,7 +46,7 @@ export function Live({
       retry = 0;
     function open() {
       if (stopped || document.hidden || socket.current) return;
-      const ws = new WebSocket(location.origin.replace(/^http/, 'ws') + '/api/live');
+      const ws = new WebSocket(location.origin.replace(/^http/, 'ws') + '/api/live?'+liveQuery);
       socket.current = ws;
       ws.onopen = () => {
         fail('');
@@ -65,6 +66,7 @@ export function Live({
           tick(Math.ceil((data.duel?.remaining ?? 0) / 1000));
           privateWait.current = !!data.duel?.code;
           roomCode.current = data.duel?.phase === 'waiting' ? data.duel.code || '' : '';
+          liveMetric(data.duel);
           set(data.duel);
           show('');
           copy(false);
@@ -132,6 +134,7 @@ export function Live({
     if (duel && duel.phase !== 'done') {
       if (duel.match && !confirm(t('פרישה תיחשב להפסד. לפרוש?', 'Leaving counts as a loss. Leave?')))
         return;
+      liveMetric(null);
       send('leave', { match: duel.match });
     }
     privateWait.current = false;
@@ -370,6 +373,7 @@ export function Live({
                         onClick={async () => {
                           try {
                             await navigator.clipboard.writeText(link);
+                            trackEvent('share',{mode:'private'});
                             copy(true);
                           } catch {
                             prompt(t('העתקת קישור', 'Copy link'), link);

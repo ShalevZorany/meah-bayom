@@ -112,6 +112,9 @@ export function getUserSessionTtl(): number {
 }
 
 export function getClientIp(request: Request): string {
+  if (import.meta.env.DEV && new URL(request.url).hostname === '127.0.0.1' && request.headers.has('X-Forwarded-For')) {
+    return request.headers.get('X-Forwarded-For')!.split(',')[0].trim();
+  }
   return (
     request.headers.get('CF-Connecting-IP') ||
     request.headers.get('X-Forwarded-For')?.split(',')[0]?.trim() ||

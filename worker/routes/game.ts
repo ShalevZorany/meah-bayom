@@ -1,3 +1,4 @@
+import { tags, fact, insertFact } from '../measurement';
 import { Hono } from 'hono';
 import type { Env } from '../types';
 import { getAuthedUser } from './auth';
@@ -389,12 +390,15 @@ gameRoutes.post('/answer', async (c) => {
 
   const { writes, answers, progress } = await dailySnapshot(c.env.DB, user.id, serverGameDate, [
     insert,
+    c.env.DB.prepare(insertFact+' WHERE changes()=1').bind(...fact(
+      'daily:'+serverGameDate+':'+user.id+':'+order,'question_answered','daily',serverGameDate+':'+user.id,
+      user.id,tags(c.req.raw),order,isTimeout?null:Number(isCorrect),null,serverGameDate)),
     score,
     c.env.DB.prepare("UPDATE users SET last_active_at = datetime('now') WHERE id = ?").bind(user.id),
   ]);
   const locked = answers.get(order);
   if (!locked) return changedQuestion();
-  if (!writes[1].results.length || locked?.question_id !== question.id) return reloadGame();
+  if (!writes[2].results.length || locked?.question_id !== question.id) return reloadGame();
 
   return c.json({
     alreadyAnswered: writes[0].meta.changes === 0,

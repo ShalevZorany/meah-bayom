@@ -140,7 +140,7 @@ adminRoutes.get('/overview', async (c) => {
          COUNT(*) AS total_users,
          SUM(CASE WHEN last_active_at >= datetime('now', '-1 day') THEN 1 ELSE 0 END) AS active_24h,
          SUM(CASE WHEN last_active_at >= datetime('now', '-7 days') THEN 1 ELSE 0 END) AS active_7d
-       FROM users`
+       FROM mb_people`
     ).first<{ total_users: number; active_24h: number; active_7d: number }>(),
     c.env.DB.prepare(
       `SELECT
@@ -148,7 +148,7 @@ adminRoutes.get('/overview', async (c) => {
          SUM(answered_count) AS answers_today,
          AVG(score) AS avg_score_today,
          MAX(score) AS top_score_today
-       FROM daily_scores
+       FROM mb_scores
        WHERE game_date = ?`
     )
       .bind(today)
@@ -167,7 +167,7 @@ adminRoutes.get('/overview', async (c) => {
   ]);
 
   const weeklyAnswers = await c.env.DB.prepare(
-    'SELECT COUNT(*) AS count FROM user_answers WHERE game_date >= ?'
+    'SELECT COUNT(*) AS count FROM mb_answers WHERE game_date >= ?'
   )
     .bind(weekAgo)
     .first<{ count: number }>();
@@ -791,7 +791,7 @@ adminRoutes.get('/analytics', async (c) => {
          SUM(CASE WHEN auth_provider = 'google' THEN 1 ELSE 0 END) AS google_users,
          SUM(CASE WHEN last_active_at >= datetime('now', '-1 day') THEN 1 ELSE 0 END) AS active_24h,
          SUM(CASE WHEN last_active_at >= datetime('now', '-7 days') THEN 1 ELSE 0 END) AS active_7d
-       FROM users`
+       FROM mb_people`
     ).first<{
       total_users: number;
       linked_users: number;
@@ -808,7 +808,7 @@ adminRoutes.get('/analytics', async (c) => {
          SUM(CASE WHEN answered_count >= 100 THEN 1 ELSE 0 END) AS completed_today,
          AVG(score) AS avg_score_today,
          MAX(score) AS top_score_today
-       FROM daily_scores
+       FROM mb_scores
        WHERE game_date = ? AND answered_count > 0`
     )
       .bind(today)
@@ -829,7 +829,7 @@ adminRoutes.get('/analytics', async (c) => {
          SUM(CASE WHEN answered_count >= 100 THEN 1 ELSE 0 END) AS completed,
          ROUND(AVG(score)) AS avg_score,
          MAX(score) AS top_score
-       FROM daily_scores
+       FROM mb_scores
        WHERE game_date >= ? AND answered_count > 0
        GROUP BY game_date
        ORDER BY game_date DESC`
@@ -847,8 +847,8 @@ adminRoutes.get('/analytics', async (c) => {
          COALESCE(ds.correct_count, 0) AS correct_count,
          COALESCE(ds.score, 0) AS score,
          COALESCE(ds.best_streak, 0) AS best_streak
-       FROM users u
-       LEFT JOIN daily_scores ds ON ds.user_id = u.id AND ds.game_date = ?
+       FROM mb_people u
+       LEFT JOIN mb_scores ds ON ds.user_id = u.id AND ds.game_date = ?
        ORDER BY COALESCE(ds.score, -1) DESC, u.last_active_at DESC
        LIMIT 100`
     )
@@ -860,7 +860,7 @@ adminRoutes.get('/analytics', async (c) => {
          COUNT(*) AS answered,
          SUM(ua.is_correct) AS correct,
          SUM(ua.timed_out) AS timed_out
-       FROM user_answers ua
+       FROM mb_answers ua
        JOIN questions q ON q.id = ua.question_id
        GROUP BY q.category_id`
     ).all<{ category_id: string; answered: number; correct: number; timed_out: number }>(),

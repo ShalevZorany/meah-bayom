@@ -441,9 +441,13 @@ struct PlayView: View {
                 app.applyAnswerResult(res)
                 if res.isCorrect { Haptics.success() } else { Haptics.error() }
                 if !res.alreadyAnswered {
+                    let count = res.progress.answeredCount
+                    if count == 1 { FirebaseService.shared.logEvent("game_start", parameters:["mode":"daily"]) }
+                    if count % 10 == 0 { FirebaseService.shared.logEvent("round_completed", parameters:["round_number":count/10,"mode":"daily"]) }
+                    if count == 100 { FirebaseService.shared.logEvent("game_completed", parameters:["mode":"daily"]) }
                     FirebaseService.shared.logEvent("question_answered", parameters: [
                         "question_order": q.order, "category_id": q.categoryId,
-                        "is_correct": res.isCorrect, "timed_out": timedOut
+                        "mode":"daily", "is_correct": Int(res.isCorrect ? 1 : 0), "timed_out": Int(timedOut ? 1 : 0)
                     ])
                     if res.progress.answeredCount == app.questions.count && res.progress.score == GameRules.maxScore {
                         showPerfectAlert = true

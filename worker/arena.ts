@@ -3,6 +3,7 @@ import { compare, points, type Duel, type Player } from '../shared/duel';
 import { getIsraelDateString, getIsraelMonthStart, getIsraelWeekStart } from '../shared/israelTime';
 import type { Env } from './types';
 
+import { fact, insertFact, type Tags } from './measurement';
 type Identity = { id: string; name: string; avatar: string };
 type Seat = Identity & Player & { choice?: number; elapsed?: number; lost?: number };
 type Question = {
@@ -19,16 +20,22 @@ type Game = {
   round: number;
   seats: Seat[];
   questions: Question[];
+  mode?: string;
+  previous?: string;
+  tags?: Record<string, Tags | undefined>;
   ranked: boolean;
 };
 type LobbyMember = Identity & { ready: boolean };
 type Lobby = {
+  metricId?: string;
   code: string;
   host: string;
   until: number;
   members: LobbyMember[];
 };
 type Client = Identity & {
+  tags?: Tags;
+  previousMode?: string;
   en?: boolean;
   wait?: string;
   last?: number;
@@ -50,15 +57,12 @@ export class Arena extends DurableObject<Env> {
   private sql = this.ctx.storage.sql;
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
+    this.sql.exec('CREATE TABLE IF NOT EXISTS pending_metrics(id TEXT PRIMARY KEY,payload TEXT)');
     this.sql.exec(
       'CREATE TABLE IF NOT EXISTS games(id TEXT PRIMARY KEY,a TEXT UNIQUE,b TEXT UNIQUE,due INTEGER,data TEXT)',
     );
-    this.sql.exec(
-      'CREATE TABLE IF NOT EXISTS matches(id TEXT PRIMARY KEY,due INTEGER,data TEXT)',
-    );
-    this.sql.exec(
-      'CREATE TABLE IF NOT EXISTS match_players(player_id TEXT PRIMARY KEY,match_id TEXT)',
-    );
+    this.sql.exec('CREATE TABLE IF NOT EXISTS matches(id TEXT PRIMARY KEY,due INTEGER,data TEXT)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS match_players(player_id TEXT PRIMARY KEY,match_id TEXT)');
     this.sql.exec(
       'CREATE TABLE IF NOT EXISTS lobbies(code TEXT PRIMARY KEY,host TEXT,until INTEGER,data TEXT)',
     );
@@ -145,16 +149,52 @@ export class Arena extends DurableObject<Env> {
     }
   }
 
+  // Persist in the same SQLite transaction as the match. D1 retries are idempotent.
+  private enqueue(row: ReturnType<typeof fact>) {
+    this.sql.exec('INSERT OR IGNORE INTO pending_metrics VALUES(?,?)', row[0], JSON.stringify(row));
+  }
+
+  private async flush() {
+    const rows = this.sql.exec('SELECT id,payload FROM pending_metrics LIMIT 40').toArray();
+    if (!rows.length) return;
+    try {
+      await this.env.DB.batch(
+        rows.map((r) => this.env.DB.prepare(insertFact).bind(...JSON.parse(String(r.payload)))),
+      );
+      this.ctx.storage.transactionSync(() => {
+        for (const r of rows) this.sql.exec('DELETE FROM pending_metrics WHERE id=?', r.id);
+      });
+    } catch {
+      console.error('arena_metric_retry');
+    }
+    this.schedule();
+  }
+
   private schedule() {
     const dueA = this.sql.exec('SELECT min(due) AS due FROM matches').one().due;
     const dueB = this.sql.exec('SELECT min(due) AS due FROM games').one().due;
     const candidates = [dueA, dueB].filter((v): v is number => typeof v === 'number');
+    if (this.sql.exec('SELECT 1 FROM pending_metrics LIMIT 1').toArray().length)
+      candidates.push(Date.now() + 5000);
     if (candidates.length) void this.ctx.storage.setAlarm(Math.min(...candidates));
   }
 
   private save(g: Game) {
     const due = Math.min(g.until, ...g.seats.filter((s) => !s.left).map((s) => s.lost ?? Infinity));
     this.ctx.storage.transactionSync(() => {
+      if (
+        g.mode &&
+        g.phase === 'ready' &&
+        !this.sql.exec('SELECT id FROM matches WHERE id=?', g.id).toArray().length
+      ) {
+        for (const s of g.seats) {
+          this.enqueue(
+            fact(g.id + ':' + s.id, 'game_start', g.mode!, g.id, s.id, g.tags?.[s.id], g.seats.length),
+          );
+          if (g.previous)
+            this.enqueue(fact(g.id + ':again:' + s.id, 'rematch', g.mode!, g.id, s.id, g.tags?.[s.id]));
+        }
+      }
       this.sql.exec('DELETE FROM games WHERE id=?', g.id);
       this.sql.exec('INSERT OR REPLACE INTO matches VALUES(?,?,?)', g.id, due, JSON.stringify(g));
       for (const s of g.seats) {
@@ -186,9 +226,7 @@ export class Arena extends DurableObject<Env> {
     for (const s of g.seats) {
       const myPlace = placeMap.get(s.id) ?? g.seats.length;
       const myOutcome = myPlace === 1 ? (firstPlaceCount > 1 ? 0 : 1) : -1;
-      const others = g.seats
-        .filter((o) => o.id !== s.id)
-        .sort((a, b) => compare(b, a));
+      const others = g.seats.filter((o) => o.id !== s.id).sort((a, b) => compare(b, a));
       const viewSeats = [s, ...others];
 
       for (const w of this.sockets(s.id)) {
@@ -198,6 +236,7 @@ export class Arena extends DurableObject<Env> {
           match: g.id,
           round: g.round + 1,
           remaining: Math.max(0, g.until - Date.now()),
+          mode: g.mode,
           ranked: g.ranked,
           minPlayers: MIN_ROOM_PLAYERS,
           maxPlayers: MAX_ROOM_PLAYERS,
@@ -217,7 +256,7 @@ export class Arena extends DurableObject<Env> {
           d.outcome = myOutcome;
           d.place = myPlace;
           d.quit = quit;
-          w.serializeAttachment({ ...client(w), rematch: g.id });
+          w.serializeAttachment({ ...client(w), rematch: g.id, previousMode: g.mode });
         } else if (g.phase !== 'ready') {
           d.prompt = en ? q.prompt_en : q.prompt;
           d.options = JSON.parse(en ? q.options_en_json : q.options_json);
@@ -232,6 +271,18 @@ export class Arena extends DurableObject<Env> {
   private finish(g: Game, quit = false) {
     const { placeMap, firstPlaceCount } = this.placements(g.seats);
     this.ctx.storage.transactionSync(() => {
+      for (const s of g.seats)
+        this.enqueue(
+          fact(
+            g.id + ':end:' + s.id,
+            quit || s.left ? 'game_abandoned' : 'game_completed',
+            g.mode ?? 'unknown',
+            g.id,
+            s.id,
+            g.tags?.[s.id],
+            g.round + 1,
+          ),
+        );
       this.sql.exec('DELETE FROM matches WHERE id=?', g.id);
       this.sql.exec('DELETE FROM match_players WHERE match_id=?', g.id);
       this.sql.exec('DELETE FROM games WHERE id=?', g.id);
@@ -248,9 +299,7 @@ export class Arena extends DurableObject<Env> {
         ratings = g.seats.map((s) =>
           Number(this.sql.exec('SELECT rating FROM ranks WHERE id=?', s.id).toArray()[0]?.rating ?? 1000),
         );
-        change = Math.round(
-          32 * ((result + 1) / 2 - 1 / (1 + 10 ** ((ratings[1] - ratings[0]) / 400))),
-        );
+        change = Math.round(32 * ((result + 1) / 2 - 1 / (1 + 10 ** ((ratings[1] - ratings[0]) / 400))));
       }
 
       g.seats.forEach((s, i) => {
@@ -258,8 +307,7 @@ export class Arena extends DurableObject<Env> {
         const outcome = myPlace === 1 ? (firstPlaceCount > 1 ? 0 : 1) : -1;
         const others = g.seats.filter((o) => o.id !== s.id).sort((a, b) => compare(b, a));
         const topOther = others[0];
-        const oppLabel =
-          g.seats.length === 2 && topOther ? topOther.name : `${g.seats.length} שחקנים`;
+        const oppLabel = g.seats.length === 2 && topOther ? topOther.name : `${g.seats.length} שחקנים`;
 
         if (isTwoPlayerRanked) {
           this.sql.exec(
@@ -301,6 +349,7 @@ export class Arena extends DurableObject<Env> {
 
     if (g.phase === 'play' && (now >= g.until || active.every((s) => s.choice !== undefined))) {
       for (const s of g.seats) {
+        if (!s.left && s.choice === undefined) this.answerFact(g, s);
         s.gain = !s.left && s.choice === g.questions[g.round].correct_index ? points(s.elapsed!) : 0;
         if (s.gain) {
           s.score += s.gain;
@@ -326,7 +375,22 @@ export class Arena extends DurableObject<Env> {
     this.save(g);
   }
 
-  private async startMatch(seats: Identity[], ranked: boolean) {
+  private answerFact(g: Game, s: Seat) {
+    this.enqueue(
+      fact(
+        g.id + ':q:' + s.id + ':' + g.round,
+        'question_answered',
+        g.mode ?? 'unknown',
+        g.id,
+        s.id,
+        g.tags?.[s.id],
+        g.round + 1,
+        s.choice === undefined ? null : Number(s.choice === g.questions[g.round].correct_index),
+      ),
+    );
+  }
+
+  private async startMatch(seats: Identity[], ranked: boolean, previous?: string, previousMode?: string) {
     await this.ctx.blockConcurrencyWhile(async () => {
       try {
         const { results } = await this.env.DB.prepare(
@@ -341,6 +405,9 @@ export class Arena extends DurableObject<Env> {
         this.save({
           id: crypto.randomUUID(),
           ranked,
+          previous,
+          mode: previous ? (previousMode ?? 'unknown') : ranked ? 'random' : 'private',
+          tags: Object.fromEntries(seats.map((s) => [s.id, this.sockets(s.id).map(client)[0]?.tags])),
           phase: 'ready',
           round: 0,
           until: Date.now() + 3000,
@@ -364,6 +431,7 @@ export class Arena extends DurableObject<Env> {
   }
 
   async alarm() {
+    this.ctx.waitUntil(this.flush());
     const now = Date.now();
     for (const row of this.sql.exec('SELECT data FROM matches WHERE due<=?', now).toArray()) {
       this.advance(JSON.parse(String(row.data)));
@@ -379,7 +447,12 @@ export class Arena extends DurableObject<Env> {
       id = p.get('id')!;
     const [browser, w] = Object.values(new WebSocketPair());
     this.ctx.acceptWebSocket(w, [id]);
-    w.serializeAttachment({ id, name: p.get('name'), avatar: p.get('avatar') });
+    w.serializeAttachment({
+      id,
+      tags: JSON.parse(p.get('tags') || 'null'),
+      name: p.get('name'),
+      avatar: p.get('avatar'),
+    });
     const g = this.current(id);
     if (g) {
       const seat = g.seats.find((s) => s.id === id);
@@ -504,6 +577,7 @@ export class Arena extends DurableObject<Env> {
         now <= g.until
       ) {
         s.choice = m.choice;
+        this.answerFact(g, s);
         s.elapsed = 30000 + now - g.until;
         this.advance(g);
       }
@@ -571,10 +645,13 @@ export class Arena extends DurableObject<Env> {
       const code = crypto.randomUUID().slice(0, 8);
       const lobby: Lobby = {
         code,
+        metricId: crypto.randomUUID(),
         host: id,
         until: Date.now() + LOBBY_TTL_MS,
         members: [{ id, name: c.name, avatar: c.avatar, ready: false }],
       };
+      this.enqueue(fact('room:' + lobby.metricId, 'room_created', 'private', lobby.metricId!, id, c.tags, 1));
+      this.schedule();
       c.wait = code;
       w.serializeAttachment(c);
       this.saveLobby(lobby);
@@ -596,6 +673,19 @@ export class Arena extends DurableObject<Env> {
       } else {
         if (m.resume === true) return send(w, { error: 'code' });
         if (lobby.members.length >= MAX_ROOM_PLAYERS) return send(w, { error: 'full' });
+        lobby.metricId ??= crypto.randomUUID();
+        this.enqueue(
+          fact(
+            'join:' + lobby.metricId + ':' + id,
+            'room_joined',
+            'private',
+            lobby.metricId,
+            id,
+            c.tags,
+            lobby.members.length + 1,
+          ),
+        );
+        this.schedule();
         lobby.members.push({ id, name: c.name, avatar: c.avatar, ready: false });
       }
       lobby.until = Date.now() + LOBBY_TTL_MS;
@@ -620,6 +710,6 @@ export class Arena extends DurableObject<Env> {
     const other = client(rival);
     delete other.wait;
     rival.serializeAttachment(other);
-    await this.startMatch([other, c], key === 'public');
+    await this.startMatch([other, c], key === 'public', m.again ? c.rematch : undefined, c.previousMode);
   }
 }

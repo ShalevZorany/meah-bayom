@@ -1,3 +1,4 @@
+import { excluded } from '../measurement';
 import { Hono } from 'hono';
 import type { AuthedUser, Env } from '../types';
 import { verifyFirebaseIdToken } from '../firebaseVerify';
@@ -43,7 +44,7 @@ export async function getAuthedUser(request: Request, db: D1Database): Promise<A
   const tokenHash = await sha256Hex(token);
   const row = await db
     .prepare(
-      `SELECT u.id, u.nickname, u.avatar_id, u.created_at, u.firebase_uid, u.auth_provider
+      `SELECT EXISTS(SELECT 1 FROM mb_excluded WHERE user_id=u.id) AS blocked, u.id, u.nickname, u.avatar_id, u.created_at, u.firebase_uid, u.auth_provider
        FROM sessions s
        JOIN users u ON u.id = s.user_id
        WHERE s.token_hash = ? AND s.expires_at > datetime('now')`
@@ -52,6 +53,7 @@ export async function getAuthedUser(request: Request, db: D1Database): Promise<A
     .first<{
       id: string;
       nickname: string;
+      blocked: number;
       avatar_id: string;
       created_at: string;
       firebase_uid: string | null;
@@ -61,6 +63,7 @@ export async function getAuthedUser(request: Request, db: D1Database): Promise<A
   if (!row) return null;
   return {
     id: row.id,
+    measurementExcluded: Boolean(row.blocked),
     nickname: row.nickname,
     avatarId: row.avatar_id,
     createdAt: row.created_at,
@@ -85,6 +88,8 @@ export const authRoutes = new Hono<{ Bindings: Env }>();
 
 authRoutes.get('/me', async (c) => {
   const user = await getAuthedUser(c.req.raw, c.env.DB);
+  const measurementId = user?.measurementExcluded || new URL(c.req.url).hostname !== 'meah-bayom.connection-lab-il.workers.dev'
+    ? null : c.env.GA_MEASUREMENT_ID?.trim() || null;
   const firebaseConfigured = Boolean(
     c.env.FIREBASE_API_KEY?.trim() &&
       c.env.FIREBASE_AUTH_DOMAIN?.trim() &&
@@ -93,14 +98,14 @@ authRoutes.get('/me', async (c) => {
   return c.json({
     user,
     turnstileSiteKey: c.env.TURNSTILE_SITEKEY || null,
-    gaMeasurementId: c.env.GA_MEASUREMENT_ID?.trim() || null,
+    gaMeasurementId: measurementId,
     firebaseConfig: firebaseConfigured
       ? {
           apiKey: c.env.FIREBASE_API_KEY!.trim(),
           authDomain: c.env.FIREBASE_AUTH_DOMAIN!.trim(),
           projectId: c.env.FIREBASE_PROJECT_ID!.trim(),
           appId: c.env.FIREBASE_APP_ID?.trim() || undefined,
-          measurementId: c.env.GA_MEASUREMENT_ID?.trim() || undefined,
+          measurementId: measurementId || undefined,
         }
       : null,
   });
@@ -201,6 +206,7 @@ authRoutes.post('/firebase-google', async (c) => {
     isNewUser,
     sessionToken,
     user: {
+      measurementExcluded: await excluded(c.env.DB,userRow.id),
       id: userRow.id,
       nickname: userRow.nickname,
       avatarId: userRow.avatar_id,
@@ -318,6 +324,7 @@ authRoutes.post('/register', async (c) => {
     {
       sessionToken,
       user: {
+        measurementExcluded: false,
         id: userId,
         nickname: nickCheck.value,
         avatarId,
@@ -402,6 +409,7 @@ authRoutes.post('/recover', async (c) => {
   return c.json({
     sessionToken,
     user: {
+      measurementExcluded: await excluded(c.env.DB,matchedUser.id),
       id: matchedUser.id,
       nickname: matchedUser.nickname,
       avatarId: matchedUser.avatar_id,
