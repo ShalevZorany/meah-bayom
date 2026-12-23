@@ -49,6 +49,7 @@ start = args.end - timedelta(days=args.days-1)
 previous = start - timedelta(days=args.days)
 installed = next(rows('SELECT day FROM mb_start'))['day']
 first = datetime.fromisoformat(installed+'+00:00').astimezone(il).date()
+coverage = {day(a['game_date']) for a in rows("SELECT game_date FROM daily_games ORDER BY game_date")}
 games = {}
 activity = defaultdict(set)
 platforms = defaultdict(set)
@@ -113,6 +114,8 @@ for a in events:
     if not start <= d <= args.end:
         continue
     counts[e] += 1
+    if e=='game_start' and not a['platform']:
+        missing['השתתפויות רשת ללא פלטפורמה'] += 1
     if e=='game_start':
         segment(g,p,a['platform'],a['version'],a['visit'])
     if e=='visit' and a['visit']:
@@ -153,16 +156,29 @@ if args.end == today:
     print('היום הנוכחי טרם הסתיים.')
 print('הנתונים מבוססים על השרת. משחק יומי נספר מהתשובה השמורה הראשונה. משחק רשת נספר בהזנקה לפי יום ההתחלה.')
 print('מספר החשבונות החדשים מבוסס על יום המשחק הראשון שנצפה. משחקי רשת מלפני ההתקנה אינם ידועים.')
-print(f'\nבתקופה נצפו {len(now)} משחקים, בממוצע {len(now)/args.days:.2f} ליום. נצפו {len(new)} חשבונות חדשים ו-{len(people-new)} חוזרים.')
-print('בתקופה הקודמת נצפו',len(before),'משחקים. שיעור השינוי בכיסוי זהה הוא',
-      ratio(len(now)-len(before),len(before)) if previous>first or args.end<first else 'חסר עקב שינוי בכיסוי')
+period = [start+timedelta(days=i) for i in range(args.days)]
+complete = all(d in coverage for d in period)
+prior_complete = all(d-timedelta(days=args.days) in coverage for d in period)
+average = f'{len(now)/args.days:.2f}' if complete else 'חסר'
+print(f'\nמספר המשחקים שנצפו הוא {len(now)}. הממוצע היומי הוא {average}.')
+print(f'מספר החשבונות החדשים הוא {len(new)} ומספר החוזרים הוא {len(people-new)}.')
+print('מספר המשחקים בתקופה הקודמת הוא', len(before) if prior_complete else 'חסר')
+print('שיעור השינוי במספר המשחקים הוא',
+      ratio(len(now)-len(before),len(before)) if complete and prior_complete and (previous>first or args.end<first) else 'חסר עקב שינוי בכיסוי')
+current_daily = sum(x['mode']=='daily' for x in now)
+past_daily = sum(x['mode']=='daily' for x in before)
+print('שיעור השינוי במשחקים יומיים בלבד הוא',
+      ratio(current_daily-past_daily,past_daily) if complete and prior_complete else 'חסר')
 cols=['משחקים שנצפו','השתתפויות','חשבונות','השלמה']
-table(['תאריך']+cols+['חדשים','חוזרים','כיסוי רשת'],(
-    [d]+stats(select(d,d))+[sum(min(ds)==d for ds in activity.values()),
-    sum(d in ds and min(ds)<d for ds in activity.values()),'חסר' if d<first else 'חלקי' if d==first else 'פעיל']
-    for d in (start+timedelta(days=i) for i in range(args.days))))
+def daily_row(d):
+    observed = select(d,d)
+    daily = stats(observed)+[sum(min(ds)==d for ds in activity.values()),
+                             sum(d in ds and min(ds)<d for ds in activity.values())]
+    return [d]+(daily if d in coverage or observed else ['חסר']*6)+[
+        'חסר' if d<first else 'חלקי' if d==first else 'פעיל']
+table(['תאריך']+cols+['חדשים','חוזרים','כיסוי רשת'],map(daily_row,period))
 table(['מצב']+cols+['ממוצע שאלות','חציון שאלות'],(
-    [label]+(stats(group) if group or mode=='daily' or start>first else ['חסר']*4)+
+    [label]+(stats(group) if group or (mode=='daily' and complete) or (mode!='daily' and start>first) else ['חסר']*4)+
     ([round(mean(q),2),median(q)] if q else ['חסר']*2)
     for mode,label in [('daily','יומי'),('private','חברים'),('random','אקראי'),('unknown','חסר')]
     for group in [[x for x in now if x['mode']==mode]] for q in [[x['q'] for x in group]] if group or mode!='unknown'))
@@ -176,18 +192,30 @@ for x in now:
         missing['משחקי רשת פתוחים או ללא סיום'] += 1
 print('\nשיעור השלמת הסבבים היומיים שנפתחו במענה הוא',ratio(*rounds))
 print('זמן משחק נמדד בחזית בשניות במצטבר',round(sum(seconds),1) if seconds else 'חסר')
-print('תשובות לפי תוצאה',dict(answers) or 'חסר')
-print('נקודות נטישה לפי השתתפויות',dict(drops) or 'אין נטישה מתועדת')
-print('נתוני חדרים',dict(rooms) or 'חסר', 'ומשחקים חוזרים',len(rematches) if rematches or start>first else 'חסר')
-print('חלוקת משחקים לפי מספר משתתפים שנכללו',dict(Counter(len(x['players']) for x in now if x['mode']!='daily')) or 'חסר')
-print('שיתופים, הרשמות והתחברויות',*[counts[e] if counts[e] or start>first else 'חסר' for e in ('share','sign_up','login')])
-print('חריגות',dict(missing) or 'לא זוהו חריגות ברשומות הזמינות')
+def details(counter):
+    return ', '.join(f'{k} ({v})' for k,v in counter.items()) or 'חסר'
+
+
+print('חלוקת התשובות לפי תוצאה',details(answers))
+print('נקודות נטישה לפי השתתפויות',details(drops) if drops else 'אין נטישה מתועדת')
+print('פעילות בחדרים',details(rooms))
+print('חלוקת משחקי הרשת לפי מספר המשתתפים שנכללו',details(Counter(
+      str(len(x['players']))+' משתתפים' for x in now if x['mode']!='daily')))
+print('חריגות',details(missing) if missing else 'לא זוהו חריגות ברשומות הזמינות')
+table(['מדד','כמות'],([label,value if value or start>first else 'חסר'] for label,value in [
+    ('משחקים חוזרים',len(rematches)),('שיתופים',counts['share']),('הרשמות',counts['sign_up']),
+    ('התחברויות',counts['login']),('כניסות למסך משחק',counts['play_open']),('יציאות מהמסך',counts['play_exit'])]))
+retention = []
 for days in (1,7,30):
-    eligible=[p for p in new if min(activity[p])+timedelta(days=days)<today]
-    print(f'\nשימור ביום {days} מתוך {len(eligible)} חשבונות שהגיעו למועד',ratio(sum(min(activity[p])+timedelta(days=days) in activity[p] for p in eligible),len(eligible)))
+    eligible=[p for p in new if min(activity[p])+timedelta(days=days)<today
+              and min(activity[p])+timedelta(days=days) in coverage]
+    retention.append([days,len(eligible),ratio(sum(min(activity[p])+timedelta(days=days) in activity[p]
+        for p in eligible),len(eligible))])
+table(['יום מהמשחק הראשון','חשבונות שהגיעו למועד','שימור'],retention)
 print('\nמשחק חוצה פלטפורמות נספר בכל פילוח רלוונטי ופעם אחת בסך הכל.')
-table(['פלטפורמה','גרסה','חשבונות','משחקים'],([*k,len(v),len(platform_games[k])] for k,v in platforms.items()))
+table(['פלטפורמה','גרסה','חשבונות','משחקים'],([{"ios":"אייפון","web":"אתר"}.get(k[0],"חסר"),k[1],len(v),len(platform_games[k])] for k,v in platforms.items()))
 if visits:
-    table(['מקור','כניסות','המרה למשחק'],([k,len(v),ratio(len(v&converted),len(v))] for k,v in visits.items()))
+    table(['מקור','כניסות','המרה למשחק'],([{'direct':'ישיר','app':'יישום','campaign':'קמפיין','search':'חיפוש','social':'רשת חברתית',
+        'referral':'הפניה','invite':'הזמנה'}.get(k,'חסר'),len(v),ratio(len(v&converted),len(v))] for k,v in visits.items()))
 else:
     print('\nחסרים נתוני כניסות והמרה.')

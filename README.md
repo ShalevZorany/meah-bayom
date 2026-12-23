@@ -1,5 +1,10 @@
 # מאה ביום - משחק טריוויה יומי בעברית
 
+## מדידה והפצה ב-24.12.2026
+
+האתר והשרת נפרסו מענף `feature/home-modes` בקוד `74006bd`. גרסת Cloudflare הפעילה היא `13f28777-9120-4586-8e83-19a852a031f9`. גרסת האייפון 2.1.1, בנייה 22, זמינה ב-TestFlight פנימי בלבד. ראו [דוח תיקון מערכת המדידה](ANALYTICS_FIX_REPORT.md) לבדיקות ולמגבלות.
+
+
 ## משחקי רשת ומונה מחוברים - 23.12.2026
 
 בענף `feature/live-duels` נשמר [קוד המשחק](https://github.com/ShalevZorany/meah-bayom/commit/ba6d86f2f292659d9b72d5f26e7da38ed7b82d0f). הבנייה מתיקיית השורש מפיקה את האתר בתיקייה `dist/client` ואת השרת בתיקייה `dist/meah_bayom`. גרסת [האתר הפעיל](https://meah-bayom.connection-lab-il.workers.dev/) ב-Cloudflare Workers היא `aa9140ba-6c74-4fd3-86c8-cc12a7a24a66`. הפריסה `15c7b54e-0aab-4a92-bf78-73ae19b7e513` אומתה ב-100 אחוזים. יש לשמור את החיבור ARENA והגירת duels-v1 בכל פריסה עתידית.
