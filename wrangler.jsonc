@@ -22,6 +22,8 @@
       "migrations_dir": "migrations"
     }
   ],
+  "durable_objects": { "bindings": [{ "name": "ARENA", "class_name": "Arena" }] },
+  "migrations": [{ "tag": "duels-v1", "new_sqlite_classes": ["Arena"] }],
   "triggers": {
     "crons": ["0 * * * *"]
   },

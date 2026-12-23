@@ -1,4 +1,5 @@
 export interface Env {
+  ARENA: DurableObjectNamespace;
   DB: D1Database;
   APP_NAME?: string;
   ADMIN_PASSWORD?: string;

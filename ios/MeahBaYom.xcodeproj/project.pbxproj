@@ -18,6 +18,7 @@
 		554C38481E412F3AC011EE1F /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 0CA98107CFFEE1400A0AAF82 /* FirebaseCore */; };
 		6221C6DA60148C8AB03D88B3 /* ShareSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6549F479876F726DF641DEBF /* ShareSheet.swift */; };
 		665D54FADE675BD73B432B26 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 240D5C78BD705D469BF4760B /* Assets.xcassets */; };
+		786AA935917DE68325E36031 /* LiveView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 445E91ED1D2AAB3DF966CDE1 /* LiveView.swift */; };
 		8EFC2666914DE90558A63827 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = 55B9F06DF3AE362DCD7D058E /* GoogleSignIn */; };
 		A2CD745EB48EB43F4DF8ADD4 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 58ED747C133917CA96B9AE2F /* FirebaseAuth */; };
 		AFCF00EA96CBBACA435888FE /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA987EAA409638455913A4C3 /* Models.swift */; };
@@ -38,6 +39,7 @@
 		240D5C78BD705D469BF4760B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		24AAC3F8BA67B5102EBE629E /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		24FFD13112B7CA3BDA5F6D0D /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
+		445E91ED1D2AAB3DF966CDE1 /* LiveView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveView.swift; sourceTree = "<group>"; };
 		49744E1C15A8ABE8E5D55AAD /* BrandComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrandComponents.swift; sourceTree = "<group>"; };
 		4A4E07C2BF5F35D16BB98672 /* PlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayView.swift; sourceTree = "<group>"; };
 		4E4384E87757BA7F2BE1FF63 /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
@@ -78,6 +80,7 @@
 				C7AF9100F2D1B6B8AA6CBACD /* HomeView.swift */,
 				06E1262E633F7694739D2696 /* InfoSheet.swift */,
 				5A5E866CF76A58A2178B2DA0 /* LeaderboardView.swift */,
+				445E91ED1D2AAB3DF966CDE1 /* LiveView.swift */,
 				4A4E07C2BF5F35D16BB98672 /* PlayView.swift */,
 				4E4384E87757BA7F2BE1FF63 /* ProfileView.swift */,
 				6549F479876F726DF641DEBF /* ShareSheet.swift */,
@@ -226,6 +229,7 @@
 				45D680AC8EFC1241F825BD68 /* InfoSheet.swift in Sources */,
 				3C42F1B0D523FA8974F1F3D4 /* KeychainStore.swift in Sources */,
 				D24FB1D29B8D5386793A832F /* LeaderboardView.swift in Sources */,
+				786AA935917DE68325E36031 /* LiveView.swift in Sources */,
 				11D6D0E9E02782779741895A /* MeahBaYomApp.swift in Sources */,
 				AFCF00EA96CBBACA435888FE /* Models.swift in Sources */,
 				D38F379FB0E6DCE1007C85F3 /* NotificationManager.swift in Sources */,
@@ -247,7 +251,7 @@
 				CODE_SIGN_ENTITLEMENTS = MeahBaYom/MeahBaYom.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 13;
+				CURRENT_PROJECT_VERSION = 14;
 				DEVELOPMENT_TEAM = NPF2MJRR93;
 				INFOPLIST_FILE = MeahBaYom/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -255,7 +259,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.0.6;
+				MARKETING_VERSION = 2.1.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
@@ -393,7 +397,7 @@
 				CODE_SIGN_ENTITLEMENTS = MeahBaYom/MeahBaYom.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 13;
+				CURRENT_PROJECT_VERSION = 14;
 				DEVELOPMENT_TEAM = NPF2MJRR93;
 				INFOPLIST_FILE = MeahBaYom/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -401,7 +405,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.0.6;
+				MARKETING_VERSION = 2.1.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",

@@ -1,3 +1,4 @@
+import {Live} from "./components/Live";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError } from './api/client';
 import { GameShareButton } from './components/ShareModal';
@@ -445,6 +446,7 @@ export function App() {
           </div>
         </div>
       </header>
+      <Live home={route==="home"} id={playerId} en={isEn} login={()=>setAuthModalOpen(true)} />
 
       {loading && !progress ? (
         <main className="container" style={{ paddingTop: 24 }}>

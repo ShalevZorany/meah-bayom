@@ -10,6 +10,7 @@ struct APIError: LocalizedError {
 final class APIClient {
     static let shared = APIClient()
     private let baseURL = URL(string: "https://meah-bayom.connection-lab-il.workers.dev")!
+    var liveURL: URL { URL(string: baseURL.appendingPathComponent("api/live").absoluteString.replacingOccurrences(of: "https://", with: "wss://"))! }
 
     private func request<T: Decodable>(
         _ path: String,

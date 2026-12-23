@@ -14,6 +14,7 @@ struct MeahBaYomApp: App {
     var body: some Scene {
         WindowGroup {
             RootShellView()
+                .modifier(LiveConnection())
                 .environmentObject(appState)
                 .environment(\.layoutDirection, appState.layoutDirection)
                 .preferredColorScheme(appState.preferredColorScheme)

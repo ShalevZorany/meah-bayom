@@ -13,6 +13,7 @@ struct HomeView: View {
             if let progress = app.progress {
                 ScrollView {
                     VStack(spacing: 10) {
+                        LiveView()
                         heroCard(progress)
                         roundsHeader
                         roundsGrid(progress)

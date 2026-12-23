@@ -1,7 +1,8 @@
 import { Hono } from 'hono';
 import type { Env } from './types';
 import { verifySameOrigin } from './security';
-import { authRoutes } from './routes/auth';
+export { Arena } from "./arena";
+import { authRoutes, getAuthedUser } from './routes/auth';
 import { gameRoutes } from './routes/game';
 import { leaderboardRoutes } from './routes/leaderboard';
 import { adminRoutes } from './routes/admin';
@@ -13,6 +14,18 @@ const REMINDER_COPY = {
 };
 
 const app = new Hono<{ Bindings: Env }>();
+
+app.get('/api/live', async c => {
+  const origin = c.req.header('Origin');
+  if (origin && origin !== new URL(c.req.url).origin) return c.body(null, 403);
+  if (c.req.header('Upgrade')?.toLowerCase() !== 'websocket') return c.body(null, 426);
+  const user = await getAuthedUser(c.req.raw, c.env.DB);
+  const url = new URL('https://arena.local/');
+  url.searchParams.set('id', user?.id ?? 'guest-' + crypto.randomUUID());
+  url.searchParams.set('name', user?.nickname ?? '');
+  url.searchParams.set('avatar', user?.avatarId ?? '');
+  return c.env.ARENA.getByName('live').fetch(url.toString(), {headers: {Upgrade: 'websocket'}});
+});
 
 // Security headers & CSRF same-origin protection for all /api routes
 app.use('/api/*', async (c, next) => {
