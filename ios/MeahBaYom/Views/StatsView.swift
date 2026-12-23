@@ -147,7 +147,7 @@ struct StatsView: View {
         }
     }
 
-    private func achievementCard(_ a: Achievement) -> some View {
+    private func achievementCard(_ a: AchievementItem) -> some View {
         VStack(alignment: .leading, spacing: 5) {
             HStack(spacing: 4) {
                 Text(app.isEn ? (StatsView.achievementsEn[a.id]?.0 ?? a.title) : a.title)
