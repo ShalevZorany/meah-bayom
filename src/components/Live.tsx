@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Duel, Rank } from '../../shared/duel';
-import { formatIsraelShortDate } from '../../shared/israelTime';
+import { CORRECT_POINTS, type Duel, type Rank } from '../../shared/duel';
 import { AvatarIcon } from './Avatars';
 import { CheckIcon, CopyIcon, PlayersIcon, PlayIcon, LockIcon, TrophyIcon } from './UiIcons';
 import './live.css';
@@ -9,7 +8,6 @@ import { liveMetric,liveQuery,trackEvent } from '../lib/analytics';
 const OPTION_LETTERS_HE = ['א', 'ב', 'ג', 'ד'] as const;
 const OPTION_LETTERS_EN = ['A', 'B', 'C', 'D'] as const;
 
-type Row = { day: string; opponent: string; score: number; other: number; outcome: number };
 export function Live({
   home,
   id,
@@ -30,7 +28,6 @@ export function Live({
   const [page, show] = useState('');
   const [error, fail] = useState('');
   const [ranks, rank] = useState<Rank[]>([]);
-  const [history, log] = useState<Row[]>([]);
   const [code, enter] = useState(() => new URLSearchParams(location.search).get('duel') || '');
   const [seconds, tick] = useState(0);
   const [copied, copy] = useState(false);
@@ -59,7 +56,6 @@ export function Live({
         if (data.online != null) count(data.online);
         if (data.ranks) {
           rank(data.ranks);
-          log(data.history);
         }
         if ('duel' in data) {
           deadline.current = performance.now() + (data.duel?.remaining ?? 0);
@@ -106,7 +102,6 @@ export function Live({
   }, [id, en]);
   useEffect(() => {
     set(null);
-    log([]);
     show('');
     count(undefined);
   }, [id]);
@@ -152,10 +147,15 @@ export function Live({
   const d = duel,
     done = d?.phase === 'done',
     review = d?.phase === 'review';
+  const gain = d?.players?.[0]?.gain ?? 0;
+  const roundResult = gain > 0
+    ? t(`קיבלת ${gain} נק׳`, `Earned ${gain} pts`)
+    : d?.selected == null
+      ? t('נגמר הזמן · 0 נק׳', 'Time’s up · 0 pts')
+      : t('תשובה שגויה · 0 נק׳', 'Incorrect · 0 pts');
   const link = location.origin + '/?duel=' + d?.code;
   const outcome = (n: number) =>
     n > 0 ? t('ניצחת!', 'You won!') : n < 0 ? t('הפסדת', 'You lost') : t('תיקו', 'Draw');
-  const outcomeCls = (n: number) => (n > 0 ? 'win' : n < 0 ? 'loss' : 'draw');
   const message =
     error === 'code'
       ? t('הקוד שגוי או שהחדר נסגר', 'Invalid or expired code')
@@ -189,7 +189,7 @@ export function Live({
             <div className="multiplayerActions">
               <button type="button" className="multiplayerAction primary" disabled={!online} onClick={() => join()}>
                 <PlayIcon size={17} />
-                <span>{t('שחק נגד חבר', 'Play a friend')}</span>
+                <span>{t('יריב אקראי', 'Random match')}</span>
               </button>
               <button type="button" className="multiplayerAction" disabled={!online} onClick={() => show('invite')}>
                 <LockIcon size={16} />
@@ -273,8 +273,8 @@ export function Live({
                 <div className="liveCard" style={{ padding: 14, gap: 10 }}>
                   <p className="liveCardSub">
                     {t(
-                      'דירוג אישי לפי תוצאות מול יריבים אקראיים. מתחילים עם 1,000 נקודות.',
-                      'Start at 1,000. Only random matches affect your rating.',
+                      'הדירוג נקבע לפי סך הנקודות שצברתם מול יריבים אקראיים בתקופה שבחרתם. חדרים פרטיים ומשחקים חוזרים אינם נכללים בדירוג.',
+                      'Rankings use total points against random opponents in the selected period. Private rooms and rematches are excluded.',
                     )}
                   </p>
                   <div className="tabs-row" style={{ gridTemplateColumns: 'repeat(4, 1fr)', marginBottom: 0 }} role="tablist">
@@ -312,7 +312,7 @@ export function Live({
                               {t(`${r.wins}/${r.games} ניצחונות`, `${r.wins}/${r.games} wins`)}
                             </div>
                           </div>
-                          <div className="lb-score tabular">{r.rating}</div>
+                          <div className="lb-score tabular">{r.rating} {t('נק׳', 'pts')}</div>
                         </div>
                       );
                     })}
@@ -321,30 +321,6 @@ export function Live({
                   <div className="liveCard">
                     <p className="liveCardSub">{t('עדיין אין תוצאות לתקופה זו.', 'No results for this period yet.')}</p>
                   </div>
-                )}
-
-                {!!history.length && (
-                  <>
-                    <h3 className="liveSectionTitle">{t('המשחקים האחרונים שלי', 'My recent matches')}</h3>
-                    <div className="liveRankList">
-                      {history.map((r, i) => (
-                        <div className="liveHistoryRow" key={i}>
-                          <div className="liveHistoryInfo">
-                            <span className="liveHistoryName">{r.opponent}</span>
-                            <span className="liveHistoryDate tabular" dir="ltr">
-                              {formatIsraelShortDate(r.day)}
-                            </span>
-                          </div>
-                          <span className="liveHistoryScore" dir="ltr">
-                            {r.score} : {r.other}
-                          </span>
-                          <span className={`liveOutcomePill ${outcomeCls(r.outcome)}`}>
-                            {outcome(r.outcome)}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </>
                 )}
               </>
             )}
@@ -436,8 +412,8 @@ export function Live({
                   )}
                   <p className="liveRulesBox">
                     {t(
-                      'במשחק 10 שאלות ו-30 שניות לכל שאלה. תשובה נכונה שווה 10 נקודות ועוד בונוס מהירות של עד 30 נקודות.',
-                      '10 questions, 30 seconds each. Correct answers earn 10 points plus up to 30 speed bonus points.',
+                      'במשחק 10 שאלות, עם 30 שניות לכל שאלה. תשובה נכונה מזכה ב-10 נקודות ועוד נקודה לכל שנייה שנותרה בשעון. תשובה שגויה או אי מענה מזכים באפס נקודות.',
+                      '10 questions, 30 seconds each. Earn 10 points for a correct answer plus one for each second left. Wrong or unanswered questions earn zero.',
                     )}
                   </p>
                   <button type="button" className="btn btn-secondary btn-block" onClick={close}>
@@ -456,14 +432,14 @@ export function Live({
                       <span className="livePlayerName">
                         {p.name} {i === 0 && t('(אני)', '(me)')}
                       </span>
-                      <span className="livePlayerScore">{p.score}</span>
+                      <span className="livePlayerScore">{p.score} {t('נק׳', 'pts')}</span>
                       <span className={`livePlayerMeta ${p.answered && !done && !review && !p.left ? 'done' : ''}`}>
                         {p.left
                           ? t('פרש', 'Left')
                           : done
                             ? `${p.place ? `#${p.place} · ` : ''}${p.hits}/10`
                             : review
-                              ? `+${p.gain ?? 0}`
+                              ? t(`בשאלה זו ${p.gain ?? 0} נק׳`, `This question: ${p.gain ?? 0} pts`)
                               : p.answered
                                 ? t('ענה', 'Answered')
                                 : t('חושב...', 'Thinking...')}
@@ -486,6 +462,11 @@ export function Live({
                             : t(`סיימת במקום ${d.place}`, `Finished #${d.place}`)
                         : outcome(d.outcome!)}
                     </h2>
+                    <p className="liveCardSub">
+                      {d.ranked
+                        ? t(`לדירוג נוספו ${d.players[0].score} נקודות`, `Added ${d.players[0].score} points to your ranking`)
+                        : t('המשחק הזה לא נכלל בדירוג', 'This match does not count toward rankings')}
+                    </p>
                     {d.quit && (
                       <p className="liveCardSub">{t('שחקן עזב את המשחק', 'A player left the match')}</p>
                     )}
@@ -530,10 +511,18 @@ export function Live({
                         <span className="difficulty-tag tabular">
                           {t('שאלה', 'Question')} {d.round}/10
                         </span>
-                        <span className={`q-timer-pill tabular ${!review && seconds <= 7 ? 'danger' : !review && seconds <= 15 ? 'warn' : ''}`}>
-                          {review ? t('תוצאה', 'Result') : `${seconds} ${t('שנ׳', 's')}`}
+                        <span role={review ? 'status' : 'timer'} className={`q-timer-pill tabular ${!review && seconds <= 7 ? 'danger' : !review && seconds <= 15 ? 'warn' : ''}`}>
+                          {review ? roundResult : `${seconds} ${t('שנ׳', 's')}`}
                         </span>
                       </div>
+                      {review && gain > 0 && (
+                        <div className="liveScoreDetail tabular">
+                          {t(
+                            `תשובה נכונה ${CORRECT_POINTS} · בונוס מהירות ${gain - CORRECT_POINTS}`,
+                            `Correct ${CORRECT_POINTS} · Speed bonus ${gain - CORRECT_POINTS}`,
+                          )}
+                        </div>
+                      )}
                       <h3 className="livePromptText">{d.prompt}</h3>
                     </div>
 

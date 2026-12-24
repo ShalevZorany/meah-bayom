@@ -406,71 +406,17 @@
   color: #fff;
 }
 
-/* Rankings list & recent matches */
-.liveSectionTitle {
-  margin: 4px 0 0;
-  font-family: var(--font-display);
-  font-size: 1rem;
+.liveScoreDetail {
+  color: var(--correct);
+  font-size: 0.9rem;
   font-weight: 800;
-  text-align: start;
 }
+
+/* Rankings */
 .liveRankList {
   display: grid;
   gap: 7px;
   text-align: start;
-}
-.liveHistoryRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 13px;
-  background: var(--bg-surface);
-  border: 1.5px solid var(--border-soft);
-}
-.liveHistoryInfo {
-  display: grid;
-  gap: 1px;
-  min-width: 0;
-  flex: 1;
-}
-.liveHistoryName {
-  font-weight: 700;
-  font-size: 0.92rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.liveHistoryDate {
-  font-size: 0.74rem;
-  color: var(--ink-muted);
-}
-.liveHistoryScore {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 0.96rem;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.liveOutcomePill {
-  font-size: 0.74rem;
-  font-weight: 800;
-  padding: 3px 9px;
-  border-radius: 999px;
-  white-space: nowrap;
-}
-.liveOutcomePill.win {
-  background: var(--correct-soft);
-  color: var(--correct);
-}
-.liveOutcomePill.loss {
-  background: var(--wrong-soft);
-  color: var(--wrong);
-}
-.liveOutcomePill.draw {
-  background: var(--bg-subtle);
-  color: var(--ink-secondary);
 }
 
 /* 2-4 player private lobby */

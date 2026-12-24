@@ -1,6 +1,7 @@
 import { DurableObject } from 'cloudflare:workers';
-import { compare, points, type Duel, type Player } from '../shared/duel';
+import { compare, points, ROUND_MS, type Duel, type Player } from '../shared/duel';
 import { getIsraelDateString, getIsraelMonthStart, getIsraelWeekStart } from '../shared/israelTime';
+import { initializeStandings, recordScore, standings } from './standings';
 import type { Env } from './types';
 
 import { fact, insertFact, type Tags } from './measurement';
@@ -74,7 +75,7 @@ export class Arena extends DurableObject<Env> {
     );
     this.sql.exec('CREATE TABLE IF NOT EXISTS rooms(code TEXT PRIMARY KEY,id TEXT,until INTEGER)');
     this.sql.exec('CREATE INDEX IF NOT EXISTS by_day ON history(day)');
-    this.sql.exec('CREATE INDEX IF NOT EXISTS by_player ON history(id)');
+    this.ctx.storage.transactionSync(() => initializeStandings(this.sql));
   }
 
   private sockets(id?: string) {
@@ -290,45 +291,13 @@ export class Arena extends DurableObject<Env> {
       const activeAny = g.seats.some((s) => !s.lost && !s.left);
       if (!activeAny) return;
 
-      const isTwoPlayerRanked = g.ranked && g.seats.length === 2;
-      let ratings: number[] = [];
-      let change = 0;
-      if (isTwoPlayerRanked) {
-        const [a, b] = g.seats;
-        const result = Math.sign(compare(a, b));
-        ratings = g.seats.map((s) =>
-          Number(this.sql.exec('SELECT rating FROM ranks WHERE id=?', s.id).toArray()[0]?.rating ?? 1000),
-        );
-        change = Math.round(32 * ((result + 1) / 2 - 1 / (1 + 10 ** ((ratings[1] - ratings[0]) / 400))));
+      // Private games and rematches never contribute to standings.
+      if (!g.ranked || g.seats.length !== 2) return;
+      const day = getIsraelDateString();
+      for (const seat of g.seats) {
+        const won = placeMap.get(seat.id) === 1 && firstPlaceCount === 1;
+        recordScore(this.sql, day, seat, won);
       }
-
-      g.seats.forEach((s, i) => {
-        const myPlace = placeMap.get(s.id) ?? g.seats.length;
-        const outcome = myPlace === 1 ? (firstPlaceCount > 1 ? 0 : 1) : -1;
-        const others = g.seats.filter((o) => o.id !== s.id).sort((a, b) => compare(b, a));
-        const topOther = others[0];
-        const oppLabel = g.seats.length === 2 && topOther ? topOther.name : `${g.seats.length} שחקנים`;
-
-        if (isTwoPlayerRanked) {
-          this.sql.exec(
-            'INSERT INTO ranks VALUES(?,?,1,?,?) ON CONFLICT(id) DO UPDATE SET games=games+1,name=excluded.name,wins=wins+excluded.wins,rating=excluded.rating',
-            s.id,
-            s.name,
-            Number(outcome > 0),
-            ratings[i] + (i ? -change : change),
-          );
-        }
-        this.sql.exec(
-          'INSERT INTO history VALUES(?,?,?,?,?,?,?)',
-          s.id,
-          getIsraelDateString(),
-          oppLabel,
-          s.score,
-          topOther?.score ?? 0,
-          outcome,
-          Number(isTwoPlayerRanked),
-        );
-      });
     });
     this.broadcast(g, true, quit);
     this.schedule();
@@ -350,7 +319,8 @@ export class Arena extends DurableObject<Env> {
     if (g.phase === 'play' && (now >= g.until || active.every((s) => s.choice !== undefined))) {
       for (const s of g.seats) {
         if (!s.left && s.choice === undefined) this.answerFact(g, s);
-        s.gain = !s.left && s.choice === g.questions[g.round].correct_index ? points(s.elapsed!) : 0;
+        const correct = !s.left && s.choice === g.questions[g.round].correct_index;
+        s.gain = points(s.elapsed ?? -1, correct);
         if (s.gain) {
           s.score += s.gain;
           s.hits++;
@@ -370,7 +340,7 @@ export class Arena extends DurableObject<Env> {
         delete s.gain;
       }
       g.phase = 'play';
-      g.until = now + 30000;
+      g.until = now + ROUND_MS;
     }
     this.save(g);
   }
@@ -532,22 +502,8 @@ export class Arena extends DurableObject<Env> {
               ? getIsraelMonthStart(today)
               : null;
       send(w, {
-        ranks: since
-          ? this.sql
-              .exec(
-                `SELECT r.name,count(*) games,sum(h.outcome=1) wins,sum(h.score) rating FROM history h JOIN ranks r ON r.id=h.id WHERE h.ranked=1 AND h.day>=? GROUP BY h.id ORDER BY rating DESC,wins DESC LIMIT 50`,
-                since,
-              )
-              .toArray()
-          : this.sql
-              .exec('SELECT name,games,wins,rating FROM ranks ORDER BY rating DESC,wins DESC LIMIT 50')
-              .toArray(),
-        history: this.sql
-          .exec(
-            'SELECT day,opponent,score,other,outcome FROM history WHERE id=? ORDER BY rowid DESC LIMIT 10',
-            id,
-          )
-          .toArray(),
+        ranks: standings(this.sql, since),
+        history: [], // Older web builds access history.length unconditionally.
       });
       return;
     }
@@ -578,7 +534,7 @@ export class Arena extends DurableObject<Env> {
       ) {
         s.choice = m.choice;
         this.answerFact(g, s);
-        s.elapsed = 30000 + now - g.until;
+        s.elapsed = ROUND_MS + now - g.until;
         this.advance(g);
       }
       return;

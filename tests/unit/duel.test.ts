@@ -1,12 +1,14 @@
 import { expect, it } from 'vitest';
 import { compare, points } from '../../shared/duel';
 
-it('scores the inclusive boundaries of each five-second interval', () => {
-  expect(
-    [-1, 0, 5000, 5001, 10000, 10001, 15000, 15001, 20000, 20001, 25000, 25001, 30000, 30001].map(
-      points,
-    ),
-  ).toEqual([0, 40, 40, 35, 35, 30, 30, 25, 25, 20, 20, 15, 15, 0]);
+it('awards 10 plus the seconds on the server clock only for correct answers', () => {
+  for (let second = 0; second <= 30; second++) {
+    const ms = second * 1000;
+    expect(points(ms, true)).toBe(40 - second);
+    expect(points(ms, false)).toBe(0);
+    if (second < 30) expect(points(ms + 999, true)).toBe(40 - second);
+  }
+  for (const ms of [-1, 30001, NaN, Infinity]) expect(points(ms, true)).toBe(0);
 });
 it('breaks ties by accuracy and then total correct response time', () => {
   const a = { name: 'A', avatar: 'owl', score: 80, hits: 3, time: 20000, answered: true };

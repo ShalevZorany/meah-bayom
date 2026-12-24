@@ -18,7 +18,7 @@ private struct LiveMatch: Decodable {
   let round, selected, correct, outcome, remaining, place, minPlayers, maxPlayers: Int?
   let players: [LivePlayer]?
   let lobby: [LivePlayer]?
-  let selfReady: Bool?
+  let selfReady, ranked: Bool?
   let options: [String]?
   let quit: Bool?
 }
@@ -26,23 +26,17 @@ private struct Standing: Decodable {
   let name: String
   let wins, games, rating: Int
 }
-private struct Recent: Decodable {
-  let day, opponent: String
-  let score, other, outcome: Int
-}
 private struct Update: Decodable {
   let online: Int?
   let duel: LiveMatch?
   let error: String?
   let ranks: [Standing]?
-  let history: [Recent]?
 }
 
 @MainActor private final class LiveSession: ObservableObject {
   @Published var online: Int?
   @Published var duel: LiveMatch?
   @Published var ranks = [Standing]()
-  @Published var history = [Recent]()
   @Published var error = ""
   @Published var page = ""
   var until = Date()
@@ -98,7 +92,6 @@ private struct Update: Decodable {
             }
             if let rows = data.ranks {
               ranks = rows
-              history = data.history ?? []
             }
             if let issue = data.error {
               error = issue
@@ -204,7 +197,7 @@ struct LiveView: View {
         .background(Capsule().fill(AppPalette.subtle))
       }
       HStack(spacing: 8) {
-        action(t("שחק נגד חבר", "Play a friend"), icon: "play.fill", primary: true) {
+        action(t("יריב אקראי", "Random match"), icon: "play.fill", primary: true) {
           if app.user == nil { app.showAuthSheet = true } else { live.send("join") }
         }
         action(t("חדר פרטי", "Private room"), icon: "lock.fill") {
@@ -417,6 +410,13 @@ struct LiveView: View {
     }
   }
 
+  private func roundResult(_ d: LiveMatch) -> String {
+    let gain = d.players?.first?.gain ?? 0
+    if gain > 0 { return t("קיבלת \(gain) נק׳", "Earned \(gain) pts") }
+    if d.selected == nil { return t("נגמר הזמן · 0 נק׳", "Time’s up · 0 pts") }
+    return t("תשובה שגויה · 0 נק׳", "Incorrect · 0 pts")
+  }
+
   @ViewBuilder private func game(_ d: LiveMatch) -> some View {
     if d.phase == "waiting" {
       let members = d.lobby ?? []
@@ -545,8 +545,8 @@ struct LiveView: View {
         }
 
         Text(t(
-          "במשחק 10 שאלות ו-30 שניות לכל שאלה. תשובה נכונה שווה 10 נקודות ועוד בונוס מהירות של עד 30 נקודות.",
-          "10 questions, 30 seconds each. Correct answers earn 10 points plus up to 30 speed bonus points."
+          "במשחק 10 שאלות, עם 30 שניות לכל שאלה. תשובה נכונה מזכה ב-10 נקודות ועוד נקודה לכל שנייה שנותרה בשעון. תשובה שגויה או אי מענה מזכים באפס נקודות.",
+          "10 questions, 30 seconds each. Earn 10 points for a correct answer plus one for each second left. Wrong or unanswered questions earn zero."
         ))
         .font(.system(size: 13))
         .foregroundStyle(AppPalette.inkSecondary)
@@ -579,7 +579,8 @@ struct LiveView: View {
             Text(p.name + (isSelf ? t(" (אני)", " (me)") : ""))
               .font(.system(size: 13, weight: .heavy, design: .rounded))
               .lineLimit(1)
-            Text("\(p.score)")
+            Text("\(p.score) " + t("נק׳", "pts"))
+              .lineLimit(1).minimumScaleFactor(0.75)
               .font(.system(size: 24, weight: .black, design: .rounded))
               .monospacedDigit()
             Text(
@@ -587,7 +588,9 @@ struct LiveView: View {
                 ? t("פרש", "Left")
                 : d.phase == "done"
                   ? "\(p.place.map { "#\($0) · " } ?? "")\(p.hits)/10"
-                  : d.phase == "review" ? "+\(p.gain ?? 0)" : p.answered ? t("ענה", "Answered") : t("חושב...", "Thinking...")
+                  : d.phase == "review"
+                    ? t("בשאלה זו \(p.gain ?? 0) נק׳", "This question: \(p.gain ?? 0) pts")
+                    : p.answered ? t("ענה", "Answered") : t("חושב...", "Thinking...")
             )
             .font(.system(size: 11, weight: .bold))
             .foregroundStyle(p.answered && d.phase == "play" && !isLeft ? AppPalette.correct : AppPalette.inkSecondary)
@@ -629,6 +632,13 @@ struct LiveView: View {
               .foregroundStyle(outcome > 0 ? AppPalette.correct : outcome < 0 ? AppPalette.wrong : AppPalette.accentWarm)
           }
           Text(heading).font(.system(size: 25, weight: .black, design: .rounded))
+          if let ranked = d.ranked, let me = players.first {
+            Text(ranked
+              ? t("לדירוג נוספו \(me.score) נקודות", "Added \(me.score) points to your ranking")
+              : t("המשחק הזה לא נכלל בדירוג", "This match does not count toward rankings"))
+              .font(.system(size: 14, weight: .semibold))
+              .foregroundStyle(AppPalette.inkSecondary)
+          }
           if d.quit == true {
             Text(t("שחקן עזב את המשחק", "A player left the match"))
               .font(.system(size: 14))
@@ -694,13 +704,20 @@ struct LiveView: View {
                     .padding(.vertical, 4)
                     .background(Capsule().fill(AppPalette.subtle))
                   Spacer()
-                  Text(d.phase == "review" ? t("תוצאה", "Result") : "\(seconds) " + t("שנ׳", "s"))
+                  Text(d.phase == "review" ? roundResult(d) : "\(seconds) " + t("שנ׳", "s"))
                     .font(.system(size: 12, weight: .heavy, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(d.phase == "review" ? AppPalette.inkSecondary : timerColor)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 4)
                     .background(Capsule().fill((d.phase == "review" ? AppPalette.subtle : timerColor.opacity(0.14))))
+                }
+
+                if d.phase == "review", let gain = players.first?.gain, gain > 0 {
+                  Text(t("תשובה נכונה 10 · בונוס מהירות \(gain - 10)", "Correct 10 · Speed bonus \(gain - 10)"))
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundStyle(AppPalette.correct)
+                    .monospacedDigit()
                 }
 
                 if let prompt = d.prompt {
@@ -775,7 +792,7 @@ struct LiveView: View {
 
   @ViewBuilder private var standings: some View {
     VStack(spacing: 10) {
-      Text(t("הדירוג מתחיל ב-1,000 ומושפע רק ממשחקים מול יריבים אקראיים.", "Start at 1,000. Only random matches affect ratings."))
+      Text(t("הדירוג נקבע לפי סך הנקודות שצברתם מול יריבים אקראיים בתקופה שבחרתם. חדרים פרטיים ומשחקים חוזרים אינם נכללים בדירוג.", "Rankings use total points against random opponents in the selected period. Private rooms and rematches are excluded."))
         .font(.system(size: 13))
         .foregroundStyle(AppPalette.inkSecondary)
         .multilineTextAlignment(.center)
@@ -816,7 +833,7 @@ struct LiveView: View {
                 .foregroundStyle(AppPalette.inkSecondary)
             }
             Spacer()
-            Text("\(r.rating)")
+            Text("\(r.rating) " + t("נק׳", "pts"))
               .font(.system(size: 18, weight: .heavy, design: .rounded))
               .monospacedDigit()
               .foregroundStyle(AppPalette.accentPrimary)
@@ -825,37 +842,6 @@ struct LiveView: View {
           .padding(.vertical, 9)
           .background(RoundedRectangle(cornerRadius: 14).fill(AppPalette.surface).overlay(RoundedRectangle(cornerRadius: 14).stroke(AppPalette.borderSoft, lineWidth: 1.5)))
         }
-      }
-    }
-
-    if !live.history.isEmpty {
-      Text(t("המשחקים האחרונים שלי", "My recent matches"))
-        .font(.system(size: 16, weight: .heavy, design: .rounded))
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, 4)
-      ForEach(live.history.indices, id: \.self) { i in
-        let r = live.history[i]
-        HStack {
-          VStack(alignment: .leading, spacing: 1) {
-            Text(r.opponent).font(.system(size: 14, weight: .bold))
-            Text(formatIsraelShortDate(r.day)).font(.caption).foregroundStyle(AppPalette.inkSecondary)
-              .environment(\.layoutDirection, .leftToRight)
-          }
-          Spacer()
-          Text("\(r.score) : \(r.other)")
-            .font(.system(size: 15, weight: .heavy, design: .rounded))
-            .monospacedDigit()
-            .environment(\.layoutDirection, .leftToRight)
-          Text(result(r.outcome))
-            .font(.system(size: 11, weight: .heavy))
-            .foregroundStyle(r.outcome > 0 ? AppPalette.correct : r.outcome < 0 ? AppPalette.wrong : AppPalette.inkSecondary)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
-            .background(Capsule().fill(r.outcome > 0 ? AppPalette.correctSoft : r.outcome < 0 ? AppPalette.wrongSoft : AppPalette.subtle))
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 9)
-        .background(RoundedRectangle(cornerRadius: 13).fill(AppPalette.surface).overlay(RoundedRectangle(cornerRadius: 13).stroke(AppPalette.borderSoft, lineWidth: 1.4)))
       }
     }
   }

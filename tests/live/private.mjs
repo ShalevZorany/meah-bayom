@@ -87,8 +87,8 @@ assert(!a.duel.ranked);
 a.action('leave', { match: a.duel.match });
 await until(() => b.duel?.outcome === 1);
 a.action('table', { period: 'day' });
-await until(() => a.history);
-assert.equal(a.history.length, 2);
+await until(() => a.ranks);
+assert.deepEqual(a.history, []);
 a.close();
 b.close();
 

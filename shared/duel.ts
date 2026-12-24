@@ -1,5 +1,10 @@
-export function points(ms: number) {
-  return ms < 0 || ms > 30000 ? 0 : 40 - 5 * Math.max(0, Math.ceil(ms / 5000) - 1);
+export const CORRECT_POINTS = 10;
+export const ROUND_MS = 30_000;
+
+// Match the countdown: a partially remaining second still shows on the clock.
+export function points(ms: number, correct: boolean) {
+  if (!correct || !Number.isFinite(ms) || ms < 0 || ms > ROUND_MS) return 0;
+  return CORRECT_POINTS + Math.ceil((ROUND_MS - ms) / 1000);
 }
 
 export type Player = {
