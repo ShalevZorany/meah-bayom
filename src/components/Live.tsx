@@ -355,7 +355,7 @@ export function Live({
               const minP = d.minPlayers ?? 2;
               const readyCount = members.filter((m) => m.ready).length;
               const selfReady = Boolean(d.selfReady);
-              const emptySlots = Math.max(0, maxP - members.length);
+              const slotCount = Math.max(maxP, members.length);
               return (
                 <div className="liveCard">
                   <div className="livePulseDot" aria-hidden="true" />
@@ -394,22 +394,24 @@ export function Live({
                       </div>
 
                       <div className="liveLobbyGrid">
-                        {members.map((m, i) => (
-                          <div className={`liveLobbySlot ${m.ready ? 'ready' : ''}`} key={i}>
-                            <AvatarIcon avatarId={m.avatar} size={34} />
-                            <span className="liveLobbyName">
-                              {m.name} {m.isHost ? t('(מארח)', '(Host)') : ''}
-                            </span>
-                            <span className={`liveReadyBadge ${m.ready ? 'ok' : ''}`}>
-                              {m.ready ? t('מוכן!', 'Ready!') : t('ממתין', 'Waiting')}
-                            </span>
-                          </div>
-                        ))}
-                        {Array.from({ length: emptySlots }, (_, i) => (
-                          <div className="liveLobbySlot empty" key={`e-${i}`}>
-                            <span>{t('מקום פנוי', 'Open slot')}</span>
-                          </div>
-                        ))}
+                        {Array.from({ length: slotCount }, (_, i) => {
+                          const m = members[i];
+                          return m ? (
+                            <div className={`liveLobbySlot ${m.ready ? 'ready' : ''}`} key={i}>
+                              <AvatarIcon avatarId={m.avatar} size={34} />
+                              <span className="liveLobbyName">
+                                {m.name} {m.isHost ? t('(מארח)', '(Host)') : ''}
+                              </span>
+                              <span className={`liveReadyBadge ${m.ready ? 'ok' : ''}`}>
+                                {m.ready ? t('מוכן!', 'Ready!') : t('ממתין', 'Waiting')}
+                              </span>
+                            </div>
+                          ) : (
+                            <div className="liveLobbySlot empty" key={i}>
+                              <span>{t('מקום פנוי', 'Open slot')}</span>
+                            </div>
+                          );
+                        })}
                       </div>
 
                       <button

@@ -424,7 +424,7 @@ struct LiveView: View {
       let minP = d.minPlayers ?? 2
       let readyCount = members.filter { $0.ready == true }.count
       let selfReady = d.selfReady == true
-      let emptyCount = max(0, maxP - members.count)
+      let slotCount = max(maxP, members.count)
 
       VStack(spacing: 14) {
         ProgressView()
@@ -478,41 +478,43 @@ struct LiveView: View {
           .foregroundStyle(AppPalette.inkSecondary)
 
           LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
-            ForEach(members.indices, id: \.self) { i in
-              let m = members[i]
-              let isReady = m.ready == true
-              VStack(spacing: 5) {
-                AvatarBadgeView(avatarId: m.avatar, size: 32)
-                Text(m.name + (m.isHost == true ? t(" (מארח)", " (Host)") : ""))
-                  .font(.system(size: 13, weight: .heavy, design: .rounded))
-                  .lineLimit(1)
-                Text(isReady ? t("מוכן!", "Ready!") : t("ממתין", "Waiting"))
-                  .font(.system(size: 11, weight: .heavy))
-                  .foregroundStyle(isReady ? .white : AppPalette.inkSecondary)
-                  .padding(.horizontal, 8)
-                  .padding(.vertical, 2)
-                  .background(Capsule().fill(isReady ? AppPalette.correct : AppPalette.subtle))
+            // Keep one stable, unique ID per seat as players join and leave.
+            ForEach(0..<slotCount, id: \.self) { i in
+              if i < members.count {
+                let m = members[i]
+                let isReady = m.ready == true
+                VStack(spacing: 5) {
+                  AvatarBadgeView(avatarId: m.avatar, size: 32)
+                  Text(m.name + (m.isHost == true ? t(" (מארח)", " (Host)") : ""))
+                    .font(.system(size: 13, weight: .heavy, design: .rounded))
+                    .lineLimit(1)
+                  Text(isReady ? t("מוכן!", "Ready!") : t("ממתין", "Waiting"))
+                    .font(.system(size: 11, weight: .heavy))
+                    .foregroundStyle(isReady ? .white : AppPalette.inkSecondary)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 2)
+                    .background(Capsule().fill(isReady ? AppPalette.correct : AppPalette.subtle))
+                }
+                .padding(10)
+                .frame(maxWidth: .infinity, minHeight: 96)
+                .background(
+                  RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(isReady ? AppPalette.correctSoft : AppPalette.canvas)
+                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(isReady ? AppPalette.correct : AppPalette.borderSoft, lineWidth: 1.5))
+                )
+              } else {
+                VStack {
+                  Text(t("מקום פנוי", "Open slot"))
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundStyle(AppPalette.inkSecondary)
+                }
+                .frame(maxWidth: .infinity, minHeight: 96)
+                .background(
+                  RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(AppPalette.canvas.opacity(0.6))
+                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(AppPalette.borderSoft, style: StrokeStyle(lineWidth: 1.5, dash: [5])))
+                )
               }
-              .padding(10)
-              .frame(maxWidth: .infinity, minHeight: 96)
-              .background(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                  .fill(isReady ? AppPalette.correctSoft : AppPalette.canvas)
-                  .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(isReady ? AppPalette.correct : AppPalette.borderSoft, lineWidth: 1.5))
-              )
-            }
-            ForEach(0..<emptyCount, id: \.self) { _ in
-              VStack {
-                Text(t("מקום פנוי", "Open slot"))
-                  .font(.system(size: 12, weight: .bold))
-                  .foregroundStyle(AppPalette.inkSecondary)
-              }
-              .frame(maxWidth: .infinity, minHeight: 96)
-              .background(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                  .fill(AppPalette.canvas.opacity(0.6))
-                  .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(AppPalette.borderSoft, style: StrokeStyle(lineWidth: 1.5, dash: [5])))
-              )
             }
           }
 
