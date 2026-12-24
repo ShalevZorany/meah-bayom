@@ -34,21 +34,23 @@ try {
       round === 1 && i === 1 ? undefined : p.locator('.liveAnswer').nth(i).click()));
     await Promise.all(pages.map(p => p.locator('[data-state=right]').waitFor({ timeout: 35000 })));
     await Promise.all(pages.map(async (p, i) => {
-      const result = await p.innerText('.q-timer-pill');
+      const badge = p.locator('.self .livePlayerMeta');
+      const result = await badge.innerText();
+      assert.match(result, /^\+\d+$/);
+      await expect(badge).toHaveCSS('direction', 'ltr');
       const correct = await p.locator('.liveAnswer').nth(i).getAttribute('data-state') === 'right';
       const timedOut = i === 1 && round === 1;
       if (timedOut || !correct) {
-        assert.equal(result, timedOut ? 'נגמר הזמן · 0 נק׳' : 'תשובה שגויה · 0 נק׳');
+        assert.equal(result, '+0');
+        await expect(p.locator('.liveMiss')).toHaveText(timedOut ? 'נגמר הזמן' : 'לא נכון');
         await expect(p.locator('.liveScoreDetail')).toHaveCount(0);
       } else {
         const gain = Number(result.match(/\d+/)?.[0]);
         assert(gain >= 10 && gain <= (round === 2 ? 33 : 40));
-        await expect(p.locator('.liveScoreDetail')).toHaveText(`תשובה נכונה 10 · בונוס מהירות ${gain - 10}`);
+        await expect(p.locator('.liveScoreDetail')).toHaveText(`10+${gain - 10}`);
         totals[i] += gain;
       }
-      await expect(p.locator('.self .livePlayerScore')).toHaveText(`${totals[i]} נק׳`);
-      const earned = Number(result.match(/\d+/)?.[0]);
-      await expect(p.locator('.self .livePlayerMeta')).toHaveText(`בשאלה זו ${earned} נק׳`);
+      await expect(p.locator('.self .livePlayerScore')).toHaveText(String(totals[i]));
       if (process.env.LIVE_CAPTURE) {
         const kind = timedOut ? 'timeout' : correct ? 'correct' : 'wrong';
         await p.screenshot({ path: process.env.LIVE_CAPTURE + '/' + i + kind + '.png' });
@@ -57,7 +59,7 @@ try {
     }));
   }
   const host = pages[0];
-  await expect(host.locator('.livePanel')).toContainText(`לדירוג נוספו ${totals[0]} נקודות`);
+  await expect(host.locator('.livePanel')).toContainText("משחק מדורג");
   await host.locator('.livePanel').getByText('דירוג רשת', { exact: true }).click();
   for (const [i, tab] of ['כללי', 'היום', 'השבוע', 'החודש'].entries()) {
     if (i > 0) {

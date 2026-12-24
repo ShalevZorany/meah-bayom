@@ -309,7 +309,9 @@
   font-variant-numeric: tabular-nums;
 }
 .livePlayerMeta {
-  min-height: 20px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
   font-size: 0.74rem;
   font-weight: 700;
   color: var(--ink-secondary);
@@ -406,11 +408,28 @@
   color: #fff;
 }
 
-.liveScoreDetail {
-  color: var(--correct);
-  font-size: 0.9rem;
-  font-weight: 800;
+.livePlayerMeta.gain {
+  padding-inline: 10px;
+  font-size: 0.88rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg-subtle);
 }
+.livePlayerMeta.earned {
+  color: var(--correct);
+  background: var(--correct-soft);
+}
+.liveMiss, .liveScoreDetail {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  font-size: 0.87rem;
+  font-weight: 800;
+  color: var(--wrong);
+}
+.liveScoreDetail { color: var(--correct); }
+.liveScoreDetail span { color: var(--ink-secondary); margin-inline: 2px; }
+.liveScoreDetail svg:last-of-type { color: var(--accent-warm); }
 
 /* Rankings */
 .liveRankList {

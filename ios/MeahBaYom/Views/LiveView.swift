@@ -410,11 +410,50 @@ struct LiveView: View {
     }
   }
 
-  private func roundResult(_ d: LiveMatch) -> String {
+  @ViewBuilder private func roundResult(_ d: LiveMatch) -> some View {
     let gain = d.players?.first?.gain ?? 0
-    if gain > 0 { return t("קיבלת \(gain) נק׳", "Earned \(gain) pts") }
-    if d.selected == nil { return t("נגמר הזמן · 0 נק׳", "Time’s up · 0 pts") }
-    return t("תשובה שגויה · 0 נק׳", "Incorrect · 0 pts")
+    if gain > 0 {
+      HStack(spacing: 5) {
+        Image(systemName: "checkmark")
+        Text("10")
+        Text("+").foregroundStyle(AppPalette.inkSecondary)
+        Image(systemName: "bolt.fill").foregroundStyle(AppPalette.accentWarm)
+        Text("\(gain - 10)")
+      }
+      .font(.system(size: 13, weight: .heavy, design: .rounded))
+      .monospacedDigit()
+      .foregroundStyle(AppPalette.correct)
+      .environment(\.layoutDirection, .leftToRight)
+      .accessibilityElement(children: .ignore)
+      .accessibilityLabel(t("תשובה נכונה, 10 נקודות ועוד \(gain - 10) על מהירות", "Correct, 10 points plus \(gain - 10) for speed"))
+    } else {
+      Text(d.selected == nil ? t("נגמר הזמן", "Time’s up") : t("לא נכון", "Incorrect"))
+        .font(.system(size: 13, weight: .bold))
+        .foregroundStyle(AppPalette.wrong)
+    }
+  }
+
+  @ViewBuilder private func playerStatus(_ p: LivePlayer, phase: String) -> some View {
+    if phase == "review", p.left != true {
+      let gain = p.gain ?? 0
+      Text(verbatim: "+\(gain)")
+        .font(.system(size: 14, weight: .heavy, design: .rounded))
+        .monospacedDigit()
+        .environment(\.layoutDirection, .leftToRight)
+        .foregroundStyle(gain > 0 ? AppPalette.correct : AppPalette.inkSecondary)
+        .padding(.horizontal, 10)
+        .frame(height: 22)
+        .background(Capsule().fill(gain > 0 ? AppPalette.correctSoft : AppPalette.subtle))
+    } else {
+      Text(p.left == true ? t("פרש", "Left") : phase == "done"
+        ? "\(p.place.map { "#\($0) · " } ?? "")\(p.hits)/10"
+        : phase == "ready" ? t("מוכן", "Ready") : p.answered ? t("ענה", "Answered") : t("חושב...", "Thinking..."))
+        .font(.system(size: 11, weight: .bold))
+        .foregroundStyle(p.answered && phase == "play" && p.left != true ? AppPalette.correct : AppPalette.inkSecondary)
+        .padding(.horizontal, 8)
+        .frame(height: 22)
+        .background(Capsule().fill(AppPalette.canvas.opacity(0.75)))
+    }
   }
 
   @ViewBuilder private func game(_ d: LiveMatch) -> some View {
@@ -545,8 +584,8 @@ struct LiveView: View {
         }
 
         Text(t(
-          "במשחק 10 שאלות, עם 30 שניות לכל שאלה. תשובה נכונה מזכה ב-10 נקודות ועוד נקודה לכל שנייה שנותרה בשעון. תשובה שגויה או אי מענה מזכים באפס נקודות.",
-          "10 questions, 30 seconds each. Earn 10 points for a correct answer plus one for each second left. Wrong or unanswered questions earn zero."
+          "לכל שאלה 30 שניות. תשובה נכונה שווה 10 נקודות ועוד נקודה לכל שנייה שנותרה. אחרת מקבלים 0.",
+          "30 seconds per question. Correct answers earn 10 points plus one per second left. Otherwise, zero."
         ))
         .font(.system(size: 13))
         .foregroundStyle(AppPalette.inkSecondary)
@@ -579,24 +618,11 @@ struct LiveView: View {
             Text(p.name + (isSelf ? t(" (אני)", " (me)") : ""))
               .font(.system(size: 13, weight: .heavy, design: .rounded))
               .lineLimit(1)
-            Text("\(p.score) " + t("נק׳", "pts"))
+            Text("\(p.score)")
               .lineLimit(1).minimumScaleFactor(0.75)
               .font(.system(size: 24, weight: .black, design: .rounded))
               .monospacedDigit()
-            Text(
-              isLeft
-                ? t("פרש", "Left")
-                : d.phase == "done"
-                  ? "\(p.place.map { "#\($0) · " } ?? "")\(p.hits)/10"
-                  : d.phase == "review"
-                    ? t("בשאלה זו \(p.gain ?? 0) נק׳", "This question: \(p.gain ?? 0) pts")
-                    : p.answered ? t("ענה", "Answered") : t("חושב...", "Thinking...")
-            )
-            .font(.system(size: 11, weight: .bold))
-            .foregroundStyle(p.answered && d.phase == "play" && !isLeft ? AppPalette.correct : AppPalette.inkSecondary)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 2)
-            .background(Capsule().fill(AppPalette.canvas.opacity(0.75)))
+            playerStatus(p, phase: d.phase)
           }
           .padding(.vertical, 10)
           .padding(.horizontal, 8)
@@ -632,10 +658,8 @@ struct LiveView: View {
               .foregroundStyle(outcome > 0 ? AppPalette.correct : outcome < 0 ? AppPalette.wrong : AppPalette.accentWarm)
           }
           Text(heading).font(.system(size: 25, weight: .black, design: .rounded))
-          if let ranked = d.ranked, let me = players.first {
-            Text(ranked
-              ? t("לדירוג נוספו \(me.score) נקודות", "Added \(me.score) points to your ranking")
-              : t("המשחק הזה לא נכלל בדירוג", "This match does not count toward rankings"))
+          if let ranked = d.ranked {
+            Text(ranked ? t("משחק מדורג", "Ranked") : t("ללא דירוג", "Unranked"))
               .font(.system(size: 14, weight: .semibold))
               .foregroundStyle(AppPalette.inkSecondary)
           }
@@ -704,20 +728,17 @@ struct LiveView: View {
                     .padding(.vertical, 4)
                     .background(Capsule().fill(AppPalette.subtle))
                   Spacer()
-                  Text(d.phase == "review" ? roundResult(d) : "\(seconds) " + t("שנ׳", "s"))
-                    .font(.system(size: 12, weight: .heavy, design: .rounded))
-                    .monospacedDigit()
-                    .foregroundStyle(d.phase == "review" ? AppPalette.inkSecondary : timerColor)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 4)
-                    .background(Capsule().fill((d.phase == "review" ? AppPalette.subtle : timerColor.opacity(0.14))))
-                }
-
-                if d.phase == "review", let gain = players.first?.gain, gain > 0 {
-                  Text(t("תשובה נכונה 10 · בונוס מהירות \(gain - 10)", "Correct 10 · Speed bonus \(gain - 10)"))
-                    .font(.system(size: 14, weight: .bold))
-                    .foregroundStyle(AppPalette.correct)
-                    .monospacedDigit()
+                  if d.phase == "review" {
+                    roundResult(d)
+                  } else {
+                    Text("\(seconds) " + t("שנ׳", "s"))
+                      .font(.system(size: 12, weight: .heavy, design: .rounded))
+                      .monospacedDigit()
+                      .foregroundStyle(timerColor)
+                      .padding(.horizontal, 10)
+                      .padding(.vertical, 4)
+                      .background(Capsule().fill(timerColor.opacity(0.14)))
+                  }
                 }
 
                 if let prompt = d.prompt {
@@ -776,7 +797,7 @@ struct LiveView: View {
               }
 
               if d.selected != nil && d.phase == "play" {
-                Text(t("התשובה נשמרה. ממתינים ליריב...", "Answer saved. Waiting for opponent..."))
+                Text(t("ממתינים לשאר השחקנים...", "Waiting for other players…"))
                   .font(.system(size: 13, weight: .bold))
                   .foregroundStyle(AppPalette.inkPrimary)
                   .padding(10)
@@ -792,7 +813,7 @@ struct LiveView: View {
 
   @ViewBuilder private var standings: some View {
     VStack(spacing: 10) {
-      Text(t("הדירוג נקבע לפי סך הנקודות שצברתם מול יריבים אקראיים בתקופה שבחרתם. חדרים פרטיים ומשחקים חוזרים אינם נכללים בדירוג.", "Rankings use total points against random opponents in the selected period. Private rooms and rematches are excluded."))
+      Text(t("הדירוג לפי סך הנקודות מול יריבים אקראיים, ללא משחקים חוזרים.", "Total points against random opponents, excluding rematches."))
         .font(.system(size: 13))
         .foregroundStyle(AppPalette.inkSecondary)
         .multilineTextAlignment(.center)

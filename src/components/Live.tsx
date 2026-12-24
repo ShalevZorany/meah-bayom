@@ -148,11 +148,7 @@ export function Live({
     done = d?.phase === 'done',
     review = d?.phase === 'review';
   const gain = d?.players?.[0]?.gain ?? 0;
-  const roundResult = gain > 0
-    ? t(`קיבלת ${gain} נק׳`, `Earned ${gain} pts`)
-    : d?.selected == null
-      ? t('נגמר הזמן · 0 נק׳', 'Time’s up · 0 pts')
-      : t('תשובה שגויה · 0 נק׳', 'Incorrect · 0 pts');
+  const bonus = gain - CORRECT_POINTS;
   const link = location.origin + '/?duel=' + d?.code;
   const outcome = (n: number) =>
     n > 0 ? t('ניצחת!', 'You won!') : n < 0 ? t('הפסדת', 'You lost') : t('תיקו', 'Draw');
@@ -273,8 +269,8 @@ export function Live({
                 <div className="liveCard" style={{ padding: 14, gap: 10 }}>
                   <p className="liveCardSub">
                     {t(
-                      'הדירוג נקבע לפי סך הנקודות שצברתם מול יריבים אקראיים בתקופה שבחרתם. חדרים פרטיים ומשחקים חוזרים אינם נכללים בדירוג.',
-                      'Rankings use total points against random opponents in the selected period. Private rooms and rematches are excluded.',
+                      'הדירוג לפי סך הנקודות מול יריבים אקראיים, ללא משחקים חוזרים.',
+                      'Total points against random opponents, excluding rematches.',
                     )}
                   </p>
                   <div className="tabs-row" style={{ gridTemplateColumns: 'repeat(4, 1fr)', marginBottom: 0 }} role="tablist">
@@ -412,8 +408,8 @@ export function Live({
                   )}
                   <p className="liveRulesBox">
                     {t(
-                      'במשחק 10 שאלות, עם 30 שניות לכל שאלה. תשובה נכונה מזכה ב-10 נקודות ועוד נקודה לכל שנייה שנותרה בשעון. תשובה שגויה או אי מענה מזכים באפס נקודות.',
-                      '10 questions, 30 seconds each. Earn 10 points for a correct answer plus one for each second left. Wrong or unanswered questions earn zero.',
+                      'לכל שאלה 30 שניות. תשובה נכונה שווה 10 נקודות ועוד נקודה לכל שנייה שנותרה. אחרת מקבלים 0.',
+                      '30 seconds per question. Correct answers earn 10 points plus one per second left. Otherwise, zero.',
                     )}
                   </p>
                   <button type="button" className="btn btn-secondary btn-block" onClick={close}>
@@ -432,18 +428,17 @@ export function Live({
                       <span className="livePlayerName">
                         {p.name} {i === 0 && t('(אני)', '(me)')}
                       </span>
-                      <span className="livePlayerScore">{p.score} {t('נק׳', 'pts')}</span>
-                      <span className={`livePlayerMeta ${p.answered && !done && !review && !p.left ? 'done' : ''}`}>
-                        {p.left
-                          ? t('פרש', 'Left')
-                          : done
-                            ? `${p.place ? `#${p.place} · ` : ''}${p.hits}/10`
-                            : review
-                              ? t(`בשאלה זו ${p.gain ?? 0} נק׳`, `This question: ${p.gain ?? 0} pts`)
-                              : p.answered
-                                ? t('ענה', 'Answered')
-                                : t('חושב...', 'Thinking...')}
-                      </span>
+                      <span className="livePlayerScore">{p.score}</span>
+                      {review && !p.left ? (
+                        <span dir="ltr" className={`livePlayerMeta gain ${p.gain ? 'earned' : ''}`}>+{p.gain ?? 0}</span>
+                      ) : (
+                        <span className={`livePlayerMeta ${p.answered && !done && !p.left ? 'done' : ''}`}>
+                          {p.left ? t('פרש', 'Left')
+                            : done ? `${p.place ? `#${p.place} · ` : ''}${p.hits}/10`
+                            : d.phase === 'ready' ? t('מוכן', 'Ready')
+                            : p.answered ? t('ענה', 'Answered') : t('חושב...', 'Thinking...')}
+                        </span>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -463,9 +458,7 @@ export function Live({
                         : outcome(d.outcome!)}
                     </h2>
                     <p className="liveCardSub">
-                      {d.ranked
-                        ? t(`לדירוג נוספו ${d.players[0].score} נקודות`, `Added ${d.players[0].score} points to your ranking`)
-                        : t('המשחק הזה לא נכלל בדירוג', 'This match does not count toward rankings')}
+                      {d.ranked ? t('משחק מדורג', 'Ranked') : t('ללא דירוג', 'Unranked')}
                     </p>
                     {d.quit && (
                       <p className="liveCardSub">{t('שחקן עזב את המשחק', 'A player left the match')}</p>
@@ -511,18 +504,27 @@ export function Live({
                         <span className="difficulty-tag tabular">
                           {t('שאלה', 'Question')} {d.round}/10
                         </span>
-                        <span role={review ? 'status' : 'timer'} className={`q-timer-pill tabular ${!review && seconds <= 7 ? 'danger' : !review && seconds <= 15 ? 'warn' : ''}`}>
-                          {review ? roundResult : `${seconds} ${t('שנ׳', 's')}`}
-                        </span>
+                        {!review ? (
+                          <span role="timer" className={`q-timer-pill tabular ${seconds <= 7 ? 'danger' : seconds <= 15 ? 'warn' : ''}`}>
+                            {seconds} {t('שנ׳', 's')}
+                          </span>
+                        ) : gain > 0 ? (
+                          <span className="liveScoreDetail tabular" role="status" dir="ltr"
+                            aria-label={t(`תשובה נכונה, ${CORRECT_POINTS} נקודות ועוד ${bonus} על מהירות`, `Correct, ${CORRECT_POINTS} points plus ${bonus} for speed`)}>
+                            <CheckIcon size={16} />
+                            {CORRECT_POINTS}
+                            <span>+</span>
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                              <path d="M13 1 3 14h7l-1 9 12-14h-8l2-8z" />
+                            </svg>
+                            {bonus}
+                          </span>
+                        ) : (
+                          <span className="liveMiss" role="status">
+                            {d.selected == null ? t('נגמר הזמן', 'Time’s up') : t('לא נכון', 'Incorrect')}
+                          </span>
+                        )}
                       </div>
-                      {review && gain > 0 && (
-                        <div className="liveScoreDetail tabular">
-                          {t(
-                            `תשובה נכונה ${CORRECT_POINTS} · בונוס מהירות ${gain - CORRECT_POINTS}`,
-                            `Correct ${CORRECT_POINTS} · Speed bonus ${gain - CORRECT_POINTS}`,
-                          )}
-                        </div>
-                      )}
                       <h3 className="livePromptText">{d.prompt}</h3>
                     </div>
 
@@ -552,7 +554,7 @@ export function Live({
 
                     {d.selected != null && !review && (
                       <div className="alert-box info" role="status" style={{ textAlign: 'center', marginBottom: 0 }}>
-                        {t('התשובה נשמרה. ממתינים ליריב...', 'Answer saved. Waiting for opponent...')}
+                        {t('ממתינים לשאר השחקנים...', 'Waiting for other players…')}
                       </div>
                     )}
                   </>
