@@ -723,7 +723,7 @@ struct LiveView: View {
                 .multilineTextAlignment(.center)
               Text(players.count > 2
                 ? t("מקום 1: \(winner.score) נק׳ · מקום 2: \(runnerUp.score) נק׳ (הפרש: \(diff))", "1st: \(winner.score) pts · 2nd: \(runnerUp.score) pts (diff: \(diff))")
-                : t("\(winner.score) מול \(runnerUp.score} נק׳ (הפרש: \(diff))", "\(winner.score) vs \(runnerUp.score) pts (diff: \(diff))"))
+                : t("\(winner.score) מול \(runnerUp.score) נק׳ (הפרש: \(diff))", "\(winner.score) vs \(runnerUp.score) pts (diff: \(diff))"))
                 .font(.system(size: 13, weight: .bold))
                 .monospacedDigit()
                 .foregroundStyle(AppPalette.inkSecondary)
