@@ -32,6 +32,7 @@ type Lobby = {
   code: string;
   host: string;
   until: number;
+  isPublic?: boolean;
   members: LobbyMember[];
 };
 type Client = Identity & {
@@ -113,6 +114,20 @@ export class Arena extends DurableObject<Env> {
     }
   }
 
+  private openPublicLobby(): Lobby | undefined {
+    this.sql.exec('DELETE FROM lobbies WHERE until<=?', Date.now());
+    const rows = this.sql.exec('SELECT data FROM lobbies').toArray();
+    let best: Lobby | undefined;
+    for (const row of rows) {
+      const lobby: Lobby = JSON.parse(String(row.data));
+      if (!lobby.isPublic || lobby.members.length >= MAX_ROOM_PLAYERS) continue;
+      if (!best || lobby.members.length > best.members.length) {
+        best = lobby;
+      }
+    }
+    return best;
+  }
+
   private saveLobby(lobby: Lobby) {
     this.sql.exec(
       'INSERT OR REPLACE INTO lobbies VALUES(?,?,?,?)',
@@ -139,6 +154,8 @@ export class Arena extends DurableObject<Env> {
       const d: Duel = {
         phase: 'waiting',
         code: lobby.code,
+        publicLobby: lobby.isPublic ? true : undefined,
+        ranked: !!lobby.isPublic,
         lobby: membersPayload,
         minPlayers: MIN_ROOM_PLAYERS,
         maxPlayers: MAX_ROOM_PLAYERS,
@@ -248,6 +265,7 @@ export class Arena extends DurableObject<Env> {
             hits: p.hits,
             time: p.time,
             answered: p.choice !== undefined,
+            choice: g.phase === 'review' && !p.left ? p.choice : undefined,
             gain: p.gain,
             left: p.left,
             place: finished ? placeMap.get(p.id) : undefined,
@@ -292,7 +310,7 @@ export class Arena extends DurableObject<Env> {
       if (!activeAny) return;
 
       // Private games and rematches never contribute to standings.
-      if (!g.ranked || g.seats.length !== 2) return;
+      if (!g.ranked || g.seats.length < 2) return;
       const day = getIsraelDateString();
       for (const seat of g.seats) {
         const won = placeMap.get(seat.id) === 1 && firstPlaceCount === 1;
@@ -328,7 +346,7 @@ export class Arena extends DurableObject<Env> {
         }
       }
       g.phase = 'review';
-      g.until = now + 2500;
+      g.until = now + 3500;
     } else if (now >= g.until) {
       if (g.phase === 'review' && ++g.round === 10) {
         g.round = 9;
@@ -577,7 +595,7 @@ export class Arena extends DurableObject<Env> {
             x.serializeAttachment(o);
           }
         }
-        await this.startMatch(seats, false);
+        await this.startMatch(seats, !!lobby.isPublic);
         return;
       }
       this.saveLobby(lobby);
@@ -614,7 +632,7 @@ export class Arena extends DurableObject<Env> {
       return;
     }
 
-    // Joining or resuming a private room (2-4 players)
+    // Joining or resuming a room (2-4 players)
     if (m.code !== undefined) {
       if (typeof m.code !== 'string' || !/^[0-9a-f]{8}$/.test(m.code)) {
         return send(w, { error: 'code' });
@@ -634,7 +652,7 @@ export class Arena extends DurableObject<Env> {
           fact(
             'join:' + lobby.metricId + ':' + id,
             'room_joined',
-            'private',
+            lobby.isPublic ? 'random' : 'private',
             lobby.metricId,
             id,
             c.tags,
@@ -651,10 +669,64 @@ export class Arena extends DurableObject<Env> {
       return;
     }
 
-    // Random ranked matchmaking or 2-player rematch (unchanged)
+    // Random ranked matchmaking: open or join a public lobby of up to 4 players where everyone presses Ready
+    if (!m.again) {
+      const existing = this.lobbyByPlayer(id);
+      if (existing) {
+        const member = existing.members.find((x) => x.id === id);
+        if (member) {
+          member.name = c.name;
+          member.avatar = c.avatar;
+        }
+        existing.until = Date.now() + LOBBY_TTL_MS;
+        c.wait = existing.code;
+        w.serializeAttachment(c);
+        this.saveLobby(existing);
+        return;
+      }
+      const open = this.openPublicLobby();
+      if (open) {
+        open.metricId ??= crypto.randomUUID();
+        this.enqueue(
+          fact(
+            'join:' + open.metricId + ':' + id,
+            'room_joined',
+            'random',
+            open.metricId,
+            id,
+            c.tags,
+            open.members.length + 1,
+          ),
+        );
+        this.schedule();
+        open.members.push({ id, name: c.name, avatar: c.avatar, ready: false });
+        open.until = Date.now() + LOBBY_TTL_MS;
+        c.wait = open.code;
+        w.serializeAttachment(c);
+        this.saveLobby(open);
+        return;
+      }
+      const code = crypto.randomUUID().slice(0, 8);
+      const lobby: Lobby = {
+        code,
+        metricId: crypto.randomUUID(),
+        host: id,
+        until: Date.now() + LOBBY_TTL_MS,
+        isPublic: true,
+        members: [{ id, name: c.name, avatar: c.avatar, ready: false }],
+      };
+      this.enqueue(fact('room:' + lobby.metricId, 'room_created', 'random', lobby.metricId!, id, c.tags, 1));
+      this.schedule();
+      c.wait = code;
+      w.serializeAttachment(c);
+      this.saveLobby(lobby);
+      return;
+    }
+
+    // 2-player rematch (unchanged)
     if (c.wait) return;
     if (this.sockets(id).some((x) => client(x).wait)) return send(w, { error: 'busy' });
-    const key = m.again && c.rematch ? 'again-' + c.rematch : 'public';
+    const key = 'again-' + c.rematch;
     const rival = this.sockets().find(
       (x) => client(x).wait === key && (client(x).seen ?? 0) > Date.now() - 45000 && client(x).id !== id,
     );
@@ -666,6 +738,6 @@ export class Arena extends DurableObject<Env> {
     const other = client(rival);
     delete other.wait;
     rival.serializeAttachment(other);
-    await this.startMatch([other, c], key === 'public', m.again ? c.rematch : undefined, c.previousMode);
+    await this.startMatch([other, c], false, c.rematch, c.previousMode);
   }
 }

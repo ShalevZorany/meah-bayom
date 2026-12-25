@@ -5,6 +5,7 @@ private struct LivePlayer: Decodable {
   let name, avatar: String
   let score, hits: Int
   let answered: Bool
+  let choice: Int?
   let gain: Int?
   let ready: Bool?
   let isHost: Bool?
@@ -18,7 +19,7 @@ private struct LiveMatch: Decodable {
   let round, selected, correct, outcome, remaining, place, minPlayers, maxPlayers: Int?
   let players: [LivePlayer]?
   let lobby: [LivePlayer]?
-  let selfReady, ranked: Bool?
+  let selfReady, ranked, publicLobby: Bool?
   let options: [String]?
   let quit: Bool?
 }
@@ -433,17 +434,42 @@ struct LiveView: View {
     }
   }
 
-  @ViewBuilder private func playerStatus(_ p: LivePlayer, phase: String) -> some View {
+  @ViewBuilder private func playerStatus(_ p: LivePlayer, phase: String, isSelf: Bool = false, correct: Int? = nil) -> some View {
     if phase == "review", p.left != true {
       let gain = p.gain ?? 0
-      Text(verbatim: "+\(gain)")
-        .font(.system(size: 14, weight: .heavy, design: .rounded))
-        .monospacedDigit()
-        .environment(\.layoutDirection, .leftToRight)
-        .foregroundStyle(gain > 0 ? AppPalette.correct : AppPalette.inkSecondary)
-        .padding(.horizontal, 10)
-        .frame(height: 22)
-        .background(Capsule().fill(gain > 0 ? AppPalette.correctSoft : AppPalette.subtle))
+      HStack(spacing: 4) {
+        Text(verbatim: "+\(gain)")
+          .font(.system(size: 13, weight: .heavy, design: .rounded))
+          .monospacedDigit()
+          .environment(\.layoutDirection, .leftToRight)
+          .foregroundStyle(gain > 0 ? AppPalette.correct : AppPalette.inkSecondary)
+          .padding(.horizontal, 8)
+          .frame(height: 22)
+          .background(Capsule().fill(gain > 0 ? AppPalette.correctSoft : AppPalette.subtle))
+        if !isSelf {
+          let label: String = {
+            if let c = p.choice, c >= 0, c < letters.count {
+              return t("ענה: \(letters[c])", "Picked: \(letters[c])")
+            }
+            return t("לא ענה", "No answer")
+          }()
+          let color: Color = {
+            guard let c = p.choice, let right = correct else { return AppPalette.inkSecondary }
+            return c == right ? AppPalette.correct : AppPalette.wrong
+          }()
+          let bg: Color = {
+            guard let c = p.choice, let right = correct else { return AppPalette.subtle }
+            return c == right ? AppPalette.correctSoft : AppPalette.wrongSoft
+          }()
+          Text(label)
+            .font(.system(size: 11, weight: .heavy))
+            .foregroundStyle(color)
+            .padding(.horizontal, 7)
+            .frame(height: 22)
+            .background(Capsule().fill(bg))
+            .lineLimit(1)
+        }
+      }
     } else {
       Text(p.left == true ? t("פרש", "Left") : phase == "done"
         ? "\(p.place.map { "#\($0) · " } ?? "")\(p.hits)/10"
@@ -464,16 +490,33 @@ struct LiveView: View {
       let readyCount = members.filter { $0.ready == true }.count
       let selfReady = d.selfReady == true
       let slotCount = max(maxP, members.count)
+      let isPublicLobby = d.publicLobby == true
+      let isPrivateLobby = d.code != nil && !isPublicLobby
+      let hasLobby = isPublicLobby || isPrivateLobby
 
       VStack(spacing: 14) {
         ProgressView()
           .tint(AppPalette.accentPrimary)
           .scaleEffect(1.15)
-        Text(d.code != nil ? t("לובי החדר הפרטי", "Private room lobby") : t("מחפש יריב...", "Finding an opponent..."))
+        Text(isPublicLobby
+          ? t("חדר אקראי (עד 4 שחקנים)", "Random room (up to 4 players)")
+          : isPrivateLobby
+            ? t("לובי החדר הפרטי", "Private room lobby")
+            : t("מחפש יריב...", "Finding an opponent..."))
           .font(.system(size: 21, weight: .black, design: .rounded))
           .foregroundStyle(AppPalette.inkPrimary)
 
-        if let key = d.code, !key.isEmpty {
+        if isPublicLobby {
+          Text(t(
+            "משחק מדורג. ברגע שכולם בחדר לוחצים \"מוכן\" (לפחות 2 שחקנים) המשחק מתחיל.",
+            "Ranked match. Once everyone in the room taps Ready (min 2 players), the game starts."
+          ))
+          .font(.system(size: 13))
+          .foregroundStyle(AppPalette.inkSecondary)
+          .multilineTextAlignment(.center)
+        }
+
+        if isPrivateLobby, let key = d.code, !key.isEmpty {
           Text(key)
             .font(.system(size: 26, weight: .black, design: .monospaced))
             .tracking(3)
@@ -506,7 +549,9 @@ struct LiveView: View {
             .buttonStyle(TactileButtonStyle(fill: AppPalette.surface, lip: AppPalette.lipSoft, textColor: AppPalette.inkPrimary, border: AppPalette.borderSoft))
             .frame(maxWidth: 112)
           }
+        }
 
+        if hasLobby {
           HStack {
             Text(t("\(members.count)/\(maxP) שחקנים בחדר", "\(members.count)/\(maxP) players joined"))
             Spacer()
@@ -524,7 +569,7 @@ struct LiveView: View {
                 let isReady = m.ready == true
                 VStack(spacing: 5) {
                   AvatarBadgeView(avatarId: m.avatar, size: 32)
-                  Text(m.name + (m.isHost == true ? t(" (מארח)", " (Host)") : ""))
+                  Text(m.name + (m.isHost == true && isPrivateLobby ? t(" (מארח)", " (Host)") : ""))
                     .font(.system(size: 13, weight: .heavy, design: .rounded))
                     .lineLimit(1)
                   Text(isReady ? t("מוכן!", "Ready!") : t("ממתין", "Waiting"))
@@ -594,7 +639,7 @@ struct LiveView: View {
         .frame(maxWidth: .infinity)
         .background(RoundedRectangle(cornerRadius: 12).fill(AppPalette.subtle))
 
-        Button(d.code != nil ? t("יציאה מהחדר", "Leave room") : t("ביטול חיפוש", "Cancel")) {
+        Button(hasLobby ? t("יציאה מהחדר", "Leave room") : t("ביטול חיפוש", "Cancel")) {
           live.close()
         }
         .buttonStyle(TactileButtonStyle(fill: AppPalette.surface, lip: AppPalette.lipSoft, textColor: AppPalette.inkPrimary, border: AppPalette.borderSoft))
@@ -622,7 +667,7 @@ struct LiveView: View {
               .lineLimit(1).minimumScaleFactor(0.75)
               .font(.system(size: 24, weight: .black, design: .rounded))
               .monospacedDigit()
-            playerStatus(p, phase: d.phase)
+            playerStatus(p, phase: d.phase, isSelf: isSelf, correct: d.correct)
           }
           .padding(.vertical, 10)
           .padding(.horizontal, 8)
@@ -658,6 +703,41 @@ struct LiveView: View {
               .foregroundStyle(outcome > 0 ? AppPalette.correct : outcome < 0 ? AppPalette.wrong : AppPalette.accentWarm)
           }
           Text(heading).font(.system(size: 25, weight: .black, design: .rounded))
+          let rankedPlayers = players.sorted { ($0.place ?? 99) < ($1.place ?? 99) || ($0.place == $1.place && $0.score > $1.score) }
+          if rankedPlayers.count >= 2 {
+            let winner = rankedPlayers[0]
+            let runnerUp = rankedPlayers[1]
+            let diff = winner.score - runnerUp.score
+            let isDraw = winner.place == runnerUp.place
+            let diffText = diff == 1 ? t("נקודה אחת", "1 point") : t("\(diff) נקודות", "\(diff) points")
+            VStack(spacing: 3) {
+              Text(isDraw
+                ? t("תיקו מוחלט בהפרש של 0 נקודות", "Exact tie - 0 point difference")
+                : diff > 0
+                  ? outcome > 0
+                    ? t("המנצח: \(winner.name) (אתם) - ב-\(diffText) יותר", "Winner: \(winner.name) (you) by \(diffText)")
+                    : t("המנצח: \(winner.name) - ב-\(diffText) יותר", "Winner: \(winner.name) by \(diffText)")
+                  : t("המנצח: \(winner.name) - הכרעה בשוויון נקודות", "Winner: \(winner.name) on tiebreaker"))
+                .font(.system(size: 15, weight: .black, design: .rounded))
+                .foregroundStyle(AppPalette.inkPrimary)
+                .multilineTextAlignment(.center)
+              Text(players.count > 2
+                ? t("מקום 1: \(winner.score) נק׳ · מקום 2: \(runnerUp.score) נק׳ (הפרש: \(diff))", "1st: \(winner.score) pts · 2nd: \(runnerUp.score) pts (diff: \(diff))")
+                : t("\(winner.score) מול \(runnerUp.score} נק׳ (הפרש: \(diff))", "\(winner.score) vs \(runnerUp.score) pts (diff: \(diff))"))
+                .font(.system(size: 13, weight: .bold))
+                .monospacedDigit()
+                .foregroundStyle(AppPalette.inkSecondary)
+                .multilineTextAlignment(.center)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity)
+            .background(
+              RoundedRectangle(cornerRadius: 13, style: .continuous)
+                .fill(AppPalette.subtle)
+                .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(AppPalette.borderSoft, lineWidth: 1.5))
+            )
+          }
           if let ranked = d.ranked {
             Text(ranked ? t("משחק מדורג", "Ranked") : t("ללא דירוג", "Unranked"))
               .font(.system(size: 14, weight: .semibold))
@@ -766,6 +846,9 @@ struct LiveView: View {
                     let badgeBg: Color = isRight ? AppPalette.correct : isWrong ? AppPalette.wrong : isChosen ? AppPalette.accentPrimary : AppPalette.subtle
                     let badgeFg: Color = (isRight || isWrong || isChosen) ? .white : AppPalette.inkSecondary
 
+                    let rivalPicks = d.phase == "review"
+                      ? (d.players?.dropFirst().filter { $0.left != true && $0.choice == i } ?? [])
+                      : []
                     Button {
                       Haptics.light()
                       live.send("answer", ["choice": i])
@@ -781,6 +864,26 @@ struct LiveView: View {
                           .foregroundStyle(AppPalette.inkPrimary)
                           .multilineTextAlignment(.leading)
                         Spacer(minLength: 0)
+                        if !rivalPicks.isEmpty {
+                          VStack(alignment: .trailing, spacing: 3) {
+                            ForEach(Array(rivalPicks.enumerated()), id: \.offset) { _, p in
+                              HStack(spacing: 4) {
+                                AvatarBadgeView(avatarId: p.avatar, size: 16)
+                                Text(p.name)
+                                  .font(.system(size: 11, weight: .heavy))
+                                  .foregroundStyle(AppPalette.inkPrimary)
+                                  .lineLimit(1)
+                              }
+                              .padding(.horizontal, 6)
+                              .padding(.vertical, 2)
+                              .background(
+                                Capsule()
+                                  .fill(AppPalette.canvas)
+                                  .overlay(Capsule().stroke(AppPalette.borderSoft, lineWidth: 1))
+                              )
+                            }
+                          }
+                        }
                       }
                       .padding(.horizontal, 12)
                       .padding(.vertical, 11)

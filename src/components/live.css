@@ -522,3 +522,79 @@
 [data-theme='dark'] .btn-ready {
   color: #111822;
 }
+.livePlayerReviewBadges {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.livePlayerChoice {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  color: var(--ink-secondary);
+}
+.livePlayerChoice.right {
+  background: var(--correct-soft);
+  color: var(--correct);
+}
+.livePlayerChoice.wrong {
+  background: var(--wrong-soft);
+  color: var(--wrong);
+}
+.liveAnswer .answer-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.liveAnswerPicks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  flex: 0 1 auto;
+  max-width: 48%;
+}
+.liveAnswerPick {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1.1;
+  padding: 2px 7px 2px 5px;
+  border-radius: 999px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-soft);
+  color: var(--ink-primary);
+  max-width: 100%;
+}
+.liveAnswerPick span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.liveDiffBox {
+  display: grid;
+  gap: 3px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  background: var(--bg-subtle);
+  border: 1.5px solid var(--border-soft);
+}
+.liveDiffTitle {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 900;
+  color: var(--ink-primary);
+}
+.liveDiffSub {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}

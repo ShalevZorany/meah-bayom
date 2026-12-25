@@ -328,15 +328,28 @@ export function Live({
               const readyCount = members.filter((m) => m.ready).length;
               const selfReady = Boolean(d.selfReady);
               const slotCount = Math.max(maxP, members.length);
+              const isPublicLobby = Boolean(d.publicLobby);
+              const isPrivateLobby = Boolean(d.code && !d.publicLobby);
+              const hasLobby = isPublicLobby || isPrivateLobby;
               return (
                 <div className="liveCard">
                   <div className="livePulseDot" aria-hidden="true" />
                   <h2 className="liveCardTitle">
-                    {d.code
-                      ? t('לובי החדר הפרטי', 'Private room lobby')
-                      : t('מחפש יריב...', 'Finding an opponent...')}
+                    {isPublicLobby
+                      ? t('חדר אקראי (עד 4 שחקנים)', 'Random room (up to 4 players)')
+                      : isPrivateLobby
+                        ? t('לובי החדר הפרטי', 'Private room lobby')
+                        : t('מחפש יריב...', 'Finding an opponent...')}
                   </h2>
-                  {d.code && (
+                  {isPublicLobby && (
+                    <p className="liveCardSub">
+                      {t(
+                        'משחק מדורג. ברגע שכולם בחדר לוחצים "מוכן" (לפחות 2 שחקנים) המשחק מתחיל.',
+                        'Ranked match. Once everyone in the room taps Ready (min 2 players), the game starts.',
+                      )}
+                    </p>
+                  )}
+                  {isPrivateLobby && (
                     <>
                       <div className="liveCodeBox" data-testid="private-room-code">{d.code}</div>
                       <button
@@ -359,7 +372,10 @@ export function Live({
                             : t('העתקת קישור להזמנה', 'Copy invite link')}
                         </span>
                       </button>
-
+                    </>
+                  )}
+                  {hasLobby && (
+                    <>
                       <div className="liveLobbyMeta">
                         <span>{t(`${members.length}/${maxP} שחקנים בחדר`, `${members.length}/${maxP} players joined`)}</span>
                         <span className="tabular">{t(`${readyCount}/${members.length} מוכנים`, `${readyCount}/${members.length} ready`)}</span>
@@ -372,7 +388,7 @@ export function Live({
                             <div className={`liveLobbySlot ${m.ready ? 'ready' : ''}`} key={i}>
                               <AvatarIcon avatarId={m.avatar} size={34} />
                               <span className="liveLobbyName">
-                                {m.name} {m.isHost ? t('(מארח)', '(Host)') : ''}
+                                {m.name} {m.isHost && isPrivateLobby ? t('(מארח)', '(Host)') : ''}
                               </span>
                               <span className={`liveReadyBadge ${m.ready ? 'ok' : ''}`}>
                                 {m.ready ? t('מוכן!', 'Ready!') : t('ממתין', 'Waiting')}
@@ -413,7 +429,7 @@ export function Live({
                     )}
                   </p>
                   <button type="button" className="btn btn-secondary btn-block" onClick={close}>
-                    {d.code ? t('יציאה מהחדר', 'Leave room') : t('ביטול חיפוש', 'Cancel')}
+                    {hasLobby ? t('יציאה מהחדר', 'Leave room') : t('ביטול חיפוש', 'Cancel')}
                   </button>
                 </div>
               );
@@ -430,7 +446,24 @@ export function Live({
                       </span>
                       <span className="livePlayerScore">{p.score}</span>
                       {review && !p.left ? (
-                        <span dir="ltr" className={`livePlayerMeta gain ${p.gain ? 'earned' : ''}`}>+{p.gain ?? 0}</span>
+                        <div className="livePlayerReviewBadges">
+                          <span dir="ltr" className={`livePlayerMeta gain ${p.gain ? 'earned' : ''}`}>+{p.gain ?? 0}</span>
+                          {i > 0 && (
+                            <span
+                              className={`livePlayerChoice ${
+                                p.choice == null
+                                  ? 'miss'
+                                  : p.choice === d.correct
+                                    ? 'right'
+                                    : 'wrong'
+                              }`}
+                            >
+                              {p.choice != null && p.choice >= 0 && p.choice < letters.length
+                                ? t(`ענה: ${letters[p.choice]}`, `Picked: ${letters[p.choice]}`)
+                                : t('לא ענה', 'No answer')}
+                            </span>
+                          )}
+                        </div>
                       ) : (
                         <span className={`livePlayerMeta ${p.answered && !done && !p.left ? 'done' : ''}`}>
                           {p.left ? t('פרש', 'Left')
@@ -443,7 +476,14 @@ export function Live({
                   ))}
                 </div>
 
-                {done ? (
+                {done ? (() => {
+                  const sortedPlayers = [...d.players].sort((a, b) => (a.place ?? 99) - (b.place ?? 99) || b.score - a.score);
+                  const winner = sortedPlayers[0];
+                  const runnerUp = sortedPlayers[1];
+                  const diff = runnerUp ? winner.score - runnerUp.score : 0;
+                  const isDraw = Boolean(runnerUp && winner.place === runnerUp.place);
+                  const diffText = diff === 1 ? t('נקודה אחת', '1 point') : t(`${diff} נקודות`, `${diff} points`);
+                  return (
                   <div className="liveCard">
                     <div className={`liveIconCircle ${d.outcome! > 0 ? 'ok' : d.outcome! < 0 ? 'bad' : 'warm'}`}>
                       <TrophyIcon size={24} />
@@ -457,6 +497,24 @@ export function Live({
                             : t(`סיימת במקום ${d.place}`, `Finished #${d.place}`)
                         : outcome(d.outcome!)}
                     </h2>
+                    {winner && runnerUp && (
+                      <div className="liveDiffBox" data-testid="live-result-diff">
+                        <strong className="liveDiffTitle">
+                          {isDraw
+                            ? t(`תיקו מוחלט בהפרש של 0 נקודות`, 'Exact tie - 0 point difference')
+                            : diff > 0
+                              ? d.outcome! > 0
+                                ? t(`המנצח: ${winner.name} (אתם) - ב-${diffText} יותר`, `Winner: ${winner.name} (you) by ${diffText}`)
+                                : t(`המנצח: ${winner.name} - ב-${diffText} יותר`, `Winner: ${winner.name} by ${diffText}`)
+                              : t(`המנצח: ${winner.name} - הכרעה בשוויון נקודות`, `Winner: ${winner.name} on tiebreaker`)}
+                        </strong>
+                        <span className="liveDiffSub tabular">
+                          {d.players.length > 2
+                            ? t(`מקום 1: ${winner.score} נק׳ · מקום 2: ${runnerUp.score} נק׳ (הפרש: ${diff})`, `1st: ${winner.score} pts · 2nd: ${runnerUp.score} pts (diff: ${diff})`)
+                            : t(`${winner.score} מול ${runnerUp.score} נק׳ (הפרש: ${diff})`, `${winner.score} vs ${runnerUp.score} pts (diff: ${diff})`)}
+                        </span>
+                      </div>
+                    )}
                     <p className="liveCardSub">
                       {d.ranked ? t('משחק מדורג', 'Ranked') : t('ללא דירוג', 'Unranked')}
                     </p>
@@ -480,7 +538,8 @@ export function Live({
                       </button>
                     </div>
                   </div>
-                ) : d.phase === 'ready' ? (
+                  );
+                })() : d.phase === 'ready' ? (
                   <div className="liveCard">
                     <div className="livePulseDot" aria-hidden="true" />
                     <h2 className="liveCardTitle tabular">
@@ -529,27 +588,42 @@ export function Live({
                     </div>
 
                     <div className="liveAnswersList">
-                      {d.options?.map((o, i) => (
-                        <button
-                          type="button"
-                          className="liveAnswer"
-                          key={i}
-                          data-state={
-                            i === d.correct
-                              ? 'right'
-                              : i === d.selected
-                                ? review
-                                  ? 'wrong'
-                                  : 'chosen'
-                                : ''
-                          }
-                          disabled={review || d.selected != null || !seconds}
-                          onClick={() => send('answer', { match: d.match, round: d.round, choice: i })}
-                        >
-                          <span className="answer-letter">{letters[i]}</span>
-                          <span className="answer-text">{o}</span>
-                        </button>
-                      ))}
+                      {d.options?.map((o, i) => {
+                        const rivalPicks = review
+                          ? (d.players ?? []).slice(1).filter((p) => !p.left && p.choice === i)
+                          : [];
+                        return (
+                          <button
+                            type="button"
+                            className="liveAnswer"
+                            key={i}
+                            data-state={
+                              i === d.correct
+                                ? 'right'
+                                : i === d.selected
+                                  ? review
+                                    ? 'wrong'
+                                    : 'chosen'
+                                  : ''
+                            }
+                            disabled={review || d.selected != null || !seconds}
+                            onClick={() => send('answer', { match: d.match, round: d.round, choice: i })}
+                          >
+                            <span className="answer-letter">{letters[i]}</span>
+                            <span className="answer-text">{o}</span>
+                            {rivalPicks.length > 0 && (
+                              <span className="liveAnswerPicks" aria-label={t('בחירות יריבים', 'Opponent choices')}>
+                                {rivalPicks.map((p, idx) => (
+                                  <span className="liveAnswerPick" key={idx}>
+                                    <AvatarIcon avatarId={p.avatar} size={16} />
+                                    <span>{p.name}</span>
+                                  </span>
+                                ))}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
                     </div>
 
                     {d.selected != null && !review && (

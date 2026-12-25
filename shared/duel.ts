@@ -14,6 +14,7 @@ export type Player = {
   hits: number;
   time: number;
   answered: boolean;
+  choice?: number;
   gain?: number;
   ready?: boolean;
   isHost?: boolean;
@@ -29,6 +30,7 @@ export function compare(a: Player, b: Player) {
 export type Duel = {
   phase: 'waiting' | 'ready' | 'play' | 'review' | 'done';
   code?: string;
+  publicLobby?: boolean;
   match?: string;
   round?: number;
   remaining?: number;
