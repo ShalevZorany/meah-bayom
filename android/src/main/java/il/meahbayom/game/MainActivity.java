@@ -40,6 +40,7 @@ public class MainActivity extends Activity {
     private static final String APP_HOST = "meah-bayom.connection-lab-il.workers.dev";
     private static final String APP_URL = "https://" + APP_HOST + "/?android=1&native=1";
 
+    private FrameLayout root;
     private WebView webView;
     private LinearLayout splashOverlay;
     private LinearLayout errorOverlay;
@@ -56,10 +57,32 @@ public class MainActivity extends Activity {
         isDarkTheme = (getResources().getConfiguration().uiMode
                 & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
 
-        FrameLayout root = new FrameLayout(this);
+        root = new FrameLayout(this);
         root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         int bgColor = isDarkTheme ? Color.parseColor("#111822") : Color.parseColor("#FAF8F3");
         root.setBackgroundColor(bgColor);
+
+        // Apply system bar, display cutout, and IME insets on the ROOT container.
+        // Setting padding directly on WebView does NOT offset web content on Android 15/16 edge-to-edge.
+        root.setOnApplyWindowInsetsListener((v, insets) -> {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                android.graphics.Insets sys = insets.getInsets(
+                        android.view.WindowInsets.Type.systemBars()
+                                | android.view.WindowInsets.Type.displayCutout()
+                                | android.view.WindowInsets.Type.ime()
+                );
+                v.setPadding(sys.left, sys.top, sys.right, sys.bottom);
+                return android.view.WindowInsets.CONSUMED;
+            } else {
+                v.setPadding(
+                        insets.getSystemWindowInsetLeft(),
+                        insets.getSystemWindowInsetTop(),
+                        insets.getSystemWindowInsetRight(),
+                        insets.getSystemWindowInsetBottom()
+                );
+                return insets.consumeSystemWindowInsets();
+            }
+        });
 
         // Native WebView configured for app-like feel (no browser chrome, no bounce)
         webView = new WebView(this);
@@ -69,25 +92,6 @@ public class MainActivity extends Activity {
         webView.setHorizontalScrollBarEnabled(false);
         webView.setLongClickable(false);
         webView.setHapticFeedbackEnabled(true);
-
-        // Respect system bars (status bar & gesture nav bar) cleanly
-        webView.setOnApplyWindowInsetsListener((v, insets) -> {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                android.graphics.Insets sys = insets.getInsets(
-                        android.view.WindowInsets.Type.systemBars()
-                                | android.view.WindowInsets.Type.ime()
-                );
-                v.setPadding(sys.left, sys.top, sys.right, sys.bottom);
-            } else {
-                v.setPadding(
-                        insets.getSystemWindowInsetLeft(),
-                        insets.getSystemWindowInsetTop(),
-                        insets.getSystemWindowInsetRight(),
-                        insets.getSystemWindowInsetBottom()
-                );
-            }
-            return insets;
-        });
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -105,7 +109,7 @@ public class MainActivity extends Activity {
         settings.setAllowContentAccess(true);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setJavaScriptCanOpenWindowsAutomatically(false);
-        settings.setUserAgentString(settings.getUserAgentString() + " MeahBaYomAndroid/1.0.2");
+        settings.setUserAgentString(settings.getUserAgentString() + " MeahBaYomAndroid/1.0.3");
 
         // Persistent cookies for logged-in sessions
         CookieManager cookies = CookieManager.getInstance();
@@ -178,6 +182,7 @@ public class MainActivity extends Activity {
         ));
 
         setContentView(root);
+        root.requestApplyInsets();
         applySystemBars(isDarkTheme);
 
         // Safety fallback so splash never gets stuck on slow networks
@@ -358,6 +363,7 @@ public class MainActivity extends Activity {
             mainHandler.post(() -> {
                 isDarkTheme = dark;
                 int bg = dark ? Color.parseColor("#111822") : Color.parseColor("#FAF8F3");
+                if (root != null) root.setBackgroundColor(bg);
                 if (webView != null) webView.setBackgroundColor(bg);
                 applySystemBars(dark);
             });
@@ -408,7 +414,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String getVersion() {
-            return "{\"name\":\"1.0.2\",\"code\":3,\"shell\":\"native-webview\"}";
+            return "{\"name\":\"1.0.3\",\"code\":4,\"shell\":\"native-webview\"}";
         }
     }
 }
