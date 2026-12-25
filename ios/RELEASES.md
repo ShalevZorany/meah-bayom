@@ -1,5 +1,9 @@
 # מעקב הפצה ל-iOS
 
+## בדיקות פנימיות 2.1.6 ב-25.12.2026
+
+גרסת האייפון [2.1.6 (10)](https://appstoreconnect.apple.com/apps/6844099658/testflight/ios/39fdbcdc-87ca-4408-a109-d9e4af00a4b2) נבנתה בהצלחה ב-Xcode Cloud בתהליך `Internal TestFlight` (ריצה `ad6a30d4-8593-4fd2-9ffd-79d78284f9e5`) מקוד `8631cf8` בענף `feature/home-modes`. אומתו המצבים `VALID` ו-`IN_BETA_TESTING` ושיוך לקבוצת "בדיקות פנימיות". התיקון מוסיף `.frame(maxWidth: .infinity, maxHeight: .infinity)` לפני רקע המסך ב-`HomeView` וב-`PlayView` כדי למנוע עמודת רקע צרה עם שוליים שחורים בזמן טעינה.
+
 ## בדיקות פנימיות 2.1.5 ב-25.12.2026
 
 גרסת האייפון [2.1.5 (9)](https://appstoreconnect.apple.com/apps/6844099658/testflight/ios/47627c46-f77d-488e-b8b6-786029ea40f7) נבנתה בהצלחה ב-Xcode Cloud בתהליך `Internal TestFlight` (ריצה `500eb19c-61c3-469c-ba53-574e620a15d9`) מקוד `2a66ed5` בענף `feature/home-modes`, לאחר תיקון שגיאת תחביר בבנייה 8. אומתו המצבים `VALID` ו-`IN_BETA_TESTING` ושיוך לקבוצת "בדיקות פנימיות". לא בוצעה הגשה לחנות או לבדיקות חיצוניות.
