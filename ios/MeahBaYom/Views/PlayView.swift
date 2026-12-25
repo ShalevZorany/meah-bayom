@@ -67,6 +67,7 @@ struct PlayView: View {
         .padding(.horizontal, 14)
         .padding(.top, 8)
         .padding(.bottom, 12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(AppPalette.canvas.ignoresSafeArea())
         .onChange(of: question?.id, initial: true) { _, _ in openQuestion() }
         .onDisappear { storeCurrent() }
