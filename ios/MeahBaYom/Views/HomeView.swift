@@ -16,11 +16,12 @@ struct HomeView: View {
                         LiveView()
                         heroCard(progress)
                         roundsHeader.padding(.top, 4)
-                        roundsGrid(progress)
+                        roundsGrid
                         disclosure.padding(.vertical, 5)
                     }
                     .padding(.bottom, 10)
                 }
+                .scrollBounceBehavior(.basedOnSize)
                 .disabled(app.isLoading)
             } else if app.isLoading {
                 Spacer()
@@ -45,6 +46,7 @@ struct HomeView: View {
         .padding(.horizontal, 14)
         .padding(.top, 8)
         .padding(.bottom, 6)
+        .background(AppPalette.canvas.ignoresSafeArea())
     }
 
     private var disclosure: some View {
@@ -82,7 +84,7 @@ struct HomeView: View {
             }
 
             HStack(spacing: 0) {
-                metricBox(value: "\(progress.answeredCount)/\(totalQuestions)", label: app.t("שאלות היום", "Today's Questions"))
+                metricBox(value: "\(progress.answeredCount)/\(totalQuestions)", label: app.t("שאלות היום", "Questions"))
                 Divider().frame(height: 30)
                 metricBox(value: "\(progress.score)", label: app.t("ניקוד יומי", "Daily Score"))
                 Divider().frame(height: 30)
@@ -108,7 +110,7 @@ struct HomeView: View {
                     app.user == nil
                         ? app.t("התחל את 100 השאלות של היום", "Start Today's 100 Questions")
                         : isFinished
-                            ? app.t("צפה בשאלות היום ובהסברים", "Review Today's Questions & Explanations")
+                            ? app.t("צפה בשאלות היום ובהסברים", "Review today's answers")
                             : progress.answeredCount > 0
                                 ? app.t("המשך משאלה \(resumeOrder)", "Continue from Question \(resumeOrder)")
                                 : app.t("התחל את משחק היום", "Start Today's Game"),
@@ -118,29 +120,32 @@ struct HomeView: View {
             .buttonStyle(
                 TactileButtonStyle(
                     fill: isFinished ? AppPalette.accentWarm : AppPalette.accentPrimary,
-                    lip: isFinished ? AppPalette.accentWarm.opacity(0.75) : AppPalette.accentPrimaryDark
+                    lip: isFinished ? AppPalette.accentWarm.opacity(0.75) : AppPalette.accentPrimaryDark,
+                    textColor: AppPalette.canvas
                 )
             )
 
-            HStack(spacing: 8) {
-                MistakeReviewButton(questions: app.questions)
-                Button {
-                    Haptics.light()
-                    app.showShareSheet = true
-                } label: {
-                    Label(app.t("שיתוף", "Share"), systemImage: "square.and.arrow.up")
-                        .font(.system(size: 14, weight: .bold, design: .rounded))
-                        .lineLimit(1).minimumScaleFactor(0.76)
-                }
-                .buttonStyle(
-                    TactileButtonStyle(
-                        fill: AppPalette.surface,
-                        lip: AppPalette.lipSoft,
-                        textColor: AppPalette.inkPrimary,
-                        border: AppPalette.borderSoft
+            if progress.answeredCount > 0 {
+                HStack(spacing: 8) {
+                    MistakeReviewButton(questions: app.questions)
+                    Button {
+                        Haptics.light()
+                        app.showShareSheet = true
+                    } label: {
+                        Label(app.t("שיתוף", "Share"), systemImage: "square.and.arrow.up")
+                            .font(.system(size: 14, weight: .bold, design: .rounded))
+                            .lineLimit(1).minimumScaleFactor(0.76)
+                    }
+                    .buttonStyle(
+                        TactileButtonStyle(
+                            fill: AppPalette.surface,
+                            lip: AppPalette.lipSoft,
+                            textColor: AppPalette.inkPrimary,
+                            border: AppPalette.borderSoft
+                        )
                     )
-                )
-                .frame(maxWidth: app.questions.contains(where: { $0.answered && !($0.isCorrect ?? true) }) ? 118 : .infinity)
+                    .frame(maxWidth: app.questions.contains(where: { $0.answered && !($0.isCorrect ?? true) }) ? 118 : .infinity)
+                }
             }
         }
         .padding(13)
@@ -186,10 +191,10 @@ struct HomeView: View {
         }
     }
 
-    private func roundsGrid(_ progress: DailyProgress) -> some View {
+    private var roundsGrid: some View {
         let nextActive = app.questions.first { !$0.answered }?.round
 
-        return LazyVGrid(columns: [GridItem(.flexible(), spacing: 7), GridItem(.flexible(), spacing: 7)], spacing: 7) {
+        return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 7), count: 5), spacing: 7) {
             ForEach(1...10, id: \.self) { roundNum in
                 let qs = app.questions.filter { $0.round == roundNum }
                 let answered = qs.filter { $0.answered }.count
@@ -202,50 +207,49 @@ struct HomeView: View {
                     Haptics.light()
                     app.startPlay(round: roundNum)
                 } label: {
-                    VStack(spacing: 5) {
-                        HStack {
-                            Text(app.t("סבב \(roundNum)", "Round \(roundNum)"))
-                                .font(.system(size: 14, weight: .heavy, design: .rounded))
-                                .foregroundStyle(AppPalette.inkPrimary)
+                    VStack(spacing: 3) {
+                        HStack(spacing: 4) {
                             if isLocked {
                                 Image(systemName: "lock.fill")
-                                    .font(.caption2)
-                                    .foregroundStyle(AppPalette.inkSecondary)
-                                    .accessibilityLabel(app.t("נעול", "Locked"))
+                                    .font(.system(size: 11, weight: .semibold))
                             }
-                            Spacer()
-                            Text(answered > 0 ? app.t("\(correct * 10) נק׳", "\(correct * 10) pts") : app.t("10 שאלות", "10 Qs"))
+                            Text("\(roundNum)")
+                                .font(.system(size: 17, weight: .heavy, design: .rounded))
+                                .monospacedDigit()
+                        }
+                        if answered > 0 {
+                            Text(app.t("\(correct * 10) נק׳", "\(correct * 10) pts"))
                                 .font(.system(size: 11, weight: .bold))
                                 .monospacedDigit()
-                                .foregroundStyle(AppPalette.inkSecondary)
-                        }
-                        HStack(spacing: 3) {
-                            ForEach(0..<10, id: \.self) { i in
-                                let q = i < qs.count ? qs[i] : nil
-                                RoundedRectangle(cornerRadius: 2.5)
-                                    .fill(dotColor(q))
-                                    .frame(height: 5)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                            HStack(spacing: 1) {
+                                ForEach(0..<10, id: \.self) { i in
+                                    Capsule().fill(dotColor(i < qs.count ? qs[i] : nil))
+                                        .frame(height: 4)
+                                }
                             }
                         }
                     }
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 8)
-                    .frame(minHeight: 54)
-                    .background(
-                        RoundedRectangle(cornerRadius: 13, style: .continuous)
-                            .fill(isCurrent ? AppPalette.accentPrimarySoft : AppPalette.surface)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 13, style: .continuous)
-                                    .stroke(
-                                        completed ? AppPalette.correct : isCurrent ? AppPalette.accentPrimary : AppPalette.borderSoft,
-                                        lineWidth: completed || isCurrent ? 1.8 : 1.2
-                                    )
-                            )
-                    )
+                    .foregroundStyle(isCurrent ? AppPalette.canvas : AppPalette.inkPrimary)
+                    .padding(.horizontal, 5)
+                    .frame(maxWidth: .infinity, minHeight: 56)
+                    .background {
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .fill(isCurrent ? AppPalette.accentPrimary : isLocked ? AppPalette.subtle : AppPalette.surface)
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                    .strokeBorder(completed ? AppPalette.correct : isCurrent ? AppPalette.accentPrimary : AppPalette.borderSoft, lineWidth: 1.3)
+                            }
+                    }
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(app.t("סבב \(roundNum)", "Round \(roundNum)"))
+                .accessibilityValue(isLocked ? app.t("נעול", "Locked") : app.t(
+                    "נענו \(answered) מתוך 10 שאלות, \(correct * 10) נקודות",
+                    "\(answered) of 10 answered, \(correct * 10) points"))
                 .disabled(isLocked)
-                .opacity(isLocked ? 0.55 : 1)
             }
         }
     }
