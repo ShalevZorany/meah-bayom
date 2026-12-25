@@ -20,6 +20,9 @@ import { buildIsraelCultureQuestions } from './datasets/israel_culture';
 import { buildIsraeliEntertainmentQuestions } from './datasets/israeli_entertainment';
 import { buildHistoryQuestions } from './datasets/history';
 import { buildPoliticsQuestions } from './datasets/politics';
+import { buildFunGeneralAndBibleQuestions } from './datasets/fun_general_bible';
+import { buildFunIsraelEntertainmentQuestions } from './datasets/fun_israel_entertainment';
+import { buildFunGlobalPopAndTechQuestions } from './datasets/fun_global_pop_tech';
 
 export interface BuiltQuestion {
   id: string;
@@ -76,6 +79,9 @@ function main() {
     ...buildIsraeliEntertainmentQuestions(),
     ...buildHistoryQuestions(),
     ...buildPoliticsQuestions(),
+    ...buildFunGeneralAndBibleQuestions(),
+    ...buildFunIsraelEntertainmentQuestions(),
+    ...buildFunGlobalPopAndTechQuestions(),
   ];
 
   const seenHashes = new Set<string>();

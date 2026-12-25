@@ -79,20 +79,24 @@ function main() {
   const today = getIsraelDateString(new Date());
 
   // Preserve today's already-published game (if any) so in-progress players are never disrupted,
-  // and exclude today's questions from tomorrow onwards
+  // and exclude all questions used in the past 29 days (including today) from tomorrow onwards
   const used = new Set<string>();
-  const rawTodayOut = runD1Sql(
+  const windowStart = shiftDateString(today, -29);
+  const rawRecentOut = runD1Sql(
     flag,
-    `SELECT question_ids_json FROM daily_games WHERE game_date = ${sqlStr(today)}`
+    `SELECT game_date, question_ids_json FROM daily_games WHERE game_date >= ${sqlStr(windowStart)} AND game_date <= ${sqlStr(today)}`
   );
-  const parsedToday = JSON.parse(rawTodayOut) as Array<{
-    results: Array<{ question_ids_json: string }>;
+  const parsedRecent = JSON.parse(rawRecentOut) as Array<{
+    results: Array<{ game_date: string; question_ids_json: string }>;
   }>;
-  const todayRow = parsedToday[0]?.results?.[0];
-  if (todayRow?.question_ids_json) {
+  let hasTodayGame = false;
+  for (const row of parsedRecent[0]?.results ?? []) {
+    if (row.game_date === today && row.question_ids_json) {
+      hasTodayGame = true;
+    }
     try {
-      const todayIds = JSON.parse(todayRow.question_ids_json) as string[];
-      for (const id of todayIds) used.add(id);
+      const ids = JSON.parse(row.question_ids_json) as string[];
+      for (const id of ids) used.add(id);
     } catch {
       // ignore malformed
     }
@@ -101,7 +105,7 @@ function main() {
   const gameLines: string[] = [];
   for (let d = 0; d < 30; d++) {
     const gameDate = shiftDateString(today, d);
-    if (d === 0 && todayRow?.question_ids_json) {
+    if (d === 0 && hasTodayGame) {
       continue;
     }
     const chosen = assembleDailyGame(pool, `meah-bayom:${gameDate}`, used);

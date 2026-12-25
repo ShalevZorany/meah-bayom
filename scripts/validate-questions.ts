@@ -3,8 +3,43 @@ import path from 'node:path';
 import { assembleDailyGame, computeContentHash } from '../shared/gameLogic';
 import { CATEGORIES, DAILY_QUESTION_COUNT, type Difficulty } from '../shared/types';
 import { shiftDateString } from '../shared/israelTime';
+import {
+  cleanOptionLength,
+  hasAcronymInitialsLeak,
+  hasLengthOutlierCue,
+  hasObviousAnswerCue,
+  hasOnlyCorrectParenthetical,
+} from '../shared/questionQuality';
 import type { BuiltQuestion } from './build-question-bank';
 import { loadTranslations } from './translations';
+
+const ALLOWED_DUPLICATE_WORDS = new Set([
+  'לה לה',
+  'קרובים קרובים',
+  'תחזור תחזור',
+  'שוטי שוטי',
+  'לילה לילה',
+  'סוף סוף',
+  'קיש קיש',
+  'יום יום',
+  'דבר דבר',
+  'טוב טוב',
+  'רגע רגע',
+  'פעם פעם',
+  'שוב שוב',
+  'לאט לאט',
+  'אט אט',
+  'ישר ישר',
+  'בין בין',
+  'בא בא',
+  'בה בה',
+  'לה לנד',
+  'בי בי',
+  'גו גו',
+  'בלה בלה',
+  'בוм בום',
+  'בום בום',
+]);
 
 function normalizeForLeakCheck(s: string): string {
   return s
@@ -14,7 +49,11 @@ function normalizeForLeakCheck(s: string): string {
     .toLowerCase();
 }
 
-function detectDirectAnswerLeak(prompt: string, options: [string, string, string, string], correctIndex: number): string | null {
+function detectDirectAnswerLeak(
+  prompt: string,
+  options: [string, string, string, string],
+  correctIndex: number
+): string | null {
   const nPrompt = normalizeForLeakCheck(prompt);
   const correct = options[correctIndex] ?? '';
   const nCorrect = normalizeForLeakCheck(correct);
@@ -26,11 +65,31 @@ function detectDirectAnswerLeak(prompt: string, options: [string, string, string
     return nd.length >= 3 && nPrompt.includes(nd);
   });
 
-  // Check whole-word or direct substring inclusion of full answer (when not an "X or Y" comparison question)
   if (!anyDistractorInPrompt) {
     const paddedPrompt = ` ${nPrompt} `;
     if (paddedPrompt.includes(` ${nCorrect} `)) {
       return `Full answer "${correct}" appears in prompt`;
+    }
+  }
+  return null;
+}
+
+function detectTemplateTypo(prompt: string): string | null {
+  if (/^[A-Za-z]/.test(prompt.trim())) {
+    return 'Prompt starts with a Latin letter instead of Hebrew';
+  }
+  if (/\([^)]*\)\s*\([^)]*\)/.test(prompt)) {
+    return 'Double consecutive parentheses in prompt';
+  }
+  const dupPrefixMatch = prompt.match(/[בהלמכ]([^\s"״׳,.:;?!()]{3,})\s+\1(?:\s|$|[,.?!])/);
+  if (dupPrefixMatch) {
+    return `Duplicate word with prefix: "${dupPrefixMatch[0].trim()}"`;
+  }
+  const dupExactMatch = prompt.match(/(?:^|\s)([^\s"״׳,.:;?!()]{2,})\s+\1(?=\s|$|[,.?!])/);
+  if (dupExactMatch) {
+    const pair = `${dupExactMatch[1]} ${dupExactMatch[1]}`;
+    if (!ALLOWED_DUPLICATE_WORDS.has(pair)) {
+      return `Duplicate adjacent word: "${pair}"`;
     }
   }
   return null;
@@ -54,8 +113,13 @@ function main() {
   const idxCounts = [0, 0, 0, 0];
   const diffCounts: Record<Difficulty, number> = { easy: 0, medium: 0, hard: 0 };
   const catCounts: Record<string, number> = {};
+  const catStrictlyLongest: Record<string, number> = {};
   let visualCount = 0;
+  let totalStrictlyLongest = 0;
+  let acronymLeakCount = 0;
+  let lengthOutlierCount = 0;
   let onlyCorrectParensCount = 0;
+  let templateTypoCount = 0;
 
   for (const q of questions) {
     const h = computeContentHash(q.prompt);
@@ -66,12 +130,14 @@ function main() {
 
     if (!Array.isArray(q.options) || q.options.length !== 4 || new Set(q.options).size !== 4) {
       errors.push(`Invalid options on ${q.id}`);
+      continue;
     }
     if (q.correctIndex < 0 || q.correctIndex > 3) {
       errors.push(`Invalid correctIndex on ${q.id}`);
-    } else {
-      idxCounts[q.correctIndex]++;
+      continue;
     }
+    idxCounts[q.correctIndex]++;
+
     if (!q.explanation || !q.sourceName) {
       errors.push(`Missing explanation or source on ${q.id}`);
     }
@@ -81,12 +147,34 @@ function main() {
       errors.push(`Answer leak on ${q.id}: ${leakMsg} | Prompt: ${q.prompt}`);
     }
 
-    const correctHasParens = /\([^)]+\)/.test(q.options[q.correctIndex] ?? '');
-    const distractorsWithParens = q.options.filter(
-      (opt, idx) => idx !== q.correctIndex && /\([^)]+\)/.test(opt)
-    ).length;
-    if (correctHasParens && distractorsWithParens === 0) {
+    const typoMsg = detectTemplateTypo(q.prompt);
+    if (typoMsg) {
+      templateTypoCount++;
+      errors.push(`Prompt phrasing error on ${q.id}: ${typoMsg} | Prompt: ${q.prompt}`);
+    }
+
+    const qText = { prompt: q.prompt, options: q.options, correctIndex: q.correctIndex };
+    if (hasAcronymInitialsLeak(qText)) {
+      acronymLeakCount++;
+      errors.push(`Acronym initials leak on ${q.id}: ${q.prompt} -> ${q.options[q.correctIndex]}`);
+    }
+    if (hasLengthOutlierCue(qText)) {
+      lengthOutlierCount++;
+      errors.push(`Option length outlier on ${q.id}: ${q.prompt} | lens=${q.options.map(cleanOptionLength).join(',')}`);
+    }
+    if (hasOnlyCorrectParenthetical(qText)) {
       onlyCorrectParensCount++;
+      errors.push(`Only correct option has parentheses on ${q.id}: ${q.options[q.correctIndex]}`);
+    }
+    if (hasObviousAnswerCue(qText) && !hasAcronymInitialsLeak(qText) && !hasLengthOutlierCue(qText) && !hasOnlyCorrectParenthetical(qText)) {
+      errors.push(`Obvious answer cue (e.g. symbol/atomic number) on ${q.id}: ${q.prompt}`);
+    }
+
+    const lens = q.options.map(cleanOptionLength);
+    const maxDist = Math.max(...lens.filter((_, idx) => idx !== q.correctIndex));
+    if (lens[q.correctIndex] > maxDist) {
+      totalStrictlyLongest++;
+      catStrictlyLongest[q.categoryId] = (catStrictlyLongest[q.categoryId] ?? 0) + 1;
     }
 
     diffCounts[q.difficulty]++;
@@ -99,6 +187,21 @@ function main() {
     const pct = (idxCounts[i] / questions.length) * 100;
     if (pct < 22 || pct > 28) {
       errors.push(`Unbalanced correctIndex[${i}]: ${pct.toFixed(1)}%`);
+    }
+  }
+
+  // Check aggregate length bias (correct strictly longest should stay near ~25%, never >30% overall or >34% in any category)
+  const overallLongestPct = (totalStrictlyLongest / questions.length) * 100;
+  if (overallLongestPct > 30) {
+    errors.push(`Overall correct-is-longest bias too high: ${overallLongestPct.toFixed(1)}% (max 30%)`);
+  }
+  for (const cat of CATEGORIES) {
+    const total = catCounts[cat.id] ?? 0;
+    if (total >= 50) {
+      const pct = ((catStrictlyLongest[cat.id] ?? 0) / total) * 100;
+      if (pct > 34) {
+        errors.push(`Category ${cat.id} correct-is-longest bias too high: ${pct.toFixed(1)}% (max 34%)`);
+      }
     }
   }
 
@@ -118,7 +221,7 @@ function main() {
     difficulty: q.difficulty,
   }));
   const usedAcross30 = new Set<string>();
-  const startDate = '2026-12-07';
+  const startDate = '2026-12-26';
 
   for (let day = 0; day < 30; day++) {
     const date = shiftDateString(startDate, day);
@@ -134,42 +237,44 @@ function main() {
     }
   }
 
-  // English translations: optional per question, but when present they must be structurally safe.
-  // Missing translation is allowed (the app falls back to Hebrew for that question).
+  // English translations: optional per question, but when present must be structurally safe & free of obvious cues.
   const translations = loadTranslations();
-  const questionIds = new Set(questions.map((q) => q.id));
+  const questionMap = new Map(questions.map((q) => [q.id, q]));
   const translationsFile = path.resolve(process.cwd(), 'data/translations-en.json');
   const rawTranslations = fs.existsSync(translationsFile)
     ? (JSON.parse(fs.readFileSync(translationsFile, 'utf8')) as Record<string, unknown>)
     : {};
   let translatedCount = 0;
+  let enCueWarnings = 0;
   for (const id of Object.keys(rawTranslations)) {
-    if (!questionIds.has(id)) continue; // stale entry for a removed question: ignored
-    if (!translations[id]) {
+    const q = questionMap.get(id);
+    if (!q) continue;
+    const tr = translations[id];
+    if (!tr) {
       errors.push(`Malformed English translation for ${id} (fix or remove it)`);
     } else {
       translatedCount++;
+      if (hasObviousAnswerCue({ prompt: tr.promptEn, options: tr.optionsEn, correctIndex: q.correctIndex })) {
+        enCueWarnings++;
+      }
     }
   }
-  console.log(`English translations valid: ${translatedCount}/${questions.length}`);
-
-  if (onlyCorrectParensCount > 5) {
-    errors.push(
-      `Too many questions where ONLY the correct answer has parentheses: ${onlyCorrectParensCount} (max 5)`
-    );
-  }
+  console.log(`English translations valid: ${translatedCount}/${questions.length} (EN cue notices: ${enCueWarnings})`);
 
   console.log('=== Question Bank Validation Summary ===');
   console.log(`Total questions: ${questions.length}`);
   console.log(`Visual questions: ${visualCount}`);
-  console.log(`Only-correct-has-parens count: ${onlyCorrectParensCount}`);
+  console.log(`Correct strictly longest: ${totalStrictlyLongest}/${questions.length} (${overallLongestPct.toFixed(1)}%)`);
+  console.log(
+    `Quality errors -> acronymLeaks: ${acronymLeakCount}, lengthOutliers: ${lengthOutlierCount}, onlyCorrectParens: ${onlyCorrectParensCount}, templateTypos: ${templateTypoCount}`
+  );
   console.log(`Difficulty breakdown:`, diffCounts);
   console.log(`CorrectIndex balance:`, idxCounts);
   console.log(`30-day simulation unique questions used: ${usedAcross30.size}/3000`);
 
   if (errors.length > 0) {
     console.error(`\nValidation FAILED with ${errors.length} issue(s):`);
-    for (const e of errors.slice(0, 25)) console.error(` - ${e}`);
+    for (const e of errors.slice(0, 35)) console.error(` - ${e}`);
     process.exit(1);
   }
 
