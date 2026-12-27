@@ -3,21 +3,17 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import {
   CATEGORY_MAP,
   DAILY_QUESTION_COUNT,
-  MAX_DAILY_SCORE,
-  QUESTION_TIME_SECONDS,
-  POINTS_PER_CORRECT,
+  QUESTION_TIME_SECONDS, DAILY_HINTS, HINT_POINTS, POINTS_PER_CORRECT,
   QUESTIONS_PER_ROUND,
-  ROUNDS_PER_DAY,
   type ClientQuestion,
   type DailyProgress,
 } from '../../shared/types';
 import { CategoryIcon } from '../components/CategoryIcons';
 import { VisualPrompt } from '../components/VisualPrompt';
-import { ConfettiCelebration } from '../components/ConfettiCelebration';
 import { ShareModal } from '../components/ShareModal';
 import { MistakeReview, QuestionSource } from '../components/QuestionReview';
 import { BackArrowIcon, FlagIcon, NextArrowIcon, ShareIcon } from '../components/UiIcons';
-import { nextQuestion, nextRound, pendingChoice, questionDeadline, secondsRemaining, type AnswerChoice } from '../lib/playSession';
+import { nextQuestion, pendingChoice, secondsRemaining, type AnswerChoice } from '../lib/playSession';
 import { BRAND } from '../config/brand';
 import { api, ApiError } from '../api/client';
 import { trackEvent } from '../lib/analytics';
@@ -59,7 +55,7 @@ export function PlayView(props: PlayProps) {
   );
 
   // A fresh component isolates the timer, submission and report state of each question.
-  const sessionKey = `mb_question:${props.playerId}:${props.progress.gameDate}:${question.id}:${question.version ?? ''}`;
+  const sessionKey = `mb_daily20:${props.playerId}:${props.progress.gameDate}:${question.id}:${question.version ?? ''}`;
   return <PlayQuestion key={sessionKey} {...props} question={question} sessionKey={sessionKey} setOrder={setOrder} />;
 }
 
@@ -77,18 +73,38 @@ function PlayQuestion({
   const errorRef = useRef<HTMLDivElement>(null);
   const [submitting, setSubmitting] = useState(false);
   const [showSummary, setShowSummary] = useState(false);
-  const [showPerfectModal, setShowPerfectModal] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [reportReason, setReportReason] = useState('טעות עובדתית בתשובה');
   const [reportDetails, setReportDetails] = useState('');
   const [reportSent, setReportSent] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
-  const [deadline] = useState(() => {
-    let saved = null;
-    try { saved = sessionStorage.getItem(sessionKey); } catch { /* Storage may be disabled. */ }
-    return questionDeadline(saved, Date.now());
-  });
-  const [secondsLeft, setSecondsLeft] = useState(() => secondsRemaining(deadline, Date.now()));
+  const [turn, setTurn] = useState<Awaited<ReturnType<typeof api.turn>>>();
+  const [deadline,setDeadline] = useState(0);
+  const [secondsLeft,setSecondsLeft] = useState(QUESTION_TIME_SECONDS);
+  const [loadingTurn,setLoadingTurn] = useState(false);
+  const busy = useRef(false);
+  async function loadTurn(hint?: ClientQuestion['hint']) {
+    if (busy.current || question.answered || inFlight.current) return;
+    busy.current = true;
+    setLoadingTurn(true);
+    try {
+      const state = await api.turn(progress.gameDate,question,hint);
+      setTurn(state);
+      setDeadline(Date.now()+state.remainingMs);
+      setSecondsLeft(Math.ceil(state.remainingMs/1000));
+      if (state.started) trackEvent('game_start',{mode:'daily'});
+      if (state.applied && state.hint) trackEvent(state.hint === 'half' ? 'hint_half' : 'hint_time', { mode: 'daily' });
+      if (!awaitingSave) setError('');
+    } catch (err) {
+      if (err instanceof ApiError && [401,409].includes(err.status)) return onGameChanged(err.message);
+      setTurn(undefined);
+      setError(isEn ? 'Connection lost' : 'החיבור נקטע');
+    } finally {
+      setLoadingTurn(false);
+      busy.current=false;
+    }
+  }
+  useEffect(()=>{ void loadTurn(); },[sessionKey]);
   const retryKey = sessionKey + ':retry';
   const [pending, setPending] = useState<AnswerChoice | null>(() => {
     if (question.answered) return null;
@@ -106,11 +122,11 @@ function PlayQuestion({
   }, []);
 
   useEffect(() => {
-    if (justAnswered && !showPerfectModal) {
+    if (justAnswered) {
       feedbackRef.current?.focus({ preventScroll: true });
       feedbackRef.current?.scrollIntoView({ block: 'nearest' });
     }
-  }, [justAnswered, showPerfectModal]);
+  }, [justAnswered]);
 
   useEffect(() => {
     if (error && awaitingSave) errorRef.current?.scrollIntoView({ block: 'center' });
@@ -119,7 +135,6 @@ function PlayQuestion({
   const roundNum = question.round;
   const roundQuestions = questions.filter(q => q.round === roundNum);
   const next = nextQuestion(questions, question, justAnswered);
-  const nextRoundStart = nextRound(questions, roundNum);
   const category = CATEGORY_MAP[question.categoryId] ?? {
     nameHe: question.categoryId,
     nameEn: question.categoryId,
@@ -133,7 +148,7 @@ function PlayQuestion({
 
   const handleSelectOption = useCallback(
     async (choice: AnswerChoice, retry = false) => {
-      if (question.answered || inFlight.current || (retry ? pending !== choice : pending !== null)) return;
+      if (busy.current || question.answered || inFlight.current || (retry ? pending !== choice : pending !== null)) return;
       inFlight.current = true;
       const timedOut = choice === 'timeout' || (!retry && Date.now() >= deadline);
       const selectedIndex = timedOut ? undefined : choice;
@@ -162,6 +177,7 @@ function PlayQuestion({
           question.order,
           {
             answered: true,
+            hint: res.hint,
             selectedIndex: res.selectedIndex,
             isCorrect: res.isCorrect,
             timedOut: res.timedOut,
@@ -177,16 +193,13 @@ function PlayQuestion({
 
         if (!res.alreadyAnswered) {
           const count=res.progress.answeredCount;
-          if(count===1) trackEvent('game_start',{mode:'daily'});
+
           trackEvent('question_answered',{mode:'daily',question_order:question.order,category_id:question.categoryId,
             is_correct:Number(res.isCorrect),timed_out:Number(!!res.timedOut)});
-          if(count%QUESTIONS_PER_ROUND===0) trackEvent('round_completed',{mode:'daily',round_number:count/QUESTIONS_PER_ROUND});
           if(count===DAILY_QUESTION_COUNT) trackEvent('game_completed',{mode:'daily'});
         }
 
-        if (!res.alreadyAnswered && res.progress.answeredCount >= questions.length && res.progress.score >= MAX_DAILY_SCORE) {
-          setShowPerfectModal(true);
-        }
+        if (res.progress.answeredCount === DAILY_QUESTION_COUNT) setShowSummary(true);
       } catch (err) {
         if (err instanceof ApiError && (err.status === 401 || err.status === 409)) {
           onGameChanged(err.message);
@@ -209,16 +222,10 @@ function PlayQuestion({
   );
 
   useEffect(() => {
-    try {
-      if (question.answered) {
-        sessionStorage.removeItem(sessionKey);
-        sessionStorage.removeItem(retryKey);
-      } else if (!awaitingSave) {
-        sessionStorage.setItem(sessionKey, String(deadline));
-      }
-    } catch { /* The in-memory clock still works without browser storage. */ }
-
-    if (question.answered || awaitingSave || submitting) return;
+    if (question.answered) {
+      try { sessionStorage.removeItem(retryKey); } catch {}
+    }
+    if (!turn || question.answered || awaitingSave || submitting || loadingTurn) return;
     const tick = () => setSecondsLeft(secondsRemaining(deadline, Date.now()));
     const timer = window.setInterval(tick, 1000);
     const expiry = window.setTimeout(tick, Math.max(0, deadline - Date.now()));
@@ -227,19 +234,14 @@ function PlayQuestion({
       window.clearInterval(timer);
       window.clearTimeout(expiry);
       document.removeEventListener('visibilitychange', tick);
-      // Leaving this question in the app pauses its remaining budget. A reload or
-      // backgrounded tab still uses the absolute deadline, including elapsed time.
-      try {
-        sessionStorage.setItem(sessionKey, `paused:${Math.max(0, deadline - Date.now())}`);
-      } catch { /* Storage may be disabled. */ }
     };
-  }, [deadline, question.answered, awaitingSave, sessionKey, retryKey, submitting]);
+  }, [deadline, turn, loadingTurn, question.answered, awaitingSave, sessionKey, retryKey, submitting]);
 
   useEffect(() => {
-    if (secondsLeft === 0 && !question.answered && !submitting && !awaitingSave) {
+    if (turn && !loadingTurn && secondsLeft === 0 && !question.answered && !submitting && !awaitingSave) {
       void handleSelectOption('timeout');
     }
-  }, [secondsLeft, question.answered, submitting, awaitingSave, handleSelectOption]);
+  }, [secondsLeft, turn, loadingTurn, question.answered, submitting, awaitingSave, handleSelectOption]);
 
   const handleNext = () => {
     if (next) {
@@ -294,29 +296,17 @@ function PlayQuestion({
         </div>
       </div>
 
-      <div className="round-strip" role="group" aria-label={isEn ? `Round ${roundNum} progress` : `התקדמות בסבב ${roundNum}`}>
-        {roundQuestions.map((rq) => {
-          const current = rq.order === question.order;
-          const cls = !rq.answered ? '' : rq.isCorrect ? 'ok' : 'bad';
-          const status = !rq.answered ? ''
-            : isEn ? (rq.timedOut ? ', timed out' : rq.isCorrect ? ', correct' : ', incorrect')
-            : rq.timedOut ? ', נגמר הזמן' : rq.isCorrect ? ', תשובה נכונה' : ', תשובה שגויה';
-          return (
-            <button
-              key={rq.order}
-              type="button"
-              className={`round-strip-seg ${cls} ${current ? 'current' : ''}`}
-              aria-current={current ? 'step' : undefined}
-              disabled={submitting || reporting}
-              title={isEn ? `Question ${rq.order}` : `שאלה ${rq.order}`}
-              aria-label={isEn ? `Go to question ${rq.order}${status}` : `מעבר לשאלה ${rq.order}${status}`}
-              onClick={() => setOrder(rq.order)}
-            >
-              {rq.order}
-            </button>
-          );
-        })}
+      <div className="daily-hints">
+        <strong>{isEn ? 'Hints left' : 'רמזים שנותרו'} {turn?.hintsLeft ?? DAILY_HINTS - questions.filter(q=>q.hint).length}</strong>
+        {loadingTurn ? <span>…</span> : !turn && !question.answered ?
+          <button className="btn btn-secondary btn-sm" onClick={()=>loadTurn()}>{isEn?'Retry':'נסו שוב'}</button>
+          : turn?.hint || question.hint ? <span>{(turn?.hint || question.hint)==='time' ? (isEn?'Extra time':'זמן נוסף') : '50:50'}</span>
+          : !question.answered && !!turn?.hintsLeft && <>
+            <button className="btn btn-secondary btn-sm" disabled={awaitingSave || submitting || !secondsLeft} onClick={()=>loadTurn('half')}>50:50</button>
+            <button className="btn btn-secondary btn-sm" disabled={awaitingSave || submitting || !secondsLeft} onClick={()=>loadTurn('time')}>{isEn?'Extra +30s':'זמן נוסף +30'}</button>
+          </>}
       </div>
+      {error && !awaitingSave && <div role="alert">{error}</div>}
 
       {error && awaitingSave && (
         <div className="alert-box error" role="alert" ref={errorRef}>
@@ -338,7 +328,7 @@ function PlayQuestion({
         >
           <div
             className={`q-timer-fill ${secondsLeft <= 10 ? 'danger' : secondsLeft <= 20 ? 'warn' : ''}`}
-            style={{ width: `${Math.max(0, (secondsLeft / QUESTION_TIME_SECONDS) * 100)}%` }}
+            style={{ width: `${Math.max(0, (secondsLeft / (turn?.hint==="time" ? 2 * QUESTION_TIME_SECONDS : QUESTION_TIME_SECONDS)) * 100)}%` }}
           />
         </div>
         <div className="question-meta-row">
@@ -366,8 +356,8 @@ function PlayQuestion({
             )}
             <span className="difficulty-tag">
               {isEn
-                ? `Round ${roundNum} | ${getDifficultyLabel(question.difficulty, lang)}`
-                : `סבב ${roundNum} | ${getDifficultyLabel(question.difficulty, lang)}`}
+                ? `${getDifficultyLabel(question.difficulty, lang)}`
+                : `${getDifficultyLabel(question.difficulty, lang)}`}
             </span>
           </div>
         </div>
@@ -384,6 +374,7 @@ function PlayQuestion({
 
       <div className="answers-list" role="group" aria-label={isEn ? 'Answer choices' : 'אפשרויות תשובה'}>
         {displayOptions.map((opt, idx) => {
+          if (!question.answered && turn?.visible && !turn.visible.includes(idx)) return null;
           let stateCls = awaitingSave && pending === idx ? 'pending' : '';
           if (question.answered) {
             if (idx === question.correctIndex) {
@@ -400,7 +391,7 @@ function PlayQuestion({
               key={`${question.id}-${idx}`}
               type="button"
               className={`answer-btn ${stateCls}`}
-              disabled={question.answered || submitting || awaitingSave || secondsLeft === 0}
+              disabled={!turn || loadingTurn || question.answered || submitting || awaitingSave || secondsLeft === 0}
               onClick={() => handleSelectOption(idx)}
               data-testid={`answer-option-${idx}`}
             >
@@ -428,8 +419,8 @@ function PlayQuestion({
             <span>
               {question.isCorrect
                 ? isEn
-                  ? 'Correct! +10 points'
-                  : `תשובה נכונה! קיבלת ${POINTS_PER_CORRECT} נקודות`
+                  ? `Correct! +${question.hint ? HINT_POINTS : POINTS_PER_CORRECT} points`
+                  : `תשובה נכונה! קיבלת ${question.hint ? HINT_POINTS : POINTS_PER_CORRECT} נקודות`
                 : question.timedOut
                   ? isEn
                     ? "Time's up! (0 points)"
@@ -518,8 +509,8 @@ function PlayQuestion({
               <span>
                 {!next
                   ? isEn
-                    ? `Round ${roundNum} Summary`
-                    : `לסיכום סבב ${roundNum}`
+                    ? `Daily results`
+                    : `לתוצאות היום`
                   : isEn
                     ? 'Next Question'
                     : next.order === question.order + 1 ? 'לשאלה הבאה' : `לשאלה ${next.order}`}
@@ -532,47 +523,37 @@ function PlayQuestion({
 
       {/* Round Summary Modal */}
       {showSummary && (
-        <Modal aria-label={isEn ? `Round ${roundNum} summary` : `סיכום סבב ${roundNum}`}
+        <Modal aria-label={isEn ? `Daily results` : `תוצאות היום`}
         >
           <div className="modal-sheet round-summary" style={{ textAlign: 'center' }}>
             <h2 className="modal-title">
-              {isEn ? `Round ${roundNum} Complete!` : `סיימת את סבב ${roundNum}`}
+              {isEn ? `Daily results` : `תוצאות המשחק היומי`}
             </h2>
             <p style={{ color: 'var(--ink-secondary)', marginTop: 0 }}>
               {isEn
-                ? `You got ${summaryCorrect} out of ${QUESTIONS_PER_ROUND} questions right in this round.`
-                : `ענית נכון על ${summaryCorrect} מתוך ${QUESTIONS_PER_ROUND} שאלות בסבב זה.`}
+                ? `You got ${summaryCorrect} out of ${QUESTIONS_PER_ROUND} questions right.`
+                : `ענית נכון על ${summaryCorrect} מתוך ${QUESTIONS_PER_ROUND} שאלות.`}
             </p>
             <div className="hero-metrics" style={{ marginBottom: 16 }}>
               <div className="metric-box">
-                <span className="metric-value tabular" dir="ltr">+{summaryCorrect * POINTS_PER_CORRECT}</span>
-                <span className="metric-label">{isEn ? 'This Round' : 'בסבב זה'}</span>
+                <span className="metric-value tabular" dir="ltr">{questions.filter(q=>q.hint).length}</span>
+                <span className="metric-label">{isEn ? 'Hints used' : 'רמזים שנוצלו'}</span>
               </div>
               <div className="metric-box">
-                <span className="metric-value tabular">{progress.score}</span>
+                <span className="metric-value tabular">{progress.score}/100</span>
                 <span className="metric-label">{isEn ? 'Total Today' : 'סה״כ היום'}</span>
               </div>
               <div className="metric-box">
-                <span className="metric-value tabular">{progress.bestStreak}</span>
-                <span className="metric-label">{isEn ? 'Best Streak' : 'רצף שיא'}</span>
+                <span className="metric-value tabular">{progress.dayStreak}</span>
+                <span className="metric-label">{isEn ? 'Day streak' : 'רצף ימים'}</span>
               </div>
             </div>
             <div style={{ display: 'grid', gap: 10 }}>
-              {nextRoundStart && (
-                <button
-                  type="button"
-                  className="btn btn-primary btn-block"
-                  onClick={() => setOrder(nextRoundStart.order)}
-                  data-testid="continue-next-round-btn"
-                >
-                  {isEn ? `Continue to Round ${nextRoundStart.round}` : `המשך לסבב ${nextRoundStart.round}`}
-                </button>
-              )}
-              <MistakeReview questions={roundQuestions} round={roundNum} />
+              <MistakeReview questions={roundQuestions} />
               <button
                 type="button"
                 className="btn btn-secondary btn-block"
-                onClick={() => setShareOpen(true)}
+                onClick={() => { trackEvent('share_clicked',{mode:'daily'}); setShareOpen(true); }}
               >
                 <ShareIcon size={16} />
                 <span>{isEn ? 'Share Score' : 'שתף ופרסם תוצאה'}</span>
@@ -603,30 +584,12 @@ function PlayQuestion({
           score: progress.score,
           answeredCount: progress.answeredCount,
           correctCount: progress.correctCount,
-          bestStreak: progress.bestStreak,
-          roundResults: Array.from({ length: ROUNDS_PER_DAY }, (_, idx) => {
-            const qs = questions.slice(idx * QUESTIONS_PER_ROUND, (idx + 1) * QUESTIONS_PER_ROUND);
-            return {
-              round: idx + 1,
-              answered: qs.filter((q) => q.answered).length,
-              correct: qs.filter((q) => q.answered && q.isCorrect).length,
-            };
-          }),
-          appUrl: window.location.origin,
+          results: questions.map(({isCorrect,hint})=>({isCorrect,hint})),
+          appUrl: BRAND.gameUrl,
           lang,
         }}
       />
 
-      <ConfettiCelebration
-        open={showPerfectModal}
-        title={isEn ? '100 out of 100!' : 'מאה מתוך מאה!'}
-        subtitle={
-          isEn
-            ? "Rare achievement: You answered all 100 of today's questions right for a perfect 1,000 points!"
-            : 'הישג נדיר: ענית נכון על כל 100 השאלות של היום והגעת ל-1,000 נקודות מושלמות.'
-        }
-        onClose={() => setShowPerfectModal(false)}
-      />
     </main>
   );
 }

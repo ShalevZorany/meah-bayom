@@ -34,22 +34,6 @@ export function nextQuestion(questions: Position[], current: Position, justAnswe
   return justAnswered ? undefined : round.find(q => q.order > current.order);
 }
 
-export function nextRound(questions: Position[], round: number) {
-  const firstOpen = questions.find(q => !q.answered);
-  if (firstOpen) return firstOpen.round === round ? undefined : firstOpen;
-  return questions.find(q => q.round > round);
-}
-
-export function questionDeadline(saved: string | null, now: number) {
-  const limit = now + QUESTION_TIME_SECONDS * 1000;
-  if (saved?.startsWith('paused:')) {
-    const remaining = Number(saved.slice(7));
-    if (Number.isFinite(remaining) && remaining >= 0) return Math.min(now + remaining, limit);
-  }
-  const previous = Number(saved);
-  return Number.isFinite(previous) && previous > 0 ? Math.min(previous, limit) : limit;
-}
-
 export function secondsRemaining(deadline: number, now: number) {
-  return Math.max(0, Math.min(QUESTION_TIME_SECONDS, Math.ceil((deadline - now) / 1000)));
+  return Math.max(0, Math.min(QUESTION_TIME_SECONDS * 2, Math.ceil((deadline - now) / 1000)));
 }

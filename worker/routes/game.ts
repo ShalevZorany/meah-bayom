@@ -2,8 +2,8 @@ import { tags, fact, insertFact } from '../measurement';
 import { Hono } from 'hono';
 import type { Env } from '../types';
 import { getAuthedUser } from './auth';
-import { hashStringHex } from '../../shared/gameLogic';
-import { ensureDailyGame } from '../dailyService';
+import { computeDayStreaks, hashStringHex } from '../../shared/gameLogic';
+import { ensureDailyGame, ensureLegacyDailyGame } from '../dailyService';
 import { checkRateLimit, getClientIp } from '../security';
 import {
   formatEnglishDate,
@@ -13,12 +13,30 @@ import {
 } from '../../shared/israelTime';
 import {
   DAILY_QUESTION_COUNT,
-  POINTS_PER_CORRECT,
+  LEGACY_DAILY_QUESTION_COUNT,
+  LEGACY_POINTS_PER_CORRECT,
+  LEGACY_QUESTIONS_PER_ROUND,
+  POINTS_PER_CORRECT, HINT_POINTS, DAILY_HINTS, QUESTION_TIME_SECONDS, type Hint,
   QUESTIONS_PER_ROUND,
   type ClientQuestion,
   type Difficulty,
   type VisualType,
 } from '../../shared/types';
+
+/**
+ * Distinguishes new Daily 20 clients (Web/Android with X-Daily-Format: 20, or iOS >= 2.2.0)
+ * from legacy App Store iOS clients (<= 2.1.4) and unrefreshed browser tabs.
+ */
+export function isDaily20Request(req: Request): boolean {
+  if (req.headers.get('X-Daily-Format') === '20') return true;
+  const t = tags(req);
+  if (t.platform === 'ios' && t.version) {
+    const parts = t.version.split('.').map(Number);
+    const [maj = 0, min = 0] = parts;
+    if (maj > 2 || (maj === 2 && min >= 2)) return true;
+  }
+  return false;
+}
 
 export const gameRoutes = new Hono<{ Bindings: Env }>();
 
@@ -103,21 +121,34 @@ async function dailySnapshot(db: D1Database, userId: string, gameDate: string, w
       `SELECT answered_count, correct_count, score, current_streak, best_streak, completed_at
        FROM daily_scores WHERE user_id = ? AND game_date = ?`
     ).bind(userId, gameDate),
-    // Walk only consecutive days, starting today or yesterday if today hasn't been played yet.
+    db.prepare('SELECT game_date FROM played_days WHERE user_id=? AND game_date<=? ORDER BY game_date DESC').bind(userId,gameDate),
+    db.prepare('SELECT question_order,hint FROM daily_turns WHERE user_id=? AND game_date=? AND hint IS NOT NULL').bind(userId,gameDate),
+  ]);
+  const [answers, scores, streak, hints] = results.slice(writes.length);
+  const dayStreak = computeDayStreaks((streak.results as {game_date:string}[]).map(r => String(r.game_date)), gameDate).currentDayStreak;
+  return {
+    hints: new Map((hints.results as {question_order:number;hint:Hint}[]).map(r => [Number(r.question_order), r.hint as Hint])),
+    writes: results.slice(0, writes.length),
+    answers: new Map((answers.results as StoredAnswer[]).map((row) => [row.question_order, row])),
+    progress: progressFromScore(scores.results[0] as StoredScore | undefined, dayStreak),
+  };
+}
+
+async function legacyDailySnapshot(db: D1Database, userId: string, gameDate: string, writes: D1PreparedStatement[] = []) {
+  const results = await db.batch([
+    ...writes,
     db.prepare(
-      `WITH RECURSIVE streak(game_date) AS (
-         SELECT MAX(game_date) FROM daily_scores
-         WHERE user_id = ? AND game_date BETWEEN date(?, '-1 day') AND ? AND answered_count > 0
-         UNION ALL
-         SELECT ds.game_date FROM streak
-         JOIN daily_scores ds ON ds.user_id = ? AND ds.game_date = date(streak.game_date, '-1 day')
-         WHERE ds.answered_count > 0
-       )
-       SELECT COUNT(game_date) AS day_streak FROM streak`
-    ).bind(userId, gameDate, gameDate, userId),
+      `SELECT question_order, question_id, selected_index, is_correct, points, timed_out
+       FROM legacy_user_answers WHERE user_id = ? AND game_date = ?`
+    ).bind(userId, gameDate),
+    db.prepare(
+      `SELECT answered_count, correct_count, score, current_streak, best_streak, completed_at
+       FROM legacy_daily_scores WHERE user_id = ? AND game_date = ?`
+    ).bind(userId, gameDate),
+    db.prepare('SELECT game_date FROM played_days WHERE user_id=? AND game_date<=? ORDER BY game_date DESC').bind(userId, gameDate),
   ]);
   const [answers, scores, streak] = results.slice(writes.length);
-  const dayStreak = (streak.results[0] as { day_streak: number }).day_streak;
+  const dayStreak = computeDayStreaks((streak.results as { game_date: string }[]).map(r => String(r.game_date)), gameDate).currentDayStreak;
   return {
     writes: results.slice(0, writes.length),
     answers: new Map((answers.results as StoredAnswer[]).map((row) => [row.question_order, row])),
@@ -128,9 +159,14 @@ async function dailySnapshot(db: D1Database, userId: string, gameDate: string, w
 gameRoutes.get('/today', async (c) => {
   const now = new Date();
   const gameDate = getIsraelDateString(now);
-  const questionIds = await ensureDailyGame(c.env.DB, gameDate);
+  const isV2 = isDaily20Request(c.req.raw);
+  const questionIds = isV2
+    ? await ensureDailyGame(c.env.DB, gameDate)
+    : await ensureLegacyDailyGame(c.env.DB, gameDate);
+  const expectedCount = isV2 ? DAILY_QUESTION_COUNT : LEGACY_DAILY_QUESTION_COUNT;
+  const perRound = isV2 ? QUESTIONS_PER_ROUND : LEGACY_QUESTIONS_PER_ROUND;
 
-  if (questionIds.length !== DAILY_QUESTION_COUNT || new Set(questionIds).size !== DAILY_QUESTION_COUNT) {
+  if (questionIds.length !== expectedCount || new Set(questionIds).size !== expectedCount) {
     return c.json(
       {
         error: 'המשחק של היום עדיין אינו זמין.',
@@ -155,7 +191,14 @@ gameRoutes.get('/today', async (c) => {
   }
 
   const user = await getAuthedUser(c.req.raw, c.env.DB);
-  const snapshot = user ? await dailySnapshot(c.env.DB, user.id, gameDate) : null;
+  const snapshot = user
+    ? (isV2
+        ? await dailySnapshot(c.env.DB, user.id, gameDate)
+        : await legacyDailySnapshot(c.env.DB, user.id, gameDate))
+    : null;
+  const hintsMap = snapshot && 'hints' in snapshot
+    ? (snapshot.hints as Map<number, Hint>)
+    : undefined;
 
   // SECURITY: Never include correctIndex or explanation for unanswered questions!
   const questions: ClientQuestion[] = [];
@@ -168,11 +211,12 @@ gameRoutes.get('/today', async (c) => {
     const options = JSON.parse(row.options_json) as [string, string, string, string];
     const optionsEn = safeParseOptionsTuple(row.options_en_json);
     const promptEn = row.prompt_en?.trim() || undefined;
-    const round = Math.floor(i / QUESTIONS_PER_ROUND) + 1;
+    const round = Math.floor(i / perRound) + 1;
 
     if (existingAns) {
       questions.push({
         order,
+        ...(isV2 ? { hint: hintsMap?.get(order) } : {}),
         round,
         id: row.id,
         version: questionVersion(row),
@@ -197,6 +241,7 @@ gameRoutes.get('/today', async (c) => {
     } else {
       questions.push({
         order,
+        ...(isV2 ? { hint: hintsMap?.get(order) } : {}),
         round,
         id: row.id,
         version: questionVersion(row),
@@ -226,7 +271,65 @@ gameRoutes.get('/today', async (c) => {
   });
 });
 
+interface Turn { deadline: number; hint: Hint | null; other: number | null }
+
+gameRoutes.post('/turn', async c => {
+  const user = await getAuthedUser(c.req.raw, c.env.DB);
+  if (!user) return c.json({error:'נדרשת כניסה'},401);
+  const body = await c.req.json().catch(() => null);
+  const day = getIsraelDateString();
+  const order = body?.questionOrder;
+  const hint = body?.hint;
+  const conflict = () => c.json({error:'לוח המשחק השתנה. יש לטעון אותו מחדש.'},409);
+  if (body?.gameDate !== day || !Number.isInteger(order) || order < 1 || order > DAILY_QUESTION_COUNT ||
+      (hint !== undefined && hint !== 'half' && hint !== 'time')) return conflict();
+  const ids = await ensureDailyGame(c.env.DB, day);
+  if (ids[order - 1] !== body.questionId) return conflict();
+  const db = c.env.DB;
+  const q = await db.prepare('SELECT correct_index FROM questions WHERE id=?').bind(body.questionId).first<{correct_index:number}>();
+  if (!q) return conflict();
+  const other = (q.correct_index + 1 + Math.floor(Math.random()*3)) % 4;
+  const key = [user.id, day, order];
+  const game = day+':'+user.id;
+  const now = Date.now();
+  const duration = QUESTION_TIME_SECONDS * 1000;
+  const event = (name:string) => db.prepare(insertFact+' WHERE changes()=1')
+    .bind(...fact(name+':'+game+':'+order,name,'daily',game,user.id,tags(c.req.raw),order,null,null,day));
+  // The batch serializes concurrent tabs. Only the first request may start or extend the clock.
+  const results = await db.batch([
+    db.prepare(`INSERT OR IGNORE INTO daily_turns(user_id,game_date,question_order,deadline)
+      SELECT ?,?,?,? WHERE (SELECT COUNT(*) FROM user_answers WHERE user_id=? AND game_date=?)=?`)
+      .bind(...key,now+duration,user.id,day,order-1),
+    ...(order === 1 ? [event('game_start')] : []),
+    ...(hint ? [
+      db.prepare(`UPDATE daily_turns SET hint=?,other=?,deadline=deadline+?
+        WHERE user_id=? AND game_date=? AND question_order=? AND hint IS NULL AND deadline>?
+        AND NOT EXISTS(SELECT 1 FROM user_answers WHERE user_id=? AND game_date=? AND question_order=?)
+        AND (SELECT COUNT(*) FROM daily_turns WHERE user_id=? AND game_date=? AND hint IS NOT NULL)<?`)
+        .bind(hint,hint==='half'?other:null,hint==='time'?duration:0,...key,now,...key,user.id,day,DAILY_HINTS),
+      event('hint_'+hint)
+    ] : []),
+    db.prepare(`SELECT deadline,hint,other,
+      (SELECT COUNT(*) FROM daily_turns WHERE user_id=? AND game_date=? AND hint IS NOT NULL) used
+      FROM daily_turns WHERE user_id=? AND game_date=? AND question_order=?
+      AND NOT EXISTS(SELECT 1 FROM user_answers WHERE user_id=? AND game_date=? AND question_order=?)`)
+      .bind(user.id,day,...key,...key)
+  ]);
+  const row = results.at(-1)?.results[0] as unknown as Turn & {used:number};
+  if (!row) return conflict();
+  return c.json({
+    started: order===1 && results[0].meta.changes===1,
+    applied: !!hint && results.at(-3)?.meta.changes===1,
+    remainingMs: Math.max(0,row.deadline-Date.now()), hintsLeft: DAILY_HINTS-row.used, hint:row.hint,
+    visible: row.hint==='half' ? [q.correct_index,row.other!].sort((a,b)=>a-b) : undefined
+  });
+});
+
 gameRoutes.post('/answer', async (c) => {
+  if (!isDaily20Request(c.req.raw)) {
+    return handleLegacyAnswer(c);
+  }
+  const received = Date.now();
   const user = await getAuthedUser(c.req.raw, c.env.DB);
   if (!user) {
     return c.json({ error: 'יש ליצור פרופיל כדי לשמור תשובות וניקוד' }, 401);
@@ -257,7 +360,7 @@ gameRoutes.post('/answer', async (c) => {
     return c.json({ error: 'הפרופיל הפעיל השתנה. יש לטעון את המשחק מחדש.', code: 'PLAYER_CHANGED' }, 409);
   }
   const order = body?.questionOrder;
-  const isTimeout = body?.timedOut === true;
+  let isTimeout = body?.timedOut === true;
   const selectedIndex = body?.selectedIndex ?? -1;
 
   if (typeof order !== 'number' || !Number.isInteger(order) || order < 1 || order > DAILY_QUESTION_COUNT) {
@@ -268,7 +371,7 @@ gameRoutes.post('/answer', async (c) => {
   }
 
   // Always derive authoritative date from server Israel clock
-  const serverGameDate = getIsraelDateString(new Date());
+  const serverGameDate = getIsraelDateString(new Date(received));
   const reloadGame = () => c.json(
     {
       error: 'נפתח משחק יומי חדש! הדף יתרענן לשאלות של היום.',
@@ -287,8 +390,7 @@ gameRoutes.post('/answer', async (c) => {
 
   if (body.questionId !== undefined && body.questionId !== questionId) return reloadGame();
 
-  // Count only earlier rounds. A legacy answer further ahead cannot fill a gap.
-  const required = Math.floor((order - 1) / QUESTIONS_PER_ROUND) * QUESTIONS_PER_ROUND;
+  const required = order - 1;
   const question = await c.env.DB.prepare(
     `SELECT id, prompt, options_json, correct_index, explanation, source_name, explanation_en, source_name_en,
             (SELECT COUNT(*) FROM user_answers
@@ -313,7 +415,7 @@ gameRoutes.post('/answer', async (c) => {
   }
 
   if (question.previous_answers < required) {
-    return c.json({ error: 'יש להשלים תחילה את הסבבים הקודמים.', code: 'ROUND_LOCKED' }, 409);
+    return c.json({ error: 'יש להשלים תחילה את השאלות הקודמות.', code: 'ROUND_LOCKED' }, 409);
   }
 
   const changedQuestion = () => c.json({
@@ -322,9 +424,14 @@ gameRoutes.post('/answer', async (c) => {
   }, 409);
   if (body.version !== undefined && body.version !== questionVersion(question)) return changedQuestion();
 
+  const turn = await c.env.DB.prepare('SELECT deadline,hint,other FROM daily_turns WHERE user_id=? AND game_date=? AND question_order=?')
+    .bind(user.id,serverGameDate,order).first<Turn>();
+  if (!turn) return changedQuestion();
+  isTimeout ||= received >= turn.deadline;
+  if (!isTimeout && turn.hint === 'half' && selectedIndex !== question.correct_index && selectedIndex !== turn.other) return changedQuestion();
   const effectiveSelectedIndex = isTimeout ? (question.correct_index + 1) % 4 : selectedIndex;
   const isCorrect = !isTimeout && effectiveSelectedIndex === question.correct_index;
-  const points = isCorrect ? POINTS_PER_CORRECT : 0;
+  const points = isCorrect ? (turn.hint ? HINT_POINTS : POINTS_PER_CORRECT) : 0;
 
   const insert = c.env.DB.prepare(
     `INSERT OR IGNORE INTO user_answers
@@ -332,6 +439,7 @@ gameRoutes.post('/answer', async (c) => {
      SELECT ?, ?, ?, ?, ?, ?, ?, ?
      FROM daily_games WHERE game_date = ?
        AND json_extract(question_ids_json, ?) = ?
+       AND EXISTS (SELECT 1 FROM daily_turns WHERE user_id=? AND game_date=? AND question_order=? AND hint IS ?)
        AND EXISTS (SELECT 1 FROM questions
                    WHERE id = ? AND prompt = ? AND options_json = ? AND correct_index = ?)`
   )
@@ -347,6 +455,7 @@ gameRoutes.post('/answer', async (c) => {
       serverGameDate,
       `$[${order - 1}]`,
       question.id,
+      user.id,serverGameDate,order,turn.hint,
       question.id,
       question.prompt,
       question.options_json,
@@ -391,8 +500,182 @@ gameRoutes.post('/answer', async (c) => {
   const { writes, answers, progress } = await dailySnapshot(c.env.DB, user.id, serverGameDate, [
     insert,
     c.env.DB.prepare(insertFact+' WHERE changes()=1').bind(...fact(
-      'daily:'+serverGameDate+':'+user.id+':'+order,'question_answered','daily',serverGameDate+':'+user.id,
+      'daily20:'+serverGameDate+':'+user.id+':'+order,'question_answered','daily',serverGameDate+':'+user.id,
       user.id,tags(c.req.raw),order,isTimeout?null:Number(isCorrect),null,serverGameDate)),
+    score,
+    ...(order === DAILY_QUESTION_COUNT ? [c.env.DB.prepare(insertFact + ' WHERE EXISTS (SELECT 1 FROM daily_scores WHERE user_id=? AND game_date=? AND completed_at IS NOT NULL)')
+      .bind(...fact('done20:'+serverGameDate+':'+user.id,'game_completed','daily',serverGameDate+':'+user.id,user.id,tags(c.req.raw),order,null,null,serverGameDate),user.id,serverGameDate)] : []),
+    c.env.DB.prepare("UPDATE users SET last_active_at = datetime('now') WHERE id = ?").bind(user.id),
+  ]);
+  const locked = answers.get(order);
+  if (!locked) return changedQuestion();
+  if (!writes[2].results.length || locked?.question_id !== question.id) return reloadGame();
+
+  return c.json({
+    alreadyAnswered: writes[0].meta.changes === 0,
+    questionOrder: order,
+    selectedIndex: locked.timed_out === 1 ? undefined : locked.selected_index,
+    isCorrect: locked.is_correct === 1,
+    timedOut: locked.timed_out === 1,
+    correctIndex: question.correct_index,
+    explanation: question.explanation,
+    sourceName: question.source_name,
+    explanationEn: question.explanation_en?.trim() || undefined,
+    sourceNameEn: question.source_name_en?.trim() || undefined,
+    hint: turn.hint ?? undefined,
+    pointsEarned: locked.points,
+    progress,
+  });
+});
+
+async function handleLegacyAnswer(c: import('hono').Context<{ Bindings: Env }>) {
+  const user = await getAuthedUser(c.req.raw, c.env.DB);
+  if (!user) {
+    return c.json({ error: 'יש ליצור פרופיל כדי לשמור תשובות וניקוד' }, 401);
+  }
+
+  const rl = await checkRateLimit(c.env.DB, `ans:${user.id}`, 140, 60);
+  if (!rl.allowed) {
+    return c.json({ error: 'קצב התשובות מהיר מדי. המתן מספר שניות ונסה שוב.' }, 429);
+  }
+
+  let body: {
+    playerId?: string;
+    questionOrder?: number;
+    questionId?: string;
+    version?: string;
+    selectedIndex?: number;
+    timedOut?: boolean;
+    gameDate?: string;
+  };
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: 'בקשה לא תקינה' }, 400);
+  }
+
+  if (body?.playerId !== undefined && body.playerId !== user.id) {
+    return c.json({ error: 'הפרופיל הפעיל השתנה. יש לטעון את המשחק מחדש.', code: 'PLAYER_CHANGED' }, 409);
+  }
+  const order = body?.questionOrder;
+  const isTimeout = body?.timedOut === true;
+  const selectedIndex = body?.selectedIndex ?? -1;
+
+  if (typeof order !== 'number' || !Number.isInteger(order) || order < 1 || order > LEGACY_DAILY_QUESTION_COUNT) {
+    return c.json({ error: 'מספר שאלה לא תקין' }, 400);
+  }
+  if (!isTimeout && (typeof selectedIndex !== 'number' || !Number.isInteger(selectedIndex) || selectedIndex < 0 || selectedIndex > 3)) {
+    return c.json({ error: 'בחירת תשובה לא תקינה' }, 400);
+  }
+
+  const serverGameDate = getIsraelDateString(new Date());
+  const reloadGame = () => c.json(
+    {
+      error: 'נפתח משחק יומי חדש! הדף יתרענן לשאלות של היום.',
+      code: 'DATE_CHANGED',
+      currentGameDate: serverGameDate,
+    },
+    409
+  );
+  if (body.gameDate && body.gameDate !== serverGameDate) return reloadGame();
+
+  const questionIds = await ensureLegacyDailyGame(c.env.DB, serverGameDate);
+  const questionId = questionIds[order - 1];
+  if (!questionId) {
+    return c.json({ error: 'המשחק היומי לא נמצא' }, 503);
+  }
+  if (body.questionId !== undefined && body.questionId !== questionId) return reloadGame();
+
+  const required = Math.floor((order - 1) / LEGACY_QUESTIONS_PER_ROUND) * LEGACY_QUESTIONS_PER_ROUND;
+  const question = await c.env.DB.prepare(
+    `SELECT id, prompt, options_json, correct_index, explanation, source_name, explanation_en, source_name_en,
+            (SELECT COUNT(*) FROM legacy_user_answers
+             WHERE user_id = ? AND game_date = ? AND question_order <= ?) AS previous_answers
+     FROM questions WHERE id = ?`
+  )
+    .bind(user.id, serverGameDate, required, questionId)
+    .first<{
+      previous_answers: number;
+      id: string;
+      prompt: string;
+      options_json: string;
+      correct_index: number;
+      explanation: string;
+      source_name: string;
+      explanation_en: string | null;
+      source_name_en: string | null;
+    }>();
+
+  if (!question) {
+    return c.json({ error: 'השאלה לא נמצאה במאגר' }, 404);
+  }
+  if (question.previous_answers < required) {
+    return c.json({ error: 'יש להשלים תחילה את הסבבים הקודמים.', code: 'ROUND_LOCKED' }, 409);
+  }
+
+  const changedQuestion = () => c.json({
+    error: 'השאלה עודכנה בזמן המשחק. התשובה לא נרשמה. אפשר לחזור לשאלה המעודכנת מהלוח.',
+    code: 'QUESTION_CHANGED',
+  }, 409);
+  if (body.version !== undefined && body.version !== questionVersion(question)) return changedQuestion();
+
+  const effectiveSelectedIndex = isTimeout ? (question.correct_index + 1) % 4 : selectedIndex;
+  const isCorrect = !isTimeout && effectiveSelectedIndex === question.correct_index;
+  const points = isCorrect ? LEGACY_POINTS_PER_CORRECT : 0;
+
+  const insert = c.env.DB.prepare(
+    `INSERT OR IGNORE INTO legacy_user_answers
+     (user_id, game_date, question_order, question_id, selected_index, is_correct, points, timed_out)
+     SELECT ?, ?, ?, ?, ?, ?, ?, ?
+     FROM legacy_daily_games WHERE game_date = ?
+       AND json_extract(question_ids_json, ?) = ?
+       AND EXISTS (SELECT 1 FROM questions
+                   WHERE id = ? AND prompt = ? AND options_json = ? AND correct_index = ?)`
+  ).bind(
+    user.id, serverGameDate, order, question.id, effectiveSelectedIndex,
+    isCorrect ? 1 : 0, points, isTimeout ? 1 : 0, serverGameDate,
+    `$[${order - 1}]`, question.id, question.id, question.prompt,
+    question.options_json, question.correct_index
+  );
+
+  const score = c.env.DB.prepare(
+    `WITH attempts AS (
+       SELECT ROW_NUMBER() OVER (ORDER BY answered_at, rowid) AS n, is_correct, points
+       FROM legacy_user_answers WHERE user_id = ? AND game_date = ?
+     ), runs AS (
+       SELECT *, n - MAX(CASE WHEN is_correct = 0 THEN n ELSE 0 END) OVER (ORDER BY n) AS streak
+       FROM attempts
+     )
+     INSERT INTO legacy_daily_scores
+       (user_id, game_date, answered_count, correct_count, score, current_streak, best_streak, completed_at)
+     SELECT ?, ?, COUNT(*), SUM(is_correct), SUM(points),
+            (SELECT streak FROM runs ORDER BY n DESC LIMIT 1), MAX(streak),
+            CASE WHEN COUNT(*) = ? THEN ? END
+     FROM runs
+     WHERE EXISTS (
+       SELECT 1 FROM legacy_daily_games WHERE game_date = ?
+         AND json_extract(question_ids_json, ?) = ?
+     )
+     HAVING COUNT(*) > 0
+     ON CONFLICT(user_id, game_date) DO UPDATE SET
+       answered_count = excluded.answered_count,
+       correct_count = excluded.correct_count,
+       score = excluded.score,
+       current_streak = excluded.current_streak,
+       best_streak = excluded.best_streak,
+       completed_at = COALESCE(legacy_daily_scores.completed_at, excluded.completed_at),
+       updated_at = datetime('now')
+     RETURNING user_id`
+  ).bind(
+    user.id, serverGameDate, user.id, serverGameDate, questionIds.length,
+    new Date().toISOString(), serverGameDate, `$[${order - 1}]`, question.id
+  );
+
+  const { writes, answers, progress } = await legacyDailySnapshot(c.env.DB, user.id, serverGameDate, [
+    insert,
+    c.env.DB.prepare(insertFact + ' WHERE changes()=1').bind(...fact(
+      'daily:' + serverGameDate + ':' + user.id + ':' + order, 'question_answered', 'daily', serverGameDate + ':' + user.id,
+      user.id, tags(c.req.raw), order, isTimeout ? null : Number(isCorrect), null, serverGameDate)),
     score,
     c.env.DB.prepare("UPDATE users SET last_active_at = datetime('now') WHERE id = ?").bind(user.id),
   ]);
@@ -414,7 +697,7 @@ gameRoutes.post('/answer', async (c) => {
     pointsEarned: locked.points,
     progress,
   });
-});
+}
 
 gameRoutes.post('/report', async (c) => {
   const ip = getClientIp(c.req.raw);

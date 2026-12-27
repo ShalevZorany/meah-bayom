@@ -173,7 +173,7 @@ adminRoutes.get('/overview', async (c) => {
     .first<{ count: number }>();
 
   const verifiedCount = Number(qStats?.verified ?? 0);
-  const readyDaysEstimate = Math.floor(verifiedCount / 100);
+  const readyDaysEstimate = Math.floor(verifiedCount / 20);
   const answersToday = Number(todayActivity?.answers_today ?? 0);
 
   // Estimate Cloudflare Free Tier consumption (Workers: 100k req/day; D1: 5M reads/day, 100k writes/day)
@@ -805,7 +805,7 @@ adminRoutes.get('/analytics', async (c) => {
          COUNT(*) AS players_today,
          SUM(answered_count) AS answers_today,
          SUM(correct_count) AS correct_today,
-         SUM(CASE WHEN answered_count >= 100 THEN 1 ELSE 0 END) AS completed_today,
+         SUM(CASE WHEN answered_count >= 20 THEN 1 ELSE 0 END) AS completed_today,
          AVG(score) AS avg_score_today,
          MAX(score) AS top_score_today
        FROM mb_scores
@@ -826,7 +826,7 @@ adminRoutes.get('/analytics', async (c) => {
          COUNT(*) AS players,
          SUM(answered_count) AS total_answers,
          SUM(correct_count) AS total_correct,
-         SUM(CASE WHEN answered_count >= 100 THEN 1 ELSE 0 END) AS completed,
+         SUM(CASE WHEN answered_count >= 20 THEN 1 ELSE 0 END) AS completed,
          ROUND(AVG(score)) AS avg_score,
          MAX(score) AS top_score
        FROM mb_scores
@@ -906,11 +906,14 @@ adminRoutes.get('/analytics', async (c) => {
 });
 
 adminRoutes.get('/backup', async (c) => {
-  const [questions, dailyGames, users, dailyScores, reports] = await Promise.all([
+  const [questions, dailyGames, legacyDailyGames, users, dailyScores, legacyDailyScores, dailyTurns, reports] = await Promise.all([
     c.env.DB.prepare('SELECT * FROM questions').all(),
     c.env.DB.prepare('SELECT * FROM daily_games').all(),
+    c.env.DB.prepare('SELECT * FROM legacy_daily_games').all(),
     c.env.DB.prepare('SELECT id, nickname, avatar_id, created_at, last_active_at FROM users').all(),
     c.env.DB.prepare('SELECT * FROM daily_scores').all(),
+    c.env.DB.prepare('SELECT * FROM legacy_daily_scores').all(),
+    c.env.DB.prepare('SELECT * FROM daily_turns').all(),
     c.env.DB.prepare('SELECT * FROM question_reports').all(),
   ]);
 
@@ -921,8 +924,11 @@ adminRoutes.get('/backup', async (c) => {
         tables: {
           questions: questions.results,
           daily_games: dailyGames.results,
+          legacy_daily_games: legacyDailyGames.results,
           users: users.results,
           daily_scores: dailyScores.results,
+          legacy_daily_scores: legacyDailyScores.results,
+          daily_turns: dailyTurns.results,
           question_reports: reports.results,
         },
       },

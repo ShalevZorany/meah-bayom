@@ -489,8 +489,11 @@ authRoutes.delete('/me', async (c) => {
   if (!user) return c.json({ error: 'נדרשת התחברות לפרופיל' }, 401);
 
   await c.env.DB.batch([
+    c.env.DB.prepare('DELETE FROM daily_turns WHERE user_id = ?').bind(user.id),
     c.env.DB.prepare('DELETE FROM user_answers WHERE user_id = ?').bind(user.id),
     c.env.DB.prepare('DELETE FROM daily_scores WHERE user_id = ?').bind(user.id),
+    c.env.DB.prepare('DELETE FROM legacy_user_answers WHERE user_id = ?').bind(user.id),
+    c.env.DB.prepare('DELETE FROM legacy_daily_scores WHERE user_id = ?').bind(user.id),
     c.env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(user.id),
     c.env.DB.prepare('DELETE FROM users WHERE id = ?').bind(user.id),
   ]);

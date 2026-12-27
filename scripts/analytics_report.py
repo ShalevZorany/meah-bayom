@@ -230,7 +230,7 @@ for a in rows("""SELECT game_date,user_id,platform,version,visit,count(*) q,sum(
     g = a['game_date']+':'+p
     x = record(g, d, 'daily', p)
     x['q'] += a['q']
-    x['done'] = x['q'] == 100
+    x['done'] = x['q'] == 20
     if start <= d <= args.end:
         segment(g,p,a['platform'],a['version'],a['visit'])
         answers['נכונות'] += a['hits']
@@ -326,13 +326,13 @@ table(['מצב']+cols+['ממוצע שאלות','חציון שאלות'],(
     for group in [[x for x in now if x['mode']==mode]] for q in [[x['q'] for x in group]] if group or mode!='unknown'))
 for x in now:
     if x['mode']=='daily':
-        rounds[0] += x['q']//10
-        rounds[1] += (x['q']+9)//10
+        rounds[0] += x['q']//20
+        rounds[1] += (x['q']+19)//20
         if not x['done'] and x['day']<today:
             drops['יומי אחרי '+str(x['q'])+' תשובות'] += 1
     elif x['players']!=x['ended']:
         missing['משחקי רשת פתוחים או ללא סיום'] += 1
-print('\nשיעור השלמת הסבבים היומיים שנפתחו במענה הוא',ratio(*rounds))
+print('\nשיעור השלמת המשחקים היומיים שנפתחו במענה הוא',ratio(*rounds))
 print('זמן משחק נמדד בחזית בשניות במצטבר',round(sum(seconds),1) if seconds else 'חסר')
 def details(counter):
     return ', '.join(f'{k} ({v})' for k,v in counter.items()) or 'חסר'
@@ -356,7 +356,7 @@ for days in (1,7,30):
         for p in eligible),len(eligible))])
 table(['יום מהמשחק הראשון','חשבונות שהגיעו למועד','שימור'],retention)
 print('\nמשחק חוצה פלטפורמות נספר בכל פילוח רלוונטי ופעם אחת בסך הכל.')
-table(['פלטפורמה','גרסה','חשבונות','משחקים'],([{"ios":"אייפון","web":"אתר"}.get(k[0],"חסר"),k[1],len(v),len(platform_games[k])] for k,v in platforms.items()))
+table(['פלטפורמה','גרסה','חשבונות','משחקים'],([{"ios":"אייפון","web":"אתר","android":"אנדרואיד"}.get(k[0],"חסר"),k[1],len(v),len(platform_games[k])] for k,v in platforms.items()))
 if visits:
     table(['מקור','כניסות','המרה למשחק'],([{'direct':'ישיר','app':'יישום','campaign':'קמפיין','search':'חיפוש','social':'רשת חברתית',
         'referral':'הפניה','invite':'הזמנה'}.get(k,'חסר'),len(v),ratio(len(v&converted),len(v))] for k,v in visits.items()))

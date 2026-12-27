@@ -12,7 +12,7 @@ import { createNotificationRoutes, sendHourlyReminders } from './routes/notifica
 
 const REMINDER_COPY = {
   title: 'מאה ביום',
-  body: 'המשחק היומי מחכה לך - 100 שאלות טריוויה בעברית בעשרה סבבים',
+  body: 'המשחק היומי מחכה לך - 20 שאלות, עד 100 נקודות, 4 רמזים',
 };
 
 const app = new Hono<{ Bindings: Env }>();
@@ -49,7 +49,7 @@ app.post('/api/engagement', async (c) => {
   const b = await c.req.json().catch(() => null);
   if (
     !b ||
-    !['visit', 'play_open', 'active_time', 'share', 'login', 'sign_up', 'play_exit', 'client_error'].includes(b.event) ||
+    !['visit', 'play_open', 'active_time', 'share', 'share_clicked', 'share_completed', 'login', 'sign_up', 'play_exit', 'client_error'].includes(b.event) ||
     typeof b.id !== 'string' ||
     !/^[a-f0-9-]{36}$/i.test(b.id)
   )
@@ -127,7 +127,31 @@ app.onError((err, c) => {
 });
 
 export default {
-  fetch: app.fetch,
+  async fetch(request: Request, env: Env, ctx: ExecutionContext) {
+    const url = new URL(request.url);
+    if (env.INTERNAL_ONLY === '1') {
+      if (['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) {
+        return url.pathname.startsWith('/api/') ? app.fetch(request, env, ctx) : env.ASSETS ? env.ASSETS.fetch(request) : app.fetch(request, env, ctx);
+      }
+      const secret = env.INTERNAL_ACCESS;
+      if (!secret) return new Response(null, { status: 403 });
+      if (url.pathname === '/unlock' && request.method === 'POST') {
+        const key = (await request.formData()).get('key');
+        if (key !== secret) return new Response('קוד שגוי', { status: 403 });
+        return new Response(null, { status: 303, headers: {
+          Location: '/', 'Set-Cookie': '__Host-mbtest=' + secret + '; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=2592000'
+        } });
+      }
+      const cookie = request.headers.get('Cookie')?.split(/; */).includes('__Host-mbtest=' + secret);
+      if (!cookie && request.headers.get('X-Internal') !== secret) {
+        return new Response('<!DOCTYPE html><html lang="he" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>בדיקות פנימיות</title><form method="post" action="/unlock" style="font:20px system-ui;margin:10% auto;width:300px"><label>קוד גישה לבדיקה פנימית<br><input required type="password" name="key"></label> <button>כניסה</button></form></html>', {
+          status: 403, headers: { 'Content-Type': 'text/html;charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' }
+        });
+      }
+      return url.pathname.startsWith('/api/') ? app.fetch(request, env, ctx) : env.ASSETS ? env.ASSETS.fetch(request) : app.fetch(request, env, ctx);
+    }
+    return url.pathname.startsWith('/api/') || !env.ASSETS ? app.fetch(request, env, ctx) : env.ASSETS.fetch(request);
+  },
   scheduled: async (_controller: ScheduledController, env: Env, ctx: ExecutionContext) => {
     ctx.waitUntil(sendHourlyReminders(env, REMINDER_COPY));
   },

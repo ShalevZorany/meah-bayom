@@ -102,7 +102,7 @@ final class AppState: ObservableObject {
                   }),
                   board.filter(\.answered).count == p.answeredCount,
                   board.filter({ $0.isCorrect == true }).count == p.correctCount,
-                  p.score == p.correctCount * 10, (1...90_000_000).contains(p.msUntilMidnight)
+                  p.score == board.reduce(0, { $0 + ($1.isCorrect == true ? ($1.hint == nil ? 5 : 3) : 0) }), (1...90_000_000).contains(p.msUntilMidnight)
             else { throw URLError(.cannotParseResponse) }
             if p.gameDate != progress?.gameDate { activePlayOrder = nil }
             user = meRes.user

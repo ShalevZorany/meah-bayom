@@ -1,5 +1,15 @@
 # מעקב הפצה ל-iOS
 
+## בדיקות פנימיות 2.2.0 (14) ב-27.12.2026
+
+גרסת האייפון [2.2.0 (14)](https://appstoreconnect.apple.com/apps/6844099658/testflight/ios/e79bcc28-641c-4ea3-a4ce-120e024f60a3) נבנתה מקומית (ארכיון וייצוא עם `testFlightInternalTestingOnly = true`) והופצה לקבוצת ״בדיקות פנימיות״ בלבד (`d54c8707-d086-4fc6-88d4-31441ac2ba05`). אומתו ב-App Store Connect המצבים `VALID`, `INTERNAL_ONLY`, `IN_BETA_TESTING` ו-`externalBuildState = NOT_APPLICABLE`. לא בוצעה הגשה לחנות או לבדיקות חיצוניות. גרסת החנות הפעילה נשארה `2.1.4` (`READY_FOR_SALE`) וממשיכה לפעול מול השרת באמצעות שכבת התאימות לאחור לפורמט הישן של 100 שאלות.
+
+שינויים מרכזיים לעומת הבניות הפנימיות הקודמות בסבב זה:
+- **בנייה 11 (`fe9f9162-99df-492a-b589-a8b81cad1d68`):** יישמה את הפורמט החדש (20 שאלות, 4 רמזים, 30 שניות) מול שרת הבדיקה. במשחק אמיתי במק נמצאה קריסה ב-`MistakeReviewButton.body.getter` בגלל `sheet` ללא `environmentObject(app)`.
+- **בנייה 12 (`aee7dbf6-aba8-453e-8afe-dda4eacbcdf6`):** החליפה את הצגת התוצאות ב-`showingResults` ישירות בתוך `PlayView` והוסיפה העברה מפורשת של `environmentObject(app)` ל-`MistakeReviewButton`, `MistakeReview`, `ShareSheet` ו-`reportSheet`. אומתה `VALID` ו-`IN_BETA_TESTING` בקבוצה הפנימית.
+- **בנייה 13 (`211a3910-e2f2-42db-ab22-84f5d4ce7608`):** הופנתה לשרת הייצור (`https://meah-bayom.connection-lab-il.workers.dev`) עם כותרת `X-Daily-Format: 20`, תיקון פורמט השיתוף ואירועי `hint_half` ו-`hint_time`. אומתה `VALID` ו-`IN_BETA_TESTING`.
+- **בנייה 14 (`e79bcc28-641c-4ea3-a4ce-120e024f60a3`, הסופית):** החזירה את `KeychainStore.service` ל-`il.meahbayom.web.session` כדי לשמר התחברות קיימת של שחקנים משדרגים מ-`2.1.x`, ללא סוד גישה פנימי בתוך האפליקציה. כל הגיליונות (`sheet`) נסרקו לוודא העברת `environmentObject(app)` תקינה. לא הורץ עדיין משחק ידני מלא על בנייה 14 לאחר ההתקנה מ-TestFlight.
+
 ## בדיקות פנימיות 2.1.6 ב-25.12.2026
 
 גרסת האייפון [2.1.6 (10)](https://appstoreconnect.apple.com/apps/6844099658/testflight/ios/39fdbcdc-87ca-4408-a109-d9e4af00a4b2) נבנתה בהצלחה ב-Xcode Cloud בתהליך `Internal TestFlight` (ריצה `ad6a30d4-8593-4fd2-9ffd-79d78284f9e5`) מקוד `8631cf8` בענף `feature/home-modes`. אומתו המצבים `VALID` ו-`IN_BETA_TESTING` ושיוך לקבוצת "בדיקות פנימיות". התיקון מוסיף `.frame(maxWidth: .infinity, maxHeight: .infinity)` לפני רקע המסך ב-`HomeView` וב-`PlayView` כדי למנוע עמודת רקע צרה עם שוליים שחורים בזמן טעינה.

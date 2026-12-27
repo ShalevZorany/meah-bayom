@@ -17,6 +17,10 @@ final class APIClient {
     static let testing = Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt"
     #endif
     static func tag(_ req: inout URLRequest) {
+        if let internalKey = Bundle.main.object(forInfoDictionaryKey: "InternalAccess") as? String, !internalKey.isEmpty, !internalKey.hasPrefix("$(") {
+            req.setValue(internalKey, forHTTPHeaderField: "X-Internal")
+        }
+        req.setValue("20", forHTTPHeaderField: "X-Daily-Format")
         for (key,value) in ["platform":"ios","visit":visit,"version":version,"source":"app","test":testing ? "1":"0"] {
             req.setValue(value, forHTTPHeaderField: "X-MB-" + key)
         }
@@ -24,7 +28,13 @@ final class APIClient {
     #if DEBUG && targetEnvironment(simulator)
     private let baseURL = URL(string: "http://127.0.0.1:5179")!
     #else
-    private let baseURL = URL(string: "https://meah-bayom.connection-lab-il.workers.dev")!
+    private let baseURL: URL = {
+        if let override = Bundle.main.object(forInfoDictionaryKey: "APIBaseURL") as? String,
+           let url = URL(string: override), !override.isEmpty, !override.hasPrefix("$(") {
+            return url
+        }
+        return URL(string: "https://meah-bayom.connection-lab-il.workers.dev")!
+    }()
     #endif
     func engagement(_ data: Data) async throws {
         var req = URLRequest(url: baseURL.appendingPathComponent("api/engagement"))
@@ -137,6 +147,12 @@ final class APIClient {
         KeychainStore.deleteToken()
     }
 
+    func dailyTurn(_ q: ClientQuestion, date: String, hint: String?) async throws -> TurnState {
+        var payload: [String: Any] = ["gameDate": date, "questionOrder": q.order, "questionId": q.id]
+        payload["hint"] = hint
+        return try await request("/api/game/turn", method: "POST", body: payload)
+    }
+
     func getTodayGame() async throws -> TodayGameResponse {
         try await request("/api/game/today")
     }
@@ -178,6 +194,7 @@ final class APIClient {
         var comps = URLComponents(url: baseURL.appendingPathComponent("/api/leaderboard"), resolvingAgainstBaseURL: false)!
         comps.queryItems = [URLQueryItem(name: "period", value: period)]
         var req = URLRequest(url: comps.url!)
+        Self.tag(&req)
         if let token = KeychainStore.loadToken() {
             req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         }

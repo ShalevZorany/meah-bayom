@@ -176,13 +176,13 @@ struct StatsView: View {
     }
 
     static let achievementsEn: [String: (String, String)] = [
-        "first_round": ("First Round", "Complete your first 10 questions"),
-        "full_century": ("Full Century", "Complete all 100 questions of a single day"),
+        "first_round": ("First ten", "Complete your first 10 questions"),
+        "full_century": ("Daily finish", "Complete all 20 questions of a single day"),
         "streak_10": ("10 in a Row", "Answer 10 questions right in a row"),
-        "streak_25": ("Unstoppable", "Answer 25 questions right in a row"),
-        "score_750": ("Trivia Ace", "Reach 750+ points in a single day"),
+        "streak_20": ("Unstoppable", "Answer 20 questions right in a row"),
+        "score_75": ("Trivia Ace", "Reach 75+ points in a single day"),
         "days_7": ("Week of Trivia", "Play 7 days in a row"),
-        "perfect_1000": ("Perfect 1,000", "Answer all 100 questions right in one day"),
+        "perfect_100": ("Perfect 100", "Earn 100 points without hints"),
     ]
 
     private func kpiCell(_ val: String, _ label: String) -> some View {

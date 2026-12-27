@@ -1,3 +1,5 @@
+import { apkLaunch } from './android';
+import { version } from '../game-version.json';
 import type { Duel } from '../../shared/duel';
 
 declare global {
@@ -24,9 +26,9 @@ const source = query.has('duel')
           ? 'social'
           : 'referral';
 const tags = {
-  platform: 'web',
-  version: '2.1.1.22',
-  source,
+  platform: apkLaunch ? 'android' : 'web',
+  version,
+  source: apkLaunch && source !== 'invite' ? 'app' : source,
   visit: crypto.randomUUID(),
   test: testing ? '1' : '0',
 };
@@ -112,7 +114,9 @@ export function initAnalytics(
     if (qa) window.gtag('set', 'debug_mode', true);
     window.gtag('config', property, {
       ...(qa ? { debug_mode: true } : {}),
-      page_location: location.origin + location.pathname,
+      client_platform: tags.platform,
+      game_version: tags.version,
+      page_location: location.origin + location.pathname + (apkLaunch ? '?android=1' : ''),
       page_referrer: document.referrer.split('?')[0],
     });
     const script = document.createElement('script');
@@ -123,6 +127,7 @@ export function initAnalytics(
   if (!entered) {
     entered = true;
     trackEvent('visit');
+    if (apkLaunch) trackEvent('android_apk_open');
   }
   for (const [name, p] of pending.splice(0)) trackEvent(name, p);
   void flush();
@@ -148,8 +153,8 @@ export function trackEvent(name: string, params: Params = {}) {
       mode,
       game_id: game,
       event_id: id,
-      client_platform: 'web',
-      traffic_source_group: source,
+      client_platform: tags.platform,
+      traffic_source_group: tags.source,
       game_version: tags.version,
     });
   if (
@@ -158,7 +163,7 @@ export function trackEvent(name: string, params: Params = {}) {
       'play_open',
       'active_time',
       'play_exit',
-      'share',
+      'share', 'share_clicked', 'share_completed',
       'login',
       'sign_up',
       'client_error',

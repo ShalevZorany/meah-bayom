@@ -1,4 +1,4 @@
-import { DAILY_QUESTION_COUNT, POINTS_PER_CORRECT, QUESTIONS_PER_ROUND } from '../../shared/types';
+import { DAILY_HINTS, HINT_POINTS, DAILY_QUESTION_COUNT, POINTS_PER_CORRECT, QUESTIONS_PER_ROUND } from '../../shared/types';
 import type {
   AdminQuestionRecord,
   ClientQuestion,
@@ -32,6 +32,7 @@ async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
       credentials: 'same-origin',
       headers: {
         'Content-Type': 'application/json',
+        'X-Daily-Format': '20',
         ...measurementHeaders,
         ...init?.headers,
       },
@@ -62,7 +63,8 @@ function validScore(score: Score) {
   return [answeredCount, correctCount, currentStreak, bestStreak, dayStreak].every(n => Number.isInteger(n) && n >= 0)
     && currentStreak <= bestStreak && bestStreak <= correctCount
     && correctCount <= answeredCount && answeredCount <= DAILY_QUESTION_COUNT
-    && score.score === correctCount * POINTS_PER_CORRECT;
+    && Number.isInteger(score.score) && score.score >= correctCount * POINTS_PER_CORRECT - Math.min(DAILY_HINTS,correctCount)*(POINTS_PER_CORRECT-HINT_POINTS)
+    && score.score <= correctCount * POINTS_PER_CORRECT && (correctCount*POINTS_PER_CORRECT-score.score)%2===0;
 }
 
 function validResult(result: Pick<ClientQuestion, 'selectedIndex' | 'correctIndex' | 'timedOut' | 'isCorrect' | 'explanation' | 'sourceName'>) {
@@ -135,12 +137,16 @@ export const api = {
         && q.options.length === 4 && q.options.every(o => typeof o === 'string')
         && (q.answered === false || (q.answered === true && validResult(q))))
       || questions.filter(q => q.answered).length !== progress.answeredCount
-      || questions.filter(q => q.answered && q.isCorrect).length !== progress.correctCount) {
+      || questions.filter(q => q.answered && q.isCorrect).length !== progress.correctCount
+      || questions.reduce((sum,q)=>sum+(q.isCorrect ? (q.hint ? HINT_POINTS : POINTS_PER_CORRECT) : 0),0)!==progress.score) {
       throw new ApiError('לא התקבל משחק יומי מלא. נסו לטעון את המשחק שוב.', 0);
     }
     return game;
   },
 
+  turn: (gameDate: string, q: ClientQuestion, hint?: ClientQuestion['hint']) =>
+    requestJson<{hint: ClientQuestion['hint'] | null; visible?: number[]; hintsLeft: number; remainingMs: number; started: boolean; applied: boolean}>(
+      '/api/game/turn', {method:'POST',body:JSON.stringify({gameDate, questionOrder:q.order, questionId:q.id, hint})}),
   submitAnswer: async (payload: {
     playerId: string;
     version?: string;
@@ -162,6 +168,7 @@ export const api = {
       sourceUrl?: string;
       explanationEn?: string;
       sourceNameEn?: string;
+      hint?: ClientQuestion['hint'];
       pointsEarned: number;
       progress: Score;
     }>('/api/game/answer', {

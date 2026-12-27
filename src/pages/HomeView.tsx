@@ -1,19 +1,19 @@
+import { androidView } from '../lib/android';
+import { AndroidUpdate } from '../components/AndroidUpdate';
 import { useEffect, useState } from 'react';
 import {
   DAILY_QUESTION_COUNT,
-  QUESTIONS_PER_ROUND,
-  POINTS_PER_CORRECT,
-  ROUNDS_PER_DAY,
   type ClientQuestion,
   type DailyProgress,
   type UserProfile,
 } from '../../shared/types';
 import { formatEnglishDate } from '../../shared/israelTime';
 import type { PlayTarget } from '../lib/playSession';
+import { trackEvent } from '../lib/analytics';
 import { BRAND } from '../config/brand';
 import { ShareModal } from '../components/ShareModal';
 import { MistakeReview } from '../components/QuestionReview';
-import { AppleLogoIcon, BellIcon, LockIcon, PlayIcon, ShareIcon, SmartphoneIcon } from '../components/UiIcons';
+import { PlayIcon, ShareIcon } from '../components/UiIcons';
 import { useLanguage } from '../lib/i18n';
 
 function formatCountdown(ms: number): string {
@@ -54,8 +54,6 @@ export function HomeView({
   onRetrySync,
   onStartPlay,
   onOpenInstallGuide,
-  onOpenReminder,
-  showInstallBanner = false,
   onMidnightRollover,
 }: {
   user: UserProfile | null;
@@ -64,43 +62,17 @@ export function HomeView({
   questions: ClientQuestion[];
   notice: string;
   onRetrySync?: () => void;
+  onOpenInstallGuide: (platform: 'ios' | 'android') => void;
   onStartPlay: (target: PlayTarget) => void;
-  onOpenInstallGuide?: () => void;
-  onOpenReminder?: () => void;
-  showInstallBanner?: boolean;
   onMidnightRollover: () => void;
 }) {
   const { lang, isEn } = useLanguage();
   const [shareOpen, setShareOpen] = useState(false);
-  const [bannerDismissed, setBannerDismissed] = useState(() => {
-    try {
-      return localStorage.getItem('pwa_banner_dismissed') === '1';
-    } catch {
-      return false;
-    }
-  });
-
   const totalQuestions = questions.length || DAILY_QUESTION_COUNT;
   const pct = Math.min(100, Math.round((progress.answeredCount / totalQuestions) * 100));
   const isFinished = progress.answeredCount >= totalQuestions && totalQuestions > 0;
 
-  const rounds = Array.from({ length: ROUNDS_PER_DAY }, (_, idx) => {
-    const roundNum = idx + 1;
-    const qs = questions.slice(idx * QUESTIONS_PER_ROUND, (idx + 1) * QUESTIONS_PER_ROUND);
-    const answered = qs.filter((q) => q.answered).length;
-    const correct = qs.filter((q) => q.answered && q.isCorrect).length;
-    return {
-      round: roundNum,
-      questions: qs,
-      answered,
-      correct,
-      score: correct * POINTS_PER_CORRECT,
-      completed: qs.length > 0 && answered === qs.length,
-    };
-  });
-
   const firstUnanswered = questions.find(q => !q.answered);
-  const nextActiveRound = firstUnanswered?.round ?? ROUNDS_PER_DAY;
   const resumeOrder = firstUnanswered?.order ?? 1;
 
   const displayDate = isEn
@@ -117,6 +89,11 @@ export function HomeView({
         </div>
       )}
       <section className="hero-board" aria-label={isEn ? 'Daily game summary' : 'תקציר המשחק היומי'}>
+        <div style={{textAlign:'center',marginBottom:8}}>
+          <strong>{isEn ? 'Daily game' : 'המשחק היומי'}</strong>
+          <div>{isEn ? '20 questions, up to 100 points, 4 hints' : '20 שאלות, עד 100 נקודות, 4 רמזים'}</div>
+          {isFinished && <div>{isEn ? 'Correct' : 'תשובות נכונות'} {progress.correctCount}/20 • {isEn ? 'Hints used' : 'רמזים שנוצלו'} {questions.filter(q=>q.hint).length}</div>}
+        </div>
         <div className="hero-date-row">
           <span className="date-chip">{displayDate}</span>
           <span
@@ -133,11 +110,11 @@ export function HomeView({
             <span className="metric-value tabular" data-testid="home-answered">
               {progress.answeredCount}/{totalQuestions}
             </span>
-            <span className="metric-label">{isEn ? "Today's Questions" : 'שאלות היום'}</span>
+            <span className="metric-label">{isEn ? 'Questions' : 'שאלות היום'}</span>
           </div>
           <div className="metric-box">
             <span className="metric-value tabular" data-testid="home-score">
-              {progress.score}
+              {progress.score}/100
             </span>
             <span className="metric-label">{isEn ? 'Daily Score' : 'ניקוד יומי'}</span>
           </div>
@@ -178,7 +155,7 @@ export function HomeView({
                   : `התחל את ${DAILY_QUESTION_COUNT} השאלות של היום`
                 : isFinished
                   ? isEn
-                    ? "Review Today's Questions & Explanations"
+                    ? "Review today's answers"
                     : 'צפה בשאלות היום ובהסברים'
                   : progress.answeredCount > 0
                     ? isEn
@@ -190,68 +167,20 @@ export function HomeView({
             </span>
           </button>
 
-          <div className="home-review-share">
+          {progress.answeredCount > 0 && <div className="home-review-share">
             {user && <MistakeReview key={user.id + progress.gameDate} questions={questions} />}
-            <button
+            {isFinished && <button
               type="button"
               className="btn btn-secondary btn-sm home-share-btn"
-              onClick={() => setShareOpen(true)}
+              onClick={() => { trackEvent('share_clicked',{mode:'daily'}); setShareOpen(true); }}
               disabled={!progress.answeredCount}
               data-testid="open-share-btn"
             >
               <ShareIcon size={16} />
               <span>{isEn ? 'Share' : 'שיתוף'}</span>
-            </button>
-          </div>
+            </button>}
+          </div>}
         </div>
-      </section>
-
-      <div className="section-head home-rounds-head">
-        <h2 className="section-title">{isEn ? '10 daily rounds' : 'לוח 10 הסבבים'}</h2>
-        <span className="section-meta tabular">
-          {rounds.filter((r) => r.completed).length}/10 {isEn ? 'completed' : 'הושלמו'}
-        </span>
-      </div>
-
-      <section className="rounds-grid" aria-label={isEn ? 'Daily rounds' : 'סבבי המשחק היומי'}>
-        {rounds.map((r) => {
-          const isCurrent = r.round === firstUnanswered?.round;
-          const isLocked = r.round > nextActiveRound;
-          return (
-            <button
-              key={r.round}
-              type="button"
-              className={`round-tile ${isLocked ? '' : r.completed ? 'completed' : isCurrent ? 'active' : ''}`}
-              disabled={isLocked}
-              onClick={() => onStartPlay(r.round)}
-              aria-label={isLocked
-                ? isEn ? `Round ${r.round}, locked` : `סבב ${r.round} נעול`
-                : isEn ? `Round ${r.round}, ${r.answered} of ${QUESTIONS_PER_ROUND} answered, ${r.score} points`
-                  : `סבב ${r.round}, נענו ${r.answered} מתוך ${QUESTIONS_PER_ROUND} שאלות, ${r.score} נקודות`}
-              data-testid={`round-tile-${r.round}`}
-            >
-              <div className="round-tile-top">
-                <span className="round-num">{isLocked && <LockIcon size={13} />}{isEn ? `Round ${r.round}` : `סבב ${r.round}`}</span>
-                <span className="round-score tabular">
-                  {r.answered > 0
-                    ? isEn
-                      ? `${r.score} pts`
-                      : `${r.score} נק'`
-                    : isEn
-                      ? `${QUESTIONS_PER_ROUND} questions`
-                      : `${QUESTIONS_PER_ROUND} שאלות`}
-                </span>
-              </div>
-              <div className="round-dots" aria-hidden="true">
-                {Array.from({ length: QUESTIONS_PER_ROUND }, (_, i) => {
-                  const q = r.questions[i];
-                  const cls = !q || !q.answered ? '' : q.isCorrect ? 'ok' : 'bad';
-                  return <span key={i} className={`round-dot ${cls}`} />;
-                })}
-              </div>
-            </button>
-          );
-        })}
       </section>
 
           <p
@@ -263,63 +192,29 @@ export function HomeView({
               : 'השאלות נכתבו בעזרת בינה מלאכותית ועשויות לכלול טעויות.'}
           </p>
 
-      {showInstallBanner && !bannerDismissed && onOpenInstallGuide && (
-        <section className="pwa-banner" aria-label={isEn ? 'Add to Home Screen' : 'הוספה למסך הבית'}>
-          <div className="pwa-banner-text">
-            <SmartphoneIcon size={18} />
-            <span>
-              {isEn
-                ? 'Add to Home Screen (iPhone / Android) for app mode & reminders'
-                : 'הוסיפו למסך הבית (אייפון / אנדרואיד) לגישה מהירה והתראות'}
-            </span>
-          </div>
-          <div className="pwa-banner-actions">
+      {androidView ? <AndroidUpdate isEn={isEn} /> : (
+        <div className="app-downloads">
+          {(['ios', 'android'] as const).map(platform => (
             <button
               type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={onOpenInstallGuide}
-              data-testid="home-install-guide-btn"
+              key={platform}
+              className="home-install-guide"
+              aria-haspopup="dialog"
+              aria-label={platform === 'ios'
+                ? (isEn ? 'Add to Home Screen on iPhone' : 'הוספה למסך הבית באייפון')
+                : (isEn ? 'Add to Home Screen on Android' : 'הוספה למסך הבית באנדרואיד')}
+              data-testid={`home-install-${platform}`}
+              onClick={() => onOpenInstallGuide(platform)}
             >
-              {isEn ? 'How?' : 'איך מוסיפים?'}
+              <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+                <rect x="2" y="2" width="16" height="16" rx="4" />
+                <path d="M6 10h8 M10 6v8" strokeLinecap="round" />
+              </svg>
+              {platform === 'ios' ? (isEn ? 'Install on iPhone' : 'הוספה באייפון') : (isEn ? 'Install on Android' : 'הוספה באנדרואיד')}
             </button>
-            {onOpenReminder && (
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={onOpenReminder}
-                data-testid="home-reminder-btn"
-                title={isEn ? 'Daily reminder' : 'תזכורת יומית'}
-              >
-                <BellIcon size={15} />
-              </button>
-            )}
-            <button
-              type="button"
-              className="icon-btn"
-              style={{ width: 32, height: 32 }}
-              aria-label={isEn ? 'Dismiss' : 'סגירה'}
-              onClick={() => {
-                setBannerDismissed(true);
-                try {
-                  localStorage.setItem('pwa_banner_dismissed', '1');
-                } catch {
-                  // ignore
-                }
-              }}
-            >
-              ✕
-            </button>
-          </div>
-        </section>
+          ))}
+        </div>
       )}
-
-      <a className="app-store-link" href={BRAND.appStoreUrl} target="_blank" rel="noopener noreferrer">
-        <AppleLogoIcon />
-        <span>
-          {isEn ? 'On iPhone?' : 'משתמשי אייפון?'}{' '}
-          <strong>{isEn ? 'Download here' : 'הורידו כאן'}</strong>
-        </span>
-      </a>
 
       <ShareModal
         open={shareOpen}
@@ -330,13 +225,8 @@ export function HomeView({
           score: progress.score,
           answeredCount: progress.answeredCount,
           correctCount: progress.correctCount,
-          bestStreak: progress.bestStreak,
-          roundResults: rounds.map((r) => ({
-            round: r.round,
-            correct: r.correct,
-            answered: r.answered,
-          })),
-          appUrl: window.location.origin,
+          results: questions.map(({isCorrect,hint})=>({isCorrect,hint})),
+          appUrl: BRAND.gameUrl,
           lang,
         }}
       />

@@ -274,7 +274,7 @@ export function AdminView({ onExitAdmin }: { onExitAdmin: () => void }) {
               <span className="metric-value tabular" style={{ color: 'var(--correct)' }}>
                 {analytics.summary.completedToday}
               </span>
-              <span className="metric-label">סיימו 100 שאלות היום</span>
+              <span className="metric-label">סיימו 20 שאלות היום</span>
             </div>
             <div className="metric-box">
               <span className="metric-value tabular">{analytics.summary.answersToday}</span>
@@ -321,7 +321,7 @@ export function AdminView({ onExitAdmin }: { onExitAdmin: () => void }) {
                             ? 'מקושר'
                             : 'כינוי בלבד'}
                     </td>
-                    <td className="tabular">{p.answered_count}/100</td>
+                    <td className="tabular">{p.answered_count}/20</td>
                     <td className="tabular">{p.correct_count}</td>
                     <td className="tabular" style={{ fontWeight: 800 }}>{p.score}</td>
                     <td className="tabular">{p.best_streak}</td>
@@ -340,7 +340,7 @@ export function AdminView({ onExitAdmin }: { onExitAdmin: () => void }) {
                 <tr>
                   <th>תאריך</th>
                   <th>שחקנים</th>
-                  <th>סיימו 100</th>
+                  <th>סיימו 20</th>
                   <th>סה״כ תשובות</th>
                   <th>ציון ממוצע</th>
                   <th>שיא יומי</th>
@@ -648,7 +648,7 @@ export function AdminView({ onExitAdmin }: { onExitAdmin: () => void }) {
                 try {
                   await api.adminDailyRegenerate(planDate);
                   await loadPlanner(planDate);
-                  setNotice(`נוצר סט חדש של 100 שאלות לתאריך ${planDate}`);
+                  setNotice(`נוצר סט חדש של 20 שאלות לתאריך ${planDate}`);
                 } catch (err) {
                   setNotice(err instanceof Error ? err.message : 'שגיאה');
                 }

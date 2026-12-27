@@ -1,5 +1,5 @@
 import { Modal } from './Modal';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { BRAND } from '../config/brand';
 import { useLanguage } from '../lib/i18n';
 import {
@@ -11,26 +11,22 @@ import { ShareIosIcon, SmartphoneIcon } from './UiIcons';
 
 export function InstallGuideModal({
   open,
+  initialTab,
   deferredPrompt,
   onClearDeferredPrompt,
   onClose,
 }: {
   open: boolean;
+  initialTab?: 'ios' | 'android';
   deferredPrompt: BeforeInstallPromptEvent | null;
   onClearDeferredPrompt: () => void;
   onClose: () => void;
 }) {
   const { isEn } = useLanguage();
   const [tab, setTab] = useState<'ios' | 'android'>(() =>
-    detectMobilePlatform() === 'android' ? 'android' : 'ios'
+    initialTab ?? (detectMobilePlatform() === 'android' ? 'android' : 'ios')
   );
   const [installing, setInstalling] = useState(false);
-
-  useEffect(() => {
-    if (open) {
-      setTab(detectMobilePlatform() === 'android' ? 'android' : 'ios');
-    }
-  }, [open]);
 
   if (!open) return null;
 
@@ -65,7 +61,7 @@ export function InstallGuideModal({
         >
           <h2 className="modal-title" style={{ margin: 0, display: 'inline-flex', alignItems: 'center', gap: 8 }}>
             <SmartphoneIcon size={20} />
-            <span>{isEn ? 'Install as App (WebApp)' : 'הוספה למסך הבית כאפליקציה'}</span>
+            <span>{isEn ? 'Add to Home Screen' : 'הוספה למסך הבית'}</span>
           </h2>
           <button
             type="button"
@@ -80,8 +76,8 @@ export function InstallGuideModal({
 
         <p style={{ color: 'var(--ink-secondary)', fontSize: '0.88rem', marginTop: 0, marginBottom: 12 }}>
           {isEn
-            ? `Add ${BRAND.name} to your home screen for full-screen launch and daily reminder notifications.`
-            : `הוסיפו את ${BRAND.name} למסך הבית לפתיחה מהירה במסך מלא ולקבלת התראות תזכורת יומיות.`}
+            ? `Open the game like an app, directly from your home screen.`
+            : `כך תוכלו לפתוח את ${BRAND.name} ישירות ממסך הבית כאפליקציית אינטרנט.`}
         </p>
 
         <div className="tabs-row" style={{ gridTemplateColumns: '1fr 1fr', marginBottom: 14 }} role="tablist">
@@ -137,8 +133,8 @@ export function InstallGuideModal({
                   </strong>
                   <div className="install-step-sub">
                     {isEn
-                      ? 'At the bottom (or top) bar of Safari, tap the square icon with an upward arrow.'
-                      : 'בסרגל התחתון של Safari, לחצו על אייקון הריבוע עם החץ כלפי מעלה.'}
+                      ? 'If Share is hidden, open the More (…) menu and tap Share.'
+                      : 'אם הכפתור לא מופיע, פתחו את תפריט האפשרויות (…) ובחרו ״שיתוף״.'}
                   </div>
                 </div>
               </li>
@@ -148,8 +144,8 @@ export function InstallGuideModal({
                   <strong>{isEn ? 'Tap "Add to Home Screen"' : 'בחרו "הוסף למסך הבית" (+)'}</strong>
                   <div className="install-step-sub">
                     {isEn
-                      ? 'Scroll down in the share sheet, tap "Add to Home Screen", then tap "Add".'
-                      : 'גללו מטה בתפריט, בחרו "הוסף למסך הבית" (Add to Home Screen) ואשרו ב-"הוסף".'}
+                      ? 'If available, turn on “Open as Web App”, then tap “Add”.'
+                      : 'אם מופיעה האפשרות ״פתיחה כאפליקציית אינטרנט״ (Open as Web App), הפעילו אותה ולחצו על ״הוסף״.'}
                   </div>
                 </div>
               </li>
@@ -199,11 +195,11 @@ export function InstallGuideModal({
               <li>
                 <span className="install-step-num">3</span>
                 <div>
-                  <strong>{isEn ? 'Tap "Add to Home screen" / "Install app"' : 'בחרו "הוסף למסך הבית" או "התקן אפליקציה"'}</strong>
+                  <strong>{isEn ? 'Choose “Install and create shortcut”' : 'בחרו ״התקנה ויצירת קיצור דרך״'}</strong>
                   <div className="install-step-sub">
                     {isEn
-                      ? 'Confirm by tapping "Install" or "Add" to place the icon on your home screen.'
-                      : 'אשרו בלחיצה על "התקן" או "הוסף", והאייקון יופיע במסך הבית.'}
+                      ? 'Tap “Install”. Some Chrome versions show “Add to Home screen” or “Install app” directly in the menu.'
+                      : 'לחצו על ״התקנה״. בחלק מגרסאות הדפדפן אפשר לבחור ישירות בתפריט ״הוספה למסך הבית״ או ״התקנת אפליקציה״.'}
                   </div>
                 </div>
               </li>

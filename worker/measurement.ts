@@ -14,7 +14,7 @@ export function tags(req: Request) {
   const legacyWeb = req.headers.get('Origin') === url.origin && req.headers.get('Sec-Fetch-Site') === 'same-origin';
   const platform = read('platform') ?? (legacyIOS ? 'ios' : legacyWeb ? 'web' : null);
   return {
-    platform: platform === 'ios' || platform === 'web' ? platform : null,
+    platform: platform === 'ios' || platform === 'web' || platform === 'android' ? platform : null,
     version: version && /^[0-9.]{1,24}$/.test(version) ? version : null,
     source: source && /^(direct|invite|search|social|referral|campaign|app)$/.test(source) ? source : null,
     visit: visit && /^[a-f0-9-]{36}$/i.test(visit) ? visit : null,

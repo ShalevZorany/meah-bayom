@@ -56,7 +56,7 @@ struct RootShellView: View {
             AppPalette.canvas.ignoresSafeArea()
 
             if let playOrder = app.activePlayOrder {
-                PlayView(currentOrder: playOrder)
+                PlayView(currentOrder: playOrder).environmentObject(app)
             } else {
                 VStack(spacing: 0) {
                     topHeader
@@ -86,7 +86,7 @@ struct RootShellView: View {
             AuthSheet()
         }
         .sheet(isPresented: $app.showShareSheet) {
-            ShareSheet()
+            ShareSheet().environmentObject(app)
         }
         .sheet(item: $app.infoSheetTab) { tab in
             InfoSheet(tab: tab)

@@ -81,12 +81,17 @@ export function ShareModal({
   };
 
   const handleNativeShare = async () => {
+    if (window.MeahAndroid?.share) {
+      window.MeahAndroid.share(params.appName,draftText,'');
+      return;
+    }
     if (!navigator.share) return;
     try {
       await navigator.share({
         title: params.appName,
         text: draftText,
       });
+      trackEvent('share_completed',{mode:'daily'});
     } catch {
       // User dismissed share sheet
     }
@@ -137,7 +142,7 @@ export function ShareModal({
           <textarea
             id="share-preview-text"
             className="textarea"
-            rows={6}
+            rows={10}
             style={{ fontSize: '0.9rem', lineHeight: 1.45, resize: 'none' }}
             value={draftText}
             onChange={(e) => {
@@ -162,7 +167,7 @@ export function ShareModal({
             <span>{copied ? `הועתק ללוח! מוכן להדבקה ב-${activeLabel}` : `העתק נוסח ל-${activeLabel}`}</span>
           </button>
 
-          {typeof navigator !== 'undefined' && typeof navigator.share === 'function' && (
+          {(window.MeahAndroid?.share || navigator.share !== undefined) && (
             <button
               type="button"
               className="btn btn-secondary btn-sm btn-block"
@@ -193,12 +198,12 @@ export function GameShareButton() {
   async function copyGame() {
     const text = isEn
       ? `Israeli trivia game | 100 a Day
-Take on 100 new trivia questions every day. How many can you get right?
+Take on 20 new trivia questions every day. How many can you get right?
 
 Play online: ${BRAND.gameUrl}
 Get the app: ${BRAND.appStoreUrl}`
       : `משחק טריוויה ישראלי | ${BRAND.name}
-בכל יום מחכות לכם 100 שאלות טריוויה חדשות. על כמה תצליחו לענות נכון?
+בכל יום מחכות לכם 20 שאלות טריוויה חדשות. על כמה תצליחו לענות נכון?
 
 בדפדפן: ${BRAND.gameUrl}
 אפליקציה: ${BRAND.appStoreUrl}`;

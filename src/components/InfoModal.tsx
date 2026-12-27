@@ -84,34 +84,12 @@ export function InfoModal({
         <div style={{ fontSize: '0.92rem', lineHeight: 1.6, color: 'var(--ink-primary)' }}>
           {tab === 'how' && (
             <div style={{ display: 'grid', gap: 10 }}>
-              <p style={{ margin: 0 }}>
-                {isEn
-                  ? 'Every day at midnight Israel time, a new set of 100 trivia questions opens, identical for all players.'
-                  : 'בכל יום בחצות לפי שעון ישראל נפתח סט חדש של 100 שאלות טריוויה בעברית, זהה לכל השחקנים.'}
-              </p>
               <ul style={{ margin: 0, paddingInlineStart: 20, display: 'grid', gap: 7 }}>
-                <li>
-                  <strong>{isEn ? '10 rounds of 10 questions:' : '10 סבבים של 10 שאלות:'}</strong>{' '}
-                  {isEn
-                    ? 'Complete all rounds in a row or pause and continue later today from the same spot.'
-                    : 'אפשר להשלים את כל הסבבים ברצף או לעצור ולחזור בהמשך היום מאותה נקודה.'}
-                </li>
-                <li>
-                  <strong>{isEn ? 'Scoring & streaks:' : 'ניקוד ורצפים:'}</strong>{' '}
-                  {isEn
-                    ? 'Each correct answer earns 10 points, up to 1,000 points per day. Consecutive answers build your streak.'
-                    : 'כל תשובה נכונה מזכה ב-10 נקודות, עד ניקוד יומי מרבי של 1,000 נקודות. מענה רצוף בונה רצף תשובות ושומר על רצף הימים שלך.'}
-                </li>
-                <li>
-                  {isEn
-                    ? 'Each question has 60 seconds. Leaving the question pauses your remaining time.'
-                    : 'לכל שאלה מוקצות 60 שניות. מעבר לשאלה אחרת או ללוח עוצר את השעון, וכשחוזרים ממשיכים מהזמן שנותר. אם הזמן נגמר, השאלה ננעלת ללא ניקוד.'}
-                </li>
-                <li>
-                  {isEn
-                    ? 'Review missed questions anytime from the board or round summary without affecting your score.'
-                    : 'אפשר לחזור על טעויות מהלוח או מסיכום הסבב. החזרה מציגה את התשובות וההסברים ואינה משנה את הניקוד.'}
-                </li>
+                <li>{isEn ? "Everyone gets the same 20 questions at midnight Israel time. Choose from 4 options in 30 seconds." : "בכל חצות לפי שעון ישראל מתחלפות 20 השאלות, והן זהות לכל השחקנים. לכל שאלה 4 אפשרויות ו-30 שניות למענה."}</li>
+                <li>{isEn ? "Earn 5 points per correct answer, up to 100. A miss or timeout earns 0." : "תשובה נכונה מזכה ב-5 נקודות, עד 100 ביום. טעות או סיום הזמן שווים 0 נקודות."}</li>
+                <li>{isEn ? "Use up to 4 hints per day and one per question. 50:50 removes two wrong choices. Extra time adds 30 seconds." : "לרשותך 4 רמזים ביום, אחד לכל היותר בשאלה. רמז 50:50 מסיר שתי תשובות שגויות. זמן נוסף מוסיף 30 שניות לשאלה."}</li>
+                <li>{isEn ? "Hints are final. A correct answer with a hint earns 3 points instead of 5." : "אי אפשר לבטל רמז. תשובה נכונה עם רמז שווה 3 נקודות במקום 5."}</li>
+                <li>{isEn ? "Progress is saved after each answer. The timer keeps running when you leave. Answer at least once each day to keep your streak." : "ההתקדמות נשמרת אחרי כל תשובה. השעון ממשיך גם ביציאה. כדי לשמור על רצף הימים יש לענות לפחות על שאלה אחת בכל יום."}</li>
                 <li>
                   <strong>{isEn ? 'Share & compete:' : 'שיתוף ותחרות:'}</strong>{' '}
                   {isEn
@@ -139,8 +117,8 @@ export function InfoModal({
                 <li>
                   <strong>{isEn ? 'Timer & lock:' : 'זמן ונעילת תשובה:'}</strong>{' '}
                   {isEn
-                    ? 'Each question has 60 seconds. Once answered or expired, it locks permanently.'
-                    : 'לכל שאלה יש דקה אחת (60 שניות) למענה. לאחר בחירת תשובה או בסיום הדקה השאלה ננעלת ולא ניתן לשנות או לענות עליה שוב.'}
+                    ? 'Each question has 30 seconds. Once answered or expired, it locks permanently.'
+                    : 'לכל שאלה יש 30 שניות למענה. לאחר בחירת תשובה או בסיום הזמן השאלה ננעלת ולא ניתן לשנות או לענות עליה שוב.'}
                 </li>
                 <li>
                   <strong>{isEn ? 'Respectful nicknames:' : 'כינוי מכבד:'}</strong>{' '}

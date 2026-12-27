@@ -6,6 +6,7 @@ struct ShareSheet: View {
 
     @State private var selectedNetwork: SocialNetwork = .whatsapp
     @State private var draftText = ""
+    @State private var sharing = false
     @State private var copied = false
 
     var body: some View {
@@ -58,7 +59,7 @@ struct ShareSheet: View {
                 }
                 .buttonStyle(TactileButtonStyle(fill: copied ? AppPalette.accentWarm : AppPalette.accentPrimary, lip: copied ? AppPalette.accentWarm.opacity(0.75) : AppPalette.accentPrimaryDark))
 
-                ShareLink(item: draftText) {
+                Button { sharing = true } label: {
                     Label(app.t("פתח תפריט שיתוף באייפון", "Open iPhone share sheet"), systemImage: "square.and.arrow.up")
                 }
                 .buttonStyle(TactileButtonStyle(fill: AppPalette.surface, lip: AppPalette.lipSoft, textColor: AppPalette.inkPrimary, border: AppPalette.borderSoft))
@@ -74,7 +75,8 @@ struct ShareSheet: View {
                     Button(app.t("סגירה", "Close")) { dismiss() }
                 }
             }
-            .onAppear { refreshDraft() }
+            .onAppear { refreshDraft(); FirebaseService.shared.logEvent("share_clicked", parameters: ["mode":"daily"]) }
+            .sheet(isPresented: $sharing) { ResultActivity(text: draftText) }
         }
         .presentationDetents([.large])
         .environment(\.layoutDirection, app.layoutDirection)
@@ -86,4 +88,16 @@ struct ShareSheet: View {
             draftText = selectedNetwork.buildCopy(progress: p, questions: app.questions, en: app.isEn)
         }
     }
+}
+
+private struct ResultActivity: UIViewControllerRepresentable {
+    let text: String
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        let vc = UIActivityViewController(activityItems: [text], applicationActivities: nil)
+        vc.completionWithItemsHandler = { _, completed, _, _ in
+            if completed { Task { @MainActor in FirebaseService.shared.logEvent("share_completed", parameters: ["mode":"daily"]) } }
+        }
+        return vc
+    }
+    func updateUIViewController(_ vc: UIActivityViewController, context: Context) {}
 }

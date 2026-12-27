@@ -1,0 +1,50 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "meah-daily20-internal",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-07",
+  "assets": {
+    "directory": "./dist/client",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": true,
+    "binding": "ASSETS"
+  },
+  "observability": {
+    "enabled": false
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "meah-daily20-internal",
+      "database_id": "06bb936d-f54a-4806-a3ba-eb8c64fdb8d9",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "ARENA",
+        "class_name": "Arena"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "duels-v1",
+      "new_sqlite_classes": ["Arena"]
+    }
+  ],
+  "vars": {
+    "APP_NAME": "מאה ביום",
+    "TURNSTILE_SITEKEY": "",
+    "TURNSTILE_HOSTNAMES": "localhost,127.0.0.1",
+    "FIREBASE_API_KEY": "AIzaSyCsuOdhNYPvhECt49C3-ysTVU9t97u7Sdc",
+    "FIREBASE_AUTH_DOMAIN": "meah-bayom.firebaseapp.com",
+    "FIREBASE_PROJECT_ID": "meah-bayom",
+    "FIREBASE_APP_ID": "1:342901776278:web:0bf627cc2888cddf70c7b7",
+    "GA_MEASUREMENT_ID": "",
+    "VAPID_PUBLIC_KEY": "BMDDG0L0FwMUBmEyLOPShD66dRtEgpL71ikj2zV7xN68Bp0R3pDAAAhQKCCLIYFdm8RNY_oOa6CVhEkm8Yxd-qs",
+    "VAPID_SUBJECT": "mailto:alerts@hamishimbayom.il",
+    "INTERNAL_ONLY": "1"
+  }
+}

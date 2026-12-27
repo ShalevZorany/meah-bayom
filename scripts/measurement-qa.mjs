@@ -21,16 +21,20 @@ const players = [];
 for (let i = 0; i < 4; i++) players.push(await api('auth/register', null, { nickname: 'qa' + run + i }));
 async function daily() {
   const token = players[0].sessionToken;
-  for (let i = 1; i <= 100; i++) {
+  const {progress,questions} = await api('game/today',token);
+  const start = (user,i) => api('game/turn', user, {questionOrder:i,questionId:questions[i-1].id,gameDate:progress.gameDate});
+  for (let i = 1; i <= 20; i++) {
+    await start(token,i);
     const a = () =>
-      api('game/answer', token, { questionOrder: i, selectedIndex: i % 4 }, i > 50 ? 'ios' : 'web');
+      api('game/answer', token, { questionOrder: i, selectedIndex: i % 4 }, i > 10 ? 'ios' : 'web');
     const result = await a();
     assert.equal(result.progress.answeredCount, i);
-    if (i === 50) {
+    if (i === 10) {
       assert.equal((await a()).alreadyAnswered, true);
-      assert.equal((await api('game/today', token)).progress.answeredCount, 50);
+      assert.equal((await api('game/today', token)).progress.answeredCount, 10);
     }
   }
+  await start(players[1].sessionToken,1);
   await api('game/answer', players[1].sessionToken, { questionOrder: 1, selectedIndex: 0 });
   console.log('daily complete, duplicate, resume, abandonment', run);
 }

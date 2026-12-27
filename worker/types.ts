@@ -1,6 +1,8 @@
 export interface Env {
   ARENA: DurableObjectNamespace;
   DB: D1Database;
+  INTERNAL_ONLY?: string;
+  INTERNAL_ACCESS?: string;
   APP_NAME?: string;
   ADMIN_PASSWORD?: string;
   TURNSTILE_SITEKEY?: string;

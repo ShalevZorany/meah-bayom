@@ -1,9 +1,10 @@
 import Foundation
 
 enum GameRules {
-    static let dailyQuestionCount = 100
-    static let questionsPerRound = 10
-    static let maxScore = dailyQuestionCount * 10
+    static let dailyQuestionCount = 20
+    static let questionsPerRound = dailyQuestionCount
+    static let maxScore = dailyQuestionCount * 5
+    static let hints = 4
 }
 
 struct UserProfile: Codable, Equatable {
@@ -30,6 +31,7 @@ struct ClientQuestion: Codable, Identifiable, Equatable {
     let promptEn: String?
     let optionsEn: [String]?
 
+    var hint: String?
     var answered: Bool
     var selectedIndex: Int?
     var isCorrect: Bool?
@@ -273,80 +275,18 @@ enum SocialNetwork: String, CaseIterable, Identifiable {
         }
     }
 
-    func buildCopyEn(progress: DailyProgress, questions: [ClientQuestion]) -> String {
-        let appUrl = "https://meah-bayom.connection-lab-il.workers.dev"
-        let name = "100 a Day"
-        let displayDate = formatIsraelShortDate(progress.gameDate)
-        let accuracy = progress.answeredCount > 0 ? Int(round(Double(progress.correctCount) / Double(progress.answeredCount) * 100.0)) : 0
-        var bars: [String] = []
-        for r in 1...10 {
-            let qs = questions.filter { $0.round == r }
-            let ans = qs.filter { $0.answered }.count
-            guard ans > 0 else { continue }
-            let cor = qs.filter { $0.answered && ($0.isCorrect ?? false) }.count
-            let filled = Int(round(Double(cor) / 10.0 * 5.0))
-            bars.append("Round \(r): " + String(repeating: "■", count: filled) + String(repeating: "□", count: max(0, 5 - filled)) + " (\(cor)/\(ans))")
-        }
-        let roundBars = bars.joined(separator: "\n")
-        switch self {
-        case .whatsapp:
-            return ["*\(name)* - \(displayDate)", "I scored *\(progress.score) / 1,000 pts* (\(progress.correctCount)/\(progress.answeredCount) correct, best streak \(progress.bestStreak)).", roundBars.isEmpty ? nil : "\n\(roundBars)", "\nThink you can beat my score today?\n\(appUrl)"].compactMap { $0 }.joined(separator: "\n")
-        case .telegram:
-            return ["\(name) | Today's Results (\(displayDate))", "Score: \(progress.score) / 1,000 (\(accuracy)% accuracy)", "Answered: \(progress.answeredCount)/100 | Best streak: \(progress.bestStreak)", roundBars.isEmpty ? nil : "\nRound breakdown:\n\(roundBars)", "\nPlay today's game: \(appUrl)"].compactMap { $0 }.joined(separator: "\n")
-        case .x:
-            return "Finished today's \(name) trivia challenge: \(progress.score)/1,000 pts (\(progress.correctCount)/\(progress.answeredCount) correct, best streak \(progress.bestStreak)).\nCan you top that? \(appUrl)\n#100aDay #DailyTrivia"
-        case .instagram:
-            return "My score today on \(name): \(progress.score) / 1,000!\n\(progress.correctCount) correct out of \(progress.answeredCount) with a best streak of \(progress.bestStreak).\n100 fresh trivia questions every midnight - try to beat my score:\n\(appUrl)\n#100aDay #DailyTrivia"
-        case .facebook:
-            return "Played \(name) today and scored \(progress.score) out of 1,000 pts (\(accuracy)% accuracy, best streak \(progress.bestStreak)).\n\n100 fresh daily trivia questions every midnight across 10 quick rounds.\n\nGive it a try and share your score:\n\(appUrl)"
-        case .threads:
-            return "Daily trivia on \(name): \(progress.score)/1,000 pts (\(progress.correctCount)/\(progress.answeredCount) correct, best streak \(progress.bestStreak)).\nAnyone beating this score today?\n\(appUrl)"
-        }
-    }
-
     func buildCopy(progress: DailyProgress, questions: [ClientQuestion], en: Bool = false) -> String {
-        if en { return buildCopyEn(progress: progress, questions: questions) }
-        let appUrl = "https://meah-bayom.connection-lab-il.workers.dev"
-        let displayDate = formatIsraelShortDate(progress.gameDate)
-        let accuracy = progress.answeredCount > 0 ? Int(round(Double(progress.correctCount) / Double(progress.answeredCount) * 100.0)) : 0
-
-        var bars: [String] = []
-        for r in 1...10 {
-            let qs = questions.filter { $0.round == r }
-            let ans = qs.filter { $0.answered }.count
-            guard ans > 0 else { continue }
-            let cor = qs.filter { $0.answered && ($0.isCorrect ?? false) }.count
-            let filled = Int(round(Double(cor) / 10.0 * 5.0))
-            let bar = String(repeating: "■", count: filled) + String(repeating: "□", count: max(0, 5 - filled))
-            bars.append("סבב \(r): \(bar) (\(cor)/\(ans))")
+        let symbols = questions.map { q in
+            !q.answered ? "⬜" : q.isCorrect != true ? "🟥" : q.hint == nil ? "🟩" : "🟨"
         }
-        let roundBars = bars.joined(separator: "\n")
-
-        switch self {
-        case .whatsapp:
-            return [
-                "*מאה ביום* - \(displayDate)",
-                "הגעתי ל-*\(progress.score) נקודות* מתוך 1,000 (\(progress.correctCount)/\(progress.answeredCount) נכונות, רצף שיא \(progress.bestStreak)).",
-                roundBars.isEmpty ? nil : "\n\(roundBars)",
-                "\nנראה אם תעקפו אותי היום:\n\(appUrl)"
-            ].compactMap { $0 }.joined(separator: "\n")
-        case .telegram:
-            return [
-                "מאה ביום | תוצאות היום (\(displayDate))",
-                "ניקוד: \(progress.score) / 1,000 (\(accuracy)% דיוק)",
-                "שאלות שנענו: \(progress.answeredCount)/100 | רצף שיא: \(progress.bestStreak)",
-                roundBars.isEmpty ? nil : "\nפירוט סבבים:\n\(roundBars)",
-                "\nלמשחק היומי: \(appUrl)"
-            ].compactMap { $0 }.joined(separator: "\n")
-        case .x:
-            return "סיימתי את משחק היום ב-מאה ביום: \(progress.score) מתוך 1,000 נקודות (\(progress.correctCount)/\(progress.answeredCount) נכונות, רצף שיא \(progress.bestStreak)).\nחושבים שתוציאו יותר? \(appUrl)\n#מאה_ביום #טריוויה"
-        case .instagram:
-            return "הציון שלי היום ב-מאה ביום: \(progress.score) מתוך 1,000!\n\(progress.correctCount) תשובות נכונות מתוך \(progress.answeredCount) ורצף שיא של \(progress.bestStreak).\n100 שאלות טריוויה חדשות בכל חצות - תנסו לעקוף אותי:\n\(appUrl)\n#מאהביום #טריוויהיומית"
-        case .facebook:
-            return "שיחקתי היום ב-מאה ביום והגעתי ל-\(progress.score) נקודות מתוך 1,000 (\(accuracy)% דיוק, רצף שיא \(progress.bestStreak)).\n\nהמשחק כולל 100 שאלות טריוויה חדשות בעברית בכל יום בחצות, בחלוקה ל-10 סבבים קצרים.\n\nמוזמנים לנסות ולשתף בתגובות כמה הוצאתם:\n\(appUrl)"
-        case .threads:
-            return "משחק הטריוויה היומי ב-מאה ביום: \(progress.score)/1,000 נקודות (\(progress.correctCount)/\(progress.answeredCount) נכונות, רצף שיא \(progress.bestStreak)).\nמישהו כאן עוקף את התוצאה הזו היום?\n\(appUrl)"
+        let rows = stride(from: 0, to: symbols.count, by: 5).map {
+            symbols[$0..<min($0 + 5, symbols.count)].joined()
         }
+        let used = questions.filter { $0.hint != nil }.count
+        let title = (en ? "100 a Day" : "מאה ביום") + " - " + formatIsraelShortDate(progress.gameDate)
+        let score = en ? "Score: \(progress.score)/100\nCorrect answers: \(progress.correctCount)/20\nHints used: \(used)"
+                       : "ניקוד: \(progress.score)/100\nתשובות נכונות: \(progress.correctCount)/20\nרמזים שנוצלו: \(used)"
+        return ([title, ""] + rows + ["", score, "", "https://meah-bayom.connection-lab-il.workers.dev/"]).joined(separator: "\n")
     }
 }
 
@@ -383,8 +323,17 @@ enum DailyPlay {
     }
 }
 
+struct TurnState: Decodable {
+    let hint: String?
+    let visible: [Int]?
+    let remainingMs: Int
+    let hintsLeft: Int
+    let started: Bool
+    let applied: Bool
+}
+
 struct QuestionTurn: Codable {
-    static let limit: TimeInterval = 60
+    static let limit: TimeInterval = 30
     static let timeout = -1
     var deadline: Date?
     var remaining = limit
@@ -396,7 +345,7 @@ struct QuestionTurn: Codable {
     }
 
     func seconds(at now: Date) -> Int {
-        Int(ceil(min(Self.limit, max(0, deadline?.timeIntervalSince(now) ?? remaining))))
+        Int(ceil(max(0, deadline?.timeIntervalSince(now) ?? remaining)))
     }
 
     mutating func pause(now: Date) {
@@ -417,7 +366,7 @@ struct DailyTurns: Codable {
     var turns: [String: QuestionTurn] = [:]
 
     static func load(owner: String, date: String) -> Self {
-        if let data = UserDefaults.standard.data(forKey: "dailyTurns"),
+        if let data = UserDefaults.standard.data(forKey: "dailyTurns20"),
            let saved = try? JSONDecoder().decode(Self.self, from: data),
            saved.owner == owner, saved.date == date { return saved }
         return Self(owner: owner, date: date)
@@ -426,7 +375,7 @@ struct DailyTurns: Codable {
     mutating func store(_ turn: QuestionTurn?, key: String) {
         turns[key] = turn
         if let data = try? JSONEncoder().encode(self) {
-            UserDefaults.standard.set(data, forKey: "dailyTurns")
+            UserDefaults.standard.set(data, forKey: "dailyTurns20")
         }
     }
 }

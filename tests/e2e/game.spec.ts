@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
 
-const SCREENSHOT_DIR = path.resolve(process.cwd(), 'tests/e2e/screenshots');
+const SCREENSHOT_DIR = path.resolve(process.cwd(), 'test-results/screenshots');
 fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
 
 test.describe('מאה ביום - End-to-End, Security, Concurrency & Responsive Visual QA', () => {
@@ -47,7 +47,7 @@ test.describe('מאה ביום - End-to-End, Security, Concurrency & Responsive 
     expect(consoleErrors).toEqual([]);
   });
 
-  test('2. Full 100-question gameplay, anti-cheat, reload persistence, recovery, leaderboard & offline banner', async ({
+  test('2. Full 20-question gameplay, anti-cheat, reload persistence, recovery, leaderboard & offline banner', async ({
     page,
     request,
     context,
@@ -59,14 +59,12 @@ test.describe('מאה ביום - End-to-End, Security, Concurrency & Responsive 
     const todayRes = await request.get('/api/game/today');
     expect(todayRes.ok()).toBe(true);
     const todayData = await todayRes.json();
-    expect(todayData.questions.length).toBe(100);
+    expect(todayData.questions.length).toBe(20);
     for (const q of todayData.questions) {
       expect(q.correctIndex).toBeUndefined();
       expect(q.explanation).toBeUndefined();
     }
 
-    await expect(page.getByTestId('round-tile-1')).toBeEnabled();
-    await expect(page.getByTestId('round-tile-2')).toBeDisabled();
 
     // Register player via UI
     const nick = `שחקן_${Date.now().toString().slice(-4)}`;
@@ -78,7 +76,7 @@ test.describe('מאה ביום - End-to-End, Security, Concurrency & Responsive 
     expect(recoveryCode).toMatch(/^MB-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/);
     await page.getByRole('button', { name: 'התחל לשחק' }).click();
 
-    // Start playing Round 1 (first 10 questions via UI to test UI interactions, locking & round summary)
+    // Play the first ten questions through the UI
     await expect(page.getByTestId('question-prompt')).toBeVisible();
 
     await page.screenshot({
@@ -87,7 +85,7 @@ test.describe('מאה ביום - End-to-End, Security, Concurrency & Responsive 
     });
 
     for (let i = 1; i <= 10; i++) {
-      await expect(page.getByTestId('play-question-counter')).toContainText(`שאלה ${i}/100`);
+      await expect(page.getByTestId('play-question-counter')).toContainText(`שאלה ${i}/20`);
       await page.getByTestId('answer-option-0').click();
       await expect(page.getByTestId('answer-feedback')).toBeVisible();
 
@@ -103,22 +101,12 @@ test.describe('מאה ביום - End-to-End, Security, Concurrency & Responsive 
       await page.getByTestId('next-question-btn').click();
     }
 
-    // Round 1 summary modal should appear!
-    await expect(page.getByText('סיימת את סבב 1')).toBeVisible();
-    await page.screenshot({
-      path: path.join(SCREENSHOT_DIR, 'round-summary-390.png'),
-    });
-    await page.getByRole('button', { name: 'עצור וחזור למסך הבית' }).click();
-
-    // Reload page and verify progress persisted (10/100)
+    // Reload page and verify progress persisted (10/20)
     await page.reload({ waitUntil: 'networkidle' });
-    await expect(page.getByTestId('home-answered')).toHaveText('10/100');
+    await expect(page.getByTestId('home-answered')).toHaveText('10/20');
 
-    await expect(page.getByTestId('round-tile-1')).toBeEnabled();
-    await expect(page.getByTestId('round-tile-2')).toBeEnabled();
-    await expect(page.getByTestId('round-tile-3')).toBeDisabled();
     const future = await page.request.post('/api/game/answer', {
-      data: { questionOrder: 21, selectedIndex: 0, gameDate: todayData.progress.gameDate },
+      data: { questionOrder: 12, selectedIndex: 0, gameDate: todayData.progress.gameDate },
     });
     expect(future.status()).toBe(409);
     expect((await future.json()).code).toBe('ROUND_LOCKED');
@@ -132,8 +120,9 @@ test.describe('מאה ביום - End-to-End, Security, Concurrency & Responsive 
     expect(dupJson.alreadyAnswered).toBe(true);
     expect(dupJson.selectedIndex).toBe(0); // Original locked choice unchanged!
 
-    // Complete remaining 90 questions (orders 11..100) via authenticated API to test full 100-question completion
-    for (let order = 11; order <= 100; order++) {
+    // Complete remaining 10 questions (orders 11..20) via authenticated API to test full 20-question completion
+    for (let order = 11; order <= 20; order++) {
+      await page.request.post('/api/game/turn',{data:{gameDate:todayData.progress.gameDate,questionOrder:order,questionId:todayData.questions[order-1].id}});
       const r = await page.request.post('/api/game/answer', {
         data: { questionOrder: order, selectedIndex: order % 4, gameDate: todayData.progress.gameDate },
       });
@@ -141,7 +130,7 @@ test.describe('מאה ביום - End-to-End, Security, Concurrency & Responsive 
     }
 
     await page.reload({ waitUntil: 'networkidle' });
-    await expect(page.getByTestId('home-answered')).toHaveText('100/100');
+    await expect(page.getByTestId('home-answered')).toHaveText('20/20');
 
     // Check Leaderboard updates with our player
     await page.getByRole('button', { name: 'מובילים', exact: true }).click();
@@ -171,7 +160,7 @@ test.describe('מאה ביום - End-to-End, Security, Concurrency & Responsive 
     await page.fill('#nickname-input', nick);
     await page.fill('#recovery-input', recoveryCode);
     await page.getByRole('button', { name: 'שחזר פרופיל' }).click();
-    await expect(page.getByTestId('home-answered')).toHaveText('100/100');
+    await expect(page.getByTestId('home-answered')).toHaveText('20/20');
   });
 
   test('2b. Language switch: Hebrew by default, English on demand, persists, same answers/score', async ({
@@ -251,6 +240,7 @@ test.describe('מאה ביום - End-to-End, Security, Concurrency & Responsive 
         expect(today.status()).toBe(200);
 
         for (let q = 1; q <= 3; q++) {
+          await ctx.post('/api/game/turn',{data:{gameDate,questionOrder:q,questionId:(await today.json()).questions[q-1].id}});
           const ans = await ctx.post('/api/game/answer', {
             data: { questionOrder: q, selectedIndex: q % 4, gameDate },
           });

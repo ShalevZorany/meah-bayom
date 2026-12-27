@@ -24,12 +24,12 @@ function makeSyntheticPool(days = 3) {
 }
 
 describe('Daily Game Assembly & Game Logic', () => {
-  it('assembles exactly 100 questions matching category and difficulty quotas deterministically', () => {
+  it('assembles exactly 20 questions matching category and difficulty quotas deterministically', () => {
     const pool = makeSyntheticPool(5);
     const gameA = assembleDailyGame(pool, 'meah-bayom:2026-12-07');
     const gameB = assembleDailyGame(pool, 'meah-bayom:2026-12-07');
 
-    expect(gameA).toHaveLength(100);
+    expect(gameA).toHaveLength(20);
     expect(gameA.map((q) => q.id)).toEqual(gameB.map((q) => q.id));
 
     const byCat: Record<string, number> = {};
@@ -42,9 +42,9 @@ describe('Daily Game Assembly & Game Logic', () => {
     for (const cat of CATEGORIES) {
       expect(byCat[cat.id]).toBe(cat.dailyQuota);
     }
-    expect(byDiff.easy).toBe(25);
-    expect(byDiff.medium).toBe(50);
-    expect(byDiff.hard).toBe(25);
+    expect(byDiff.easy).toBe(5);
+    expect(byDiff.medium).toBe(10);
+    expect(byDiff.hard).toBe(5);
   });
 
   it('detects exact and near-duplicate Hebrew prompts', () => {
@@ -63,12 +63,12 @@ describe('Daily Game Assembly & Game Logic', () => {
     expect(res.longestDayStreak).toBe(3);
   });
 
-  it('evaluates achievements including perfect 1000 score', () => {
+  it('evaluates achievements including perfect 100 score', () => {
     const achs = computeAchievements({
-      totalAnswered: 100,
+      completedDays: 1, totalAnswered: 20,
       totalDaysPlayed: 7,
-      bestDailyScore: 1000,
-      bestAnswerStreak: 25,
+      bestDailyScore: 100,
+      bestAnswerStreak: 20,
       longestDayStreak: 7,
       perfectDays: 1,
     });
@@ -79,15 +79,16 @@ describe('Daily Game Assembly & Game Logic', () => {
     const text = buildWhatsAppShareText({
       appName: 'מאה ביום',
       gameDate: '2026-12-07',
-      score: 820,
-      answeredCount: 100,
-      correctCount: 82,
-      bestStreak: 14,
-      roundResults: [{ round: 1, correct: 9, answered: 10 }],
+      score: 92,
+      answeredCount: 20,
+      correctCount: 20,
+      results: Array.from({length:20},(_,i)=>({isCorrect:true,hint:i<4?'time':undefined})),
       appUrl: 'https://meah-bayom.workers.dev',
     });
-    expect(text).toContain('820');
+    expect(text).toContain('ניקוד: 92/100');
+    expect(text).toContain('תשובות נכונות: 20/20');
+    expect(text).toContain('רמזים שנוצלו: 4');
     expect(text).toContain('מאה ביום');
-    expect(text).toContain('סבב 1');
+    expect(text.split('\n').slice(2,6)).toEqual(['🟨🟨🟨🟨🟩',...Array(3).fill('🟩'.repeat(5))]);
   });
 });

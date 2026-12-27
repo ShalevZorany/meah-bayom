@@ -8,6 +8,7 @@ import {
 } from '../../shared/israelTime';
 import { computeAchievements, computeDayStreaks } from '../../shared/gameLogic';
 import { CATEGORIES, type LeaderboardEntry } from '../../shared/types';
+import { isDaily20Request } from './game';
 
 export const leaderboardRoutes = new Hono<{ Bindings: Env }>();
 
@@ -15,6 +16,7 @@ leaderboardRoutes.get('/leaderboard', async (c) => {
   const period = c.req.query('period') || 'daily';
   const today = getIsraelDateString(new Date());
   const user = await getAuthedUser(c.req.raw, c.env.DB);
+  const scoreTable = isDaily20Request(c.req.raw) ? 'daily_scores' : 'legacy_daily_scores';
 
   let rows: Array<{
     user_id: string;
@@ -36,7 +38,7 @@ leaderboardRoutes.get('/leaderboard', async (c) => {
                 SUM(ds.correct_count) AS total_correct,
                 SUM(ds.answered_count) AS total_answered,
                 MAX(ds.best_streak) AS max_streak
-         FROM daily_scores ds
+         FROM ${scoreTable} ds
          JOIN users u ON u.id = ds.user_id
          WHERE ds.game_date >= ? AND ds.game_date <= ? AND ds.answered_count > 0
          GROUP BY ds.user_id
@@ -58,7 +60,7 @@ leaderboardRoutes.get('/leaderboard', async (c) => {
                 SUM(ds.correct_count) AS total_correct,
                 SUM(ds.answered_count) AS total_answered,
                 MAX(ds.best_streak) AS max_streak
-         FROM daily_scores ds
+         FROM ${scoreTable} ds
          JOIN users u ON u.id = ds.user_id
          WHERE ds.game_date >= ? AND ds.game_date <= ? AND ds.answered_count > 0
          GROUP BY ds.user_id
@@ -79,7 +81,7 @@ leaderboardRoutes.get('/leaderboard', async (c) => {
               ds.answered_count AS total_answered,
               ds.best_streak AS max_streak,
               DENSE_RANK() OVER (ORDER BY ds.score DESC) AS rank_num
-       FROM daily_scores ds
+       FROM ${scoreTable} ds
        JOIN users u ON u.id = ds.user_id
        WHERE ds.game_date = ? AND ds.answered_count > 0
        ORDER BY ds.score DESC, ds.best_streak DESC, u.nickname ASC
@@ -116,11 +118,14 @@ leaderboardRoutes.get('/stats/me', async (c) => {
   }
 
   const today = getIsraelDateString(new Date());
+  const isV2 = isDaily20Request(c.req.raw);
+  const scoreTable = isV2 ? 'daily_scores' : 'legacy_daily_scores';
+  const answerTable = isV2 ? 'user_answers' : 'legacy_user_answers';
 
   const [daysRes, catRes] = await Promise.all([
     c.env.DB.prepare(
       `SELECT game_date, score, correct_count, answered_count, best_streak
-       FROM daily_scores
+       FROM ${scoreTable}
        WHERE user_id = ? AND answered_count > 0
        ORDER BY game_date DESC
        LIMIT 180`
@@ -135,7 +140,7 @@ leaderboardRoutes.get('/stats/me', async (c) => {
       }>(),
     c.env.DB.prepare(
       `SELECT q.category_id, COUNT(*) AS answered, SUM(ua.is_correct) AS correct
-       FROM user_answers ua
+       FROM ${answerTable} ua
        JOIN questions q ON q.id = ua.question_id
        WHERE ua.user_id = ?
        GROUP BY q.category_id`
@@ -159,11 +164,12 @@ leaderboardRoutes.get('/stats/me', async (c) => {
     totalScoreSum += d.score;
     if (d.score > bestDailyScore) bestDailyScore = d.score;
     if (d.best_streak > bestAnswerStreak) bestAnswerStreak = d.best_streak;
-    if (d.score >= 1000 && d.correct_count >= 100) perfectDays++;
+    if (isV2 ? (d.score === 100 && d.correct_count === 20) : (d.score >= 1000 && d.correct_count >= 100)) perfectDays++;
   }
 
   const { currentDayStreak, longestDayStreak } = computeDayStreaks(
-    days.map((d) => d.game_date),
+    (await c.env.DB.prepare('SELECT game_date FROM played_days WHERE user_id=? AND game_date<=?')
+      .bind(user.id,today).all<{game_date:string}>()).results.map(d=>d.game_date),
     today
   );
 
@@ -183,6 +189,7 @@ leaderboardRoutes.get('/stats/me', async (c) => {
   });
 
   const achievements = computeAchievements({
+    completedDays: days.filter(d => d.answered_count === (isV2 ? 20 : 100)).length,
     totalAnswered,
     totalDaysPlayed,
     bestDailyScore,

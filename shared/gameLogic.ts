@@ -88,9 +88,7 @@ export interface PoolQuestion {
 }
 
 /**
- * Selects 100 questions for a single day according to category quotas & difficulty quotas
- * (25 easy, 50 medium, 25 hard) and mixes them across 10 balanced rounds of 10 questions
- * so no two consecutive questions share the same category when avoidable.
+ * Assemble a deterministic daily set using category and difficulty quotas.
  */
 export function assembleDailyGame(
   pool: PoolQuestion[],
@@ -169,7 +167,7 @@ export function assembleDailyGame(
     }
   }
 
-  // Fill any shortfall up to 100 from remaining unused questions in pool
+  // Fill any shortfall from remaining unused questions in pool
   if (selected.length < DAILY_QUESTION_COUNT) {
     const leftovers = available.filter((q) => !usedIds.has(q.id));
     while (selected.length < DAILY_QUESTION_COUNT && leftovers.length > 0) {
@@ -179,7 +177,7 @@ export function assembleDailyGame(
     }
   }
 
-  // Distribute into 10 balanced rounds (each round gets ~2-3 easy, 5 medium, 2-3 hard, mixed categories)
+  // Distribute the selected difficulties
   const easy = seededShuffle(selected.filter((q) => q.difficulty === 'easy'), rng);
   const medium = seededShuffle(selected.filter((q) => q.difficulty === 'medium'), rng);
   const hard = seededShuffle(selected.filter((q) => q.difficulty === 'hard'), rng);
@@ -292,6 +290,7 @@ export function computeDayStreaks(
  * Evaluates player achievements from aggregated stats.
  */
 export function computeAchievements(stats: {
+  completedDays: number;
   totalAnswered: number;
   totalDaysPlayed: number;
   bestDailyScore: number;
@@ -302,17 +301,17 @@ export function computeAchievements(stats: {
   return [
     {
       id: 'first_round',
-      title: 'סבב ראשון',
+      title: 'עשירייה ראשונה',
       description: 'השלמת 10 שאלות ראשונות במשחק',
       unlocked: stats.totalAnswered >= 10,
       progressText: `${Math.min(stats.totalAnswered, 10)}/10`,
     },
     {
       id: 'full_century',
-      title: 'מאה מלאה',
-      description: 'השלמת את כל 100 השאלות של יום אחד',
-      unlocked: stats.totalAnswered >= 100,
-      progressText: `${Math.min(stats.totalAnswered, 100)}/100`,
+      title: 'יום מלא',
+      description: 'השלמת את כל 20 השאלות של יום אחד',
+      unlocked: stats.completedDays >= 1,
+      progressText: `${Math.min(stats.completedDays, 1)}/1`,
     },
     {
       id: 'streak_10',
@@ -322,18 +321,18 @@ export function computeAchievements(stats: {
       progressText: `${Math.min(stats.bestAnswerStreak, 10)}/10`,
     },
     {
-      id: 'streak_25',
+      id: 'streak_20',
       title: 'בלתי ניתן לעצירה',
-      description: 'ענית נכון על 25 שאלות ברציפות',
-      unlocked: stats.bestAnswerStreak >= 25,
-      progressText: `${Math.min(stats.bestAnswerStreak, 25)}/25`,
+      description: 'ענית נכון על 20 שאלות ברציפות',
+      unlocked: stats.bestAnswerStreak >= 20,
+      progressText: `${Math.min(stats.bestAnswerStreak, 20)}/20`,
     },
     {
-      id: 'score_750',
+      id: 'score_75',
       title: 'אלוף הבוקר',
-      description: 'הגעת ל-750 נקודות ומעלה ביום אחד',
-      unlocked: stats.bestDailyScore >= 750,
-      progressText: `${Math.min(stats.bestDailyScore, 750)}/750`,
+      description: 'הגעת ל-75 נקודות ומעלה ביום אחד',
+      unlocked: stats.bestDailyScore >= 75,
+      progressText: `${Math.min(stats.bestDailyScore, 75)}/75`,
     },
     {
       id: 'days_7',
@@ -343,9 +342,9 @@ export function computeAchievements(stats: {
       progressText: `${Math.min(stats.longestDayStreak, 7)}/7`,
     },
     {
-      id: 'perfect_1000',
-      title: 'שלמות 1000',
-      description: 'ענית נכון על כל 100 השאלות ביום אחד',
+      id: 'perfect_100',
+      title: 'שלמות 100',
+      description: 'צברת 100 נקודות ללא רמזים',
       unlocked: stats.perfectDays >= 1,
       progressText: `${Math.min(stats.perfectDays, 1)}/1`,
     },
@@ -360,8 +359,7 @@ export interface ShareParams {
   score: number;
   answeredCount: number;
   correctCount: number;
-  bestStreak: number;
-  roundResults: Array<{ round: number; correct: number; answered: number }>;
+  results: Array<{ isCorrect?: boolean; hint?: string }>;
   appUrl: string;
   lang?: 'he' | 'en';
 }
@@ -370,133 +368,21 @@ export interface ShareParams {
  * Generates spoiler-free share copy tailored specifically to each social network.
  */
 export function buildSocialShareText(network: SocialNetwork, params: ShareParams): string {
-  const { appName, gameDate, score, answeredCount, correctCount, bestStreak, roundResults, appUrl, lang = 'he' } = params;
-  const displayDate = formatIsraelShortDate(gameDate);
-  const accuracy = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0;
-  const playedRounds = roundResults.filter((r) => r.answered > 0);
-
-  if (lang === 'en') {
-    const enAppName = '100 a Day';
-    const roundBarsEn = playedRounds
-      .map((r) => {
-        const filled = Math.round((r.correct / QUESTIONS_PER_ROUND) * 5);
-        const bar = '■'.repeat(filled) + '□'.repeat(5 - filled);
-        return `Round ${r.round}: ${bar} (${r.correct}/${r.answered})`;
-      })
-      .join('\n');
-
-    switch (network) {
-      case 'whatsapp':
-        return [
-          `*${enAppName}* - ${displayDate}`,
-          `I scored *${score} / 1,000 pts* (${correctCount}/${answeredCount} correct, best streak ${bestStreak}).`,
-          roundBarsEn ? `\n${roundBarsEn}` : '',
-          `\nThink you can beat my score today?\n${appUrl}`,
-        ]
-          .filter(Boolean)
-          .join('\n');
-
-      case 'telegram':
-        return [
-          `${enAppName} | Today's Results (${displayDate})`,
-          `Score: ${score} / 1,000 (${accuracy}% accuracy)`,
-          `Answered: ${answeredCount}/100 | Best streak: ${bestStreak}`,
-          roundBarsEn ? `\nRound breakdown:\n${roundBarsEn}` : '',
-          `\nPlay today's game: ${appUrl}`,
-        ]
-          .filter(Boolean)
-          .join('\n');
-
-      case 'x':
-        return [
-          `Played ${enAppName} today and scored ${score}/1,000 pts (${correctCount}/${answeredCount} correct, best streak ${bestStreak}).`,
-          `Can you top that? ${appUrl}`,
-          `#100aDay #DailyTrivia`,
-        ].join('\n');
-
-      case 'instagram':
-        return [
-          `My score today on ${enAppName}: ${score} / 1,000!`,
-          `${correctCount} correct out of ${answeredCount} with a best streak of ${bestStreak}.`,
-          `100 fresh trivia questions every midnight - try to beat my score:`,
-          appUrl,
-          `#100aDay #DailyTrivia #TriviaChallenge`,
-        ].join('\n');
-
-      case 'facebook':
-        return [
-          `Played ${enAppName} today and scored ${score} out of 1,000 pts (${accuracy}% accuracy, best streak ${bestStreak}).`,
-          `100 fresh daily trivia questions every midnight across 10 quick rounds.`,
-          `Give it a try and share your score:\n${appUrl}`,
-        ].join('\n\n');
-
-      case 'threads':
-        return [
-          `Daily trivia on ${enAppName}: ${score}/1,000 pts (${correctCount}/${answeredCount} correct, best streak ${bestStreak}).`,
-          `Anyone beating this score today?\n${appUrl}`,
-        ].join('\n');
-    }
-  }
-
-  const roundBars = playedRounds
-    .map((r) => {
-      const filled = Math.round((r.correct / QUESTIONS_PER_ROUND) * 5);
-      const bar = '■'.repeat(filled) + '□'.repeat(5 - filled);
-      return `סבב ${r.round}: ${bar} (${r.correct}/${r.answered})`;
-    })
-    .join('\n');
-
-  switch (network) {
-    case 'whatsapp':
-      return [
-        `*${appName}* - ${displayDate}`,
-        `הגעתי ל-*${score} נקודות* מתוך 1,000 (${correctCount}/${answeredCount} נכונות, רצף שיא ${bestStreak}).`,
-        roundBars ? `\n${roundBars}` : '',
-        `\nנראה אם תעקפו אותי היום:\n${appUrl}`,
-      ]
-        .filter(Boolean)
-        .join('\n');
-
-    case 'telegram':
-      return [
-        `${appName} | תוצאות היום (${displayDate})`,
-        `ניקוד: ${score} / 1,000 (${accuracy}% דיוק)`,
-        `שאלות שנענו: ${answeredCount}/100 | רצף שיא: ${bestStreak}`,
-        roundBars ? `\nפירוט סבבים:\n${roundBars}` : '',
-        `\nלמשחק היומי: ${appUrl}`,
-      ]
-        .filter(Boolean)
-        .join('\n');
-
-    case 'x':
-      return [
-        `שיחקתי היום ב״${appName}״ וצברתי ${score} מתוך 1,000 נקודות (${correctCount}/${answeredCount} נכונות, רצף שיא ${bestStreak}).`,
-        `חושבים שתוציאו יותר? ${appUrl}`,
-        `#מאה_ביום #טריוויה`,
-      ].join('\n');
-
-    case 'instagram':
-      return [
-        `הציון שלי היום ב-${appName}: ${score} מתוך 1,000!`,
-        `${correctCount} תשובות נכונות מתוך ${answeredCount} ורצף שיא של ${bestStreak}.`,
-        `100 שאלות טריוויה חדשות בכל חצות - תנסו לעקוף אותי:`,
-        appUrl,
-        `#מאהביום #טריוויהיומית #אתגריומי`,
-      ].join('\n');
-
-    case 'facebook':
-      return [
-        `שיחקתי היום ב-${appName} והגעתי ל-${score} נקודות מתוך 1,000 (${accuracy}% דיוק, רצף שיא ${bestStreak}).`,
-        `המשחק כולל 100 שאלות טריוויה חדשות בעברית בכל יום בחצות, בחלוקה ל-10 סבבים קצרים.`,
-        `מוזמנים לנסות ולשתף בתגובות כמה הוצאתם:\n${appUrl}`,
-      ].join('\n\n');
-
-    case 'threads':
-      return [
-        `משחק הטריוויה היומי ב-${appName}: ${score}/1,000 נקודות (${correctCount}/${answeredCount} נכונות, רצף שיא ${bestStreak}).`,
-        `מישהו כאן עוקף את התוצאה הזו היום?\n${appUrl}`,
-      ].join('\n');
-  }
+  const { appName, gameDate, score, correctCount, results, appUrl, lang } = params;
+  const grid = results.map(q => !q.isCorrect ? '🟥' : q.hint ? '🟨' : '🟩');
+  const used = results.filter(q => q.hint).length;
+  const rows = Array.from({length: 4}, (_, i) => grid.slice(i * 5, i * 5 + 5).join(''));
+  return [
+    appName + ' - ' + formatIsraelShortDate(gameDate),
+    '',
+    ...rows,
+    '',
+    lang === 'en'
+      ? `Score: ${score}/100\nCorrect answers: ${correctCount}/20\nHints used: ${used}`
+      : `ניקוד: ${score}/100\nתשובות נכונות: ${correctCount}/20\nרמזים שנוצלו: ${used}`,
+    '',
+    appUrl,
+  ].join('\n');
 }
 
 /**

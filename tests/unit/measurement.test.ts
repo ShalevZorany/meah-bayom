@@ -27,3 +27,11 @@ it('recognizes old first-party transports while leaving version unknown', () => 
   expect(ios.version).toBeNull();
   expect(JSON.stringify(ios)).not.toContain('Darwin');
 });
+
+it('keeps Android app attribution on HTTP and live connections', () => {
+  const url = 'https://example.org/api/live';
+  for (const request of [
+    new Request(url, { headers: { 'X-MB-platform': 'android', 'X-MB-source': 'app' } }),
+    new Request(url + '?platform=android&source=app'),
+  ]) expect(tags(request)).toMatchObject({platform:'android',source:'app'});
+});

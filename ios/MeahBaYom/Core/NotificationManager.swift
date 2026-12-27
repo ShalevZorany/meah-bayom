@@ -15,8 +15,8 @@ enum NotificationManager {
         let isEn = UserDefaults.standard.string(forKey: "mb_lang") == "en"
         content.title = isEn ? "100 a Day - a new game is waiting" : "מאה ביום - משחק חדש מחכה לך"
         content.body = isEn
-            ? "100 fresh trivia questions just opened. Keep your streak alive."
-            : "100 שאלות טריוויה חדשות נפתחו היום. בוא לשמור על הרצף שלך."
+            ? "20 fresh trivia questions just opened. Keep your streak alive."
+            : "20 שאלות טריוויה חדשות נפתחו היום. בוא לשמור על הרצף שלך."
         content.sound = .default
 
         var comps = DateComponents()

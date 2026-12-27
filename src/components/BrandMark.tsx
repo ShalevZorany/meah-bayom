@@ -4,7 +4,7 @@ import { useLanguage } from '../lib/i18n';
 export function BrandMark({ compact = false }: { compact?: boolean }) {
   const { isEn } = useLanguage();
   const title = isEn ? '100 a Day' : BRAND.name;
-  const tagline = isEn ? '100 fresh questions every midnight' : BRAND.tagline;
+  const tagline = isEn ? '20 fresh questions every midnight' : BRAND.tagline;
 
   return (
     <div className={compact ? 'brand-mark brand-mark-compact' : 'brand-mark'}>

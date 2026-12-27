@@ -5,7 +5,7 @@ struct HomeView: View {
     @EnvironmentObject private var app: AppState
 
     private var totalQuestions: Int {
-        max(app.questions.count, 100)
+        max(app.questions.count, GameRules.dailyQuestionCount)
     }
 
     var body: some View {
@@ -13,10 +13,8 @@ struct HomeView: View {
             if let progress = app.progress {
                 ScrollView {
                     VStack(spacing: 10) {
-                        LiveView()
                         heroCard(progress)
-                        roundsHeader.padding(.top, 4)
-                        roundsGrid
+                        LiveView()
                         disclosure.padding(.vertical, 5)
                     }
                     .padding(.bottom, 10)
@@ -25,7 +23,7 @@ struct HomeView: View {
                 .disabled(app.isLoading)
             } else if app.isLoading {
                 Spacer()
-                ProgressView(app.t("טוען את 100 השאלות של היום...", "Loading today's 100 questions..."))
+                ProgressView(app.t("טוען את 20 השאלות של היום...", "Loading today's 20 questions..."))
                     .foregroundStyle(AppPalette.inkSecondary)
                 Spacer()
             } else if let err = app.errorMessage {
@@ -68,6 +66,11 @@ struct HomeView: View {
         let isFinished = progress.answeredCount >= totalQuestions
 
         return VStack(spacing: 10) {
+            Text(app.t("המשחק היומי", "Daily game")).font(.headline)
+            Text(app.t("20 שאלות, עד 100 נקודות, 4 רמזים", "20 questions, up to 100 points, 4 hints")).font(.subheadline)
+            if isFinished {
+                Text(app.t("ניקוד \(progress.score)/100 • תשובות נכונות \(progress.correctCount)/20 • רמזים שנוצלו \(app.questions.filter { $0.hint != nil }.count)", "Score \(progress.score)/100 • Correct \(progress.correctCount)/20 • Hints used \(app.questions.filter { $0.hint != nil }.count)"))
+            }
             HStack {
                 Text(app.isEn ? (progress.englishDate ?? progress.hebrewDate) : progress.hebrewDate)
                     .font(.system(size: 13, weight: .bold))
@@ -109,7 +112,7 @@ struct HomeView: View {
             } label: {
                 Label(
                     app.user == nil
-                        ? app.t("התחל את 100 השאלות של היום", "Start Today's 100 Questions")
+                        ? app.t("התחל את 20 השאלות של היום", "Start Today's 20 Questions")
                         : isFinished
                             ? app.t("צפה בשאלות היום ובהסברים", "Review today's answers")
                             : progress.answeredCount > 0
@@ -126,9 +129,9 @@ struct HomeView: View {
                 )
             )
 
-            if progress.answeredCount > 0 {
+            if isFinished {
                 HStack(spacing: 8) {
-                    MistakeReviewButton(questions: app.questions)
+                    MistakeReviewButton(questions: app.questions).environmentObject(app)
                     Button {
                         Haptics.light()
                         app.showShareSheet = true
@@ -174,91 +177,6 @@ struct HomeView: View {
         .padding(.vertical, 7)
     }
 
-    private var roundsHeader: some View {
-        let completedCount = (1...10).filter { r in
-            let qs = app.questions.filter { $0.round == r }
-            return !qs.isEmpty && qs.allSatisfy { $0.answered }
-        }.count
-
-        return HStack {
-            Text(app.t("לוח 10 הסבבים", "10 daily rounds"))
-                .font(.system(size: 16, weight: .heavy, design: .rounded))
-                .foregroundStyle(AppPalette.inkPrimary)
-            Spacer()
-            Text("\(completedCount)/10 \(app.t("הושלמו", "completed"))")
-                .font(.system(size: 13, weight: .semibold))
-                .monospacedDigit()
-                .foregroundStyle(AppPalette.inkSecondary)
-        }
-    }
-
-    private var roundsGrid: some View {
-        let nextActive = app.questions.first { !$0.answered }?.round
-
-        return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 7), count: 5), spacing: 7) {
-            ForEach(1...10, id: \.self) { roundNum in
-                let qs = app.questions.filter { $0.round == roundNum }
-                let answered = qs.filter { $0.answered }.count
-                let correct = qs.filter { $0.answered && ($0.isCorrect ?? false) }.count
-                let completed = !qs.isEmpty && answered == qs.count
-                let isCurrent = roundNum == nextActive
-                let isLocked = roundNum > (nextActive ?? Int.max)
-
-                Button {
-                    Haptics.light()
-                    app.startPlay(round: roundNum)
-                } label: {
-                    VStack(spacing: 3) {
-                        HStack(spacing: 4) {
-                            if isLocked {
-                                Image(systemName: "lock.fill")
-                                    .font(.system(size: 11, weight: .semibold))
-                            }
-                            Text("\(roundNum)")
-                                .font(.system(size: 17, weight: .heavy, design: .rounded))
-                                .monospacedDigit()
-                        }
-                        if answered > 0 {
-                            Text(app.t("\(correct * 10) נק׳", "\(correct * 10) pts"))
-                                .font(.system(size: 11, weight: .bold))
-                                .monospacedDigit()
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.8)
-                            HStack(spacing: 1) {
-                                ForEach(0..<10, id: \.self) { i in
-                                    Capsule().fill(dotColor(i < qs.count ? qs[i] : nil))
-                                        .frame(height: 4)
-                                }
-                            }
-                        }
-                    }
-                    .foregroundStyle(isCurrent ? AppPalette.canvas : AppPalette.inkPrimary)
-                    .padding(.horizontal, 5)
-                    .frame(maxWidth: .infinity, minHeight: 56)
-                    .background {
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(isCurrent ? AppPalette.accentPrimary : isLocked ? AppPalette.subtle : AppPalette.surface)
-                            .overlay {
-                                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                    .strokeBorder(completed ? AppPalette.correct : isCurrent ? AppPalette.accentPrimary : AppPalette.borderSoft, lineWidth: 1.3)
-                            }
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(app.t("סבב \(roundNum)", "Round \(roundNum)"))
-                .accessibilityValue(isLocked ? app.t("נעול", "Locked") : app.t(
-                    "נענו \(answered) מתוך 10 שאלות, \(correct * 10) נקודות",
-                    "\(answered) of 10 answered, \(correct * 10) points"))
-                .disabled(isLocked)
-            }
-        }
-    }
-
-    private func dotColor(_ q: ClientQuestion?) -> Color {
-        guard let q, q.answered else { return AppPalette.subtle }
-        return (q.isCorrect ?? false) ? AppPalette.correct : AppPalette.wrong
-    }
 }
 
 private struct DailyCountdown: View {

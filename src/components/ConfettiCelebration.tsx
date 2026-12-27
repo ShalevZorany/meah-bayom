@@ -70,7 +70,7 @@ export function ConfettiCelebration({
             fontSize="24"
             fill="var(--accent-warm-dark)"
           >
-            1000
+            100
           </text>
         </svg>
         <h2 className="modal-title">{title}</h2>

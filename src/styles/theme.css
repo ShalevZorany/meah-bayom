@@ -686,17 +686,23 @@ button {
   margin: 12px 0 8px;
 }
 
+.app-downloads {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 12px;
+}
+
 .app-store-link {
   display: inline-flex;
   align-self: center;
   align-items: center;
   gap: 6px;
   min-height: 44px;
-  margin-top: 12px;
   padding-inline: 12px;
   border-radius: var(--radius-sm);
   color: var(--ink-secondary);
-  font-size: 0.95rem;
+  font-size: min(4.3vw, 0.95rem);
   text-decoration: none;
 }
 
@@ -2101,3 +2107,160 @@ html[data-display='standalone'] .app-shell.no-bottom-nav > main {
   justify-content: center;
   gap: 5px;
 }
+
+/* Shared home screen. Keep natural scrolling for enlarged text. */
+html .app-shell.web-home { padding-bottom: calc(60px + var(--safe-bottom)); }
+html .app-shell.web-home > main.home-fit { padding-bottom: 0; }
+.web-home .rounds-grid { grid-template-columns: repeat(5,minmax(0,1fr)); gap: 7px; }
+.web-home .round-tile {
+  padding: 5px 4px;
+  min-height: clamp(46px, 7dvh, 62px);
+  gap: 3px;
+  justify-content: center;
+  text-align: center;
+  color: var(--ink-primary);
+}
+.web-home .round-tile:disabled { background: var(--bg-subtle); border-bottom-width: 1px; color: var(--ink-secondary); opacity: .78; }
+.web-home .round-tile.active { background: var(--accent-primary); color: var(--bg-canvas); }
+.web-home .round-tile.active .round-score { color: inherit; }
+html[dir] .web-home .round-tile-top { flex-direction: column; gap: 1px; align-items: center; line-height: 1.15; }
+.web-home .round-num { font-size: 1.05rem; }
+.web-home .round-score { font-size: .72rem; }
+.web-home .round-dots { gap: 1px; grid-template-columns: repeat(10,minmax(0,1fr)); }
+.web-home .round-dot { height: 4px; }
+.web-home .homeDisclosure { margin: 10px 0 0; color: var(--ink-secondary); }
+.web-home .app-downloads {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: min(100%, 430px);
+  margin: 4px auto 0;
+  align-items: center;
+  column-gap: 8px;
+}
+.home-install-guide {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 3px;
+  border-radius: 10px;
+  border: 1px solid var(--border-soft);
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  font-size: .8rem;
+  font-weight: 600;
+}
+.home-install-guide:is(:hover,:focus-visible) { color: var(--accent-primary); border-color: currentColor; }
+
+.web-home .app-store-link { justify-content: center; padding-inline: 0; min-height: 36px; font-size: .84rem; }
+.web-home .app-store-link + .app-store-link { position: relative; }
+.web-home .app-store-link + .app-store-link::before {
+  content: ''; position: absolute; inset-inline-start: -4px; height: 16px; width: 1px; background: var(--border-soft);
+}
+.web-home .home-review-share .btn { min-height: 36px; padding-block: 5px; font-size: .85rem; }
+@media (max-height: 840px) {
+  .web-home .modeArea { margin-top: 6px; }
+  .web-home .multiplayerBar, .web-home .hero-board { padding: 8px 10px; }
+  .web-home .multiplayerHead, .web-home .hero-date-row { margin-bottom: 5px; }
+  .web-home .multiplayerAction { min-height: 44px; padding-block: 3px; }
+  .web-home .hero-board { margin-top: 7px; }
+  .web-home .hero-board .hero-metrics { padding-block: 5px; }
+  .web-home .daily-meter-track { margin-bottom: 7px; }
+  .web-home .home-rounds-head { margin: 7px 0 5px; }
+  .web-home .homeDisclosure { margin-top: 6px; }
+}
+@media (max-width: 400px) {
+  .web-home .top-header-inner { justify-content: space-between; gap: 3px; }
+  .web-home .header-actions { gap: 3px; }
+  .web-home .brand-home { flex-basis: auto; }
+  .web-home .brand-title { font-size: .9rem; }
+  .web-home .brand-mark { gap: 4px; }
+}
+@media (max-width: 365px) {
+  .web-home .brand-title { display: none; }
+  .web-home .app-store-link { padding-inline: 0; gap: 3px; font-size: .77rem; }
+}
+@media (max-height: 740px) {
+  .web-home .multiplayerAction { min-height: 38px; font-size: .81rem; }
+  .web-home .multiplayerAction svg { display: none; }
+  .web-home .multiplayerBar, .web-home .hero-board { padding-block: 6px; }
+  .web-home .hero-board .metric-label { font-size: .73rem; line-height: 1.15; }
+  .web-home .home-review-share .home-share-btn:not(:only-child) { padding-inline: 12px; }
+  .web-home .home-review-share .home-share-btn:not(:only-child) span {
+    position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden;
+  }
+  .web-home .homeDisclosure { font-size: .7rem; line-height: 1.25; }
+  .web-home .round-tile { padding-block: 3px; gap: 2px; }
+}
+@media (max-height: 610px) {
+  .web-home .multiplayerHead, .web-home .hero-date-row { margin-bottom: 3px; }
+  .web-home .hero-board .hero-metrics { margin-bottom: 4px; padding-block: 2px; }
+  .web-home .home-rounds-head { margin-block: 3px; }
+  .web-home .round-tile { min-height: 42px; padding-block: 2px; }
+  .web-home .app-downloads { margin-top: 0; }
+  .web-home .modeArea, .web-home .hero-board { margin-top: 4px; }
+  .web-home .daily-meter-track { margin-bottom: 4px; height: 4px; }
+  .web-home .homeDisclosure { margin-top: 4px; }
+  .web-home .app-store-link { min-height: 36px; }
+  .web-home .bottom-nav-inner { height: 48px; }
+  html .app-shell.web-home { padding-bottom: calc(50px + var(--safe-bottom)); }
+  .web-home .top-header-inner { padding-block: 2px; min-height: 40px; }
+  .web-home .modeArea .multiplayerBar { padding: 0; border: none; background: none; }
+  .web-home .rounds-grid { row-gap: 4px; }
+  .web-home .hero-board .btn { padding-block: 4px; min-height: 36px; }
+  .web-home .hero-board .home-review-share .btn { padding-inline: 7px; }
+}
+
+@media (max-width: 365px) and (max-height: 640px) {
+  .web-home .hero-board .btn { font-size: .8rem; padding-inline: 5px; }
+  .web-home .review-open svg { display: none; }
+  .web-home .hero-board .metric-label { font-size: .67rem; }
+  .web-home .round-tile { gap: 1px; }
+}
+
+.android-update {
+  display: flex;
+  direction: ltr;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 44px;
+  margin-top: 2px;
+  color: var(--ink-secondary);
+  font-size: .8rem;
+  line-height: 1.25;
+}
+.android-version { display: grid; gap: 1px; text-align: left; }
+.android-version strong { color: var(--accent-primary); }
+.android-update-actions { display: flex; align-items: center; gap: 8px; }
+html[dir="rtl"] :is(.android-version, .android-update-actions) { direction: rtl; }
+.android-update-actions button { min-height: 36px; font-size: .83rem; padding: 4px 6px; }
+@media (max-height: 610px) {
+  .android-update { min-height: 36px; margin-top: 0; }
+}
+@media (max-width: 365px) {
+  .android-update-actions { gap: 3px; }
+  .android-update-actions button { padding-inline: 3px; font-size: .78rem; }
+  .android-update { font-size: .74rem; }
+}
+
+@media (max-width: 380px) {
+  .web-home:has(.app-downloads) .hero-board .metric-value { font-size: 1.03rem; white-space: nowrap; }
+  .web-home .app-downloads { column-gap: 4px; }
+  .web-home .app-store-link { font-size: .78rem; gap: 4px; }
+  .home-install-guide { font-size: .76rem; }
+}
+@media (max-height: 680px) {
+  .web-home:has(.app-downloads) .hero-board { margin-top: 4px; }
+  .web-home:has(.app-downloads) .home-rounds-head { margin-block: 4px; }
+  .web-home .app-downloads { margin-top: 0; }
+  .web-home .app-store-link { min-height: 30px; }
+  .home-install-guide { min-height: 32px; }
+  .home-install-guide svg { display: none; }
+}
+
+.daily-hints {display:flex;align-items:center;justify-content:space-between;gap:6px;margin:10px 0;font-size:.9rem;flex-wrap:wrap}
+.daily-hints strong {margin-inline-end:auto}
+.daily-hints button {min-height:40px;padding:6px 10px}
+.app-shell.web-home > .modeArea {padding-bottom:8px}

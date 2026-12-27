@@ -11,6 +11,7 @@ import { InstallGuideModal } from './components/InstallGuideModal';
 import { ReminderModal } from './components/ReminderModal';
 import { BellIcon, HelpCircleIcon, UserPlusIcon } from './components/UiIcons';
 import { type BeforeInstallPromptEvent, isStandaloneWebApp, supportsWebPush } from './lib/pwa';
+import { syncNativeTheme } from './lib/android';
 import { initAnalytics, play, trackEvent } from './lib/analytics';
 import { useLanguage } from './lib/i18n';
 import { startQuestion, type PlayTarget } from './lib/playSession';
@@ -66,7 +67,7 @@ export function App() {
     return null;
   });
   const [isOnline, setIsOnline] = useState(() => navigator.onLine);
-  const [installGuideOpen, setInstallGuideOpen] = useState(false);
+  const [installGuide, setInstallGuide] = useState<'ios' | 'android' | 'auto' | null>(null);
   const [reminderModalOpen, setReminderModalOpen] = useState(false);
   const [reminderActive, setReminderActive] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
@@ -78,6 +79,7 @@ export function App() {
     if (meta) {
       meta.setAttribute('content', theme === 'dark' ? '#111822' : '#FAF8F3');
     }
+    syncNativeTheme(theme === 'dark');
   }, [theme]);
 
   useEffect(() => {
@@ -312,7 +314,7 @@ export function App() {
   }
 
   return (
-    <div className={`app-shell ${route === 'play' ? 'no-bottom-nav' : ''}`}>
+    <div className={`app-shell ${route === 'home' ? 'web-home' : ''} ${route === 'play' ? 'no-bottom-nav' : ''}`}>
       {!isOnline && (
         <div className="banner-offline" role="status">
           {isEn
@@ -431,7 +433,7 @@ export function App() {
           </div>
         </div>
       </header>
-      <Live home={route==="home"} id={playerId} en={isEn} login={()=>setAuthModalOpen(true)} />
+
 
       {loading && !progress ? (
         <main className="container" style={{ paddingTop: 24 }}>
@@ -452,6 +454,7 @@ export function App() {
         <>
           {route === 'home' && board && (
             <HomeView
+              onOpenInstallGuide={setInstallGuide}
               user={user}
               progress={board.progress}
               rolloverAt={board.rolloverAt}
@@ -459,9 +462,6 @@ export function App() {
               notice={gameNotice}
               onRetrySync={error && isOnline ? () => void loadData() : undefined}
               onStartPlay={handleStartPlay}
-              onOpenInstallGuide={() => setInstallGuideOpen(true)}
-              onOpenReminder={() => setReminderModalOpen(true)}
-              showInstallBanner={!isStandaloneWebApp()}
               onMidnightRollover={loadData}
             />
           )}
@@ -493,7 +493,7 @@ export function App() {
               tab={route}
               firebaseConfig={firebaseConfig}
               onOpenAuth={() => openAuth()}
-              onOpenInstallGuide={() => setInstallGuideOpen(true)}
+              onOpenInstallGuide={() => setInstallGuide('auto')}
               onOpenReminder={() => setReminderModalOpen(true)}
               onUserUpdated={(u) => setUser(u)}
               onLoggedOut={() => {
@@ -507,6 +507,7 @@ export function App() {
         </>
       )}
 
+      <Live home={route==="home"} id={playerId} en={isEn} login={()=>setAuthModalOpen(true)} />
       {route !== 'play' && (
         <nav className="bottom-nav" inert={!progress} aria-label={isEn ? 'Main navigation' : 'ניווט ראשי'}>
           <div className="bottom-nav-inner">
@@ -585,16 +586,18 @@ export function App() {
       />
 
       <InstallGuideModal
-        open={installGuideOpen}
+        key={installGuide}
+        open={installGuide !== null}
+        initialTab={installGuide === 'auto' || !installGuide ? undefined : installGuide}
         deferredPrompt={deferredPrompt}
         onClearDeferredPrompt={() => setDeferredPrompt(null)}
-        onClose={() => setInstallGuideOpen(false)}
+        onClose={() => setInstallGuide(null)}
       />
 
       <ReminderModal
         open={reminderModalOpen}
         onClose={() => setReminderModalOpen(false)}
-        onOpenInstallGuide={() => setInstallGuideOpen(true)}
+        onOpenInstallGuide={() => setInstallGuide('auto')}
         onStatusChanged={setReminderActive}
       />
     </div>

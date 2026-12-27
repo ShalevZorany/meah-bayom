@@ -27,7 +27,7 @@ struct BrandLogoView: View {
                     .minimumScaleFactor(0.8)
                     .allowsTightening(true)
                 if !compact {
-                    Text(app.t("מאה שאלות חדשות בכל חצות", "100 fresh questions every midnight"))
+                    Text(app.t("עשרים שאלות חדשות בכל חצות", "20 fresh questions every midnight"))
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(AppPalette.inkSecondary)
                         .lineLimit(1)

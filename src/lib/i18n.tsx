@@ -121,32 +121,32 @@ export function getAvatarLabel(avatarId: string, lang: AppLanguage, labelHe: str
 
 const ACHIEVEMENTS_EN: Record<string, { title: string; description: string }> = {
   first_round: {
-    title: 'First Round',
+    title: 'First ten',
     description: 'Complete your first 10 questions',
   },
   full_century: {
-    title: 'Full Century',
-    description: 'Complete all 100 questions of a single day',
+    title: 'Daily finish',
+    description: 'Complete all 20 questions of a single day',
   },
   streak_10: {
     title: '10 in a Row',
     description: 'Answer 10 questions right in a row',
   },
-  streak_25: {
+  streak_20: {
     title: 'Unstoppable',
-    description: 'Answer 25 questions right in a row',
+    description: 'Answer 20 questions right in a row',
   },
-  score_750: {
+  score_75: {
     title: 'Trivia Ace',
-    description: 'Reach 750+ points in a single day',
+    description: 'Reach 75+ points in a single day',
   },
   days_7: {
     title: 'Week of Trivia',
     description: 'Play 7 days in a row',
   },
-  perfect_1000: {
-    title: 'Perfect 1,000',
-    description: 'Answer all 100 questions right in one day',
+  perfect_100: {
+    title: 'Perfect 100',
+    description: 'Earn 100 points without hints',
   },
 };
 

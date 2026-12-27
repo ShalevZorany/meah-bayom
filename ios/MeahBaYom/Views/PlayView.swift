@@ -8,11 +8,10 @@ struct PlayView: View {
     @State private var daily = DailyTurns(owner: "", date: "")
     @State private var turnKey = ""
     @State private var justAnswered = false
-    @State private var secondsLeft: Int = 60
+    @State private var secondsLeft: Int = 30
     @State private var isSubmitting = false
     @State private var errorMsg: String?
-    @State private var roundSummaryNum: Int? = nil
-    @State private var showPerfectAlert = false
+    @State private var showingResults = false
     @State private var showReportSheet = false
     @State private var reportReason = "טעות עובדתית בתשובה" // stored value stays Hebrew for the admin queue
     @State private var reportDetails = ""
@@ -29,9 +28,11 @@ struct PlayView: View {
 
     var body: some View {
         VStack(spacing: 10) {
-            if let q = question, let progress = app.progress {
+            if showingResults {
+                dailyResults
+            } else if let q = question, let progress = app.progress {
                 topBar(q: q, progress: progress).disabled(isSubmitting)
-                roundStrip(round: q.round, activeOrder: q.order).disabled(isSubmitting)
+                hintBar(q)
 
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 10) {
@@ -72,19 +73,8 @@ struct PlayView: View {
         .onChange(of: question?.id, initial: true) { _, _ in openQuestion() }
         .onDisappear { storeCurrent() }
         .onReceive(countdown) { _ in tick() }
-        .sheet(item: Binding(
-            get: { roundSummaryNum.map { RoundSummaryID(id: $0) } },
-            set: { roundSummaryNum = $0?.id }
-        )) { summary in
-            roundSummarySheet(roundNum: summary.id)
-        }
         .sheet(isPresented: $showReportSheet) {
-            reportSheet
-        }
-        .alert(app.t("מאה מתוך מאה!", "100 out of 100!"), isPresented: $showPerfectAlert) {
-            Button(app.t("מעולה", "Awesome")) {}
-        } message: {
-            Text(app.t("הישג נדיר: ענית נכון על כל 100 השאלות של היום והגעת ל-1,000 נקודות מושלמות.", "Rare achievement: you answered all 100 of today's questions right for a perfect 1,000 points!"))
+            reportSheet.environmentObject(app)
         }
     }
 
@@ -130,34 +120,53 @@ struct PlayView: View {
         }
     }
 
-    private func roundStrip(round: Int, activeOrder: Int) -> some View {
-        let qs = app.questions.filter { $0.round == round }
-        return HStack(spacing: 3) {
-            ForEach(qs) { rq in
-                let active = rq.order == activeOrder
-                let color = rq.isCorrect == true ? AppPalette.correct : AppPalette.wrong
-                let status = rq.answered
-                    ? (rq.isCorrect == true ? app.t("נכון", "Correct") : app.t("טעות", "Incorrect"))
-                    : app.t("ללא תשובה", "Unanswered")
-                Button {
-                    Haptics.light()
-                    currentOrder = rq.order
-                } label: {
-                    VStack(spacing: 4) {
-                        Text("\(rq.order)").font(.system(size: 13, weight: .bold)).monospacedDigit()
-                        Capsule().fill(rq.answered ? color : AppPalette.borderSoft).frame(height: 4)
-                    }
-                    .padding(.horizontal, 3)
-                    .frame(maxWidth: .infinity, minHeight: 38)
-                    .foregroundStyle(active ? AppPalette.accentPrimary : AppPalette.inkPrimary)
-                    .background(RoundedRectangle(cornerRadius: 8).fill(active ? AppPalette.accentPrimarySoft : AppPalette.surface))
-                    .overlay(RoundedRectangle(cornerRadius: 8).stroke(active ? AppPalette.accentPrimary : Color.clear, lineWidth: 2))
+    @State private var state: TurnState?
+    @State private var loadingTurn = false
+
+    private func loadTurn(_ hint: String? = nil) {
+        guard let q = question, !q.answered, !loadingTurn, let date = app.progress?.gameDate else { return }
+        loadingTurn = true
+        Task { @MainActor in
+            defer { loadingTurn = false }
+            do {
+                let result = try await APIClient.shared.dailyTurn(q, date: date, hint: hint)
+                guard question?.id == q.id, date == app.progress?.gameDate else { return }
+                state = result
+                if let idx = app.questions.firstIndex(where: { $0.id == q.id }) {
+                    app.questions[idx].hint = result.hint
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(app.t("שאלה \(rq.order), \(status)", "Question \(rq.order), \(status)"))
-                .accessibilityAddTraits(active ? .isSelected : [])
+                turn.deadline = Date().addingTimeInterval(Double(result.remainingMs) / 1000)
+                secondsLeft = turn.seconds(at: Date())
+                errorMsg = nil
+                if result.started { FirebaseService.shared.logEvent("game_start", parameters: ["mode":"daily"]) }
+                if result.applied, let appliedHint = result.hint {
+                    FirebaseService.shared.logEvent(appliedHint == "half" ? "hint_half" : "hint_time", parameters: ["mode":"daily"])
+                }
+            } catch let err as APIError where err.statusCode == 409 {
+                app.activePlayOrder = nil
+                await app.loadAll()
+            } catch {
+                state = nil
+                errorMsg = app.t("החיבור נקטע. נסו שוב.", "Connection lost. Try again.")
             }
         }
+    }
+
+    private func hintBar(_ q: ClientQuestion) -> some View {
+        HStack {
+            let left = state?.hintsLeft ?? (GameRules.hints - app.questions.filter { $0.hint != nil }.count)
+            Text(app.t("נותרו \(left) רמזים", "\(left) hints left"))
+            Spacer()
+            if loadingTurn { ProgressView() }
+            else if state == nil && !q.answered { Button(app.t("נסה שוב", "Retry")) { loadTurn() } }
+            else if let hint = q.hint { Text(hint == "half" ? "50:50" : app.t("זמן נוסף", "Extra time")) }
+            else if left > 0 && !q.answered {
+                Button("50:50") { loadTurn("half") }
+                Button(app.t("זמן נוסף +30", "Extra +30s")) { loadTurn("time") }
+            }
+        }
+        .font(.subheadline.bold()).buttonStyle(.bordered)
+        .disabled(isSubmitting || turn.choice != nil)
     }
 
     private func questionCard(_ q: ClientQuestion) -> some View {
@@ -170,7 +179,7 @@ struct PlayView: View {
                     Rectangle().fill(AppPalette.subtle)
                     Rectangle()
                         .fill(timerColor)
-                        .frame(width: geo.size.width * CGFloat(secondsLeft) / 60.0)
+                        .frame(width: geo.size.width * CGFloat(secondsLeft) / (q.hint == "time" ? 60 : 30))
                         .animation(.linear(duration: 0.9), value: secondsLeft)
                 }
             }
@@ -189,7 +198,7 @@ struct PlayView: View {
                 Spacer()
 
                 // Keep the timer slot in the layout while switching its content.
-                Text(app.t("60 שנ׳", "60s"))
+                Text(app.t("30 שנ׳", "30s"))
                     .font(.system(size: 12, weight: .heavy, design: .rounded))
                     .monospacedDigit()
                     .padding(.horizontal, 9)
@@ -210,7 +219,7 @@ struct PlayView: View {
                         }
                     }
 
-                Text(app.t("סבב \(q.round)", "Round \(q.round)") + " | " + CategoryInfo.difficultyLabel(q.difficulty, en: app.isEn))
+                Text(app.t("שאלה \(q.order)/20", "Question \(q.order)/20") + " | " + CategoryInfo.difficultyLabel(q.difficulty, en: app.isEn))
                     .font(.system(size: 11, weight: .bold))
                     .foregroundStyle(AppPalette.inkSecondary)
                     .padding(.horizontal, 9)
@@ -238,7 +247,7 @@ struct PlayView: View {
 
     private func answersList(_ q: ClientQuestion) -> some View {
         VStack(spacing: 8) {
-            ForEach(0..<min(4, q.displayOptions(app.isEn).count), id: \.self) { idx in
+            ForEach(q.answered ? [0,1,2,3] : (state?.visible ?? [0,1,2,3]), id: \.self) { idx in
                 let isCorrectOpt = q.answered && q.correctIndex == idx
                 let isWrongChosen = q.answered && q.selectedIndex == idx && !(q.isCorrect ?? false)
                 let bg: Color = isCorrectOpt ? AppPalette.correctSoft : isWrongChosen ? AppPalette.wrongSoft : AppPalette.surface
@@ -282,7 +291,7 @@ struct PlayView: View {
                     .opacity(q.answered && !isCorrectOpt && !isWrongChosen ? 0.55 : 1.0)
                 }
                 .buttonStyle(.plain)
-                .disabled(q.answered || isSubmitting || turn.choice != nil)
+                .disabled(state == nil || loadingTurn || q.answered || isSubmitting || turn.choice != nil)
             }
         }
     }
@@ -292,7 +301,7 @@ struct PlayView: View {
         let timedOut = q.timedOut ?? false
         return VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text(ok ? app.t("תשובה נכונה! +10 נקודות", "Correct! +10 points") : timedOut ? app.t("נגמר הזמן! (0 נקודות)", "Time's up! (0 points)") : app.t("לא הפעם", "Not quite"))
+                Text(ok ? app.t("תשובה נכונה! +\(q.hint == nil ? 5 : 3) נקודות", "Correct! +\(q.hint == nil ? 5 : 3) points") : timedOut ? app.t("נגמר הזמן! (0 נקודות)", "Time's up! (0 points)") : app.t("לא הפעם", "Not quite"))
                     .font(.system(size: 16, weight: .heavy, design: .rounded))
                     .foregroundStyle(ok ? AppPalette.correct : AppPalette.wrong)
                 Spacer()
@@ -340,7 +349,7 @@ struct PlayView: View {
                 advance(from: q)
             } label: {
                 Label(
-                    DailyPlay.next(app.questions, after: q, justAnswered: justAnswered) == nil ? app.t("לסיכום סבב \(q.round)", "Round \(q.round) Summary") : app.t("לשאלה הבאה", "Next Question"),
+                    DailyPlay.next(app.questions, after: q, justAnswered: justAnswered) == nil ? app.t("לתוצאות היום", "Daily results") : app.t("לשאלה הבאה", "Next Question"),
                     systemImage: app.isEn ? "arrow.right" : "arrow.left"
                 )
             }
@@ -367,6 +376,7 @@ struct PlayView: View {
 
     private func openQuestion() {
         storeCurrent()
+        state = nil
         justAnswered = false
         errorMsg = nil
         reportDetails = ""
@@ -381,7 +391,7 @@ struct PlayView: View {
         }
         turnKey = key
         turn = daily.turns[key] ?? QuestionTurn()
-        turn.resume(now: Date())
+        loadTurn()
         secondsLeft = turn.seconds(at: Date())
         daily.store(turn, key: key)
         if turn.choice != nil {
@@ -395,8 +405,8 @@ struct PlayView: View {
             Task { await app.loadAll() }
             return
         }
-        guard let q = question, !q.answered, !isSubmitting, turn.choice == nil,
-              roundSummaryNum == nil, !turnKey.isEmpty else { return }
+        guard state != nil, !loadingTurn, let q = question, !q.answered, !isSubmitting, turn.choice == nil,
+              !showingResults, !turnKey.isEmpty else { return }
         secondsLeft = turn.seconds(at: Date())
         if secondsLeft == 0 { select(QuestionTurn.timeout) }
     }
@@ -429,7 +439,7 @@ struct PlayView: View {
                       res.isCorrect == (res.selectedIndex == res.correctIndex && res.timedOut != true),
                       (1...app.questions.count).contains(res.progress.answeredCount),
                       (0...res.progress.answeredCount).contains(res.progress.correctCount),
-                      res.progress.score == res.progress.correctCount * 10 else {
+                      (res.progress.correctCount * 3...res.progress.correctCount * 5).contains(res.progress.score) else {
                     errorMsg = app.t("לא התקבל אישור מלא לשמירה.", "Incomplete save confirmation.")
                     return
                 }
@@ -440,19 +450,16 @@ struct PlayView: View {
                 justAnswered = true
                 let needsSync = res.progress.answeredCount != app.questions.filter(\.answered).count + 1
                 app.applyAnswerResult(res)
+                showingResults = res.progress.answeredCount == GameRules.dailyQuestionCount
                 if res.isCorrect { Haptics.success() } else { Haptics.error() }
                 if !res.alreadyAnswered {
                     let count = res.progress.answeredCount
-                    if count == 1 { FirebaseService.shared.logEvent("game_start", parameters:["mode":"daily"]) }
-                    if count % 10 == 0 { FirebaseService.shared.logEvent("round_completed", parameters:["round_number":count/10,"mode":"daily"]) }
-                    if count == 100 { FirebaseService.shared.logEvent("game_completed", parameters:["mode":"daily"]) }
+
+                    if count == GameRules.dailyQuestionCount { FirebaseService.shared.logEvent("game_completed", parameters:["mode":"daily"]) }
                     FirebaseService.shared.logEvent("question_answered", parameters: [
                         "question_order": q.order, "category_id": q.categoryId,
                         "mode":"daily", "is_correct": Int(res.isCorrect ? 1 : 0), "timed_out": Int(timedOut ? 1 : 0)
                     ])
-                    if res.progress.answeredCount == app.questions.count && res.progress.score == GameRules.maxScore {
-                        showPerfectAlert = true
-                    }
                 }
                 if needsSync { await app.loadAll() }
             } catch let err as APIError where err.statusCode == 401 || err.statusCode == 409 {
@@ -468,39 +475,30 @@ struct PlayView: View {
         if let next = DailyPlay.next(app.questions, after: q, justAnswered: justAnswered) {
             currentOrder = next.order
         } else {
-            roundSummaryNum = q.round
+            showingResults = true
         }
     }
 
-    private func roundSummarySheet(roundNum: Int) -> some View {
-        let qs = app.questions.filter { $0.round == roundNum }
+    private var dailyResults: some View {
+        let qs = app.questions
         let isDayComplete = (app.progress?.answeredCount ?? 0) >= GameRules.dailyQuestionCount
         let cor = qs.filter { $0.isCorrect ?? false }.count
         return ScrollView {
             VStack(spacing: 16) {
-            Text(app.t("סיימת את סבב \(roundNum)", "Round \(roundNum) Complete!"))
+            Text(app.t("תוצאות המשחק היומי", "Daily results"))
                 .font(.system(size: 24, weight: .black, design: .rounded))
-            Text(app.t("ענית נכון על \(cor) מתוך \(GameRules.questionsPerRound) שאלות בסבב זה.", "You got \(cor) out of \(GameRules.questionsPerRound) questions right in this round."))
+            Text(app.t("ענית נכון על \(cor) מתוך \(GameRules.questionsPerRound) שאלות.", "You got \(cor) out of \(GameRules.questionsPerRound) questions right."))
                 .foregroundStyle(AppPalette.inkSecondary)
 
             HStack(spacing: 10) {
-                summaryBox("+\(cor * 10)", app.t("בסבב זה", "This Round"))
-                summaryBox("\(app.progress?.score ?? 0)", app.t("סה״כ היום", "Total Today"))
-                summaryBox("\(app.progress?.bestStreak ?? 0)", app.t("רצף שיא", "Best Streak"))
+                summaryBox("\(qs.filter { $0.hint != nil }.count)", app.t("רמזים שנוצלו", "Hints used"))
+                summaryBox("\(app.progress?.score ?? 0)/100", app.t("סה״כ היום", "Total Today"))
+                summaryBox("\(app.progress?.dayStreak ?? 0)", app.t("רצף ימים", "Day streak"))
             }
 
-            MistakeReviewButton(questions: qs, round: roundNum)
-
-            if let next = DailyPlay.nextRound(app.questions, after: roundNum) {
-                Button(app.t("המשך לסבב \(next.round)", "Continue to Round \(next.round)")) {
-                    roundSummaryNum = nil
-                    currentOrder = next.order
-                }
-                .buttonStyle(TactileButtonStyle())
-            }
+            MistakeReviewButton(questions: qs).environmentObject(app)
 
             Button {
-                roundSummaryNum = nil
                 app.showShareSheet = true
             } label: {
                 Label(app.t("שתף ופרסם תוצאה", "Share Score"), systemImage: "square.and.arrow.up")
@@ -508,15 +506,12 @@ struct PlayView: View {
             .buttonStyle(TactileButtonStyle(fill: AppPalette.surface, lip: AppPalette.lipSoft, textColor: AppPalette.inkPrimary, border: AppPalette.borderSoft))
 
             Button(isDayComplete ? app.t("חזרה למסך הבית", "Return Home") : app.t("עצור וחזור למסך הבית", "Pause & Return Home")) {
-                roundSummaryNum = nil
                 app.activePlayOrder = nil
             }
             .foregroundStyle(AppPalette.inkSecondary)
         }
             .padding(22)
         }
-        .presentationDetents([.large])
-        .environment(\.layoutDirection, app.layoutDirection)
     }
 
     private func summaryBox(_ value: String, _ label: String) -> some View {
@@ -587,10 +582,6 @@ struct PlayView: View {
     }
 }
 
-private struct RoundSummaryID: Identifiable {
-    let id: Int
-}
-
 struct MistakeReviewButton: View {
     @EnvironmentObject private var app: AppState
     let questions: [ClientQuestion]
@@ -609,7 +600,7 @@ struct MistakeReviewButton: View {
                                             textColor: AppPalette.inkPrimary, border: AppPalette.borderSoft))
             .accessibilityIdentifier("review-mistakes")
             .sheet(isPresented: $showReview) {
-                MistakeReview(missed: missed, title: title)
+                MistakeReview(missed: missed, title: title).environmentObject(app)
                     .environment(\.layoutDirection, app.layoutDirection)
             }
         }

@@ -6,7 +6,8 @@
   "assets": {
     "directory": "./dist/client",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*"],
+    "binding": "ASSETS"
   },
   "observability": {
     "enabled": true,
@@ -22,8 +23,20 @@
       "migrations_dir": "migrations"
     }
   ],
-  "durable_objects": { "bindings": [{ "name": "ARENA", "class_name": "Arena" }] },
-  "migrations": [{ "tag": "duels-v1", "new_sqlite_classes": ["Arena"] }],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "ARENA",
+        "class_name": "Arena"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "duels-v1",
+      "new_sqlite_classes": ["Arena"]
+    }
+  ],
   "triggers": {
     "crons": ["0 * * * *"]
   },
