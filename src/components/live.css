@@ -10,8 +10,8 @@
 }
 .multiplayerBar {
   background: var(--bg-surface);
-  border: 1.5px solid var(--border-soft);
-  border-bottom: 3px solid var(--lip-soft);
+  border: 1px solid var(--border-soft);
+  box-shadow: var(--surface-shadow);
   border-radius: 18px;
   padding: 11px 13px 13px;
 }
@@ -63,26 +63,23 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  min-height: 54px;
-  padding: 6px 4px;
-  border: 1.5px solid var(--border-soft);
-  border-bottom-width: 3px;
-  border-bottom-color: var(--lip-soft);
+  gap: 4px;
+  min-height: 52px;
+  padding: 7px 6px;
+  border: 1px solid var(--border-soft);
   border-radius: 12px;
   background: var(--bg-surface);
   color: var(--ink-primary);
   font: inherit;
   font-size: 0.84rem;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.15;
   text-align: center;
-  transition: transform 0.1s ease, border-color 0.15s ease;
+  transition: transform 0.1s ease, border-color 0.15s ease, background-color 0.15s ease;
 }
 .multiplayerAction.primary {
   background: var(--accent-primary-soft);
-  border-color: var(--accent-primary);
-  border-bottom-color: var(--accent-primary-dark);
+  border-color: color-mix(in srgb, var(--accent-primary) 35%, transparent);
   color: var(--accent-primary);
 }
 .multiplayerAction:disabled {
@@ -90,8 +87,7 @@
   cursor: default;
 }
 .multiplayerAction:active:not(:disabled) {
-  transform: translateY(1.5px);
-  border-bottom-width: 1.5px;
+  transform: scale(0.97);
 }
 .multiplayerError {
   display: block;
@@ -114,8 +110,6 @@
   z-index: 2000;
   overflow-y: auto;
   background: var(--bg-canvas);
-  background-image: radial-gradient(color-mix(in srgb, var(--ink-primary) 5%, transparent) 1px, transparent 1px);
-  background-size: 20px 20px;
   padding: 0 0 calc(32px + env(safe-area-inset-bottom));
 }
 .liveTopBar {
@@ -158,8 +152,8 @@
 }
 .liveCard {
   background: var(--bg-surface);
-  border: 1.5px solid var(--border-soft);
-  border-bottom: 3.5px solid var(--lip-soft);
+  border: 1px solid var(--border-soft);
+  box-shadow: var(--surface-shadow);
   border-radius: 18px;
   padding: 18px 16px;
   display: grid;

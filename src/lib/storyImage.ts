@@ -1,4 +1,5 @@
 import { formatIsraelShortDate } from '../../shared/israelTime';
+import { getDailyRank } from '../../shared/gameLogic';
 
 export interface StoryImageParams {
   appName: string;
@@ -118,25 +119,30 @@ export async function generateStoryImageBlob(params: StoryImageParams): Promise<
     ctx.fill();
   }
 
-  // Score
-  const scoreY = gridStartY + rows * cellSize + (rows - 1) * gap + 148;
+  // Score & daily rank
+  const rank = getDailyRank(score, usedHints, lang);
+  const scoreY = gridStartY + rows * cellSize + (rows - 1) * gap + 128;
   ctx.fillStyle = '#0E6BA8';
   ctx.font = '900 108px -apple-system, "Segoe UI", Arial, sans-serif';
   ctx.fillText(`${score}/100`, width / 2, scoreY);
 
+  ctx.fillStyle = '#182433';
+  ctx.font = '800 44px -apple-system, "Segoe UI", Arial, sans-serif';
+  ctx.fillText(rank.title, width / 2, scoreY + 58);
+
   // Sub-stats
-  ctx.fillStyle = '#243447';
-  ctx.font = '700 38px -apple-system, "Segoe UI", Arial, sans-serif';
+  ctx.fillStyle = '#526275';
+  ctx.font = '700 34px -apple-system, "Segoe UI", Arial, sans-serif';
   ctx.fillText(
     isEn
       ? `${correctCount}/20 correct  |  ${usedHints} hints`
       : `${correctCount}/20 נכונות  |  ${usedHints} רמזים`,
     width / 2,
-    scoreY + 72,
+    scoreY + 114,
   );
 
   // CTA pill
-  const ctaY = scoreY + 130;
+  const ctaY = scoreY + 162;
   ctx.fillStyle = '#0E6BA8';
   roundRect(ctx, width / 2 - 250, ctaY, 500, 92, 46);
   ctx.fill();

@@ -8,6 +8,7 @@ import {
   type DailyProgress,
   type UserProfile,
 } from '../../shared/types';
+import { getDailyRank } from '../../shared/gameLogic';
 import { formatEnglishDate } from '../../shared/israelTime';
 import type { PlayTarget } from '../lib/playSession';
 import { trackEvent } from '../lib/analytics';
@@ -70,8 +71,10 @@ export function HomeView({
   const { lang, isEn } = useLanguage();
   const [shareOpen, setShareOpen] = useState(false);
   const totalQuestions = questions.length || DAILY_QUESTION_COUNT;
-  const pct = Math.min(100, Math.round((progress.answeredCount / totalQuestions) * 100));
+
   const isFinished = progress.answeredCount >= totalQuestions && totalQuestions > 0;
+  const usedHints = questions.filter((q) => Boolean(q.hint)).length;
+  const rank = getDailyRank(progress.score, usedHints, lang);
 
   const firstUnanswered = questions.find(q => !q.answered);
   const resumeOrder = firstUnanswered?.order ?? 1;
@@ -89,131 +92,76 @@ export function HomeView({
           <button type="button" className="text-link-btn" onClick={onRetrySync}>{isEn ? 'Refresh' : 'עדכון הלוח'}</button>
         </div>
       )}
-      <section className="hero-board" aria-label={isEn ? 'Daily game summary' : 'תקציר המשחק היומי'}>
-        <div style={{textAlign:'center',marginBottom:8}}>
-          <strong>{isEn ? 'Daily game' : 'המשחק היומי'}</strong>
-          <div>{isEn ? '20 questions, up to 100 points, 4 hints' : '20 שאלות, עד 100 נקודות, 4 רמזים'}</div>
-          <div className="home-status-line" data-testid="home-daily-status">
-            {isFinished
-              ? (isEn
-                  ? `Finished today · ${progress.score}/100 pts · Streak ${progress.dayStreak}`
-                  : `סיימת היום · ${progress.score}/100 נקודות · רצף ${progress.dayStreak} ימים`)
-              : progress.answeredCount > 0
-                ? (isEn
-                    ? `In progress · ${progress.answeredCount}/${totalQuestions}`
-                    : `באמצע משחק · ${progress.answeredCount}/${totalQuestions}`)
-                : (isEn
-                    ? 'You have not played today yet'
-                    : 'עוד לא שיחקת היום')}
-          </div>
-          {progress.dayStreak === 0 && (progress.longestDayStreak ?? 0) > 0 && (
-            <div className="streak-encourage" data-testid="home-streak-encourage">
-              {isEn
-                ? 'Great moment to start a new streak today.'
-                : 'הזדמנות מעולה להתחיל רצף חדש היום.'}
-            </div>
+      <section className="daily-stage" aria-labelledby="daily-title">
+        <div className="daily-meta-row">
+          <div className="daily-date">{displayDate}</div>
+          {progress.dayStreak > 0 && (
+            <span className="daily-streak-pill" data-testid="home-day-streak">
+              {isEn ? `Streak ${progress.dayStreak}d` : progress.dayStreak === 1 ? 'רצף: יום 1' : `רצף ${progress.dayStreak} ימים`}
+            </span>
           )}
-          {isFinished && <div>{isEn ? 'Correct' : 'תשובות נכונות'} {progress.correctCount}/20 • {isEn ? 'Hints used' : 'רמזים שנוצלו'} {questions.filter(q=>q.hint).length}</div>}
         </div>
-        <div className="hero-date-row">
-          <span className="date-chip">{displayDate}</span>
-          <span
-            className="countdown-chip tabular"
-            title={isEn ? 'Time until next game at midnight Israel time' : 'זמן למשחק הבא בחצות שעון ישראל'}
-          >
-            {isEn ? 'Next in ' : 'חדש בעוד '}
-            <DailyCountdown rolloverAt={rolloverAt} onMidnightRollover={onMidnightRollover} />
-          </span>
-        </div>
-
-        <div className="hero-metrics">
-          <div className="metric-box">
-            <span className="metric-value tabular" data-testid="home-answered">
-              {progress.answeredCount}/{totalQuestions}
+        <div className="daily-dial">
+          <svg viewBox="0 0 200 200" aria-hidden="true">
+            {Array.from({length: totalQuestions}, (_, i) => {
+              const angle = 360 * i / totalQuestions;
+              const blend = (1 + Math.sin(angle * Math.PI / 180)) / 2;
+              const q = questions[i];
+              const color = !progress.answeredCount
+                ? `rgb(${Math.round(14 + 45 * blend)},${Math.round(107 + 57 * blend)},${Math.round(168 + 48 * blend)})`
+                : !q?.answered ? 'var(--border-soft)' : !q.isCorrect ? 'var(--wrong)' :
+                  q.hint ? 'var(--accent-warm)' : 'var(--correct)';
+              return <rect key={i} x="93.5" y="2" width="13" height="30" rx="6.5"
+                transform={`rotate(${angle} 100 100)`} fill={color} />;
+            })}
+          </svg>
+          <div className="daily-dial-center">
+            <strong data-testid="home-score" dir="ltr" aria-label={progress.answeredCount
+              ? (isEn ? `${progress.score} out of 100` : `${progress.score} נקודות מתוך 100`)
+              : (isEn ? 'Goal: 100' : 'היעד הוא 100 נקודות')}>
+              {progress.answeredCount ? progress.score : 100}
+            </strong>
+            <span className="daily-dial-sub">
+              {progress.answeredCount ? (isEn ? 'out of 100' : 'מתוך 100') : (isEn ? 'daily goal' : 'יעד יומי')}
             </span>
-            <span className="metric-label">{isEn ? 'Questions' : 'שאלות היום'}</span>
-          </div>
-          <div className="metric-box">
-            <span className="metric-value tabular" data-testid="home-score">
-              {progress.score}/100
-            </span>
-            <span className="metric-label">{isEn ? 'Daily Score' : 'ניקוד יומי'}</span>
-          </div>
-          <div className="metric-box">
-            <span className="metric-value tabular" data-testid="home-day-streak">
-              {progress.dayStreak}
-            </span>
-            <span className="metric-label">{isEn ? 'Day Streak' : 'רצף ימים'}</span>
           </div>
         </div>
-
-        {progress.answeredCount > 0 && (
-          <div
-            className="daily-meter-track"
-            role="progressbar"
-            aria-valuenow={progress.answeredCount}
-            aria-valuemin={0}
-            aria-valuemax={totalQuestions}
-            aria-label={isEn ? 'Daily progress' : 'התקדמות יומית'}
-          >
-            <div
-              className={`daily-meter-fill ${isFinished ? 'complete' : ''}`}
-              style={{ width: `${pct}%` }}
-            />
+        <h1 id="daily-title">{isFinished ? rank.title :
+          progress.answeredCount ? (isEn ? 'Ready to continue?' : 'ממשיכים מאיפה שעצרת') :
+          (isEn ? 'How high can you score?' : 'כמה תוציאו היום?')}</h1>
+        <div className="daily-detail" data-testid="home-daily-status">
+          {isFinished ? (isEn ? `${progress.correctCount} of ${totalQuestions} correct` :
+            `ענית נכון על ${progress.correctCount} מתוך ${totalQuestions} שאלות`) :
+            progress.answeredCount ? <>{isEn ? 'Questions answered' : 'שאלות שנענו'} <b dir="ltr" data-testid="home-answered">{progress.answeredCount}/{totalQuestions}</b></> :
+              (isEn ? '20 questions · 4 hints · ~3 min' : '20 שאלות · 4 רמזים · כ-3 דקות')}
+        </div>
+        {isFinished && (
+          <div className="daily-mini-grid" aria-hidden="true">
+            {questions.slice(0, totalQuestions).map((q, i) => (
+              <span
+                key={q.id || i}
+                className={`daily-mini-cell ${!q.isCorrect ? 'bad' : q.hint ? 'hint' : 'ok'}`}
+              />
+            ))}
           </div>
         )}
-
-        <div style={{ display: 'grid', gap: 8 }}>
-          <button
-            type="button"
-            className={`btn ${isFinished ? 'btn-warm' : 'btn-primary'} btn-block`}
-            data-testid="start-game-cta"
-            onClick={() => onStartPlay('resume')}
-          >
-            <PlayIcon size={17} />
-            <span>
-              {!user
-                ? isEn
-                  ? `Start Today's ${DAILY_QUESTION_COUNT} Questions`
-                  : `התחל את ${DAILY_QUESTION_COUNT} השאלות של היום`
-                : isFinished
-                  ? isEn
-                    ? "Review today's answers"
-                    : 'צפה בשאלות היום ובהסברים'
-                  : progress.answeredCount > 0
-                    ? isEn
-                      ? `Continue from Question ${resumeOrder}`
-                      : `המשך משאלה ${resumeOrder}`
-                    : isEn
-                      ? "Start Today's Game"
-                      : 'התחל את משחק היום'}
-            </span>
-          </button>
-
-          {progress.answeredCount > 0 && <div className="home-review-share">
-            {user && <MistakeReview key={user.id + progress.gameDate} questions={questions} />}
-            {isFinished && <button
-              type="button"
-              className="btn btn-secondary btn-sm home-share-btn"
-              onClick={() => { trackEvent('share_clicked',{mode:'daily'}); setShareOpen(true); }}
-              disabled={!progress.answeredCount}
-              data-testid="open-share-btn"
-            >
-              <ShareIcon size={16} />
-              <span>{isEn ? 'Share' : 'שיתוף'}</span>
-            </button>}
-          </div>}
+        {isFinished && <button type="button" className="daily-action" data-testid="open-share-btn"
+          onClick={() => { trackEvent('share_clicked',{mode:'daily'}); setShareOpen(true); }}>
+          <ShareIcon size={20} />{isEn ? 'Share result' : 'שתף תוצאה'}
+        </button>}
+        <button type="button" className={isFinished ? 'text-link-btn daily-review' : 'daily-action'}
+          data-testid="start-game-cta" onClick={()=>onStartPlay('resume')}>
+          {!isFinished && <PlayIcon size={18} />}
+          {isFinished ? (isEn ? 'Review all answers' : 'סקירת כל התשובות') :
+           progress.answeredCount ? (isEn ? `Continue question ${resumeOrder}` : `המשך משאלה ${resumeOrder}`) :
+             (isEn ? 'Let’s play' : 'מתחילים')}
+        </button>
+        {user && progress.answeredCount > 0 && <MistakeReview key={user.id+progress.gameDate} questions={questions} />}
+        <div hidden={!isFinished} className="daily-date">
+          {isEn ? 'Next game in ' : 'משחק חדש בעוד '}
+          <DailyCountdown rolloverAt={rolloverAt} onMidnightRollover={onMidnightRollover} />
         </div>
       </section>
-
-          <p
-            data-testid="question-ai-disclosure"
-            className="homeDisclosure"
-          >
-            {isEn
-              ? 'The questions were written with the help of AI and may contain errors.'
-              : 'השאלות נכתבו בעזרת בינה מלאכותית ועשויות לכלול טעויות.'}
-          </p>
 
       <ShareModal
         open={shareOpen}
@@ -256,21 +204,24 @@ export function WeekAndInstall({ progress, openGuide }: {
             aria-label={key + (played ? (isEn ? ' played' : ' שוחק') : '')}>{label}</span>;
         })}
       </div>
-      <div>{isEn ? 'New game at midnight in Israel' : 'משחק חדש נפתח בחצות שעון ישראל'}</div>
     </section>
     {androidView && <AndroidUpdate isEn={isEn} />}
     {!installed && <section className="install-options">
-      {platform === 'desktop' && <img src="/install.png" width="104" height="104" alt={isEn ? 'Scan to play on mobile' : 'סריקה למשחק בנייד'} />}
+      {platform === 'desktop' && <img src="/install.png" width="76" height="76" alt={isEn ? 'Scan to play on mobile' : 'סריקה למשחק בנייד'} />}
       <div>
-        {platform !== 'android' && <a className="btn btn-primary" href={BRAND.appStoreUrl}>{isEn ? 'Download on the App Store' : 'הורד מה-App Store'}</a>}
-        {platform !== 'ios' && <>
-          <a className="btn btn-primary" download href="/downloads/MeahBaYom.apk?v=1.1.1">{isEn ? 'Download APK' : 'הורדת APK'} 1.1.1</a>
-          <span dir="ltr">36.2 KB · 27.12.2026</span>
-          {platform === 'android' && <span>{isEn ? 'If prompted, allow installation from this browser for this download.' : 'אם תתבקשו, אשרו התקנה מהדפדפן הזה לצורך ההתקנה הנוכחית.'}</span>}
-        </>}
-        {platform !== 'desktop' && <button className="text-link-btn" data-testid={'home-install-'+platform}
-          onClick={() => openGuide(platform)}>{isEn ? 'Or add to Home Screen' : 'או הוסף למסך הבית'}</button>}
+        <div className="install-options-links">
+          {platform !== 'android' && <a className="btn" href={BRAND.appStoreUrl}>{isEn ? 'App Store' : 'להורדה ב-App Store'}</a>}
+          {platform !== 'ios' && (
+            <a className="btn" download href="/downloads/MeahBaYom.apk?v=1.1.1">{isEn ? 'Download APK' : 'הורדת APK'}</a>
+          )}
+          {platform !== 'desktop' && <button className="text-link-btn" data-testid={'home-install-'+platform}
+            onClick={() => openGuide(platform)}>{isEn ? 'Add to Home Screen' : 'הוספה למסך הבית'}</button>}
+        </div>
       </div>
     </section>}
+    <p data-testid="question-ai-disclosure" className="homeDisclosure">
+      {isEn ? 'The questions were written with the help of AI and may contain errors.' :
+        'השאלות נכתבו בעזרת בינה מלאכותית ועשויות לכלול טעויות.'}
+    </p>
   </div>;
 }

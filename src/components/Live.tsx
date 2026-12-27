@@ -189,22 +189,17 @@ export function Live({
     <>
       {home && (
         <section className="container modeArea" aria-label={t('משחק ברשת', 'Online play')}>
-          <div className="multiplayerBar">
-            <div className="multiplayerHead">
-              <span className="multiplayerTitle">
-                <PlayersIcon size={17} />
-                {t('משחק ברשת', 'Online play')}
+          <details className="online-options">
+            <summary>
+              <span className="online-live-dot" aria-hidden="true" />
+              <PlayersIcon size={18} />
+              <span>{t('משחק ברשת', 'Online play')}</span>
+              <span className="online-summary-count" role="status">
+                {online == null ? t('מתחבר...', 'Connecting...') : t(
+                  online === 1 ? 'מחובר 1' : `${online} מחוברים`,
+                  online === 1 ? '1 online' : `${online} online`)}
               </span>
-              <span className="multiplayerPresence" role="status">
-                <i aria-hidden="true" />
-                {online == null
-                  ? t('מתחבר...', 'Connecting...')
-                  : t(
-                      online === 1 ? 'מחובר אחד כעת' : online + ' מחוברים כעת',
-                      online === 1 ? '1 online now' : online + ' online now',
-                    )}
-              </span>
-            </div>
+            </summary>
             <div className="multiplayerActions">
               <button type="button" className="multiplayerAction primary" disabled={!online} onClick={() => join()}>
                 <PlayIcon size={17} />
@@ -220,7 +215,7 @@ export function Live({
               </button>
             </div>
             {message && !page && <small className="multiplayerError" role="alert">{message}</small>}
-          </div>
+          </details>
         </section>
       )}
       {d?.code && (

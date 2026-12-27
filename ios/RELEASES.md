@@ -1,5 +1,11 @@
 # מעקב הפצה ל-iOS
 
+## עיצוב מחדש והתאמה מלאה לאתר - 2.6.0 (24) ב-28.12.2026
+
+קוד אפליקציית iOS עודכן להתאמה מלאה לעיצוב החדש של האתר (`1.6.0`): הוספו `DailyRank` ו-`QuestionStage` ב-`Models.swift`, עודכן `TactileButtonStyle` ב-`Theme.swift` לסגנון קפסולה נקי, אוחד צבע המותג (`AppPalette.accentPrimary`) במסך הבית עם גלולת רצף, תווית יעד ומיני-רשת תוצאות, עודכנה שורת המשחק ברשת ל-`LiveView.swift`, נוסף פס 20 מקטעים חי וסרגל תחתון קבוע לרמזים/המשך ב-`PlayView.swift`, ושודרגו כרטיס התוצאות, `ShareSheet.swift` ותמונת הסטורי `9:16`.
+
+הקומפילציה אומתה בהצלחה (`xcodebuild -project ios/MeahBaYom.xcodeproj -scheme MeahBaYom -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build` -> `BUILD SUCCEEDED` בתיקיית DerivedData זמנית נקייה). טרם הועלתה בנייה `24` ל-TestFlight ולא בוצעה בדיקה על מכשיר iPhone פיזי.
+
 ## בניית App Store 2.5.0 (20) ב-27.12.2026
 
 גרסת האייפון `2.5.0 (20)` (`a43d53c2-f995-49e7-b239-3589f8f6d947`) נבנתה מקומית (ארכיון וייצוא ללא `testFlightInternalTestingOnly` ועם `manageAppVersionAndBuildNumber = false`) והועלתה ל-App Store Connect. אומתו `VALID`, `APP_STORE_ELIGIBLE`, `expired = false`, `usesNonExemptEncryption = false` ומצב העלאה `COMPLETE` ללא שגיאות או אזהרות העלאה (נותרו רק 4 אזהרות dSYM קיימות של ספריות Google ו-Firebase).

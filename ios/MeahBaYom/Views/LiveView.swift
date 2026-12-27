@@ -156,6 +156,7 @@ struct LiveConnection: ViewModifier {
 struct LiveView: View {
   @EnvironmentObject private var app: AppState
   @EnvironmentObject private var live: LiveSession
+  @State private var expanded = false
   @State private var period = "all"
   @State private var code = ""
   @State private var confirmExit = false
@@ -182,21 +183,21 @@ struct LiveView: View {
 
   private var multiplayerBar: some View {
     VStack(spacing: 9) {
-      HStack {
-        Label(t("משחק ברשת", "Online play"), systemImage: "person.2.fill")
-          .font(.system(size: 14, weight: .heavy, design: .rounded))
-          .foregroundStyle(AppPalette.inkPrimary)
-        Spacer()
-        HStack(spacing: 5) {
-          Circle().fill(live.online == nil ? Color.gray : AppPalette.correct).frame(width: 7, height: 7)
-          Text(presenceNow)
-            .font(.system(size: 12, weight: .bold))
+      Button { expanded.toggle() } label: {
+        HStack(spacing: 8) {
+          Circle().fill(AppPalette.correct).frame(width: 8, height: 8)
+          Label(t("משחק ברשת", "Online play"), systemImage: "person.2.fill")
+            .font(.subheadline.weight(.bold))
+          Spacer()
+          Text(presenceShort)
+            .font(.caption.weight(.semibold))
             .foregroundStyle(AppPalette.inkSecondary)
-        }
-        .padding(.horizontal, 9)
-        .padding(.vertical, 4)
-        .background(Capsule().fill(AppPalette.subtle))
-      }
+          Image(systemName: expanded ? "chevron.up" : "chevron.down")
+            .font(.caption.weight(.bold))
+            .foregroundStyle(AppPalette.inkSecondary)
+        }.frame(minHeight: 28).contentShape(Rectangle())
+      }.buttonStyle(.plain)
+      if expanded {
       HStack(spacing: 8) {
         action(t("יריב אקראי", "Random match"), icon: "play.fill", primary: true) {
           if app.user == nil { app.showAuthSheet = true } else { live.send("join") }
@@ -206,50 +207,47 @@ struct LiveView: View {
         }
         action(t("דירוג רשת", "Rankings"), icon: "trophy.fill", action: table)
       }
+      }
       if !live.error.isEmpty && live.page.isEmpty {
         Text(issue).font(.footnote.weight(.semibold)).foregroundStyle(AppPalette.wrong)
       }
     }
-    .padding(.horizontal, 12)
-    .padding(.vertical, 11)
+    .padding(.horizontal, 14)
+    .padding(.vertical, 9)
     .background(
-      RoundedRectangle(cornerRadius: 18, style: .continuous)
+      RoundedRectangle(cornerRadius: expanded ? 18 : 999, style: .continuous)
         .fill(AppPalette.surface)
         .overlay(
-          RoundedRectangle(cornerRadius: 18, style: .continuous)
-            .stroke(AppPalette.borderSoft, lineWidth: 1.4)
+          RoundedRectangle(cornerRadius: expanded ? 18 : 999, style: .continuous)
+            .stroke(AppPalette.borderSoft, lineWidth: 1)
         )
     )
+    .frame(maxWidth: 430)
     .disabled(live.online == nil)
     .opacity(live.online == nil ? 0.72 : 1)
   }
 
-  private var presenceNow: String {
+  private var presenceShort: String {
     guard let n = live.online else { return t("מתחבר...", "Connecting...") }
-    return t(n == 1 ? "מחובר אחד כעת" : "\(n) מחוברים כעת", n == 1 ? "1 online now" : "\(n) online now")
+    return t(n == 1 ? "מחובר 1" : "\(n) מחוברים", n == 1 ? "1 online" : "\(n) online")
   }
 
   private func action(_ title: String, icon: String, primary: Bool = false, action: @escaping () -> Void) -> some View {
     Button(action: action) {
-      VStack(spacing: 3) {
+      VStack(spacing: 4) {
         Image(systemName: icon).font(.system(size: 15, weight: .bold))
-        Text(title).font(.system(size: 13, weight: .heavy, design: .rounded))
+        Text(title).font(.system(size: 13, weight: .bold, design: .rounded))
           .lineLimit(1).minimumScaleFactor(0.72)
       }
-      .frame(maxWidth: .infinity, minHeight: 54)
+      .frame(maxWidth: .infinity, minHeight: 52)
       .foregroundStyle(primary ? AppPalette.accentPrimary : AppPalette.inkPrimary)
       .background(
-        ZStack {
-          RoundedRectangle(cornerRadius: 12, style: .continuous)
-            .fill(primary ? AppPalette.accentPrimaryDark : AppPalette.lipSoft)
-            .offset(y: 2.5)
-          RoundedRectangle(cornerRadius: 12, style: .continuous)
-            .fill(primary ? AppPalette.accentPrimarySoft : AppPalette.surface)
-            .overlay(
-              RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .stroke(primary ? AppPalette.accentPrimary : AppPalette.borderSoft, lineWidth: 1.5)
-            )
-        }
+        RoundedRectangle(cornerRadius: 12, style: .continuous)
+          .fill(primary ? AppPalette.accentPrimarySoft : AppPalette.subtle)
+          .overlay(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+              .stroke(primary ? AppPalette.accentPrimary.opacity(0.35) : AppPalette.borderSoft, lineWidth: 1)
+          )
       )
       .contentShape(Rectangle())
     }

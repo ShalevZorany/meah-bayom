@@ -100,22 +100,18 @@ struct TactileButtonStyle: ButtonStyle {
             .foregroundStyle(textColor)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 13)
-            .padding(.horizontal, 16)
+            .padding(.horizontal, 18)
             .background(
-                ZStack {
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(lip)
-                        .offset(y: configuration.isPressed ? 1 : 3.5)
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(fill)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                .stroke(border ?? lip, lineWidth: 1.5)
-                        )
-                        .offset(y: configuration.isPressed ? 2.5 : 0)
-                }
+                Capsule()
+                    .fill(fill)
+                    .overlay(
+                        Capsule()
+                            .stroke(border ?? .clear, lineWidth: border == nil ? 0 : 1.2)
+                    )
             )
-            .animation(.easeOut(duration: 0.08), value: configuration.isPressed)
+            .scaleEffect(configuration.isPressed ? 0.98 : 1.0)
+            .opacity(configuration.isPressed ? 0.92 : 1.0)
+            .animation(.easeOut(duration: 0.1), value: configuration.isPressed)
     }
 }
 

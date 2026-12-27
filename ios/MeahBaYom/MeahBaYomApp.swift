@@ -95,14 +95,36 @@ struct RootShellView: View {
 
     private var topHeader: some View {
         ViewThatFits(in: .horizontal) {
-            header(compact: false, grouped: false)
+            if app.selectedTab == .home {
+                HStack(spacing: 4) {
+                    BrandLogoView(compact: true)
+                    Spacer()
+                    Button(action: app.toggleTheme) { Image(systemName: themeIcon).headerControl() }
+                        .accessibilityLabel(themeTitle)
+                    Button(action: showHelp) { Image(systemName: "questionmark.circle").headerControl() }
+                        .accessibilityLabel(helpTitle)
+                    Menu {
+                        Button(app.isEn ? "עברית" : "English", systemImage: "globe", action: app.toggleLanguage)
+                        if app.user == nil {
+                            Button(app.t("כניסה", "Sign in"), systemImage: "person", action: { app.showAuthSheet = true })
+                        } else {
+                            Button(app.t("פרופיל", "Profile"), systemImage: "person", action: { app.selectedTab = .profile })
+                        }
+                    } label: { Image(systemName: "line.3.horizontal").headerControl() }
+                    .accessibilityLabel(app.t("תפריט", "Menu"))
+                }.font(.title3.bold()).buttonStyle(.plain)
+            } else {
+                header(compact: false, grouped: false)
+            }
             header(compact: true, grouped: false)
             header(compact: true, grouped: true)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
         .background(AppPalette.canvas)
-        .overlay(Divider(), alignment: .bottom)
+        .overlay(alignment: .bottom) {
+            if app.selectedTab != .home { Divider() }
+        }
     }
 
     private func header(compact: Bool, grouped: Bool) -> some View {

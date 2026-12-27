@@ -433,3 +433,69 @@ struct DailyTurns: Codable {
         }
     }
 }
+
+struct DailyRank {
+    enum Tier { case perfect, gold, silver, bronze, starter }
+    let title: String
+    let subtitle: String
+    let tier: Tier
+
+    static func forScore(_ score: Int, usedHints: Int, en: Bool) -> DailyRank {
+        if score >= 100 && usedHints == 0 {
+            return DailyRank(
+                title: en ? "Perfect 100" : "מאה עגול",
+                subtitle: en ? "Flawless, zero hints" : "מושלם בלי אף רמז",
+                tier: .perfect
+            )
+        }
+        if score >= 90 {
+            return DailyRank(
+                title: en ? "Daily Champion" : "אלוף היום",
+                subtitle: en ? "Near-flawless run" : "שליטה כמעט מושלמת",
+                tier: .gold
+            )
+        }
+        if score >= 75 {
+            return DailyRank(
+                title: en ? "Razor Sharp" : "חד כתער",
+                subtitle: en ? "A score to beat" : "תוצאה שכולם ירצו לעקוף",
+                tier: .gold
+            )
+        }
+        if score >= 55 {
+            return DailyRank(
+                title: en ? "Solid Form" : "בכושר טוב",
+                subtitle: en ? "Close to the top tier" : "עוד שתי שאלות ואתם בצמרת",
+                tier: .silver
+            )
+        }
+        if score >= 35 {
+            return DailyRank(
+                title: en ? "Warming Up" : "מתחמם",
+                subtitle: en ? "Good sparks, room to climb" : "חלק פגעתם בול, מחר עולים שלב",
+                tier: .bronze
+            )
+        }
+        return DailyRank(
+            title: en ? "Discovery Day" : "יום של גילויים",
+            subtitle: en ? "Every miss is a new fact" : "כל טעות היא עובדה חדשה",
+            tier: .starter
+        )
+    }
+}
+
+struct QuestionStage {
+    enum StageID { case warmup, challenge, finale }
+    let id: StageID
+    let label: String
+
+    static func forOrder(_ order: Int, en: Bool) -> QuestionStage {
+        if order <= 6 {
+            return QuestionStage(id: .warmup, label: en ? "Warm-up" : "חימום")
+        }
+        if order <= 14 {
+            return QuestionStage(id: .challenge, label: en ? "Challenge" : "אתגר")
+        }
+        return QuestionStage(id: .finale, label: en ? "Finale" : "הכרעה")
+    }
+}

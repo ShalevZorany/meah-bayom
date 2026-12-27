@@ -22,6 +22,37 @@ struct ShareSheet: View {
                         .foregroundStyle(AppPalette.inkSecondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
 
+                    if let p = app.progress, !app.questions.isEmpty {
+                        let usedHints = app.questions.filter { $0.hint != nil }.count
+                        let rank = DailyRank.forScore(p.score, usedHints: usedHints, en: app.isEn)
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("\(p.score)/100")
+                                    .font(.system(size: 22, weight: .black, design: .rounded))
+                                    .foregroundStyle(AppPalette.accentPrimary)
+                                Text(rank.title)
+                                    .font(.system(size: 14, weight: .heavy))
+                                    .foregroundStyle(AppPalette.inkPrimary)
+                                Text(app.t("\(p.correctCount)/20 נכונות · \(usedHints) רמזים", "\(p.correctCount)/20 correct · \(usedHints) hints"))
+                                    .font(.system(size: 12, weight: .semibold))
+                                    .foregroundStyle(AppPalette.inkSecondary)
+                            }
+                            Spacer()
+                            LazyVGrid(columns: Array(repeating: GridItem(.fixed(13), spacing: 3), count: 5), spacing: 3) {
+                                ForEach(0..<min(20, app.questions.count), id: \.self) { i in
+                                    let q = app.questions[i]
+                                    RoundedRectangle(cornerRadius: 3)
+                                        .fill(q.isCorrect == true ? (q.hint != nil ? AppPalette.accentWarm : AppPalette.correct) : AppPalette.wrong)
+                                        .frame(width: 13, height: 13)
+                                }
+                            }
+                            .frame(width: 80)
+                            .environment(\.layoutDirection, .leftToRight)
+                        }
+                        .padding(12)
+                        .background(RoundedRectangle(cornerRadius: 14).fill(AppPalette.subtle))
+                    }
+
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 2), spacing: 8) {
                         ForEach(directChannels) { net in
                             Button {
@@ -213,9 +244,11 @@ enum StoryImageRenderer {
                 UIBezierPath(roundedRect: rect, cornerRadius: 24).fill()
             }
 
-            let scoreY = startY + CGFloat(rows) * cell + CGFloat(rows - 1) * gap + 65
+            let used = questions.filter { $0.hint != nil }.count
+            let rank = DailyRank.forScore(progress.score, usedHints: used, en: en)
+            let scoreY = startY + CGFloat(rows) * cell + CGFloat(rows - 1) * gap + 50
             ("\(progress.score)/100" as NSString).draw(
-                in: CGRect(x: 86, y: scoreY, width: size.width - 172, height: 130),
+                in: CGRect(x: 86, y: scoreY, width: size.width - 172, height: 126),
                 withAttributes: [
                     .font: UIFont.systemFont(ofSize: 108, weight: .black),
                     .foregroundColor: UIColor(red: 0.055, green: 0.42, blue: 0.66, alpha: 1),
@@ -223,20 +256,28 @@ enum StoryImageRenderer {
                 ]
             )
 
-            let used = questions.filter { $0.hint != nil }.count
-            let summary = en
-                ? "\(progress.correctCount)/20 correct  |  \(used) hints"
-                : "\(progress.correctCount)/20 נכונות  |  \(used) רמזים"
-            (summary as NSString).draw(
-                in: CGRect(x: 86, y: scoreY + 135, width: size.width - 172, height: 60),
+            (rank.title as NSString).draw(
+                in: CGRect(x: 86, y: scoreY + 118, width: size.width - 172, height: 60),
                 withAttributes: [
-                    .font: UIFont.systemFont(ofSize: 38, weight: .bold),
-                    .foregroundColor: UIColor(red: 0.14, green: 0.20, blue: 0.28, alpha: 1),
+                    .font: UIFont.systemFont(ofSize: 44, weight: .heavy),
+                    .foregroundColor: UIColor(red: 0.09, green: 0.14, blue: 0.20, alpha: 1),
                     .paragraphStyle: centerStyle,
                 ]
             )
 
-            let ctaRect = CGRect(x: size.width / 2 - 250, y: scoreY + 225, width: 500, height: 92)
+            let summary = en
+                ? "\(progress.correctCount)/20 correct  |  \(used) hints"
+                : "\(progress.correctCount)/20 נכונות  |  \(used) רמזים"
+            (summary as NSString).draw(
+                in: CGRect(x: 86, y: scoreY + 182, width: size.width - 172, height: 52),
+                withAttributes: [
+                    .font: UIFont.systemFont(ofSize: 34, weight: .bold),
+                    .foregroundColor: UIColor(red: 0.32, green: 0.38, blue: 0.46, alpha: 1),
+                    .paragraphStyle: centerStyle,
+                ]
+            )
+
+            let ctaRect = CGRect(x: size.width / 2 - 250, y: scoreY + 258, width: 500, height: 92)
             UIColor(red: 0.055, green: 0.42, blue: 0.66, alpha: 1).setFill()
             UIBezierPath(roundedRect: ctaRect, cornerRadius: 46).fill()
             let cta = en ? "Who can beat me?" : "מי מנצח אותי?"

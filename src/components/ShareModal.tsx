@@ -6,6 +6,7 @@ import {
   buildShareChannelUrl,
   buildShareUrl,
   buildSocialShareText,
+  getDailyRank,
   type ShareParams,
 } from '../../shared/gameLogic';
 import { CheckIcon, CopyIcon, ShareIcon } from './UiIcons';
@@ -181,6 +182,31 @@ export function ShareModal({
                 : 'שתפו בלחיצה אחת בלי לחשוף שאלות או תשובות:')}
         </p>
 
+        {mode === 'daily' && params.results.length > 0 && (() => {
+          const usedHints = params.results.filter((q) => Boolean(q.hint)).length;
+          const rank = getDailyRank(params.score, usedHints, params.lang ?? lang);
+          return (
+            <div className="share-mini-preview">
+              <div className="share-mini-info">
+                <span className="share-mini-score tabular">{params.score}/100</span>
+                <span className="share-mini-rank">{rank.title}</span>
+                <span style={{ fontSize: '0.78rem', color: 'var(--ink-secondary)' }}>
+                  {isEn ? `${params.correctCount}/20 correct · ${usedHints} hints` : `${params.correctCount}/20 נכונות · ${usedHints} רמזים`}
+                </span>
+              </div>
+              <div className="daily-mini-grid" aria-hidden="true">
+                {params.results.slice(0, 20).map((q, i) => (
+                  <span
+                    key={i}
+                    className={`daily-mini-cell ${!q.isCorrect ? 'bad' : q.hint ? 'hint' : 'ok'}`}
+                    style={{ width: 13, height: 13, borderRadius: 3 }}
+                  />
+                ))}
+              </div>
+            </div>
+          );
+        })()}
+
         <div className="share-channel-grid" role="group" aria-label={isEn ? 'Direct share channels' : 'ערוצי שיתוף ישירים'}>
           {CHANNELS.map((ch) => (
             <button
@@ -201,10 +227,10 @@ export function ShareModal({
           <textarea
             id="share-preview-text"
             className="textarea"
-            rows={mode === 'challenge' ? 5 : 9}
+            rows={mode === 'challenge' ? 4 : 8}
             readOnly
             dir={isEn ? 'ltr' : 'rtl'}
-            style={{ fontSize: '0.82rem', lineHeight: 1.48, resize: 'none' }}
+            style={{ fontSize: '0.8rem', lineHeight: 1.4, paddingBlock: 8, resize: 'none' }}
             value={shareText}
             data-testid="share-preview-text"
           />

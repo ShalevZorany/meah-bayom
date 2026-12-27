@@ -12,6 +12,7 @@ test('four visible seats survive joining, readiness and leaving', async ({ brows
     await expect(res).toBeOK();
     await page.route('https://**/*', route => route.abort());
     await page.goto('/');
+    await page.locator('.online-options summary').click();
     await page.locator('.multiplayerAction').filter({ hasText: 'חדר פרטי' }).click();
     const host = pages[0];
     if (page === host) {

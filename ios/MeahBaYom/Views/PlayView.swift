@@ -32,7 +32,7 @@ struct PlayView: View {
                 dailyResults
             } else if let q = question, let progress = app.progress {
                 topBar(q: q, progress: progress).disabled(isSubmitting)
-                hintBar(q)
+                progressStrip(currentOrder: q.order)
 
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 10) {
@@ -63,6 +63,8 @@ struct PlayView: View {
                 }
                 .id(q.id)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+
+                bottomDock(q)
             }
         }
         .padding(.horizontal, 14)
@@ -79,45 +81,69 @@ struct PlayView: View {
     }
 
     private func topBar(q: ClientQuestion, progress: DailyProgress) -> some View {
-        HStack(spacing: 8) {
+        let stage = QuestionStage.forOrder(q.order, en: app.isEn)
+        return HStack(spacing: 8) {
             Button {
                 Haptics.light()
                 app.activePlayOrder = nil
             } label: {
                 Label(app.t("ללוח", "Board"), systemImage: app.isEn ? "chevron.backward" : "chevron.forward")
                     .font(.system(size: 14, weight: .bold))
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 7)
-                    .background(Capsule().fill(AppPalette.surface).overlay(Capsule().stroke(AppPalette.borderSoft, lineWidth: 1.5)))
+                    .foregroundStyle(AppPalette.inkSecondary)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 6)
             }
             .buttonStyle(.plain)
 
             Spacer()
 
-            Text(app.t("שאלה \(q.order)/\(app.questions.count)", "Q \(q.order)/\(app.questions.count)"))
-                .font(.system(size: 13, weight: .bold))
-                .monospacedDigit()
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
-                .background(Capsule().fill(AppPalette.surface).overlay(Capsule().stroke(AppPalette.borderSoft, lineWidth: 1.2)))
-
-            Text(app.t("\(progress.score) נק׳", "\(progress.score) pts"))
-                .font(.system(size: 13, weight: .bold))
-                .monospacedDigit()
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
-                .background(Capsule().fill(AppPalette.surface).overlay(Capsule().stroke(AppPalette.borderSoft, lineWidth: 1.2)))
-
-            if progress.currentStreak > 0 {
-                Text(app.t("רצף \(progress.currentStreak)", "Streak \(progress.currentStreak)"))
+            HStack(spacing: 6) {
+                Text(app.t("שאלה \(q.order)/\(app.questions.count)", "Q \(q.order)/\(app.questions.count)"))
                     .font(.system(size: 13, weight: .bold))
                     .monospacedDigit()
-                    .foregroundStyle(AppPalette.accentWarm)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    .background(Capsule().fill(AppPalette.accentWarmSoft).overlay(Capsule().stroke(AppPalette.accentWarm, lineWidth: 1.2)))
+                    .foregroundStyle(AppPalette.inkSecondary)
+                Text(stage.label)
+                    .font(.system(size: 11, weight: .heavy))
+                    .foregroundStyle(AppPalette.inkSecondary)
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 2)
+                    .background(Capsule().fill(AppPalette.subtle))
+            }
+
+            Spacer()
+
+            HStack(spacing: 5) {
+                Text(app.t("\(progress.score) נק׳", "\(progress.score) pts"))
+                    .font(.system(size: 14, weight: .heavy, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(AppPalette.inkPrimary)
+                if progress.currentStreak >= 2 {
+                    Text(app.isEn ? "\(progress.currentStreak)×" : "×\(progress.currentStreak)")
+                        .font(.system(size: 11, weight: .heavy))
+                        .monospacedDigit()
+                        .foregroundStyle(AppPalette.accentWarm)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(Capsule().fill(AppPalette.accentWarmSoft))
+                }
             }
         }
+    }
+
+    private func progressStrip(currentOrder: Int) -> some View {
+        HStack(spacing: 3) {
+            ForEach(app.questions) { item in
+                let fill: Color = item.answered
+                    ? (item.isCorrect == true ? (item.hint != nil ? AppPalette.accentWarm : AppPalette.correct) : AppPalette.wrong)
+                    : (item.order == currentOrder ? AppPalette.accentPrimary : AppPalette.borderSoft)
+                Capsule()
+                    .fill(fill)
+                    .frame(height: item.order == currentOrder && !item.answered ? 5 : 4)
+            }
+        }
+        .environment(\.layoutDirection, .leftToRight)
+        .padding(.bottom, 2)
+        .accessibilityHidden(true)
     }
 
     @State private var state: TurnState?
@@ -185,21 +211,76 @@ struct PlayView: View {
         }
     }
 
-    private func hintBar(_ q: ClientQuestion) -> some View {
-        HStack {
-            let left = state?.hintsLeft ?? (GameRules.hints - app.questions.filter { $0.hint != nil }.count)
-            Text(app.t("נותרו \(left) רמזים", "\(left) hints left"))
-            Spacer()
-            if loadingTurn { ProgressView() }
-            else if state == nil && !q.answered { Button(app.t("נסה שוב", "Retry")) { loadTurn() } }
-            else if let hint = q.hint { Text(hint == "half" ? "50:50" : app.t("זמן נוסף", "Extra time")) }
-            else if left > 0 && !q.answered {
-                Button("50:50") { loadTurn("half") }
-                Button(app.t("זמן נוסף +30", "Extra +30s")) { loadTurn("time") }
+    private func bottomDock(_ q: ClientQuestion) -> some View {
+        let left = state?.hintsLeft ?? max(0, GameRules.hints - app.questions.filter { $0.hint != nil }.count)
+        let hasNext = DailyPlay.next(app.questions, after: q, justAnswered: justAnswered) != nil
+        return VStack(spacing: 0) {
+            Divider()
+            Group {
+                if q.answered {
+                    Button {
+                        Haptics.light()
+                        advance(from: q)
+                    } label: {
+                        Label(
+                            hasNext ? app.t("לשאלה הבאה", "Next Question") : app.t("לתוצאות היום", "Daily results"),
+                            systemImage: app.isEn ? "arrow.right" : "arrow.left"
+                        )
+                    }
+                    .buttonStyle(TactileButtonStyle())
+                } else {
+                    HStack(spacing: 10) {
+                        VStack(alignment: .leading, spacing: 3) {
+                            HStack(spacing: 4) {
+                                ForEach(0..<GameRules.hints, id: \.self) { i in
+                                    Circle()
+                                        .fill(i < left ? AppPalette.accentWarm : AppPalette.borderSoft)
+                                        .frame(width: 8, height: 8)
+                                }
+                            }
+                            Text(app.t("\(left) רמזים · +3 נק׳ עם רמז", "\(left) hints · +3 pts w/ hint"))
+                                .font(.caption2.weight(.bold))
+                                .foregroundStyle(AppPalette.inkSecondary)
+                        }
+                        Spacer()
+                        if loadingTurn {
+                            ProgressView()
+                        } else if state == nil {
+                            Button(app.t("נסה שוב", "Retry")) { loadTurn() }
+                                .font(.subheadline.bold())
+                                .buttonStyle(.bordered)
+                        } else if let hint = q.hint {
+                            Text(hint == "half" ? app.t("50:50 הופעל", "50:50 active") : app.t("+30 שנ׳ הופעל", "+30s active"))
+                                .font(.caption.weight(.heavy))
+                                .foregroundStyle(AppPalette.accentWarm)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 7)
+                                .background(Capsule().fill(AppPalette.accentWarmSoft))
+                        } else if left > 0 {
+                            Button("50:50") { loadTurn("half") }
+                                .font(.subheadline.bold())
+                                .padding(.horizontal, 13)
+                                .padding(.vertical, 9)
+                                .background(Capsule().fill(AppPalette.surface).overlay(Capsule().stroke(AppPalette.borderSoft, lineWidth: 1.5)))
+                            Button(app.t("+30 שנ׳", "+30s")) { loadTurn("time") }
+                                .font(.subheadline.bold())
+                                .padding(.horizontal, 13)
+                                .padding(.vertical, 9)
+                                .background(Capsule().fill(AppPalette.surface).overlay(Capsule().stroke(AppPalette.borderSoft, lineWidth: 1.5)))
+                        } else {
+                            Text(app.t("אין רמזים", "No hints"))
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(AppPalette.inkSecondary)
+                        }
+                    }
+                    .foregroundStyle(AppPalette.inkPrimary)
+                    .buttonStyle(.plain)
+                    .disabled(isSubmitting || turn.choice != nil)
+                }
             }
+            .padding(.top, 10)
+            .padding(.bottom, 4)
         }
-        .font(.subheadline.bold()).buttonStyle(.bordered)
-        .disabled(isSubmitting || turn.choice != nil)
     }
 
     private func questionCard(_ q: ClientQuestion) -> some View {
@@ -221,12 +302,15 @@ struct PlayView: View {
             .opacity(q.answered || turn.choice != nil ? 0 : 1)
 
             HStack {
-                Label(cat.name(app.isEn), systemImage: cat.sfSymbol)
-                    .font(.system(size: 12, weight: .bold))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 5)
-                    .background(Capsule().fill(Color(hexString: cat.hex)))
+                HStack(spacing: 6) {
+                    Circle().fill(Color(hexString: cat.hex)).frame(width: 8, height: 8)
+                    Text(cat.name(app.isEn))
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundStyle(AppPalette.inkPrimary)
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
+                .background(Capsule().fill(AppPalette.subtle))
 
                 Spacer()
 
@@ -252,7 +336,7 @@ struct PlayView: View {
                         }
                     }
 
-                Text(app.t("שאלה \(q.order)/20", "Question \(q.order)/20") + " | " + CategoryInfo.difficultyLabel(q.difficulty, en: app.isEn))
+                Text(CategoryInfo.difficultyLabel(q.difficulty, en: app.isEn))
                     .font(.system(size: 11, weight: .bold))
                     .foregroundStyle(AppPalette.inkSecondary)
                     .padding(.horizontal, 9)
@@ -267,13 +351,13 @@ struct PlayView: View {
 
             VisualPromptView(visualType: q.visualType, visualPayload: q.visualPayload)
         }
-        .padding(14)
+        .padding(16)
         .background(
             RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .fill(AppPalette.surface)
                 .overlay(
                     RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .stroke(AppPalette.borderStrong, lineWidth: 2)
+                        .stroke(AppPalette.borderSoft, lineWidth: 1)
                 )
         )
     }
@@ -334,7 +418,11 @@ struct PlayView: View {
         let timedOut = q.timedOut ?? false
         return VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text(ok ? app.t("תשובה נכונה! +\(q.hint == nil ? 5 : 3) נקודות", "Correct! +\(q.hint == nil ? 5 : 3) points") : timedOut ? app.t("נגמר הזמן! (0 נקודות)", "Time's up! (0 points)") : app.t("לא הפעם", "Not quite"))
+                Text(ok
+                    ? (q.hint != nil
+                        ? app.t("נכון עם רמז! +3 נקודות", "Nice with hint! +3")
+                        : app.t("בול! +5 נקודות", "Spot on! +5"))
+                    : timedOut ? app.t("נגמר הזמן! (0 נקודות)", "Time's up! (0 points)") : app.t("לא הפעם", "Not quite"))
                     .font(.system(size: 16, weight: .heavy, design: .rounded))
                     .foregroundStyle(ok ? AppPalette.correct : AppPalette.wrong)
                 Spacer()
@@ -376,18 +464,6 @@ struct PlayView: View {
                         .foregroundStyle(AppPalette.inkSecondary)
                 }
             }
-
-            Button {
-                Haptics.light()
-                advance(from: q)
-            } label: {
-                Label(
-                    DailyPlay.next(app.questions, after: q, justAnswered: justAnswered) == nil ? app.t("לתוצאות היום", "Daily results") : app.t("לשאלה הבאה", "Next Question"),
-                    systemImage: app.isEn ? "arrow.right" : "arrow.left"
-                )
-            }
-            .buttonStyle(TactileButtonStyle())
-            .padding(.top, 2)
         }
         .padding(13)
         .background(
@@ -395,7 +471,7 @@ struct PlayView: View {
                 .fill(ok ? AppPalette.correctSoft : AppPalette.wrongSoft)
                 .overlay(
                     RoundedRectangle(cornerRadius: 15, style: .continuous)
-                        .stroke(ok ? AppPalette.correct : AppPalette.wrong, lineWidth: 1.8)
+                        .stroke(ok ? AppPalette.correct : AppPalette.wrong, lineWidth: 1.5)
                 )
         )
     }
@@ -554,97 +630,131 @@ struct PlayView: View {
         let qs = app.questions
         let isDayComplete = (app.progress?.answeredCount ?? 0) >= GameRules.dailyQuestionCount
         let cor = qs.filter { $0.isCorrect ?? false }.count
+        let usedHints = qs.filter { $0.hint != nil }.count
+        let rank = DailyRank.forScore(app.progress?.score ?? 0, usedHints: usedHints, en: app.isEn)
         return ScrollView {
-            VStack(spacing: 16) {
-            Text(app.t("תוצאות המשחק היומי", "Daily results"))
-                .font(.system(size: 24, weight: .black, design: .rounded))
-            Text(app.t("ענית נכון על \(cor) מתוך \(GameRules.questionsPerRound) שאלות.", "You got \(cor) out of \(GameRules.questionsPerRound) questions right."))
-                .foregroundStyle(AppPalette.inkSecondary)
+            VStack(spacing: 14) {
+                VStack(spacing: 10) {
+                    Text(app.t("\(cor) מתוך \(GameRules.questionsPerRound) נכונות", "\(cor) of \(GameRules.questionsPerRound) correct"))
+                        .font(.caption.weight(.heavy))
+                        .foregroundStyle((rank.tier == .perfect || rank.tier == .gold) ? AppPalette.accentWarm : AppPalette.accentPrimary)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 4)
+                        .background(Capsule().fill((rank.tier == .perfect || rank.tier == .gold) ? AppPalette.accentWarmSoft : AppPalette.accentPrimarySoft))
 
-            HStack(spacing: 10) {
-                summaryBox("\(app.progress?.score ?? 0)/100", app.t("ניקוד היום", "Score"))
-                summaryBox("\(app.progress?.dayStreak ?? 0)", app.t("רצף ימים", "Day streak"))
-                summaryBox("\(max(app.progress?.dayStreak ?? 0, app.progress?.longestDayStreak ?? 0))", app.t("שיא רצף", "Best streak"))
-            }
+                    Text(rank.title)
+                        .font(.system(size: 26, weight: .black, design: .rounded))
+                    Text(rank.subtitle)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(AppPalette.inkSecondary)
 
-            if let p = app.progress {
-                Text(app.t("רמזים שנוצלו: \(qs.filter { $0.hint != nil }.count) • הבא בחצות שעון ישראל", "Hints used: \(qs.filter { $0.hint != nil }.count) • Next at midnight Israel time"))
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(AppPalette.inkSecondary)
-                if p.dayStreak == 0 && (p.longestDayStreak ?? 0) > 0 {
-                    Text(app.t("הזדמנות מעולה להתחיל רצף חדש היום.", "Great moment to start a new streak today."))
-                        .font(.system(size: 13, weight: .bold))
-                        .foregroundStyle(AppPalette.accentWarm)
-                }
-            }
+                    LazyVGrid(columns: Array(repeating: GridItem(.fixed(26), spacing: 6), count: 5), spacing: 6) {
+                        ForEach(0..<min(GameRules.dailyQuestionCount, qs.count), id: \.self) { i in
+                            let item = qs[i]
+                            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                .fill(item.isCorrect == true ? (item.hint != nil ? AppPalette.accentWarm : AppPalette.correct) : AppPalette.wrong)
+                                .frame(width: 26, height: 26)
+                        }
+                    }
+                    .environment(\.layoutDirection, .leftToRight)
+                    .padding(.vertical, 4)
+                    .accessibilityHidden(true)
 
-            if let pct = percentileText {
-                Text(pct)
-                    .font(.system(size: 14, weight: .heavy, design: .rounded))
-                    .foregroundStyle(AppPalette.accentPrimary)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 7)
-                    .background(Capsule().fill(AppPalette.accentPrimarySoft))
-            }
+                    HStack(spacing: 0) {
+                        summaryBox("\(app.progress?.score ?? 0)/100", app.t("ניקוד", "Score"))
+                        Divider().frame(height: 30)
+                        summaryBox("\(app.progress?.dayStreak ?? 0)", app.t("רצף", "Streak"))
+                        Divider().frame(height: 30)
+                        summaryBox("\(max(app.progress?.dayStreak ?? 0, app.progress?.longestDayStreak ?? 0))", app.t("שיא", "Best"))
+                    }
+                    .padding(.vertical, 6)
+                    .background(RoundedRectangle(cornerRadius: 12).fill(AppPalette.surface))
 
-            Button {
-                app.showShareSheet = true
-            } label: {
-                Label(app.t("שיתוף תוצאה", "Share Result"), systemImage: "square.and.arrow.up")
-            }
-            .buttonStyle(TactileButtonStyle())
+                    if let pct = percentileText {
+                        Text(pct)
+                            .font(.system(size: 13, weight: .heavy, design: .rounded))
+                            .foregroundStyle(AppPalette.accentPrimary)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 5)
+                            .background(Capsule().fill(AppPalette.accentPrimarySoft))
+                    }
 
-            Button {
-                FirebaseService.shared.logEvent("challenge_created", parameters: ["mode": "private"])
-                app.activePlayOrder = nil
-            } label: {
-                Label(app.t("אתגר חבר לדו-קרב", "Challenge a Friend to a Duel"), systemImage: "person.2.fill")
-            }
-            .buttonStyle(TactileButtonStyle(fill: AppPalette.accentWarm, lip: AppPalette.accentWarm.opacity(0.75)))
+                    Text(app.t("רמזים שנוצלו: \(usedHints) • הבא בחצות שעון ישראל", "Hints used: \(usedHints) • Next at midnight Israel time"))
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(AppPalette.inkSecondary)
 
-            Button {
-                Task { @MainActor in
-                    if reminderOn {
-                        NotificationManager.cancelDailyReminder()
-                        reminderOn = false
-                        reminderStatus = app.t("התזכורת כובתה.", "Reminder turned off.")
-                    } else {
-                        let ok = await NotificationManager.scheduleDailyReminder(hour: NotificationManager.savedHour, playedToday: true)
-                        reminderOn = ok
-                        reminderStatus = ok
-                            ? app.t("תזכורת יומית הופעלה לשעה \(NotificationManager.savedHour):00 (רק אם עדיין לא שיחקת).", "Daily reminder enabled for \(NotificationManager.savedHour):00.")
-                            : app.t("הרשאת ההתראות כבויה בהגדרות האייפון.", "Notifications are disabled in Settings.")
+                    if let p = app.progress, p.dayStreak == 0, (p.longestDayStreak ?? 0) > 0 {
+                        Text(app.t("הזדמנות מעולה להתחיל רצף חדש היום.", "Great moment to start a new streak today."))
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(AppPalette.accentWarm)
                     }
                 }
-            } label: {
-                Label(
-                    reminderOn ? app.t("כיבוי תזכורת יומית", "Turn off daily reminder") : app.t("הפעלת תזכורת יומית", "Enable daily reminder"),
-                    systemImage: reminderOn ? "bell.slash" : "bell.badge"
-                )
-            }
-            .buttonStyle(TactileButtonStyle(fill: AppPalette.surface, lip: AppPalette.lipSoft, textColor: AppPalette.inkPrimary, border: AppPalette.borderSoft))
+                .padding(16)
+                .frame(maxWidth: .infinity)
+                .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(AppPalette.subtle))
 
-            if let reminderStatus {
-                Text(reminderStatus)
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(AppPalette.inkSecondary)
-            }
-
-            if app.user == nil {
-                Button(app.t("שמור ניקוד והצטרף לטבלת המובילים", "Save score & join leaderboard")) {
-                    app.showAuthSheet = true
+                Button {
+                    app.showShareSheet = true
+                } label: {
+                    Label(app.t("שתף תוצאה", "Share Result"), systemImage: "square.and.arrow.up")
                 }
-                .buttonStyle(TactileButtonStyle(fill: AppPalette.surface, lip: AppPalette.lipSoft, textColor: AppPalette.inkPrimary, border: AppPalette.borderSoft))
-            }
+                .buttonStyle(TactileButtonStyle())
 
-            MistakeReviewButton(questions: qs).environmentObject(app)
+                Button {
+                    FirebaseService.shared.logEvent("challenge_created", parameters: ["mode": "private"])
+                    app.activePlayOrder = nil
+                } label: {
+                    Label(app.t("אתגר חבר לדו-קרב", "Challenge a Friend to a Duel"), systemImage: "person.2.fill")
+                }
+                .buttonStyle(TactileButtonStyle(fill: AppPalette.accentPrimarySoft, lip: AppPalette.accentPrimarySoft, textColor: AppPalette.accentPrimary, border: AppPalette.accentPrimary.opacity(0.3)))
 
-            Button(isDayComplete ? app.t("חזרה למסך הבית", "Return Home") : app.t("עצור וחזור למסך הבית", "Pause & Return Home")) {
-                app.activePlayOrder = nil
+                if let reminderStatus {
+                    Text(reminderStatus)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(AppPalette.inkSecondary)
+                }
+
+                Divider().padding(.vertical, 2)
+
+                HStack(spacing: 16) {
+                    Button {
+                        Task { @MainActor in
+                            if reminderOn {
+                                NotificationManager.cancelDailyReminder()
+                                reminderOn = false
+                                reminderStatus = app.t("התזכורת כובתה.", "Reminder turned off.")
+                            } else {
+                                let ok = await NotificationManager.scheduleDailyReminder(hour: NotificationManager.savedHour, playedToday: true)
+                                reminderOn = ok
+                                reminderStatus = ok
+                                    ? app.t("תזכורת יומית הופעלה לשעה \(NotificationManager.savedHour):00.", "Daily reminder enabled for \(NotificationManager.savedHour):00.")
+                                    : app.t("הרשאת ההתראות כבויה בהגדרות האייפון.", "Notifications are disabled in Settings.")
+                            }
+                        }
+                    } label: {
+                        Text(reminderOn ? app.t("כיבוי תזכורת", "Mute reminder") : app.t("תזכורת יומית", "Daily reminder"))
+                    }
+                    .font(.footnote.weight(.bold))
+                    .foregroundStyle(AppPalette.inkSecondary)
+
+                    if app.user == nil {
+                        Button(app.t("שמירת ניקוד", "Save score")) {
+                            app.showAuthSheet = true
+                        }
+                        .font(.footnote.weight(.bold))
+                        .foregroundStyle(AppPalette.inkSecondary)
+                    }
+
+                    Button(isDayComplete ? app.t("חזרה הביתה", "Return Home") : app.t("חזרה ללוח", "Pause & Home")) {
+                        app.activePlayOrder = nil
+                    }
+                    .font(.footnote.weight(.bold))
+                    .foregroundStyle(AppPalette.inkSecondary)
+                }
+
+                MistakeReviewButton(questions: qs).environmentObject(app)
             }
-            .foregroundStyle(AppPalette.inkSecondary)
-        }
-            .padding(22)
+            .padding(18)
         }
     }
 
@@ -664,13 +774,12 @@ struct PlayView: View {
     }
 
     private func summaryBox(_ value: String, _ label: String) -> some View {
-        VStack(spacing: 3) {
-            Text(value).font(.system(size: 22, weight: .heavy, design: .rounded)).monospacedDigit()
-            Text(label).font(.system(size: 12, weight: .semibold)).foregroundStyle(AppPalette.inkSecondary)
+        VStack(spacing: 2) {
+            Text(value).font(.system(size: 20, weight: .heavy, design: .rounded)).monospacedDigit()
+            Text(label).font(.system(size: 11, weight: .semibold)).foregroundStyle(AppPalette.inkSecondary)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 10)
-        .background(RoundedRectangle(cornerRadius: 12).fill(AppPalette.subtle))
+        .padding(.vertical, 4)
     }
 
     private var reportSheet: some View {

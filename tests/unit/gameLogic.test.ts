@@ -5,6 +5,8 @@ import {
   computeAchievements,
   computeContentHash,
   computeDayStreaks,
+  getDailyRank,
+  getQuestionStage,
   textSimilarity,
 } from '../../shared/gameLogic';
 import { CATEGORIES, type Difficulty } from '../../shared/types';
@@ -119,4 +121,29 @@ it('keeps a rolling 90-day window and difficulty mix as small categories run out
     recent.push(ids);
     if (recent.length > 89) recent.shift();
   }
+});
+
+describe('getDailyRank & getQuestionStage', () => {
+  it('maps score and hint count to the expected Hebrew and English rank tiers', () => {
+    expect(getDailyRank(100, 0, 'he')).toEqual({
+      title: 'מאה עגול',
+      subtitle: 'מושלם בלי אף רמז',
+      tier: 'perfect',
+    });
+    expect(getDailyRank(100, 1, 'he').tier).toBe('gold');
+    expect(getDailyRank(90, 0, 'he').title).toBe('אלוף היום');
+    expect(getDailyRank(75, 2, 'he').title).toBe('חד כתער');
+    expect(getDailyRank(55, 0, 'en').title).toBe('Solid Form');
+    expect(getDailyRank(35, 0, 'en').title).toBe('Warming Up');
+    expect(getDailyRank(10, 0, 'he').title).toBe('יום של גילויים');
+  });
+
+  it('maps question order 1..20 to warmup, challenge and finale stages', () => {
+    expect(getQuestionStage(1, 'he')).toEqual({ id: 'warmup', label: 'חימום' });
+    expect(getQuestionStage(6, 'he').id).toBe('warmup');
+    expect(getQuestionStage(7, 'he')).toEqual({ id: 'challenge', label: 'אתגר' });
+    expect(getQuestionStage(14, 'en')).toEqual({ id: 'challenge', label: 'Challenge' });
+    expect(getQuestionStage(15, 'he')).toEqual({ id: 'finale', label: 'הכרעה' });
+    expect(getQuestionStage(20, 'en')).toEqual({ id: 'finale', label: 'Finale' });
+  });
 });

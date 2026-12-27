@@ -449,3 +449,69 @@ export function buildSocialShareText(_network: SocialNetwork, params: ShareParam
 export function buildWhatsAppShareText(params: ShareParams): string {
   return buildSocialShareText('whatsapp', params);
 }
+
+export type DailyRankTier = 'perfect' | 'gold' | 'silver' | 'bronze' | 'starter';
+
+export function getDailyRank(
+  score: number,
+  usedHints: number,
+  lang: 'he' | 'en' = 'he',
+): { title: string; subtitle: string; tier: DailyRankTier } {
+  const isEn = lang === 'en';
+  if (score >= 100 && usedHints === 0) {
+    return {
+      title: isEn ? 'Perfect 100' : 'מאה עגול',
+      subtitle: isEn ? 'Flawless, zero hints' : 'מושלם בלי אף רמז',
+      tier: 'perfect',
+    };
+  }
+  if (score >= 90) {
+    return {
+      title: isEn ? 'Daily Champion' : 'אלוף היום',
+      subtitle: isEn ? 'Near-flawless run' : 'שליטה כמעט מושלמת',
+      tier: 'gold',
+    };
+  }
+  if (score >= 75) {
+    return {
+      title: isEn ? 'Razor Sharp' : 'חד כתער',
+      subtitle: isEn ? 'A score to beat' : 'תוצאה שכולם ירצו לעקוף',
+      tier: 'gold',
+    };
+  }
+  if (score >= 55) {
+    return {
+      title: isEn ? 'Solid Form' : 'בכושר טוב',
+      subtitle: isEn ? 'Close to the top tier' : 'עוד שתי שאלות ואתם בצמרת',
+      tier: 'silver',
+    };
+  }
+  if (score >= 35) {
+    return {
+      title: isEn ? 'Warming Up' : 'מתחמם',
+      subtitle: isEn ? 'Good sparks, room to climb' : 'חלק פגעתם בול, מחר עולים שלב',
+      tier: 'bronze',
+    };
+  }
+  return {
+    title: isEn ? 'Discovery Day' : 'יום של גילויים',
+    subtitle: isEn ? 'Every miss is a new fact' : 'כל טעות היא עובדה חדשה',
+    tier: 'starter',
+  };
+}
+
+export type QuestionStageId = 'warmup' | 'challenge' | 'finale';
+
+export function getQuestionStage(
+  order: number,
+  lang: 'he' | 'en' = 'he',
+): { id: QuestionStageId; label: string } {
+  const isEn = lang === 'en';
+  if (order <= 6) {
+    return { id: 'warmup', label: isEn ? 'Warm-up' : 'חימום' };
+  }
+  if (order <= 14) {
+    return { id: 'challenge', label: isEn ? 'Challenge' : 'אתגר' };
+  }
+  return { id: 'finale', label: isEn ? 'Finale' : 'הכרעה' };
+}
