@@ -4,7 +4,6 @@ import { api, ApiError } from './api/client';
 import { GameShareButton } from './components/ShareModal';
 import { BrandMark } from './components/BrandMark';
 import { AvatarIcon } from './components/Avatars';
-import { checkFirebaseRedirectToken, type FirebaseClientConfig } from './lib/firebaseAuth';
 import { AuthModal } from './components/AuthModal';
 import { InfoModal, type InfoTab } from './components/InfoModal';
 import { InstallGuideModal } from './components/InstallGuideModal';
@@ -17,15 +16,16 @@ import { useLanguage } from './lib/i18n';
 import { startQuestion, type PlayTarget } from './lib/playSession';
 import { HomeView, WeekAndInstall } from './pages/HomeView';
 import { PlayView } from './pages/PlayView';
-import { LeaderboardView } from './pages/LeaderboardView';
-import { StatsView } from './pages/StatsView';
 import {
   type ClientQuestion,
   type DailyProgress,
+  type FirebaseClientConfig,
   type UserProfile,
 } from '../shared/types';
 
 const AdminView = lazy(() => import('./pages/AdminView').then(({ AdminView }) => ({ default: AdminView })));
+const LeaderboardView = lazy(() => import('./pages/LeaderboardView').then(({ LeaderboardView }) => ({ default: LeaderboardView })));
+const StatsView = lazy(() => import('./pages/StatsView').then(({ StatsView }) => ({ default: StatsView })));
 
 type RouteView = 'home' | 'play' | 'leaderboard' | 'stats' | 'profile' | 'admin';
 
@@ -89,11 +89,6 @@ export function App() {
   }, [theme]);
 
   useEffect(() => {
-    const standalone = isStandaloneWebApp();
-    document.documentElement.setAttribute('data-display', standalone ? 'standalone' : 'browser');
-  }, []);
-
-  useEffect(() => {
     const onOnline = () => setIsOnline(true);
     const onOffline = () => setIsOnline(false);
     const onBeforeInstall = (e: Event) => {
@@ -126,16 +121,29 @@ export function App() {
     setLoading(true);
     setError('');
     try {
-      const meRes = await api.getMe();
+      let isLinking = false;
+      let hasPendingRedirect = false;
+      try {
+        isLinking = localStorage.getItem('mb_link_provider') !== null;
+        hasPendingRedirect = sessionStorage.getItem('mb_fb_redirect') === '1';
+      } catch { /* storage unavailable */ }
+
+      let meRes: Awaited<ReturnType<typeof api.getMe>>;
+      let gameRes: Awaited<ReturnType<typeof api.getTodayGame>> | null = null;
+
+      if (!isLinking && !hasPendingRedirect) {
+        [meRes, gameRes] = await Promise.all([api.getMe(), api.getTodayGame()]);
+      } else {
+        meRes = await api.getMe();
+      }
       if (version !== loadVersion.current) return;
       setFirebaseConfig(meRes.firebaseConfig);
       setTurnstileSiteKey(meRes.turnstileSiteKey);
 
-
       let currentUser = meRes.user;
-      if (meRes.firebaseConfig) {
-        let isLinking = false;
-        try { isLinking = localStorage.getItem('mb_link_provider') !== null; } catch { /* storage unavailable */ }
+      if (meRes.firebaseConfig && (isLinking || hasPendingRedirect)) {
+        try { sessionStorage.removeItem('mb_fb_redirect'); } catch { /* storage unavailable */ }
+        const { checkFirebaseRedirectToken } = await import('./lib/firebaseAuth');
         const token = await checkFirebaseRedirectToken(meRes.firebaseConfig, isLinking);
         if (version !== loadVersion.current) return;
         if (token) {
@@ -143,20 +151,22 @@ export function App() {
           if (isLinking && currentUser) {
             currentUser = (await api.linkGoogle({ idToken: token })).user;
           } else if (!currentUser) {
-            const login=await api.loginWithFirebaseGoogle({idToken:token});
-            currentUser=login.user;
-            initAnalytics(meRes.gaMeasurementId,currentUser);
-            trackEvent(login.isNewUser?'sign_up':'login',{method:'google'});
+            const login = await api.loginWithFirebaseGoogle({ idToken: token });
+            currentUser = login.user;
+            initAnalytics(meRes.gaMeasurementId, currentUser);
+            trackEvent(login.isNewUser ? 'sign_up' : 'login', { method: 'google' });
           }
         }
       }
       if (version !== loadVersion.current) return;
-      initAnalytics(meRes.gaMeasurementId,currentUser);
+      initAnalytics(meRes.gaMeasurementId, currentUser);
       setUser(currentUser);
       const owner = currentUser?.id ?? null;
       setBoard(prev => prev?.playerId === owner ? prev : null);
-      const gameRes = await api.getTodayGame();
-      if (version !== loadVersion.current) return;
+      if (!gameRes) {
+        gameRes = await api.getTodayGame();
+        if (version !== loadVersion.current) return;
+      }
       if (gameRes.playerId !== owner) {
         setUser(null);
         throw new Error('הפרופיל הפעיל השתנה. יש לטעון את המשחק מחדש.');
@@ -547,25 +557,31 @@ export function App() {
             />
           )}
 
-          {route === 'leaderboard' && <LeaderboardView key={`${playerId}:${progress?.answeredCount}`} />}
+          {route === 'leaderboard' && (
+            <Suspense fallback={<main className="container" style={{ paddingTop: 24 }}><div className="panel" role="status" style={{ textAlign: 'center', color: 'var(--ink-secondary)' }}>טוען...</div></main>}>
+              <LeaderboardView key={`${playerId}:${progress?.answeredCount}`} />
+            </Suspense>
+          )}
 
           {(route === 'stats' || route === 'profile') && (
-            <StatsView
-              key={route === 'stats' ? progress?.answeredCount : 'profile'}
-              user={user}
-              tab={route}
-              firebaseConfig={firebaseConfig}
-              onOpenAuth={() => openAuth()}
-              onOpenInstallGuide={androidView || isStandaloneWebApp() ? undefined : () => setInstallGuide('auto')}
-              onOpenReminder={() => setReminderModalOpen(true)}
-              onUserUpdated={(u) => setUser(u)}
-              onLoggedOut={() => {
-                updates.current?.postMessage('session');
-                setUser(null);
-                setBoard(null);
-                setRoute('home');
-              }}
-            />
+            <Suspense fallback={<main className="container" style={{ paddingTop: 24 }}><div className="panel" role="status" style={{ textAlign: 'center', color: 'var(--ink-secondary)' }}>טוען...</div></main>}>
+              <StatsView
+                key={route === 'stats' ? progress?.answeredCount : 'profile'}
+                user={user}
+                tab={route}
+                firebaseConfig={firebaseConfig}
+                onOpenAuth={() => openAuth()}
+                onOpenInstallGuide={androidView || isStandaloneWebApp() ? undefined : () => setInstallGuide('auto')}
+                onOpenReminder={() => setReminderModalOpen(true)}
+                onUserUpdated={(u) => setUser(u)}
+                onLoggedOut={() => {
+                  updates.current?.postMessage('session');
+                  setUser(null);
+                  setBoard(null);
+                  setRoute('home');
+                }}
+              />
+            </Suspense>
           )}
         </>
       )}

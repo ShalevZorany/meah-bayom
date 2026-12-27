@@ -1,4 +1,4 @@
-import { QUESTION_TIME_SECONDS, type ClientQuestion } from '../../shared/types';
+import type { ClientQuestion } from '../../shared/types';
 
 type Position = Pick<ClientQuestion, 'order' | 'round' | 'answered'>;
 
@@ -32,8 +32,4 @@ export function nextQuestion(questions: Position[], current: Position, justAnswe
   if (remaining.length) return remaining.find(q => q.order > current.order) ?? remaining[0];
   // Reviewing a completed round should still show each explanation in order.
   return justAnswered ? undefined : round.find(q => q.order > current.order);
-}
-
-export function secondsRemaining(deadline: number, now: number) {
-  return Math.max(0, Math.min(QUESTION_TIME_SECONDS * 2, Math.ceil((deadline - now) / 1000)));
 }

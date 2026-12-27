@@ -59,7 +59,6 @@ export const ROUNDS_PER_DAY = 1;
 export const QUESTIONS_PER_ROUND = DAILY_QUESTION_COUNT;
 export const POINTS_PER_CORRECT = 5;
 export const MAX_DAILY_SCORE = DAILY_QUESTION_COUNT * POINTS_PER_CORRECT;
-export const QUESTION_TIME_SECONDS = 30;
 export const DAILY_HINTS = 2;
 export const HINT_POINTS = 3;
 export type Hint = 'half';
@@ -73,6 +72,13 @@ export const DAILY_DIFFICULTY_QUOTAS: Record<Difficulty, number> = {
   medium: 9,
   hard: 5,
 };
+
+export interface FirebaseClientConfig {
+  apiKey: string;
+  authDomain: string;
+  projectId: string;
+  appId?: string;
+}
 
 export interface UserProfile {
   id: string;

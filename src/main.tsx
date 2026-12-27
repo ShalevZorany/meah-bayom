@@ -3,6 +3,13 @@ import { createRoot } from 'react-dom/client';
 import './styles/theme.css';
 import { App } from './App';
 import { LanguageProvider } from './lib/i18n';
+import { isStandaloneWebApp } from './lib/pwa';
+import { androidView } from './lib/android';
+
+document.documentElement.setAttribute(
+  'data-display',
+  isStandaloneWebApp() || androidView ? 'standalone' : 'browser'
+);
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   const hadController = Boolean(navigator.serviceWorker.controller);

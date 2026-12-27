@@ -7,7 +7,7 @@ import type {
   UserProfile,
   UserStats,
 } from '../../shared/types';
-import type { FirebaseClientConfig } from '../lib/firebaseAuth';
+import type { FirebaseClientConfig } from '../../shared/types';
 
 import { identify, measurementHeaders } from '../lib/analytics';
 export class ApiError extends Error {

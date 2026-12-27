@@ -18,7 +18,7 @@ const arrivedFromShare = query.get('src') === 'share' || query.get('utm_source')
 if (arrivedFromShare) {
   try { sessionStorage.setItem('mb_from_share', '1'); } catch { /* optional */ }
 }
-export function isShareVisitor(): boolean {
+function isShareVisitor(): boolean {
   if (arrivedFromShare) return true;
   try { return sessionStorage.getItem('mb_from_share') === '1'; } catch { return false; }
 }

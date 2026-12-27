@@ -2,14 +2,9 @@ import { Modal } from './Modal';
 import { useEffect, useRef, useState } from 'react';
 import { AVATAR_OPTIONS, AvatarIcon } from './Avatars';
 import { api } from '../api/client';
-import {
-  signInWithAppleFirebase,
-  signInWithGoogleFirebase,
-  type FirebaseClientConfig,
-} from '../lib/firebaseAuth';
 import { AppleLogoIcon, CheckIcon, CopyIcon, GoogleColorIcon, PlayIcon } from './UiIcons';
 import { trackEvent } from '../lib/analytics';
-import type { UserProfile } from '../../shared/types';
+import type { FirebaseClientConfig, UserProfile } from '../../shared/types';
 
 declare global {
   interface Window {
@@ -89,6 +84,7 @@ export function AuthModal({
     }
     setSocialLoading(provider);
     try {
+      const { signInWithAppleFirebase, signInWithGoogleFirebase } = await import('../lib/firebaseAuth');
       const idToken =
         provider === 'apple'
           ? await signInWithAppleFirebase(firebaseConfig)

@@ -192,13 +192,6 @@ export function ShareIosIcon({ size = 16 }: { size?: number }) {
   );
 }
 
-export function DailyIcon() {
-  return <svg {...base(20)}>
-    <rect x="3" y="5" width="18" height="16" rx="3" />
-    <path d="M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2" />
-  </svg>;
-}
-
 export function PlayersIcon({ size = 21 }: { size?: number }) {
   return <svg {...base(size)}>
     <circle cx="9" cy="8" r="3.5" />

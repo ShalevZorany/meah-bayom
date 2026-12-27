@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { missedQuestions, nextQuestion, pendingChoice, secondsRemaining, startQuestion } from '../../src/lib/playSession';
+import { missedQuestions, nextQuestion, pendingChoice, startQuestion } from '../../src/lib/playSession';
 import { DAILY_QUESTION_COUNT, QUESTIONS_PER_ROUND, type ClientQuestion } from '../../shared/types';
 
 const board = (...open: number[]) => Array.from({ length: DAILY_QUESTION_COUNT }, (_, i) => ({
@@ -29,12 +29,6 @@ describe('daily play', () => {
       { answered: true, isCorrect: false, timedOut: true, correctIndex: 2 },
     ] as ClientQuestion[];
     expect(missedQuestions(answers)).toEqual(answers.slice(2));
-  });
-  it('counts down an absolute deadline, including extra time', () => {
-    expect(secondsRemaining(35000, 5000)).toBe(30);
-    expect(secondsRemaining(65000, 5000)).toBe(60);
-    expect(secondsRemaining(65000, 64999)).toBe(1);
-    expect(secondsRemaining(65000, 65001)).toBe(0);
   });
 });
 

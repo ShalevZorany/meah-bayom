@@ -261,10 +261,10 @@ export function ShareModal({
           <textarea
             id="share-preview-text"
             className="textarea"
-            rows={mode === 'challenge' ? 4 : 8}
+            rows={mode === 'challenge' ? 4 : 9}
             readOnly
             dir={isEn ? 'ltr' : 'rtl'}
-            style={{ fontSize: '0.8rem', lineHeight: 1.4, paddingBlock: 8, resize: 'none' }}
+            style={{ fontSize: '0.78rem', lineHeight: 1.5, paddingBlock: 8, resize: 'none' }}
             value={shareText}
             data-testid="share-preview-text"
           />

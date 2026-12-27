@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api/client';
-import type { UserProfile, UserStats } from '../../shared/types';
+import type { FirebaseClientConfig, UserProfile, UserStats } from '../../shared/types';
 import { formatIsraelShortDate } from '../../shared/israelTime';
 import { AVATAR_OPTIONS, AvatarIcon } from '../components/Avatars';
 import {
@@ -14,11 +14,6 @@ import {
   SmartphoneIcon,
   TrashIcon,
 } from '../components/UiIcons';
-import {
-  signInWithAppleFirebase,
-  signInWithGoogleFirebase,
-  type FirebaseClientConfig,
-} from '../lib/firebaseAuth';
 import { trackEvent } from '../lib/analytics';
 import { getAchievementCopy, getAvatarLabel, getCategoryLabel, useLanguage } from '../lib/i18n';
 
@@ -136,6 +131,7 @@ export function StatsView({
       setLinkingProvider(provider);
       try {
         localStorage.setItem('mb_link_provider', provider);
+        const { signInWithAppleFirebase, signInWithGoogleFirebase } = await import('../lib/firebaseAuth');
         const idToken =
           provider === 'apple'
             ? await signInWithAppleFirebase(firebaseConfig)

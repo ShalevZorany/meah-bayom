@@ -15,7 +15,7 @@ declare global {
   }
 }
 
-export const isNativeAndroid = typeof window !== 'undefined' && Boolean(window.MeahAndroid);
+const isNativeAndroid = typeof window !== 'undefined' && Boolean(window.MeahAndroid);
 
 // The launch URL is public. A normal browser tab using it is not an APK launch.
 const fromPackage = /^android-app:\/\/il\.meahbayom\.game(?:\/|$)/.test(document.referrer);
@@ -26,12 +26,6 @@ export const apkLaunch = isNativeAndroid || fromPackage || (androidView && /Andr
 export function syncNativeTheme(dark: boolean) {
   try {
     window.MeahAndroid?.setTheme?.(dark);
-  } catch { /* Ignore in non-native contexts. */ }
-}
-
-export function nativeHaptic(type: 'light' | 'medium' | 'success' | 'error' = 'light') {
-  try {
-    window.MeahAndroid?.haptic?.(type);
   } catch { /* Ignore in non-native contexts. */ }
 }
 

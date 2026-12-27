@@ -8,12 +8,7 @@ import {
   signInWithRedirect,
 } from 'firebase/auth';
 
-export interface FirebaseClientConfig {
-  apiKey: string;
-  authDomain: string;
-  projectId: string;
-  appId?: string;
-}
+import type { FirebaseClientConfig } from '../../shared/types';
 
 function getFirebaseApp(config: FirebaseClientConfig): FirebaseApp {
   const existing = getApps();
@@ -41,6 +36,7 @@ export async function signInWithGoogleFirebase(
   } catch (err: unknown) {
     const code = (err as { code?: string })?.code;
     if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+      try { sessionStorage.setItem('mb_fb_redirect', '1'); } catch { /* storage unavailable */ }
       await signInWithRedirect(auth, provider);
       return null;
     }
@@ -68,6 +64,7 @@ export async function signInWithAppleFirebase(
   } catch (err: unknown) {
     const code = (err as { code?: string })?.code;
     if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+      try { sessionStorage.setItem('mb_fb_redirect', '1'); } catch { /* storage unavailable */ }
       await signInWithRedirect(auth, provider);
       return null;
     }
