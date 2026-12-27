@@ -1,5 +1,13 @@
 # מאה ביום - משחק טריוויה יומי בעברית
 
+## שלב 3 - תצוגת קישור מקצועית, SEO ושמירה על הכתובת הראשית (1.3.0) ב-27.12.2026
+
+- **החלטת כתובת ראשית (חינמית בלבד):** נבדקו האפשרויות החינמיות בחשבונות Cloudflare ו-Vercel. בחשבון Cloudflare תת-הדומיין `connection-lab-il.workers.dev` קבוע ואין דומיין מותאם אישית קיים. בחשבון Vercel ניתן לפתוח כתובת `*.vercel.app`, אך מעבר Origin של האתר הראשי ינתק עוגיות התחברות קיימות (`HttpOnly`), `localStorage`, התראות Web Push, אימות Firebase Auth, אימות `assetlinks.json` של Android ואת גרסת App Store הקיימת של iOS (`2.1.4`). לכן הכתובת הראשית נשארת `https://meah-bayom.connection-lab-il.workers.dev/` ללא סיכון לפרופילים, לרצפי הימים או לקישורים קיימים.
+- **תצוגת קישור מעודכנת (OG ו-X):** הופקה תמונת תצוגה מקדימה חדשה `public/og-preview.png` בגודל `1200×630` בעברית עם הלוגו, רשת של 20 סמלים, הכותרת `מאה ביום`, ההסבר `20 שאלות, עד 100 נקודות, 4 רמזים` ותגיות `חינמי וללא פרסומות`, `ללא הרשמה` ו-`דו-קרב עם חברים`. עודכנו תגיות Open Graph ו-Twitter/X ב-`index.html` עם `?v=3` לשבירת מטמון, לצד `canonical`, `robots`, ונתוני Schema (`JSON-LD` מסוג `WebApplication`).
+- **קבצי אינדקס לגוגל:** נוספו [robots.txt](public/robots.txt) ו-[sitemap.xml](public/sitemap.xml) ועודכן [manifest.webmanifest](public/manifest.webmanifest).
+- **גרסאות פעילות:** האתר הציבורי בגרסה `1.3.0` (גרסת Cloudflare מספר `023ead9e-9dfa-474c-a244-699924b26b7b`, מטמון `sw.js` בגרסה `v12`), מעטפת Android הרגילה (`1.0.3`, `versionCode 4`) טוענת את גרסה `1.3.0` מהאתר (`/downloads/MeahBaYom.apk`), וגרסת iOS מספר `2.4.0` בנייה `16` (`f2dab62a-e2dc-43a3-a253-0eae28659e8f`, עם `&src=challenge` גם בקישורי `LiveView.swift`) אומתה ב-TestFlight פנימי בלבד (`VALID`, `INTERNAL_ONLY`, `IN_BETA_TESTING`).
+- **בדיקות שעברו:** 29/29 בדיקות יחידה ואינטגרציה, `typecheck`, `build`, בדיקות HTTP חיות לכל קובצי ה-SEO ו-`og-preview.png?v=3`, ובדיקות Chrome חיות למסך הבית, לקישור שיתוף ישן (`?src=share`), לקישור דו-קרב ישן (`?duel=TESTCODE`) ולמעטפת Android (`1.3.0`). לא בוצעה בדיקה ידנית על מכשירי iPhone ו-Android פיזיים.
+
 ## שלב 2 - שיתוף תוצאה והזמנת חברים (1.2.0) ב-27.12.2026
 
 - **האתר הציבורי:** נפרס בגרסה `1.2.0` בכתובת [meah-bayom.connection-lab-il.workers.dev](https://meah-bayom.connection-lab-il.workers.dev/) בגרסת Cloudflare מספר `507139d5-778c-4e04-957c-fdd36bf14fc8` (`/game-version.json` מחזיר `{"version":"1.2.0","build":"/assets/index-B9OcHAag.js"}`, מטמון Service Worker עודכן ל-`v11`).

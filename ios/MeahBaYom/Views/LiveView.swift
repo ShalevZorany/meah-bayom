@@ -532,7 +532,7 @@ struct LiveView: View {
             .environment(\.layoutDirection, .leftToRight)
 
           HStack(spacing: 8) {
-            if let url = URL(string: "https://meah-bayom.connection-lab-il.workers.dev/?duel=" + key) {
+            if let url = URL(string: "https://meah-bayom.connection-lab-il.workers.dev/?duel=" + key + "&src=challenge") {
               ShareLink(item: url, message: Text(t("קוד החדר במשחק מאה ביום", "Room code") + " " + key)) {
                 Label(t("הזמנת חברים", "Invite friends"), systemImage: "square.and.arrow.up")
               }

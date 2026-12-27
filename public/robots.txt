@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/
+
+Sitemap: https://meah-bayom.connection-lab-il.workers.dev/sitemap.xml
