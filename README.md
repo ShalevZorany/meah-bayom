@@ -1,5 +1,11 @@
 # מאה ביום - משחק טריוויה יומי בעברית
 
+## הפצת iOS 2.7.0 (25) ל-TestFlight פנימי והגשה ל-App Store ב-28.12.2026
+
+- **בנייה אחת לשני היעדים:** הוסר לוג `hint_time` ישן מ-`ios/MeahBaYom/Views/PlayView.swift`, ונבנתה והועלתה בניית `APP_STORE_ELIGIBLE` אחת של `2.7.0 (25)` (`5c74db84-9a5b-4765-8685-7f626b8de897`, train `46561797-9515-43ca-aef8-cc00477c00cc`).
+- **TestFlight פנימי:** אומתה בקבוצת `בדיקות פנימיות` (`d54c8707-d086-4fc6-88d4-31441ac2ba05`) במצב `VALID` ו-`IN_BETA_TESTING`.
+- **App Store Review:** בוטלה ההגשה הממתינה של `2.5.1` (`d30eeb15-87ab-44e2-aa7e-1911f86c05d9`), גרסת החנות `2f0169cc-c0d3-4a1c-98a4-2bf8dd9922c4` עודכנה ל-`2.7.0` (`AFTER_APPROVAL`), עברה אימות זהות מלא עם `ios/verify_store_build.py`, עודכנו תיאור, מה חדש והערות בדיקה, והוגשה בהגשה `8ac750a2-3215-49ba-b38a-35b576cdcf48` במצב `WAITING_FOR_REVIEW`.
+
 ## תיקון תפריט המבורגר ב-iOS WebKit ושיתוף iOS (1.8.1) ב-28.12.2026
 
 - **הבעיה:** ב-iPhone Safari וב-WebApp (מנוע WebKit), לחיצת מגע על `<button>` אינה מעניקה לו פוקוס (`relatedTarget === null`). בגלל מאזין `onBlur` על `<details className="daily-menu">`, כל לחיצה על כל אחד מ-4 הכפתורים בתפריט סגרה את התפריט לפני שה-`click` הספיק לרוץ (כניסה/פרופיל, תזכורת יומית, שפה ושיתוף משחק). התקלה שוחזרה במלואה ב-Playwright WebKit (`iPhone 15 Pro Max`).

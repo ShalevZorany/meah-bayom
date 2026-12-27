@@ -171,12 +171,6 @@ struct PlayView: View {
                         if let idx = app.questions.firstIndex(where: { $0.id == q.id }) { app.questions[idx].hint = "half" }
                         state = TurnState(hint: "half", visible: res.visible, remainingMs: Int(turn.seconds(at: Date()) * 1000), hintsLeft: max(0, GameRules.hints - used - 1), started: false, applied: true)
                         FirebaseService.shared.logEvent("hint_half", parameters: ["mode": "daily"])
-                    } else {
-                        turn.deadline = (turn.deadline ?? Date().addingTimeInterval(30)).addingTimeInterval(30)
-                        secondsLeft = turn.seconds(at: Date())
-                        if let idx = app.questions.firstIndex(where: { $0.id == q.id }) { app.questions[idx].hint = "time" }
-                        state = TurnState(hint: "time", visible: nil, remainingMs: secondsLeft * 1000, hintsLeft: max(0, GameRules.hints - used - 1), started: false, applied: true)
-                        FirebaseService.shared.logEvent("hint_time", parameters: ["mode": "daily"])
                     }
                 } catch {
                     errorMsg = app.t("החיבור נקטע. נסו שוב.", "Connection lost. Try again.")
@@ -198,8 +192,8 @@ struct PlayView: View {
                 secondsLeft = turn.seconds(at: Date())
                 errorMsg = nil
                 if result.started { FirebaseService.shared.logEvent("game_start", parameters: ["mode":"daily"]) }
-                if result.applied, let appliedHint = result.hint {
-                    FirebaseService.shared.logEvent(appliedHint == "half" ? "hint_half" : "hint_time", parameters: ["mode":"daily"])
+                if result.applied, result.hint == "half" {
+                    FirebaseService.shared.logEvent("hint_half", parameters: ["mode":"daily"])
                 }
             } catch let err as APIError where err.statusCode == 409 {
                 app.activePlayOrder = nil
