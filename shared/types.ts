@@ -69,8 +69,8 @@ export const LEGACY_QUESTIONS_PER_ROUND = 10;
 export const LEGACY_POINTS_PER_CORRECT = 10;
 
 export const DAILY_DIFFICULTY_QUOTAS: Record<Difficulty, number> = {
-  easy: 5,
-  medium: 10,
+  easy: 6,
+  medium: 9,
   hard: 5,
 };
 
@@ -119,6 +119,7 @@ export interface DailyProgress {
   score: number;
   currentStreak: number;
   bestStreak: number;
+  playedDates?: string[];
   dayStreak: number;
   longestDayStreak?: number;
   completedAt: string | null;
@@ -176,6 +177,7 @@ export interface UserStats {
 }
 
 export interface AdminQuestionRecord {
+  usage?: { appearances:number; samples:number; accuracy:number|null; hints:number; seconds:number|null; timed:number; reports:number };
   id: string;
   categoryId: string;
   difficulty: Difficulty;

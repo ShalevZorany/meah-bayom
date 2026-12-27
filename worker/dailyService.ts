@@ -1,6 +1,6 @@
 import { assembleDailyGame, createSeededRng, seededShuffle, type PoolQuestion } from '../shared/gameLogic';
-import { DAILY_QUESTION_COUNT, LEGACY_DAILY_QUESTION_COUNT, type Difficulty } from '../shared/types';
-import { shiftDateString } from '../shared/israelTime';
+import { DAILY_DIFFICULTY_QUOTAS, DAILY_QUESTION_COUNT, LEGACY_DAILY_QUESTION_COUNT, type Difficulty } from '../shared/types';
+import { getMsUntilNextIsraelMidnight, getIsraelDateString, shiftDateString } from '../shared/israelTime';
 import { eligibleQuestionRow } from '../shared/questionQuality';
 
 type QuestionRow = Parameters<typeof eligibleQuestionRow>[0] & {
@@ -11,39 +11,44 @@ type QuestionRow = Parameters<typeof eligibleQuestionRow>[0] & {
 
 const QUESTION_POOL = 'SELECT id, category_id, difficulty, prompt, options_json, correct_index, prompt_en, options_en_json FROM questions WHERE active = 1';
 
-/**
- * Ensures a 20-question daily game exists in D1 for the given Israel date (YYYY-MM-DD).
- * All players on that day receive the exact same ordered list of 20 question IDs.
- * Avoids repeating questions used in the previous 29 days whenever the verified pool allows.
- */
-export async function ensureDailyGame(db: D1Database, gameDate: string): Promise<string[]> {
-  const existing = await db
-    .prepare('SELECT question_ids_json FROM daily_games WHERE game_date = ?')
-    .bind(gameDate)
-    .first<{ question_ids_json: string }>();
+// A scheduled row can be produced by the unchanged content importer. Only the
+// future planner may replace it, and only when its current selection fails.
+export async function ensureDailyGame(db: D1Database, gameDate: string, planAhead = false): Promise<string[]> {
+  const existing = await db.prepare('SELECT question_ids_json FROM daily_games WHERE game_date = ?')
+    .bind(gameDate).first<{question_ids_json:string}>();
+  const current: string[] = existing ? JSON.parse(existing.question_ids_json) : [];
+  if (current.length && (!planAhead || gameDate <= getIsraelDateString())) return current;
 
-  if (existing) {
-    const parsed = JSON.parse(existing.question_ids_json) as string[];
-    if (Array.isArray(parsed) && parsed.length > 0) {
-      return parsed;
-    }
-  }
-
-  // Gather recently used question IDs from the past 29 days to prevent repeats
-  const windowStart = shiftDateString(gameDate, -29);
+  // Gather recently used question IDs from the past 89 days to prevent repeats
+  const windowStart = shiftDateString(gameDate, -89);
   const recentRows = await db
     .prepare('SELECT question_ids_json FROM daily_games WHERE game_date >= ? AND game_date < ?')
     .bind(windowStart, gameDate)
     .all<{ question_ids_json: string }>();
 
+  // Include pre-transition history, without letting ongoing legacy games
+  // consume the new game's entire pool.
+  const legacy = await db.prepare(`SELECT question_ids_json FROM legacy_daily_games
+    WHERE game_date >= ? AND game_date < (SELECT min(game_date) FROM daily_games)`)
+    .bind(windowStart).all<{question_ids_json:string}>();
   const excludeIds = new Set<string>();
-  for (const row of recentRows.results) {
+  for (const row of [...recentRows.results,...legacy.results]) {
     try {
       const ids = JSON.parse(row.question_ids_json) as string[];
       for (const id of ids) excludeIds.add(id);
     } catch {
       // ignore malformed
     }
+  }
+
+  if (current.length === 20 && new Set(current).size === 20 && current.every(id => !excludeIds.has(id))) {
+    const rows = await db.prepare(`SELECT category_id,difficulty FROM questions
+      WHERE active=1 AND verification_status='verified' AND id IN (SELECT value FROM json_each(?))`)
+      .bind(JSON.stringify(current)).all<QuestionRow>();
+    if (rows.results.length === 20 &&
+        rows.results.every(q => rows.results.filter(r => r.category_id === q.category_id).length <= 3) &&
+        Object.entries(DAILY_DIFFICULTY_QUOTAS).every(([level, count]) =>
+          rows.results.filter(r => r.difficulty === level).length === count)) return current;
   }
 
   const toPool = (rows: QuestionRow[]): PoolQuestion[] => rows.filter(eligibleQuestionRow).map((r) => ({
@@ -72,13 +77,17 @@ export async function ensureDailyGame(db: D1Database, gameDate: string): Promise
   const ids = chosen.map((q) => q.id);
   const json = JSON.stringify(ids);
 
-  // INSERT OR IGNORE guarantees race-safety if 50 players open the game simultaneously at 00:00:00
-  await db
-    .prepare(
-      "INSERT OR IGNORE INTO daily_games (game_date, question_ids_json, status) VALUES (?, ?, 'published')"
-    )
-    .bind(gameDate, json)
-    .run();
+  const now = new Date();
+  if (existing && planAhead && ids.length === DAILY_QUESTION_COUNT && gameDate > getIsraelDateString(now)) {
+    await db.prepare(`UPDATE daily_games SET question_ids_json=?, updated_at=datetime('now')
+      WHERE game_date=? AND question_ids_json=? AND unixepoch() < ?
+      AND NOT EXISTS (SELECT 1 FROM daily_turns WHERE game_date=?)
+      AND NOT EXISTS (SELECT 1 FROM user_answers WHERE game_date=?)`)
+      .bind(json, gameDate, existing.question_ids_json, (now.getTime()+getMsUntilNextIsraelMidnight(now))/1000, gameDate, gameDate).run();
+  } else {
+    await db.prepare("INSERT OR IGNORE INTO daily_games (game_date, question_ids_json, status) VALUES (?, ?, 'published')")
+      .bind(gameDate,json).run();
+  }
 
   // Re-read canonical row in case another concurrent request won the insert
   const canonical = await db

@@ -648,6 +648,15 @@ export function AdminView({ onExitAdmin }: { onExitAdmin: () => void }) {
                   <tr key={q.id}>
                     <td style={{ maxWidth: 360 }}>
                       <div style={{ fontWeight: 700 }}>{q.prompt}</div>
+                      <small dir="ltr">{q.id}</small>
+                      {q.usage && <div style={{fontSize:'.9rem'}}>
+                        הופעות בסט היומי {q.usage.appearances} · תשובות שמורות {q.usage.samples} · נכונות {q.usage.accuracy == null ? 'אין נתונים' : q.usage.accuracy+'%'} · רמזים {q.usage.hints} · דיווחים {q.usage.reports}
+                        <br/>זמן מענה ממוצע משוער {q.usage.seconds == null ? 'אין נתונים' : q.usage.seconds+' שניות'} (מדגם {q.usage.timed}, ללא פסקי זמן או השנייה האחרונה)
+                        <br/><strong>{q.usage.reports > 0 && 'דווחה לבדיקה · '}
+                        {q.usage.samples < 30 ? 'מדגם קטן מ-30, אין סיווג קושי' :
+                          (q.usage.accuracy ?? 0) >= 90 ? 'חשד לשאלה קלה מדי' :
+                          (q.usage.accuracy ?? 0) <= 25 ? 'חשד לשאלה קשה מדי' : ''}</strong>
+                      </div>}
                       <div style={{ fontSize: '0.8rem', color: 'var(--ink-secondary)' }}>
                         תשובה: {q.options[q.correctIndex]}
                       </div>

@@ -11,13 +11,20 @@ struct HomeView: View {
     var body: some View {
         VStack(spacing: 10) {
             if let progress = app.progress {
+                GeometryReader { viewport in
                 ScrollView {
                     VStack(spacing: 10) {
                         heroCard(progress)
+                        Spacer(minLength: 0)
                         LiveView()
+                        Spacer(minLength: 0)
+                        week(progress)
+                        Spacer(minLength: 0)
                         disclosure.padding(.vertical, 5)
                     }
                     .padding(.bottom, 10)
+                    .frame(minHeight: viewport.size.height)
+                }
                 }
                 .scrollBounceBehavior(.basedOnSize)
                 .disabled(app.isLoading)
@@ -48,13 +55,44 @@ struct HomeView: View {
         .background(AppPalette.canvas.ignoresSafeArea())
     }
 
+    private func week(_ progress: DailyProgress) -> some View {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(identifier: "Asia/Jerusalem")
+        formatter.dateFormat = "yyyy-MM-dd"
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = formatter.timeZone
+        let date = formatter.date(from: progress.gameDate) ?? Date()
+        let today = calendar.component(.weekday, from: date) - 1
+        let labels = app.isEn ? ["Su","Mo","Tu","We","Th","Fr","Sa"] : ["א","ב","ג","ד","ה","ו","ש"]
+        return VStack(spacing: 10) {
+            Text(app.t("השבוע שלך", "Your week")).font(.headline)
+            HStack(spacing: 2) {
+                ForEach(0..<7, id: \.self) { i in
+                    let key = formatter.string(from: calendar.date(byAdding: .day, value: i - today, to: date) ?? date)
+                    let played = (progress.playedDates ?? []).contains(key) || (i == today && progress.answeredCount > 0)
+                    Text(labels[i]).font(.subheadline.bold())
+                        .frame(width: 30, height: 30)
+                        .foregroundStyle(played ? Color.white : Color.primary)
+                        .background(played ? Color(red: 0.02, green: 0.43, blue: 0.36) : AppPalette.subtle, in: Circle())
+                        .overlay(Circle().stroke(AppPalette.accentPrimary, lineWidth: i == today ? 2 : 0).padding(-3))
+                        .frame(maxWidth: .infinity)
+                        .accessibilityLabel(key + (played ? app.t(", שוחק", ", played") : ""))
+                }
+            }
+            Text(app.t("משחק חדש נפתח בחצות שעון ישראל", "New game at midnight in Israel")).font(.subheadline)
+        }
+        .padding(14)
+        .background(AppPalette.subtle, in: RoundedRectangle(cornerRadius: 18))
+    }
+
     private var disclosure: some View {
         Text(app.t(
                 "השאלות נכתבו בעזרת בינה מלאכותית ועשויות לכלול טעויות.",
                 "The questions were written with the help of AI and may contain errors."
             ))
-            .font(.footnote)
-            .foregroundStyle(AppPalette.inkSecondary)
+            .font(.subheadline)
+            .foregroundStyle(.primary)
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier("question-ai-disclosure")

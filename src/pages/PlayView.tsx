@@ -1,3 +1,4 @@
+import { androidView } from '../lib/android';
 import { Modal } from '../components/Modal';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
@@ -102,7 +103,7 @@ function PlayQuestion({
   });
   const guestShownLogged = useRef(false);
   const mobilePlatform = detectMobilePlatform();
-  const showInstallOffer = !isStandaloneWebApp() && !installDismissed;
+  const showInstallOffer = mobilePlatform !== 'desktop' && !androidView && !isStandaloneWebApp() && !installDismissed;
   const showGuestCard = isGuest && !guestDismissed && !guestSavedDone;
   useEffect(() => {
     if (!showSummary) return;
@@ -636,7 +637,7 @@ function PlayQuestion({
               onClick={() => setReportOpen((v) => !v)}
             >
               <FlagIcon size={14} />
-              <span>{isEn ? 'Report issue' : 'דווח על טעות'}</span>
+              <span>{isEn ? 'Report issue' : 'דווח על שאלה'}</span>
             </button>
           </div>
 
@@ -662,9 +663,10 @@ function PlayQuestion({
                       <option value="טעות עובדתית בתשובה">
                         {isEn ? 'Factual error in answer' : 'טעות עובדתית בתשובה'}
                       </option>
-                      <option value="ניסוח לא ברור או שגיאת כתיב">
-                        {isEn ? 'Unclear wording or typo' : 'ניסוח לא ברור או שגיאת כתיב'}
+                      <option value="שאלה דו-משמעית">
+                        {isEn ? 'Ambiguous question' : 'שאלה דו-משמעית'}
                       </option>
+                      <option value="שגיאת כתיב">{isEn ? 'Typo' : 'שגיאת כתיב'}</option>
                       <option value="שאלה כפולה">{isEn ? 'Duplicate question' : 'שאלה כפולה'}</option>
                       <option value="אחר">{isEn ? 'Other' : 'אחר'}</option>
                     </select>
@@ -847,7 +849,7 @@ function PlayQuestion({
                     >
                       {isEn ? 'Add to Home Screen' : 'הוספה למסך הבית'}
                     </button>
-                    {mobilePlatform !== 'ios' && (
+                    {mobilePlatform === 'ios' ? <a className="btn btn-primary btn-sm" href={BRAND.appStoreUrl}>{isEn ? 'App Store' : 'הורד מה-App Store'}</a> : (
                       <a
                         className="btn btn-secondary btn-sm"
                         href="/downloads/MeahBaYom.apk"

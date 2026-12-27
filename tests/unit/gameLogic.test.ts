@@ -42,8 +42,8 @@ describe('Daily Game Assembly & Game Logic', () => {
     for (const cat of CATEGORIES) {
       expect(byCat[cat.id]).toBe(cat.dailyQuota);
     }
-    expect(byDiff.easy).toBe(5);
-    expect(byDiff.medium).toBe(10);
+    expect(byDiff.easy).toBe(6);
+    expect(byDiff.medium).toBe(9);
     expect(byDiff.hard).toBe(5);
   });
 
@@ -100,4 +100,23 @@ describe('Daily Game Assembly & Game Logic', () => {
     expect(buildShareChannelUrl('x', text, url)).toContain('https://twitter.com/intent/tweet?text=');
     expect(buildShareChannelUrl('facebook', text, url)).toContain('https://www.facebook.com/sharer/sharer.php?u=');
   });
+});
+
+it('keeps a rolling 90-day window and difficulty mix as small categories run out', async () => {
+  const { readFileSync } = await import('node:fs');
+  const bank = JSON.parse(readFileSync('data/questions.json', 'utf8')) as ReturnType<typeof makeSyntheticPool>;
+  const recent: string[][] = [];
+  for (let i = 0; i < 180; i++) {
+    const exclude = new Set(recent.flat());
+    const set = assembleDailyGame(bank, 'window-' + i, exclude);
+    expect(set).toHaveLength(20);
+    expect(set.filter(q => q.difficulty === 'easy')).toHaveLength(6);
+    expect(set.filter(q => q.difficulty === 'medium')).toHaveLength(9);
+    expect(set.filter(q => q.difficulty === 'hard')).toHaveLength(5);
+    expect(set.every(q => !exclude.has(q.id) && set.filter(x => x.categoryId === q.categoryId).length <= 3)).toBe(true);
+    const ids = set.map(q => q.id);
+    expect(new Set(ids).size).toBe(20);
+    recent.push(ids);
+    if (recent.length > 89) recent.shift();
+  }
 });

@@ -67,6 +67,7 @@ struct DailyProgress: Codable, Equatable {
     var score: Int
     var currentStreak: Int
     var bestStreak: Int
+    var playedDates: [String]? = nil
     var dayStreak: Int
     var longestDayStreak: Int?
     var completedAt: String?

@@ -114,6 +114,7 @@ export function assembleDailyGame(
     byCategory.set(q.categoryId, list);
   }
 
+  const belowLimit = (q: PoolQuestion) => selected.filter(p => p.categoryId === q.categoryId).length < 3;
   // Helper to pick best difficulty candidate from a list respecting diffRemaining
   const pickFromList = (list: PoolQuestion[]): PoolQuestion | null => {
     // Prefer difficulties that still have quota remaining, weighted by remaining quota
@@ -122,7 +123,7 @@ export function assembleDailyGame(
     );
     for (const diff of order) {
       if (diffRemaining[diff] <= 0) continue;
-      const idx = list.findIndex((q) => !usedIds.has(q.id) && q.difficulty === diff);
+      const idx = list.findIndex((q) => !usedIds.has(q.id) && belowLimit(q) && q.difficulty === diff);
       if (idx !== -1) {
         const [picked] = list.splice(idx, 1);
         usedIds.add(picked.id);
@@ -131,7 +132,7 @@ export function assembleDailyGame(
       }
     }
     // Fallback: any unused question in the category
-    const idx = list.findIndex((q) => !usedIds.has(q.id));
+    const idx = list.findIndex((q) => !usedIds.has(q.id) && belowLimit(q));
     if (idx !== -1) {
       const [picked] = list.splice(idx, 1);
       usedIds.add(picked.id);
@@ -174,6 +175,24 @@ export function assembleDailyGame(
       const picked = pickFromList(leftovers);
       if (!picked) break;
       selected.push(picked);
+    }
+  }
+
+  // Small categories may have exhausted an entire difficulty. Trade a surplus
+  // slot, preferring the same category before relaxing its target.
+  const levels = Object.keys(DAILY_DIFFICULTY_QUOTAS) as Difficulty[];
+  const count = (level: Difficulty) => selected.filter(q => q.difficulty === level).length;
+  for (const level of levels) {
+    while (count(level) < DAILY_DIFFICULTY_QUOTAS[level]) {
+      const candidates = available.filter(q => q.difficulty === level && !usedIds.has(q.id));
+      const surplus = selected.filter(q => count(q.difficulty) > DAILY_DIFFICULTY_QUOTAS[q.difficulty]);
+      const remove = surplus.find(q => candidates.some(c => c.categoryId === q.categoryId)) ?? surplus[0];
+      if (!remove) break;
+      const add = candidates.find(c => c.categoryId === remove.categoryId) ?? candidates.find(belowLimit);
+      if (!add) break;
+      selected[selected.indexOf(remove)] = add;
+      usedIds.delete(remove.id);
+      usedIds.add(add.id);
     }
   }
 

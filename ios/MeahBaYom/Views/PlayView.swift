@@ -371,7 +371,7 @@ struct PlayView: View {
                     reportError = false
                     showReportSheet = true
                 } label: {
-                    Label(app.t("דווח על טעות", "Report issue"), systemImage: "flag")
+                    Label(app.t("דווח על שאלה", "Report issue"), systemImage: "flag")
                         .font(.system(size: 12, weight: .bold))
                         .foregroundStyle(AppPalette.inkSecondary)
                 }
@@ -681,7 +681,8 @@ struct PlayView: View {
                 } else {
                     Picker(app.t("סיבת הדיווח", "Reason"), selection: $reportReason) {
                         Text(app.t("טעות עובדתית בתשובה", "Factual error in answer")).tag("טעות עובדתית בתשובה")
-                        Text(app.t("ניסוח לא ברור או שגיאת כתיב", "Unclear wording or typo")).tag("ניסוח לא ברור או שגיאת כתיב")
+                        Text(app.t("שאלה דו-משמעית", "Ambiguous question")).tag("שאלה דו-משמעית")
+                        Text(app.t("שגיאת כתיב", "Typo")).tag("שגיאת כתיב")
                         Text(app.t("שאלה כפולה", "Duplicate question")).tag("שאלה כפולה")
                         Text(app.t("אחר", "Other")).tag("אחר")
                     }

@@ -1,3 +1,4 @@
+import { detectMobilePlatform, isStandaloneWebApp } from '../lib/pwa';
 import { androidView } from '../lib/android';
 import { AndroidUpdate } from '../components/AndroidUpdate';
 import { useEffect, useState } from 'react';
@@ -53,7 +54,7 @@ export function HomeView({
   notice,
   onRetrySync,
   onStartPlay,
-  onOpenInstallGuide,
+
   onMidnightRollover,
 }: {
   user: UserProfile | null;
@@ -62,7 +63,7 @@ export function HomeView({
   questions: ClientQuestion[];
   notice: string;
   onRetrySync?: () => void;
-  onOpenInstallGuide: (platform: 'ios' | 'android') => void;
+
   onStartPlay: (target: PlayTarget) => void;
   onMidnightRollover: () => void;
 }) {
@@ -214,30 +215,6 @@ export function HomeView({
               : 'השאלות נכתבו בעזרת בינה מלאכותית ועשויות לכלול טעויות.'}
           </p>
 
-      {androidView ? <AndroidUpdate isEn={isEn} /> : (
-        <div className="app-downloads">
-          {(['ios', 'android'] as const).map(platform => (
-            <button
-              type="button"
-              key={platform}
-              className="home-install-guide"
-              aria-haspopup="dialog"
-              aria-label={platform === 'ios'
-                ? (isEn ? 'Add to Home Screen on iPhone' : 'הוספה למסך הבית באייפון')
-                : (isEn ? 'Add to Home Screen on Android' : 'הוספה למסך הבית באנדרואיד')}
-              data-testid={`home-install-${platform}`}
-              onClick={() => onOpenInstallGuide(platform)}
-            >
-              <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
-                <rect x="2" y="2" width="16" height="16" rx="4" />
-                <path d="M6 10h8 M10 6v8" strokeLinecap="round" />
-              </svg>
-              {platform === 'ios' ? (isEn ? 'Install on iPhone' : 'הוספה באייפון') : (isEn ? 'Install on Android' : 'הוספה באנדרואיד')}
-            </button>
-          ))}
-        </div>
-      )}
-
       <ShareModal
         open={shareOpen}
         onClose={() => setShareOpen(false)}
@@ -254,4 +231,46 @@ export function HomeView({
       />
     </main>
   );
+}
+
+export function WeekAndInstall({ progress, openGuide }: {
+  progress: DailyProgress;
+  openGuide: (p: 'ios' | 'android') => void;
+}) {
+  const { isEn } = useLanguage();
+  const platform = detectMobilePlatform();
+  const today = new Date(progress.gameDate + 'T12:00:00Z');
+  const installed = isStandaloneWebApp() || androidView;
+  const labels = isEn ? ['Su','Mo','Tu','We','Th','Fr','Sa'] : Array.from('אבגדהוש');
+  return <div className="container week-area">
+    <section className="week-card panel">
+      <strong>{isEn ? 'Your week' : 'השבוע שלך'}</strong>
+      <div className="week-days">
+        {labels.map((label,i) => {
+          const date = new Date(today);
+          date.setUTCDate(today.getUTCDate() + i - today.getUTCDay());
+          const key = date.toISOString().slice(0,10);
+          const current = key === progress.gameDate;
+          const played = progress.playedDates?.includes(key) || (current && progress.answeredCount > 0);
+          return <span key={key} className={played ? 'played' : ''} aria-current={current ? 'date' : undefined}
+            aria-label={key + (played ? (isEn ? ' played' : ' שוחק') : '')}>{label}</span>;
+        })}
+      </div>
+      <div>{isEn ? 'New game at midnight in Israel' : 'משחק חדש נפתח בחצות שעון ישראל'}</div>
+    </section>
+    {androidView && <AndroidUpdate isEn={isEn} />}
+    {!installed && <section className="install-options">
+      {platform === 'desktop' && <img src="/install.png" width="104" height="104" alt={isEn ? 'Scan to play on mobile' : 'סריקה למשחק בנייד'} />}
+      <div>
+        {platform !== 'android' && <a className="btn btn-primary" href={BRAND.appStoreUrl}>{isEn ? 'Download on the App Store' : 'הורד מה-App Store'}</a>}
+        {platform !== 'ios' && <>
+          <a className="btn btn-primary" download href="/downloads/MeahBaYom.apk?v=1.1.1">{isEn ? 'Download APK' : 'הורדת APK'} 1.1.1</a>
+          <span dir="ltr">36.2 KB · 27.12.2026</span>
+          {platform === 'android' && <span>{isEn ? 'If prompted, allow installation from this browser for this download.' : 'אם תתבקשו, אשרו התקנה מהדפדפן הזה לצורך ההתקנה הנוכחית.'}</span>}
+        </>}
+        {platform !== 'desktop' && <button className="text-link-btn" data-testid={'home-install-'+platform}
+          onClick={() => openGuide(platform)}>{isEn ? 'Or add to Home Screen' : 'או הוסף למסך הבית'}</button>}
+      </div>
+    </section>}
+  </div>;
 }

@@ -2354,3 +2354,24 @@ html[dir="rtl"] :is(.android-version, .android-update-actions) { direction: rtl;
 .guest-save-row { display: flex; gap: 6px; align-items: center; }
 .guest-save-row .input { flex: 1; min-width: 0; height: 40px; }
 .install-offer-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+
+.web-home > .home-fit, .web-home > .modeArea, .web-home > .week-area {
+  flex: 0 0 auto;
+  margin-block: auto;
+  padding-block: 6px;
+}
+.web-home .homeDisclosure { font-size: .9rem; line-height: 1.45; color: var(--ink-primary); }
+.week-area { display: grid; gap: 12px; text-align: center; font-size: .9rem; }
+.week-card.panel { padding: 12px; }
+.week-card strong { font-size: 1.05rem; }
+.week-days { display: flex; justify-content: space-around; margin: 10px auto; max-width: 430px; }
+.week-days span {
+  display: grid; place-items: center; width: 30px; height: 30px;
+  border-radius: 50%; font-weight: 700; background: var(--bg-subtle);
+}
+.week-days span.played { background: #086b58; color: white; }
+.week-days [aria-current] { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+.install-options { display: flex; gap: 14px; align-items: center; justify-content: center; }
+.install-options > div { display: grid; gap: 5px; font-size: .85rem; max-width: 360px; }
+.install-options .btn { text-decoration: none; min-height: 40px; padding: 7px 18px; }
+.install-options button { min-height: 36px; }

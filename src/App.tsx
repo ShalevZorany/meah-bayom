@@ -11,11 +11,11 @@ import { InstallGuideModal } from './components/InstallGuideModal';
 import { ReminderModal } from './components/ReminderModal';
 import { BellIcon, HelpCircleIcon, UserPlusIcon } from './components/UiIcons';
 import { type BeforeInstallPromptEvent, isStandaloneWebApp, supportsWebPush } from './lib/pwa';
-import { syncNativeTheme } from './lib/android';
+import { androidView, syncNativeTheme } from './lib/android';
 import { initAnalytics, markShareGameStart, play, trackEvent } from './lib/analytics';
 import { useLanguage } from './lib/i18n';
 import { startQuestion, type PlayTarget } from './lib/playSession';
-import { HomeView } from './pages/HomeView';
+import { HomeView, WeekAndInstall } from './pages/HomeView';
 import { PlayView } from './pages/PlayView';
 import { LeaderboardView } from './pages/LeaderboardView';
 import { StatsView } from './pages/StatsView';
@@ -455,7 +455,7 @@ export function App() {
         <>
           {route === 'home' && board && (
             <HomeView
-              onOpenInstallGuide={setInstallGuide}
+
               user={user}
               progress={board.progress}
               rolloverAt={board.rolloverAt}
@@ -484,6 +484,7 @@ export function App() {
               onOpenReminder={() => setReminderModalOpen(true)}
               onOpenInstallGuide={(platform) => setInstallGuide(platform)}
               onGuestProfileSaved={(savedUser) => {
+                setRoute('home');
                 setUser(savedUser);
                 void loadData();
               }}
@@ -504,7 +505,7 @@ export function App() {
               tab={route}
               firebaseConfig={firebaseConfig}
               onOpenAuth={() => openAuth()}
-              onOpenInstallGuide={() => setInstallGuide('auto')}
+              onOpenInstallGuide={androidView || isStandaloneWebApp() ? undefined : () => setInstallGuide('auto')}
               onOpenReminder={() => setReminderModalOpen(true)}
               onUserUpdated={(u) => setUser(u)}
               onLoggedOut={() => {
@@ -519,6 +520,7 @@ export function App() {
       )}
 
       <Live home={route==="home"} id={playerId} en={isEn} login={()=>setAuthModalOpen(true)} challengeTrigger={challengeTrigger} />
+      {route === 'home' && board && <WeekAndInstall progress={board.progress} openGuide={setInstallGuide} />}
       {route !== 'play' && (
         <nav className="bottom-nav" inert={!progress} aria-label={isEn ? 'Main navigation' : 'ניווט ראשי'}>
           <div className="bottom-nav-inner">

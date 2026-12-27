@@ -1,7 +1,8 @@
 import { Hono } from 'hono';
 import type { Env } from './types';
 import { fact, insertFact, tags } from './measurement';
-import { getIsraelDateString } from '../shared/israelTime';
+import { ensureDailyGame } from './dailyService';
+import { getIsraelDateString, shiftDateString } from '../shared/israelTime';
 import { checkRateLimit, getClientIp, sha256Hex, verifySameOrigin } from './security';
 export { Arena } from './arena';
 import { authRoutes, getAuthedUser } from './routes/auth';
@@ -160,6 +161,7 @@ export default {
     return url.pathname.startsWith('/api/') || !env.ASSETS ? app.fetch(request, env, ctx) : env.ASSETS.fetch(request);
   },
   scheduled: async (_controller: ScheduledController, env: Env, ctx: ExecutionContext) => {
+    ctx.waitUntil(ensureDailyGame(env.DB, shiftDateString(getIsraelDateString(), 1), true));
     ctx.waitUntil(sendHourlyReminders(env, REMINDER_COPY));
   },
 };

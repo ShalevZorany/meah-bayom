@@ -210,7 +210,8 @@ struct ProfileView: View {
         .confirmationDialog(app.t("מחיקת פרופיל לצמיתות?", "Delete profile permanently?"), isPresented: $showDeleteConfirm, titleVisibility: .visible) {
             Button(app.t("אישור מחיקה סופית", "Confirm permanent deletion"), role: .destructive) {
                 Task {
-                    try? await APIClient.shared.deleteAccount()
+                    do { try await APIClient.shared.deleteAccount() }
+                    catch { errorMsg = error.localizedDescription; return }
                     app.user = nil
                     app.selectedTab = .home
                     await app.loadAll()

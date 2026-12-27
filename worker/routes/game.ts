@@ -131,7 +131,10 @@ async function dailySnapshot(db: D1Database, userId: string, gameDate: string, w
     hints: new Map((hints.results as {question_order:number;hint:Hint}[]).map(r => [Number(r.question_order), r.hint as Hint])),
     writes: results.slice(0, writes.length),
     answers: new Map((answers.results as StoredAnswer[]).map((row) => [row.question_order, row])),
-    progress: progressFromScore(scores.results[0] as StoredScore | undefined, streaks.currentDayStreak, streaks.longestDayStreak),
+    progress: {
+      ...progressFromScore(scores.results[0] as StoredScore | undefined, streaks.currentDayStreak, streaks.longestDayStreak),
+      playedDates: (streak.results as {game_date:string}[]).slice(0,7).map(r => String(r.game_date)),
+    },
   };
 }
 

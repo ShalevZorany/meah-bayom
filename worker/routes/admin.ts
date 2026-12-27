@@ -251,9 +251,8 @@ adminRoutes.get('/questions', async (c) => {
     binds.push(status);
   }
   if (q) {
-    where.push('(prompt LIKE ? OR explanation LIKE ? OR source_name LIKE ?)');
-    const like = `%${q}%`;
-    binds.push(like, like, like);
+    where.push('(id = ? OR instr(lower(prompt),lower(?)) OR instr(lower(explanation),lower(?)) OR instr(lower(source_name),lower(?)))');
+    binds.push(q, q, q, q);
   }
 
   const whereSql = where.length > 0 ? `WHERE ${where.join(' AND ')}` : '';
@@ -287,9 +286,30 @@ adminRoutes.get('/questions', async (c) => {
       }>(),
   ]);
 
+  // Count published daily sets separately from saved responses. Imported guest
+  // turns have a synthetic deadline at claim time, so omit the final second
+  // (SQLite timestamps are only precise to a second) and timeouts from timing.
+  const usage = await c.env.DB.prepare(`
+    WITH page AS (SELECT value AS id FROM json_each(?)),
+    sets AS (SELECT j.value id, count(*) appearances FROM daily_games g, json_each(g.question_ids_json) j
+      WHERE g.game_date <= ? GROUP BY j.value),
+    responses AS (SELECT a.question_id id,a.is_correct,t.hint,
+      CASE WHEN a.timed_out=0 AND t.deadline-unixepoch(a.answered_at)*1000 > 1000
+        THEN max(0, (CASE WHEN t.hint='time' THEN 60 ELSE 30 END) + unixepoch(a.answered_at) - t.deadline/1000.0 + 0.5) END elapsed
+      FROM user_answers a LEFT JOIN daily_turns t USING(user_id,game_date,question_order)
+      WHERE a.question_id IN (SELECT id FROM page)),
+    totals AS (SELECT id,count(*) samples,round(avg(is_correct)*100,1) accuracy,
+      count(hint) hints,count(elapsed) timed,round(avg(elapsed),1) seconds FROM responses GROUP BY id),
+    flags AS (SELECT question_id id,count(*) reports FROM question_reports GROUP BY question_id)
+    SELECT page.id,coalesce(appearances,0) appearances,coalesce(samples,0) samples,accuracy,
+      coalesce(hints,0) hints,coalesce(timed,0) timed,seconds,coalesce(reports,0) reports
+    FROM page LEFT JOIN sets USING(id) LEFT JOIN totals USING(id) LEFT JOIN flags USING(id)
+  `).bind(JSON.stringify(listRes.results.map(q=>q.id)),getIsraelDateString()).all<{id:string}>();
+  const byId = new Map(usage.results.map(row=>[row.id,row]));
   return c.json({
     total: Number(countRow?.total ?? 0),
     items: listRes.results.map((r) => ({
+      usage: byId.get(r.id),
       id: r.id,
       categoryId: r.category_id,
       difficulty: r.difficulty,

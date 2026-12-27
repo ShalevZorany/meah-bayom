@@ -136,7 +136,7 @@ export function InfoModal({
                   <strong>{isEn ? 'Report issues:' : 'דיווח על טעויות:'}</strong>{' '}
                   {isEn
                     ? 'Spot a factual error or typo? Tap "Report issue" right after answering.'
-                    : 'מצאת טעות עובדתית או ניסוח לא ברור? ניתן ללחוץ על "דווח על טעות" מיד לאחר המענה כדי שנבדוק ונתקן.'}
+                    : 'מצאת טעות עובדתית או ניסוח לא ברור? ניתן ללחוץ על "דווח על שאלה" מיד לאחר המענה כדי שנבדוק ונתקן.'}
                 </li>
               </ul>
             </div>
@@ -153,8 +153,8 @@ export function InfoModal({
                 <li>
                   <strong>{isEn ? 'Data stored:' : 'איזה מידע נשמר:'}</strong>{' '}
                   {isEn
-                    ? 'Nickname, avatar, game answers, scores and statistics only. Email or phone number are never required.'
-                    : 'כינוי השחקן, דמות הפרופיל שבחרת, תשובות המשחק, ניקוד וסטטיסטיקות בלבד. אין חובה למסור כתובת מייל או מספר טלפון.'}
+                    ? 'Nickname, avatar, game answers, scores, statistics, timing, hints and any reports and comments you submit. Email or phone number are never required.'
+                    : 'כינוי השחקן, דמות הפרופיל שבחרת, תשובות המשחק, ניקוד, סטטיסטיקות, זמני משחק, שימוש ברמזים ודיווחים שתבחרו לשלוח כולל תוכן ההערה. אין חובה למסור כתובת מייל או מספר טלפון.'}
                 </li>
                 <li>
                   <strong>{isEn ? 'Apple & Google sign-in:' : 'התחברות עם אפל או גוגל:'}</strong>{' '}
@@ -179,6 +179,10 @@ export function InfoModal({
           )}
         </div>
 
+        <div style={{ display: 'flex', justifyContent: 'space-around', flexWrap: 'wrap', gap: 10 }}>
+          <a href="https://apps.apple.com/il/app/id6844099658">{isEn ? 'App Store' : 'עמוד המשחק ב-App Store'}</a>
+          <a href="mailto:guessfour.support@gmail.com">{isEn ? 'Contact support' : 'פנייה לתמיכה'}</a>
+        </div>
         <div style={{ marginTop: 14 }}>
           <button type="button" className="btn btn-primary btn-block" data-modal-close onClick={onClose}>
             {isEn ? 'Got it, back to game' : 'הבנתי, חזרה למשחק'}

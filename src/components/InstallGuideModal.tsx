@@ -23,13 +23,15 @@ export function InstallGuideModal({
   onClose: () => void;
 }) {
   const { isEn } = useLanguage();
-  const [tab, setTab] = useState<'ios' | 'android'>(() =>
+  const [selected, setTab] = useState<'ios' | 'android'>(() =>
     initialTab ?? (detectMobilePlatform() === 'android' ? 'android' : 'ios')
   );
   const [installing, setInstalling] = useState(false);
 
   if (!open) return null;
 
+  const platform = detectMobilePlatform();
+  const tab = platform === 'desktop' ? selected : platform;
   const inApp = isInAppBrowser();
 
   const handleAndroidInstall = async () => {
@@ -80,7 +82,7 @@ export function InstallGuideModal({
             : `כך תוכלו לפתוח את ${BRAND.name} ישירות ממסך הבית כאפליקציית אינטרנט.`}
         </p>
 
-        <div className="tabs-row" style={{ gridTemplateColumns: '1fr 1fr', marginBottom: 14 }} role="tablist">
+        {platform === 'desktop' && <div className="tabs-row"  style={{ gridTemplateColumns: '1fr 1fr', marginBottom: 14 }} role="tablist">
           <button
             type="button"
             role="tab"
@@ -101,7 +103,7 @@ export function InstallGuideModal({
           >
             {isEn ? 'Android (Chrome)' : 'אנדרואיד (Chrome)'}
           </button>
-        </div>
+        </div>}
 
         {tab === 'ios' ? (
           <div style={{ display: 'grid', gap: 10 }}>
