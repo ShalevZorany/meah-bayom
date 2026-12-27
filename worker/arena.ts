@@ -77,9 +77,29 @@ export class Arena extends DurableObject<Env> {
       'CREATE TABLE IF NOT EXISTS history(id TEXT,day TEXT,opponent TEXT,score INTEGER,other INTEGER,outcome INTEGER,ranked INTEGER)',
     );
     this.sql.exec('CREATE TABLE IF NOT EXISTS rooms(code TEXT PRIMARY KEY,id TEXT,until INTEGER)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS arena_meta(key TEXT PRIMARY KEY, value TEXT)');
     this.sql.exec('CREATE INDEX IF NOT EXISTS by_day ON history(day)');
     initDuelHistoryTable(this.sql);
-    this.ctx.storage.transactionSync(() => initializeStandings(this.sql));
+    this.ctx.storage.transactionSync(() => {
+      initializeStandings(this.sql);
+      const epoch = this.sql.exec("SELECT value FROM arena_meta WHERE key='reset_epoch'").toArray()[0]?.value;
+      if (epoch !== '2026-12-28-v2') {
+        this.wipeAllState();
+        this.sql.exec("INSERT OR REPLACE INTO arena_meta(key, value) VALUES('reset_epoch', '2026-12-28-v2')");
+      }
+    });
+  }
+
+  private wipeAllState() {
+    this.sql.exec('DELETE FROM ranked_daily');
+    this.sql.exec('DELETE FROM ranks');
+    this.sql.exec('DELETE FROM history');
+    this.sql.exec('DELETE FROM games');
+    this.sql.exec('DELETE FROM matches');
+    this.sql.exec('DELETE FROM match_players');
+    this.sql.exec('DELETE FROM lobbies');
+    this.sql.exec('DELETE FROM rooms');
+    this.sql.exec('DELETE FROM player_recent_questions');
   }
 
   private sockets(id?: string) {
@@ -441,7 +461,15 @@ export class Arena extends DurableObject<Env> {
   }
 
   async fetch(req: Request) {
-    const p = new URL(req.url).searchParams,
+    const url = new URL(req.url);
+    if (url.pathname === '/reset' && req.method === 'POST') {
+      this.ctx.storage.transactionSync(() => this.wipeAllState());
+      for (const w of this.sockets()) {
+        send(w, { duel: null, ranks: [] });
+      }
+      return Response.json({ ok: true });
+    }
+    const p = url.searchParams,
       id = p.get('id')!;
     const [browser, w] = Object.values(new WebSocketPair());
     this.ctx.acceptWebSocket(w, [id]);

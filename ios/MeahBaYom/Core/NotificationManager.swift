@@ -58,8 +58,8 @@ enum NotificationManager {
             let content = UNMutableNotificationContent()
             content.title = isEn ? "100 a Day - today's game is ready" : "מאה ביום - המשחק של היום מחכה לך"
             content.body = isEn
-                ? "20 questions, up to 100 points, 4 hints. Keep your streak going!"
-                : "20 שאלות, עד 100 נקודות, 4 רמזים. אפשר לשמור על הרצף."
+                ? "20 questions, up to 100 points, 2 50:50 hints. Keep your streak going!"
+                : "20 שאלות, עד 100 נקודות, 2 רמזי 50:50. אפשר לשמור על הרצף."
             content.sound = .default
             let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)
             let req = UNNotificationRequest(identifier: idPrefix + String(offset), content: content, trigger: trigger)

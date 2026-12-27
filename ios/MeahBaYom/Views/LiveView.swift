@@ -262,6 +262,17 @@ struct LiveView: View {
 
   var body: some View {
     multiplayerBar
+      .onChange(of: app.pendingChallenge, initial: true) { _, pending in
+        guard pending else { return }
+        app.pendingChallenge = false
+        if app.user == nil {
+          app.showAuthSheet = true
+        } else if live.online != nil {
+          live.send("join", ["private": true])
+        } else {
+          live.page = "invite"
+        }
+      }
       .fullScreenCover(
         isPresented: Binding(get: { !live.page.isEmpty }, set: { if !$0 { live.close() } })
       ) {

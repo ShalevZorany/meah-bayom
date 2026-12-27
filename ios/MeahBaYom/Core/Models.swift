@@ -4,7 +4,7 @@ enum GameRules {
     static let dailyQuestionCount = 20
     static let questionsPerRound = dailyQuestionCount
     static let maxScore = dailyQuestionCount * 5
-    static let hints = 4
+    static let hints = 2
 }
 
 struct UserProfile: Codable, Equatable {
@@ -410,7 +410,7 @@ struct QuestionTurn: Codable {
 
     mutating func select(_ index: Int, now: Date) {
         guard choice == nil, (Self.timeout...3).contains(index) else { return }
-        choice = seconds(at: now) == 0 ? Self.timeout : index
+        choice = index
     }
 }
 

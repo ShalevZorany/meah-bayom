@@ -16,7 +16,7 @@ import {
   LEGACY_DAILY_QUESTION_COUNT,
   LEGACY_POINTS_PER_CORRECT,
   LEGACY_QUESTIONS_PER_ROUND,
-  POINTS_PER_CORRECT, HINT_POINTS, DAILY_HINTS, QUESTION_TIME_SECONDS, type Hint,
+  POINTS_PER_CORRECT, HINT_POINTS, DAILY_HINTS, type Hint,
   QUESTIONS_PER_ROUND,
   type ClientQuestion,
   type Difficulty,
@@ -354,7 +354,7 @@ gameRoutes.post('/claim-guest', async (c) => {
     if (!qid || (a.questionId && a.questionId !== qid)) continue;
     const correctIndex = qMap.get(qid);
     if (correctIndex === undefined) continue;
-    const hint: Hint | null = (a.hint === 'half' || a.hint === 'time') && hintsUsed < DAILY_HINTS ? a.hint : null;
+    const hint: Hint | null = a.hint === 'half' && hintsUsed < DAILY_HINTS ? 'half' : null;
     if (hint) hintsUsed++;
     const timedOut = a.timedOut === true;
     const selectedIndex = timedOut ? (correctIndex + 1) % 4 : (Number.isInteger(a.selectedIndex) && a.selectedIndex >= 0 && a.selectedIndex <= 3 ? a.selectedIndex : -1);
@@ -428,7 +428,7 @@ gameRoutes.post('/guest-check', async (c) => {
   const order = body?.questionOrder;
   const isTimeout = body?.timedOut === true;
   const selectedIndex = body?.selectedIndex ?? -1;
-  const usedHint = body?.hint === 'half' || body?.hint === 'time';
+  const usedHint = body?.hint === 'half';
   if (body?.gameDate !== day || !Number.isInteger(order) || order < 1 || order > DAILY_QUESTION_COUNT) {
     return c.json({ error: 'לוח המשחק השתנה. יש לטעון אותו מחדש.', code: 'DATE_CHANGED' }, 409);
   }
@@ -466,7 +466,7 @@ gameRoutes.post('/guest-check', async (c) => {
     sourceName: question.source_name,
     explanationEn: question.explanation_en?.trim() || undefined,
     sourceNameEn: question.source_name_en?.trim() || undefined,
-    hint: usedHint ? body.hint : undefined,
+    hint: usedHint ? 'half' : undefined,
     pointsEarned,
   });
 });
@@ -482,7 +482,7 @@ gameRoutes.post('/turn', async c => {
   const hint = body?.hint;
   const conflict = () => c.json({error:'לוח המשחק השתנה. יש לטעון אותו מחדש.'},409);
   if (body?.gameDate !== day || !Number.isInteger(order) || order < 1 || order > DAILY_QUESTION_COUNT ||
-      (hint !== undefined && hint !== 'half' && hint !== 'time')) return conflict();
+      (hint !== undefined && hint !== 'half')) return conflict();
   const ids = await ensureDailyGame(c.env.DB, day);
   if (ids[order - 1] !== body.questionId) return conflict();
   const db = c.env.DB;
@@ -492,22 +492,22 @@ gameRoutes.post('/turn', async c => {
   const key = [user.id, day, order];
   const game = day+':'+user.id;
   const now = Date.now();
-  const duration = QUESTION_TIME_SECONDS * 1000;
+  const duration = 86_400_000;
   const event = (name:string) => db.prepare(insertFact+' WHERE changes()=1')
     .bind(...fact(name+':'+game+':'+order,name,'daily',game,user.id,tags(c.req.raw),order,null,null,day));
-  // The batch serializes concurrent tabs. Only the first request may start or extend the clock.
+  // The batch serializes concurrent tabs. No 30s expiry in daily play; only 2x 50:50 hints allowed.
   const results = await db.batch([
     db.prepare(`INSERT OR IGNORE INTO daily_turns(user_id,game_date,question_order,deadline)
       SELECT ?,?,?,? WHERE (SELECT COUNT(*) FROM user_answers WHERE user_id=? AND game_date=?)=?`)
       .bind(...key,now+duration,user.id,day,order-1),
     ...(order === 1 ? [event('game_start')] : []),
     ...(hint ? [
-      db.prepare(`UPDATE daily_turns SET hint=?,other=?,deadline=deadline+?
-        WHERE user_id=? AND game_date=? AND question_order=? AND hint IS NULL AND deadline>?
+      db.prepare(`UPDATE daily_turns SET hint=?,other=?
+        WHERE user_id=? AND game_date=? AND question_order=? AND hint IS NULL
         AND NOT EXISTS(SELECT 1 FROM user_answers WHERE user_id=? AND game_date=? AND question_order=?)
         AND (SELECT COUNT(*) FROM daily_turns WHERE user_id=? AND game_date=? AND hint IS NOT NULL)<?`)
-        .bind(hint,hint==='half'?other:null,hint==='time'?duration:0,...key,now,...key,user.id,day,DAILY_HINTS),
-      event('hint_'+hint)
+        .bind('half',other,...key,...key,user.id,day,DAILY_HINTS),
+      event('hint_half')
     ] : []),
     db.prepare(`SELECT deadline,hint,other,
       (SELECT COUNT(*) FROM daily_turns WHERE user_id=? AND game_date=? AND hint IS NOT NULL) used
@@ -520,7 +520,7 @@ gameRoutes.post('/turn', async c => {
   return c.json({
     started: order===1 && results[0].meta.changes===1,
     applied: !!hint && results.at(-3)?.meta.changes===1,
-    remainingMs: Math.max(0,row.deadline-Date.now()), hintsLeft: DAILY_HINTS-row.used, hint:row.hint,
+    remainingMs: duration, hintsLeft: Math.max(0, DAILY_HINTS-row.used), hint:row.hint,
     visible: row.hint==='half' ? [q.correct_index,row.other!].sort((a,b)=>a-b) : undefined
   });
 });
@@ -627,7 +627,6 @@ gameRoutes.post('/answer', async (c) => {
   const turn = await c.env.DB.prepare('SELECT deadline,hint,other FROM daily_turns WHERE user_id=? AND game_date=? AND question_order=?')
     .bind(user.id,serverGameDate,order).first<Turn>();
   if (!turn) return changedQuestion();
-  isTimeout ||= received >= turn.deadline;
   if (!isTimeout && turn.hint === 'half' && selectedIndex !== question.correct_index && selectedIndex !== turn.other) return changedQuestion();
   const effectiveSelectedIndex = isTimeout ? (question.correct_index + 1) % 4 : selectedIndex;
   const isCorrect = !isTimeout && effectiveSelectedIndex === question.correct_index;

@@ -85,11 +85,11 @@ export function InfoModal({
           {tab === 'how' && (
             <div style={{ display: 'grid', gap: 10 }}>
               <ul style={{ margin: 0, paddingInlineStart: 20, display: 'grid', gap: 7 }}>
-                <li>{isEn ? "Everyone gets the same 20 questions at midnight Israel time. Choose from 4 options in 30 seconds." : "בכל חצות לפי שעון ישראל מתחלפות 20 השאלות, והן זהות לכל השחקנים. לכל שאלה 4 אפשרויות ו-30 שניות למענה."}</li>
-                <li>{isEn ? "Earn 5 points per correct answer, up to 100. A miss or timeout earns 0." : "תשובה נכונה מזכה ב-5 נקודות, עד 100 ביום. טעות או סיום הזמן שווים 0 נקודות."}</li>
-                <li>{isEn ? "Use up to 4 hints per day and one per question. 50:50 removes two wrong choices. Extra time adds 30 seconds." : "לרשותך 4 רמזים ביום, אחד לכל היותר בשאלה. רמז 50:50 מסיר שתי תשובות שגויות. זמן נוסף מוסיף 30 שניות לשאלה."}</li>
-                <li>{isEn ? "Hints are final. A correct answer with a hint earns 3 points instead of 5." : "אי אפשר לבטל רמז. תשובה נכונה עם רמז שווה 3 נקודות במקום 5."}</li>
-                <li>{isEn ? "Progress is saved after each answer. The timer keeps running when you leave. Answer at least once each day to keep your streak." : "ההתקדמות נשמרת אחרי כל תשובה. השעון ממשיך גם ביציאה. כדי לשמור על רצף הימים יש לענות לפחות על שאלה אחת בכל יום."}</li>
+                <li>{isEn ? "Everyone gets the same 20 questions at midnight Israel time. Choose from 4 options at your own pace, with no timer in the daily game." : "בכל חצות לפי שעון ישראל מתחלפות 20 השאלות, והן זהות לכל השחקנים. לכל שאלה 4 אפשרויות ואפשר לענות בקצב שלכם, בלי הגבלת זמן במשחק היומי."}</li>
+                <li>{isEn ? "Earn 5 points per correct answer, up to 100. A wrong answer earns 0." : "תשובה נכונה מזכה ב-5 נקודות, עד 100 ביום. טעות שווה 0 נקודות."}</li>
+                <li>{isEn ? "Use up to 2 × 50:50 hints per day (one per question) to remove two wrong choices." : "לרשותך 2 רמזי 50:50 ביום (עד אחד בשאלה) שמסירים שתי תשובות שגויות."}</li>
+                <li>{isEn ? "Hints are final. A correct answer with a 50:50 hint earns 3 points instead of 5." : "אי אפשר לבטל רמז. תשובה נכונה עם רמז 50:50 שווה 3 נקודות במקום 5."}</li>
+                <li>{isEn ? "Progress is saved after each answer. Answer at least once each day to keep your streak." : "ההתקדמות נשמרת אחרי כל תשובה. כדי לשמור על רצף הימים יש לענות לפחות על שאלה אחת בכל יום."}</li>
                 <li>
                   <strong>{isEn ? 'Streaks, reminders & install:' : 'רצף ימים, תזכורת והתקנה:'}</strong>{' '}
                   {isEn
@@ -121,10 +121,10 @@ export function InfoModal({
                     : 'כל השאלות נבדקות ומחושבות בצד השרת בלבד. אין לנסות לעקוף את מנגנוני האבטחה או לשלוח בקשות מזויפות לשרת.'}
                 </li>
                 <li>
-                  <strong>{isEn ? 'Timer & lock:' : 'זמן ונעילת תשובה:'}</strong>{' '}
+                  <strong>{isEn ? 'Answer lock:' : 'נעילת תשובה:'}</strong>{' '}
                   {isEn
-                    ? 'Each question has 30 seconds. Once answered or expired, it locks permanently.'
-                    : 'לכל שאלה יש 30 שניות למענה. לאחר בחירת תשובה או בסיום הזמן השאלה ננעלת ולא ניתן לשנות או לענות עליה שוב.'}
+                    ? 'Once you choose an answer, it locks permanently and cannot be changed.'
+                    : 'לאחר בחירת תשובה השאלה ננעלת ולא ניתן לשנות או לענות עליה שוב.'}
                 </li>
                 <li>
                   <strong>{isEn ? 'Respectful nicknames:' : 'כינוי מכבד:'}</strong>{' '}

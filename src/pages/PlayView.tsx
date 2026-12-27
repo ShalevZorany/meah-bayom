@@ -1,10 +1,9 @@
 import { androidView } from '../lib/android';
-import { Modal } from '../components/Modal';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   CATEGORY_MAP,
   DAILY_QUESTION_COUNT,
-  QUESTION_TIME_SECONDS, DAILY_HINTS, HINT_POINTS, POINTS_PER_CORRECT,
+  DAILY_HINTS, HINT_POINTS, POINTS_PER_CORRECT,
   QUESTIONS_PER_ROUND,
   type ClientQuestion,
   type DailyProgress,
@@ -13,7 +12,7 @@ import { VisualPrompt } from '../components/VisualPrompt';
 import { ShareModal } from '../components/ShareModal';
 import { MistakeReview, QuestionSource } from '../components/QuestionReview';
 import { BackArrowIcon, FlagIcon, NextArrowIcon, ShareIcon } from '../components/UiIcons';
-import { nextQuestion, pendingChoice, secondsRemaining, type AnswerChoice } from '../lib/playSession';
+import { nextQuestion, pendingChoice, type AnswerChoice } from '../lib/playSession';
 import { getDailyRank, getQuestionStage } from '../../shared/gameLogic';
 import { BRAND } from '../config/brand';
 import { api, ApiError } from '../api/client';
@@ -162,9 +161,7 @@ function PlayQuestion({
     }
   };
   const [turn, setTurn] = useState<Awaited<ReturnType<typeof api.turn>>>();
-  const [deadline,setDeadline] = useState(0);
-  const [secondsLeft,setSecondsLeft] = useState(QUESTION_TIME_SECONDS);
-  const [loadingTurn,setLoadingTurn] = useState(false);
+  const [loadingTurn, setLoadingTurn] = useState(false);
   const busy = useRef(false);
   const guestUsedHints = questions.filter((q) => Boolean(q.hint)).length;
   async function loadTurn(hint?: ClientQuestion['hint']) {
@@ -172,50 +169,35 @@ function PlayQuestion({
     if (isGuest) {
       const storageKey = `mb_guest_turn:${progress.gameDate}:${question.order}`;
       if (!hint) {
-        let savedEnd = 0;
         let savedHint: ClientQuestion['hint'] | null = question.hint ?? null;
         let savedVisible: number[] | undefined;
         try {
           const raw = sessionStorage.getItem(storageKey);
           if (raw) {
             const parsed = JSON.parse(raw);
-            savedEnd = Number(parsed.deadline) || 0;
-            savedHint = parsed.hint ?? savedHint;
+            savedHint = parsed.hint === 'half' ? 'half' : savedHint;
             savedVisible = Array.isArray(parsed.visible) ? parsed.visible : undefined;
           }
         } catch { /* optional */ }
-        const end = savedEnd > 0 ? savedEnd : Date.now() + QUESTION_TIME_SECONDS * 1000;
         try {
-          sessionStorage.setItem(storageKey, JSON.stringify({ deadline: end, hint: savedHint, visible: savedVisible }));
+          sessionStorage.setItem(storageKey, JSON.stringify({ hint: savedHint, visible: savedVisible }));
         } catch { /* optional */ }
-        const rem = Math.max(0, end - Date.now());
-        setTurn({ hint: savedHint, visible: savedVisible, hintsLeft: Math.max(0, DAILY_HINTS - guestUsedHints), remainingMs: rem, started: false, applied: false });
-        setDeadline(end);
-        setSecondsLeft(Math.ceil(rem / 1000));
-        if (question.order === 1 && !savedEnd) trackEvent('game_start', { mode: 'daily' });
+        setTurn({ hint: savedHint, visible: savedVisible, hintsLeft: Math.max(0, DAILY_HINTS - guestUsedHints), remainingMs: 86_400_000, started: false, applied: false });
+        if (question.order === 1 && !savedHint) trackEvent('game_start', { mode: 'daily' });
         return;
       }
-      if (question.hint || turn?.hint || guestUsedHints >= DAILY_HINTS) return;
+      if (hint !== 'half' || question.hint || turn?.hint || guestUsedHints >= DAILY_HINTS) return;
       busy.current = true;
       setLoadingTurn(true);
       try {
-        let visible: number[] | undefined;
-        let nextEnd = deadline;
-        if (hint === 'half') {
-          const res = await api.guestHint(progress.gameDate, question);
-          visible = res.visible;
-        } else {
-          nextEnd = deadline + QUESTION_TIME_SECONDS * 1000;
-        }
+        const res = await api.guestHint(progress.gameDate, question);
+        const visible = res.visible;
         try {
-          sessionStorage.setItem(storageKey, JSON.stringify({ deadline: nextEnd, hint, visible }));
+          sessionStorage.setItem(storageKey, JSON.stringify({ hint: 'half', visible }));
         } catch { /* optional */ }
-        const rem = Math.max(0, nextEnd - Date.now());
-        setTurn({ hint, visible, hintsLeft: Math.max(0, DAILY_HINTS - guestUsedHints - 1), remainingMs: rem, started: false, applied: true });
-        setDeadline(nextEnd);
-        setSecondsLeft(Math.ceil(rem / 1000));
-        question.hint = hint;
-        trackEvent(hint === 'half' ? 'hint_half' : 'hint_time', { mode: 'daily' });
+        setTurn({ hint: 'half', visible, hintsLeft: Math.max(0, DAILY_HINTS - guestUsedHints - 1), remainingMs: 86_400_000, started: false, applied: true });
+        question.hint = 'half';
+        trackEvent('hint_half', { mode: 'daily' });
       } catch (err) {
         if (err instanceof ApiError && err.status === 409) return onGameChanged(err.message);
         setError(isEn ? 'Connection lost' : 'החיבור נקטע');
@@ -228,20 +210,18 @@ function PlayQuestion({
     busy.current = true;
     setLoadingTurn(true);
     try {
-      const state = await api.turn(progress.gameDate,question,hint);
+      const state = await api.turn(progress.gameDate, question, hint);
       setTurn(state);
-      setDeadline(Date.now()+state.remainingMs);
-      setSecondsLeft(Math.ceil(state.remainingMs/1000));
-      if (state.started) trackEvent('game_start',{mode:'daily'});
-      if (state.applied && state.hint) trackEvent(state.hint === 'half' ? 'hint_half' : 'hint_time', { mode: 'daily' });
+      if (state.started) trackEvent('game_start', { mode: 'daily' });
+      if (state.applied && state.hint === 'half') trackEvent('hint_half', { mode: 'daily' });
       if (!awaitingSave) setError('');
     } catch (err) {
-      if (err instanceof ApiError && [401,409].includes(err.status)) return onGameChanged(err.message);
+      if (err instanceof ApiError && [401, 409].includes(err.status)) return onGameChanged(err.message);
       setTurn(undefined);
       setError(isEn ? 'Connection lost' : 'החיבור נקטע');
     } finally {
       setLoadingTurn(false);
-      busy.current=false;
+      busy.current = false;
     }
   }
   useEffect(()=>{ void loadTurn(); },[sessionKey]);
@@ -302,7 +282,7 @@ function PlayQuestion({
     async (choice: AnswerChoice, retry = false) => {
       if (busy.current || question.answered || inFlight.current || (retry ? pending !== choice : pending !== null)) return;
       inFlight.current = true;
-      const timedOut = choice === 'timeout' || (!retry && Date.now() >= deadline);
+      const timedOut = choice === 'timeout';
       const selectedIndex = timedOut ? undefined : choice;
       const lockedChoice = timedOut ? 'timeout' : choice;
       // Save before starting the request. A reload may happen without a catch or cleanup.
@@ -413,30 +393,14 @@ function PlayQuestion({
         onSavingChange(false);
       }
     },
-    [question, pending, deadline, playerId, progress.gameDate, questions.length, onQuestionAnswered, onGameChanged, onSavingChange, isEn, retryKey]
+    [question, pending, playerId, progress.gameDate, questions.length, onQuestionAnswered, onGameChanged, onSavingChange, isEn, retryKey]
   );
 
   useEffect(() => {
     if (question.answered) {
       try { sessionStorage.removeItem(retryKey); } catch {}
     }
-    if (!turn || question.answered || awaitingSave || submitting || loadingTurn) return;
-    const tick = () => setSecondsLeft(secondsRemaining(deadline, Date.now()));
-    const timer = window.setInterval(tick, 1000);
-    const expiry = window.setTimeout(tick, Math.max(0, deadline - Date.now()));
-    document.addEventListener('visibilitychange', tick);
-    return () => {
-      window.clearInterval(timer);
-      window.clearTimeout(expiry);
-      document.removeEventListener('visibilitychange', tick);
-    };
-  }, [deadline, turn, loadingTurn, question.answered, awaitingSave, sessionKey, retryKey, submitting]);
-
-  useEffect(() => {
-    if (turn && !loadingTurn && secondsLeft === 0 && !question.answered && !submitting && !awaitingSave) {
-      void handleSelectOption('timeout');
-    }
-  }, [secondsLeft, turn, loadingTurn, question.answered, submitting, awaitingSave, handleSelectOption]);
+  }, [question.answered, retryKey]);
 
   const handleNext = () => {
     if (next) {
@@ -467,6 +431,221 @@ function PlayQuestion({
   };
 
   const summaryCorrect = roundQuestions.filter(q => q.isCorrect).length;
+
+  if (showSummary) {
+    return (
+      <main className="container results-screen" ref={mainRef} aria-label={isEn ? 'Daily results' : 'תוצאות היום'}>
+        <div className="results-scorecard">
+          <span className={`results-rank-badge ${dailyRank.tier}`}>
+            {isEn ? `${summaryCorrect} of ${QUESTIONS_PER_ROUND} correct` : `${summaryCorrect} מתוך ${QUESTIONS_PER_ROUND} נכונות`}
+          </span>
+          <h1 className="results-rank-title">{dailyRank.title}</h1>
+          <p className="results-rank-sub">{dailyRank.subtitle}</p>
+
+          <div className="results-tile-grid" aria-hidden="true">
+            {questions.slice(0, DAILY_QUESTION_COUNT).map((q, i) => (
+              <span
+                key={q.id || i}
+                className={`results-tile ${!q.isCorrect ? 'bad' : q.hint ? 'hint' : 'ok'}`}
+              />
+            ))}
+          </div>
+
+          <div className="hero-metrics">
+            <div className="metric-box">
+              <span className="metric-value tabular">{progress.score}/100</span>
+              <span className="metric-label">{isEn ? 'Score' : 'ניקוד'}</span>
+            </div>
+            <div className="metric-box">
+              <span className="metric-value tabular" data-testid="results-day-streak">{progress.dayStreak}</span>
+              <span className="metric-label">{isEn ? 'Streak' : 'רצף'}</span>
+            </div>
+            <div className="metric-box">
+              <span className="metric-value tabular" data-testid="results-best-streak">{Math.max(progress.dayStreak, progress.longestDayStreak ?? 0)}</span>
+              <span className="metric-label">{isEn ? 'Best' : 'שיא'}</span>
+            </div>
+          </div>
+
+          {percentile && (
+            <div className="percentile-pill" style={{ marginBottom: 0 }} data-testid="daily-percentile">
+              {isEn
+                ? `You beat ${percentile.beatenPercent}% of players today`
+                : `עקפת ${percentile.beatenPercent}% מהשחקנים שסיימו היום`}
+            </div>
+          )}
+
+          <div className="results-meta-row" style={{ marginBottom: 0, fontSize: '0.8rem' }}>
+            <span>{isEn ? `50:50 hints used: ${usedHintsCount}/${DAILY_HINTS}` : `רמזי 50:50 שנוצלו: ${usedHintsCount}/${DAILY_HINTS}`}</span>
+            <span>•</span>
+            <span className="tabular" data-testid="results-countdown">
+              {isEn ? `Next game in ${formatMidnight(midnightLeft)}` : `המשחק הבא בעוד ${formatMidnight(midnightLeft)}`}
+            </span>
+          </div>
+
+          {progress.dayStreak === 0 && (progress.longestDayStreak ?? 0) > 0 && (
+            <p className="streak-encourage" style={{ margin: 0 }}>
+              {isEn ? 'Great moment to start a new streak today.' : 'הזדמנות מעולה להתחיל רצף חדש היום.'}
+            </p>
+          )}
+        </div>
+
+        <div style={{ display: 'grid', gap: 9 }}>
+          <button
+            type="button"
+            className="btn btn-primary btn-block"
+            style={{ minHeight: 52, fontSize: '1.05rem' }}
+            data-testid="results-share-btn"
+            onClick={() => { trackEvent('share_clicked', { mode: 'daily' }); setShareOpen(true); }}
+          >
+            <ShareIcon size={18} />
+            <span>{isEn ? 'Share Result' : 'שתף תוצאה'}</span>
+          </button>
+          {onChallengeFriend && (
+            <button
+              type="button"
+              className="btn btn-warm btn-block"
+              data-testid="challenge-friend-btn"
+              onClick={() => {
+                setShowSummary(false);
+                onBackHome();
+                onChallengeFriend();
+              }}
+            >
+              <span>{isEn ? 'Challenge a Friend to a Duel' : 'אתגר חבר לדו-קרב'}</span>
+            </button>
+          )}
+        </div>
+
+        {showGuestCard ? (
+          <form className="guest-save-card" style={{ marginTop: 12, marginBottom: 0 }} onSubmit={handleSaveGuestProfile} data-testid="guest-save-card">
+            <strong>{isEn ? 'Save your name & streak' : 'שמרו את השם והרצף'}</strong>
+            <p>{isEn ? 'Keep today’s score and history with no password required.' : 'כדי שהתוצאה, הרצף וההיסטוריה של היום יישמרו - בלי סיסמה.'}</p>
+            <div className="guest-save-row">
+              <input
+                className="input"
+                type="text"
+                maxLength={24}
+                placeholder={isEn ? 'Pick a nickname' : 'בחרו כינוי'}
+                value={guestName}
+                onChange={(e) => setGuestName(e.target.value)}
+                data-testid="guest-nickname-input"
+              />
+              <button type="submit" className="btn btn-primary btn-sm" disabled={guestSaving} data-testid="guest-save-submit">
+                {guestSaving ? '...' : (isEn ? 'Save' : 'שמירה')}
+              </button>
+            </div>
+            {guestSaveError && <small className="alert-box error" role="alert" style={{ margin: '6px 0 0', padding: '6px 8px' }}>{guestSaveError}</small>}
+            <button
+              type="button"
+              className="text-link-btn"
+              data-testid="guest-save-skip"
+              onClick={() => {
+                try { localStorage.setItem('mb_guest_prompt_dismissed', progress.gameDate); } catch { /* optional */ }
+                setGuestDismissed(true);
+                trackEvent('guest_save_dismissed', { mode: 'daily' });
+              }}
+            >
+              {isEn ? 'Skip for today' : 'דלג היום'}
+            </button>
+          </form>
+        ) : guestSavedDone ? (
+          <div className="alert-box info" style={{ marginTop: 12, marginBottom: 0 }}>
+            {isEn ? 'Profile saved! Your score and streak are preserved.' : 'הפרופיל נשמר! התוצאה והרצף של היום שמורים בחשבון שלך.'}
+          </div>
+        ) : showInstallOffer && onOpenInstallGuide ? (
+          <div className="install-offer-card" style={{ marginTop: 12, marginBottom: 0 }} data-testid="post-game-install-card">
+            <span>
+              {mobilePlatform === 'ios'
+                ? (isEn ? 'Add to Home Screen from Safari for one-tap access tomorrow.' : 'הוסיפו למסך הבית מדפדפן Safari לגישה מהירה מחר.')
+                : (isEn ? 'Add to your Home Screen or download the latest Android APK.' : 'הוסיפו למסך הבית או הורידו את קובץ ה-APK ל-Android.')}
+            </span>
+            <div className="install-offer-actions">
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => {
+                  trackEvent('install_clicked', { mode: 'daily' });
+                  try { localStorage.setItem('mb_install_prompt_seen', '1'); } catch { /* optional */ }
+                  setInstallDismissed(true);
+                  onOpenInstallGuide(mobilePlatform === 'android' ? 'android' : 'ios');
+                }}
+              >
+                {isEn ? 'Add to Home Screen' : 'הוספה למסך הבית'}
+              </button>
+              {mobilePlatform === 'ios' ? <a className="btn btn-primary btn-sm" href={BRAND.appStoreUrl}>{isEn ? 'App Store' : 'App Store'}</a> : (
+                <a
+                  className="btn btn-secondary btn-sm"
+                  href="/downloads/MeahBaYom.apk"
+                  onClick={() => {
+                    trackEvent('apk_download_clicked', { mode: 'daily' });
+                    try { localStorage.setItem('mb_install_prompt_seen', '1'); } catch { /* optional */ }
+                    setInstallDismissed(true);
+                  }}
+                >
+                  {isEn ? 'Download APK' : 'הורדת APK'}
+                </a>
+              )}
+              <button
+                type="button"
+                className="text-link-btn"
+                onClick={() => {
+                  try { localStorage.setItem('mb_install_prompt_seen', '1'); } catch { /* optional */ }
+                  setInstallDismissed(true);
+                }}
+              >
+                {isEn ? 'Not now' : 'לא עכשיו'}
+              </button>
+            </div>
+          </div>
+        ) : null}
+
+        <div className="results-utility-row">
+          {onOpenReminder && (
+            <button
+              type="button"
+              className="text-link-btn"
+              data-testid="results-reminder-btn"
+              onClick={onOpenReminder}
+            >
+              {isEn ? 'Daily reminder' : 'תזכורת יומית'}
+            </button>
+          )}
+          {isGuest && !showGuestCard && !guestSavedDone && onRequestAuth && (
+            <button type="button" className="text-link-btn" onClick={onRequestAuth}>
+              {isEn ? 'Save score' : 'שמירת ניקוד'}
+            </button>
+          )}
+          <button
+            type="button"
+            className="text-link-btn"
+            onClick={onBackHome}
+          >
+            {progress.answeredCount >= DAILY_QUESTION_COUNT
+              ? (isEn ? 'Return Home' : 'חזרה הביתה')
+              : (isEn ? 'Pause & Home' : 'חזרה ללוח')}
+          </button>
+        </div>
+        <div style={{ marginTop: 10 }}>
+          <MistakeReview questions={roundQuestions} />
+        </div>
+
+        <ShareModal
+          open={shareOpen}
+          onClose={() => setShareOpen(false)}
+          params={{
+            appName: isEn ? '100 a Day' : BRAND.name,
+            gameDate: progress.gameDate,
+            score: progress.score,
+            answeredCount: progress.answeredCount,
+            correctCount: progress.correctCount,
+            results: questions.map(({ isCorrect, hint }) => ({ isCorrect, hint })),
+            appUrl: BRAND.gameUrl,
+            lang,
+          }}
+        />
+      </main>
+    );
+  }
 
   return (
     <main className="container play-scroll" ref={mainRef}>
@@ -519,34 +698,15 @@ function PlayQuestion({
       )}
 
       <article className="question-stage">
-        <div
-          className="q-timer-track"
-          aria-hidden="true"
-          style={{ visibility: question.answered || awaitingSave ? 'hidden' : 'visible' }}
-        >
-          <div
-            className={`q-timer-fill ${secondsLeft <= 10 ? 'danger' : secondsLeft <= 20 ? 'warn' : ''}`}
-            style={{ width: `${Math.max(0, (secondsLeft / (turn?.hint==="time" ? 2 * QUESTION_TIME_SECONDS : QUESTION_TIME_SECONDS)) * 100)}%` }}
-          />
-        </div>
         <div className="question-meta-row">
           <span className="category-chip-soft">
             <span className="category-chip-dot" style={{ backgroundColor: category.colorHex }} aria-hidden="true" />
             <span>{displayCategoryName}</span>
           </span>
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            {awaitingSave ? (
+            {awaitingSave && (
               <span className="q-timer-pill warn" role="status">
                 {isEn ? (submitting ? 'Saving...' : 'Pending') : (submitting ? 'שומר...' : 'ממתין לאישור')}
-              </span>
-            ) : !question.answered && (
-              <span
-                className={`q-timer-pill tabular ${secondsLeft <= 10 ? 'danger' : secondsLeft <= 20 ? 'warn' : ''}`}
-                data-testid="question-timer"
-                role="timer"
-                aria-label={isEn ? `${secondsLeft} seconds left` : `נותרו ${secondsLeft} שניות`}
-              >
-                {isEn ? `${secondsLeft}s` : `${secondsLeft} שנ׳`}
               </span>
             )}
             <span className="difficulty-tag">
@@ -584,7 +744,7 @@ function PlayQuestion({
               key={`${question.id}-${idx}`}
               type="button"
               className={`answer-btn ${stateCls}`}
-              disabled={!turn || loadingTurn || question.answered || submitting || awaitingSave || secondsLeft === 0}
+              disabled={!turn || loadingTurn || question.answered || submitting || awaitingSave}
               onClick={() => handleSelectOption(idx)}
               data-testid={`answer-option-${idx}`}
             >
@@ -726,7 +886,11 @@ function PlayQuestion({
                   ))}
                 </div>
                 <span className="play-hint-label">
-                  {isEn ? `${hintsLeft} hints · +${HINT_POINTS} pts` : `${hintsLeft} רמזים · +${HINT_POINTS} נק׳ עם רמז`}
+                  {hintsLeft === 0
+                    ? (isEn ? 'No 50:50 hints left' : 'אין רמזי 50:50 נוספים')
+                    : hintsLeft === 1
+                      ? (isEn ? `1 × 50:50 left · +${HINT_POINTS} pts` : `רמז 50:50 אחד נותר · +${HINT_POINTS} נק׳`)
+                      : (isEn ? `2 × 50:50 · +${HINT_POINTS} pts w/ hint` : `2 רמזי 50:50 · +${HINT_POINTS} נק׳ עם רמז`)}
                 </span>
               </div>
               <div className="play-hint-actions">
@@ -738,225 +902,18 @@ function PlayQuestion({
                   </button>
                 ) : turn.hint || question.hint ? (
                   <span className="play-hint-active-pill">
-                    {(turn.hint || question.hint) === 'time' ? (isEn ? '+30s active' : '+30 שנ׳ הופעל') : '50:50 הופעל'}
+                    {isEn ? '50:50 active' : '50:50 הופעל'}
                   </span>
                 ) : hintsLeft > 0 ? (
-                  <>
-                    <button type="button" className="play-hint-btn" disabled={awaitingSave || submitting || !secondsLeft} onClick={() => loadTurn('half')}>
-                      50:50
-                    </button>
-                    <button type="button" className="play-hint-btn" disabled={awaitingSave || submitting || !secondsLeft} onClick={() => loadTurn('time')}>
-                      {isEn ? '+30s' : '+30 שנ׳'}
-                    </button>
-                  </>
-                ) : (
-                  <span className="play-hint-label">{isEn ? 'No hints left' : 'אין רמזים'}</span>
-                )}
+                  <button type="button" className="play-hint-btn" disabled={awaitingSave || submitting} onClick={() => loadTurn('half')}>
+                    50:50
+                  </button>
+                ) : null}
               </div>
             </div>
           )}
         </div>
       </div>
-
-      {/* Peak-End Daily Results Modal */}
-      {showSummary && (
-        <Modal aria-label={isEn ? 'Daily results' : 'תוצאות היום'}>
-          <div className="modal-sheet round-summary" style={{ textAlign: 'center' }}>
-            <div className="results-scorecard">
-              <span className={`results-rank-badge ${dailyRank.tier}`}>
-                {isEn ? `${summaryCorrect} of ${QUESTIONS_PER_ROUND} correct` : `${summaryCorrect} מתוך ${QUESTIONS_PER_ROUND} נכונות`}
-              </span>
-              <h2 className="results-rank-title">{dailyRank.title}</h2>
-              <p className="results-rank-sub">{dailyRank.subtitle}</p>
-
-              <div className="results-tile-grid" aria-hidden="true">
-                {questions.slice(0, DAILY_QUESTION_COUNT).map((q, i) => (
-                  <span
-                    key={q.id || i}
-                    className={`results-tile ${!q.isCorrect ? 'bad' : q.hint ? 'hint' : 'ok'}`}
-                  />
-                ))}
-              </div>
-
-              <div className="hero-metrics">
-                <div className="metric-box">
-                  <span className="metric-value tabular">{progress.score}/100</span>
-                  <span className="metric-label">{isEn ? 'Score' : 'ניקוד'}</span>
-                </div>
-                <div className="metric-box">
-                  <span className="metric-value tabular" data-testid="results-day-streak">{progress.dayStreak}</span>
-                  <span className="metric-label">{isEn ? 'Streak' : 'רצף'}</span>
-                </div>
-                <div className="metric-box">
-                  <span className="metric-value tabular" data-testid="results-best-streak">{Math.max(progress.dayStreak, progress.longestDayStreak ?? 0)}</span>
-                  <span className="metric-label">{isEn ? 'Best' : 'שיא'}</span>
-                </div>
-              </div>
-
-              {percentile && (
-                <div className="percentile-pill" style={{ marginBottom: 0 }} data-testid="daily-percentile">
-                  {isEn
-                    ? `You beat ${percentile.beatenPercent}% of players today`
-                    : `עקפת ${percentile.beatenPercent}% מהשחקנים שסיימו היום`}
-                </div>
-              )}
-
-              <div className="results-meta-row" style={{ marginBottom: 0, fontSize: '0.8rem' }}>
-                <span>{isEn ? `Hints used: ${usedHintsCount}` : `רמזים שנוצלו: ${usedHintsCount}`}</span>
-                <span>•</span>
-                <span className="tabular" data-testid="results-countdown">
-                  {isEn ? `Next game in ${formatMidnight(midnightLeft)}` : `המשחק הבא בעוד ${formatMidnight(midnightLeft)}`}
-                </span>
-              </div>
-
-              {progress.dayStreak === 0 && (progress.longestDayStreak ?? 0) > 0 && (
-                <p className="streak-encourage" style={{ margin: 0 }}>
-                  {isEn ? 'Great moment to start a new streak today.' : 'הזדמנות מעולה להתחיל רצף חדש היום.'}
-                </p>
-              )}
-            </div>
-
-            <div style={{ display: 'grid', gap: 9 }}>
-              <button
-                type="button"
-                className="btn btn-primary btn-block"
-                style={{ minHeight: 50, fontSize: '1.04rem' }}
-                data-testid="results-share-btn"
-                onClick={() => { trackEvent('share_clicked',{mode:'daily'}); setShareOpen(true); }}
-              >
-                <ShareIcon size={17} />
-                <span>{isEn ? 'Share Result' : 'שתף תוצאה'}</span>
-              </button>
-              {onChallengeFriend && (
-                <button
-                  type="button"
-                  className="btn btn-warm btn-block"
-                  data-testid="challenge-friend-btn"
-                  onClick={() => {
-                    onChallengeFriend();
-                  }}
-                >
-                  <span>{isEn ? 'Challenge a Friend to a Duel' : 'אתגר חבר לדו-קרב'}</span>
-                </button>
-              )}
-            </div>
-
-            {showGuestCard ? (
-              <form className="guest-save-card" style={{ marginTop: 12, marginBottom: 0 }} onSubmit={handleSaveGuestProfile} data-testid="guest-save-card">
-                <strong>{isEn ? 'Save your name & streak' : 'שמרו את השם והרצף'}</strong>
-                <p>{isEn ? 'Keep today’s score and history with no password required.' : 'כדי שהתוצאה, הרצף וההיסטוריה של היום יישמרו - בלי סיסמה.'}</p>
-                <div className="guest-save-row">
-                  <input
-                    className="input"
-                    type="text"
-                    maxLength={24}
-                    placeholder={isEn ? 'Pick a nickname' : 'בחרו כינוי'}
-                    value={guestName}
-                    onChange={(e) => setGuestName(e.target.value)}
-                    data-testid="guest-nickname-input"
-                  />
-                  <button type="submit" className="btn btn-primary btn-sm" disabled={guestSaving} data-testid="guest-save-submit">
-                    {guestSaving ? '...' : (isEn ? 'Save' : 'שמירה')}
-                  </button>
-                </div>
-                {guestSaveError && <small className="alert-box error" role="alert" style={{ margin: '6px 0 0', padding: '6px 8px' }}>{guestSaveError}</small>}
-                <button
-                  type="button"
-                  className="text-link-btn"
-                  data-testid="guest-save-skip"
-                  onClick={() => {
-                    try { localStorage.setItem('mb_guest_prompt_dismissed', progress.gameDate); } catch { /* optional */ }
-                    setGuestDismissed(true);
-                    trackEvent('guest_save_dismissed', { mode: 'daily' });
-                  }}
-                >
-                  {isEn ? 'Skip for today' : 'דלג היום'}
-                </button>
-              </form>
-            ) : guestSavedDone ? (
-              <div className="alert-box info" style={{ marginTop: 12, marginBottom: 0 }}>
-                {isEn ? 'Profile saved! Your score and streak are preserved.' : 'הפרופיל נשמר! התוצאה והרצף של היום שמורים בחשבון שלך.'}
-              </div>
-            ) : showInstallOffer && onOpenInstallGuide ? (
-              <div className="install-offer-card" style={{ marginTop: 12, marginBottom: 0 }} data-testid="post-game-install-card">
-                <span>
-                  {mobilePlatform === 'ios'
-                    ? (isEn ? 'Add to Home Screen from Safari for one-tap access tomorrow.' : 'הוסיפו למסך הבית מדפדפן Safari לגישה מהירה מחר.')
-                    : (isEn ? 'Add to your Home Screen or download the latest Android APK.' : 'הוסיפו למסך הבית או הורידו את קובץ ה-APK ל-Android.')}
-                </span>
-                <div className="install-offer-actions">
-                  <button
-                    type="button"
-                    className="btn btn-secondary btn-sm"
-                    onClick={() => {
-                      trackEvent('install_clicked', { mode: 'daily' });
-                      try { localStorage.setItem('mb_install_prompt_seen', '1'); } catch { /* optional */ }
-                      setInstallDismissed(true);
-                      onOpenInstallGuide(mobilePlatform === 'android' ? 'android' : 'ios');
-                    }}
-                  >
-                    {isEn ? 'Add to Home Screen' : 'הוספה למסך הבית'}
-                  </button>
-                  {mobilePlatform === 'ios' ? <a className="btn btn-primary btn-sm" href={BRAND.appStoreUrl}>{isEn ? 'App Store' : 'App Store'}</a> : (
-                    <a
-                      className="btn btn-secondary btn-sm"
-                      href="/downloads/MeahBaYom.apk"
-                      onClick={() => {
-                        trackEvent('apk_download_clicked', { mode: 'daily' });
-                        try { localStorage.setItem('mb_install_prompt_seen', '1'); } catch { /* optional */ }
-                        setInstallDismissed(true);
-                      }}
-                    >
-                      {isEn ? 'Download APK' : 'הורדת APK'}
-                    </a>
-                  )}
-                  <button
-                    type="button"
-                    className="text-link-btn"
-                    onClick={() => {
-                      try { localStorage.setItem('mb_install_prompt_seen', '1'); } catch { /* optional */ }
-                      setInstallDismissed(true);
-                    }}
-                  >
-                    {isEn ? 'Not now' : 'לא עכשיו'}
-                  </button>
-                </div>
-              </div>
-            ) : null}
-
-            <div className="results-utility-row">
-              {onOpenReminder && (
-                <button
-                  type="button"
-                  className="text-link-btn"
-                  data-testid="results-reminder-btn"
-                  onClick={onOpenReminder}
-                >
-                  {isEn ? 'Daily reminder' : 'תזכורת יומית'}
-                </button>
-              )}
-              {isGuest && !showGuestCard && !guestSavedDone && onRequestAuth && (
-                <button type="button" className="text-link-btn" onClick={onRequestAuth}>
-                  {isEn ? 'Save score' : 'שמירת ניקוד'}
-                </button>
-              )}
-              <button
-                type="button"
-                className="text-link-btn"
-                data-modal-close
-                onClick={onBackHome}
-              >
-                {progress.answeredCount >= DAILY_QUESTION_COUNT
-                  ? (isEn ? 'Return Home' : 'חזרה הביתה')
-                  : (isEn ? 'Pause & Home' : 'חזרה ללוח')}
-              </button>
-            </div>
-            <div style={{ marginTop: 8 }}>
-              <MistakeReview questions={roundQuestions} />
-            </div>
-          </div>
-        </Modal>
-      )}
 
       <ShareModal
         open={shareOpen}

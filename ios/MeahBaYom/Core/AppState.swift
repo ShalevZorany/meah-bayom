@@ -41,6 +41,7 @@ final class AppState: ObservableObject {
     }
     @Published var showAuthSheet = false
     @Published var showShareSheet = false
+    @Published var pendingChallenge = false
     @Published var infoSheetTab: InfoTab? = nil
 
     @AppStorage("mb_color_scheme") var themePreference: String = "system"

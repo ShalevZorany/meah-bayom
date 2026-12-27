@@ -238,7 +238,7 @@ struct PlayView: View {
                                         .frame(width: 8, height: 8)
                                 }
                             }
-                            Text(app.t("\(left) רמזים · +3 נק׳ עם רמז", "\(left) hints · +3 pts w/ hint"))
+                            Text(app.t("\(left) רמזי 50:50 · +3 נק׳", "\(left) × 50:50 · +3 pts"))
                                 .font(.caption2.weight(.bold))
                                 .foregroundStyle(AppPalette.inkSecondary)
                         }
@@ -250,7 +250,7 @@ struct PlayView: View {
                                 .font(.subheadline.bold())
                                 .buttonStyle(.bordered)
                         } else if let hint = q.hint {
-                            Text(hint == "half" ? app.t("50:50 הופעל", "50:50 active") : app.t("+30 שנ׳ הופעל", "+30s active"))
+                            Text(hint == "half" ? app.t("50:50 הופעל", "50:50 active") : hint)
                                 .font(.caption.weight(.heavy))
                                 .foregroundStyle(AppPalette.accentWarm)
                                 .padding(.horizontal, 12)
@@ -259,16 +259,11 @@ struct PlayView: View {
                         } else if left > 0 {
                             Button("50:50") { loadTurn("half") }
                                 .font(.subheadline.bold())
-                                .padding(.horizontal, 13)
-                                .padding(.vertical, 9)
-                                .background(Capsule().fill(AppPalette.surface).overlay(Capsule().stroke(AppPalette.borderSoft, lineWidth: 1.5)))
-                            Button(app.t("+30 שנ׳", "+30s")) { loadTurn("time") }
-                                .font(.subheadline.bold())
-                                .padding(.horizontal, 13)
+                                .padding(.horizontal, 15)
                                 .padding(.vertical, 9)
                                 .background(Capsule().fill(AppPalette.surface).overlay(Capsule().stroke(AppPalette.borderSoft, lineWidth: 1.5)))
                         } else {
-                            Text(app.t("אין רמזים", "No hints"))
+                            Text(app.t("אין רמזי 50:50", "No hints"))
                                 .font(.caption.weight(.bold))
                                 .foregroundStyle(AppPalette.inkSecondary)
                         }
@@ -285,22 +280,8 @@ struct PlayView: View {
 
     private func questionCard(_ q: ClientQuestion) -> some View {
         let cat = CategoryInfo.all[q.categoryId] ?? CategoryInfo(id: q.categoryId, nameHe: q.categoryId, hex: "#0E6BA8", sfSymbol: "safari")
-        let timerColor: Color = secondsLeft <= 10 ? AppPalette.wrong : secondsLeft <= 20 ? AppPalette.accentWarm : AppPalette.accentPrimary
 
         return VStack(alignment: .leading, spacing: 10) {
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Rectangle().fill(AppPalette.subtle)
-                    Rectangle()
-                        .fill(timerColor)
-                        .frame(width: geo.size.width * CGFloat(secondsLeft) / (q.hint == "time" ? 60 : 30))
-                        .animation(.linear(duration: 0.9), value: secondsLeft)
-                }
-            }
-            .frame(height: 4)
-            .clipShape(Capsule())
-            .opacity(q.answered || turn.choice != nil ? 0 : 1)
-
             HStack {
                 HStack(spacing: 6) {
                     Circle().fill(Color(hexString: cat.hex)).frame(width: 8, height: 8)
@@ -314,27 +295,11 @@ struct PlayView: View {
 
                 Spacer()
 
-                // Keep the timer slot in the layout while switching its content.
-                Text(app.t("30 שנ׳", "30s"))
-                    .font(.system(size: 12, weight: .heavy, design: .rounded))
-                    .monospacedDigit()
-                    .padding(.horizontal, 9)
-                    .padding(.vertical, 4)
-                    .hidden()
-                    .overlay {
-                        if isSubmitting && !q.answered {
-                            ProgressView()
-                                .controlSize(.mini)
-                                .accessibilityLabel(app.t("התשובה נשמרת", "Saving answer"))
-                        } else if !q.answered && turn.choice == nil {
-                            Text(app.t("\(secondsLeft) שנ׳", "\(secondsLeft)s"))
-                                .font(.system(size: 12, weight: .heavy, design: .rounded))
-                                .monospacedDigit()
-                                .foregroundStyle(timerColor)
-                                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                                .background(Capsule().fill(timerColor.opacity(0.14)))
-                        }
-                    }
+                if isSubmitting && !q.answered {
+                    ProgressView()
+                        .controlSize(.mini)
+                        .accessibilityLabel(app.t("התשובה נשמרת", "Saving answer"))
+                }
 
                 Text(CategoryInfo.difficultyLabel(q.difficulty, en: app.isEn))
                     .font(.system(size: 11, weight: .bold))
@@ -514,10 +479,6 @@ struct PlayView: View {
             Task { await app.loadAll() }
             return
         }
-        guard state != nil, !loadingTurn, let q = question, !q.answered, !isSubmitting, turn.choice == nil,
-              !showingResults, !turnKey.isEmpty else { return }
-        secondsLeft = turn.seconds(at: Date())
-        if secondsLeft == 0 { select(QuestionTurn.timeout) }
     }
 
     private func select(_ index: Int) {
@@ -702,6 +663,7 @@ struct PlayView: View {
 
                 Button {
                     FirebaseService.shared.logEvent("challenge_created", parameters: ["mode": "private"])
+                    app.pendingChallenge = true
                     app.activePlayOrder = nil
                 } label: {
                     Label(app.t("אתגר חבר לדו-קרב", "Challenge a Friend to a Duel"), systemImage: "person.2.fill")

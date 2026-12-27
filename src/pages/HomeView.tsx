@@ -133,7 +133,7 @@ export function HomeView({
           {isFinished ? (isEn ? `${progress.correctCount} of ${totalQuestions} correct` :
             `ענית נכון על ${progress.correctCount} מתוך ${totalQuestions} שאלות`) :
             progress.answeredCount ? <>{isEn ? 'Questions answered' : 'שאלות שנענו'} <b dir="ltr" data-testid="home-answered">{progress.answeredCount}/{totalQuestions}</b></> :
-              (isEn ? '20 questions · 4 hints · ~3 min' : '20 שאלות · 4 רמזים · כ-3 דקות')}
+              (isEn ? '20 questions · 2 × 50:50 hints' : '20 שאלות · 2 רמזי 50:50')}
         </div>
         {isFinished && (
           <div className="daily-mini-grid" aria-hidden="true">

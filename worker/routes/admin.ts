@@ -974,6 +974,18 @@ adminRoutes.post('/users/:id/reset-today', async (c) => {
   return c.json({ ok: true, userId, gameDate });
 });
 
+adminRoutes.post('/reset-all-games', async (c) => {
+  await c.env.DB.batch([
+    c.env.DB.prepare('DELETE FROM daily_turns'),
+    c.env.DB.prepare('DELETE FROM user_answers'),
+    c.env.DB.prepare('DELETE FROM daily_scores'),
+    c.env.DB.prepare('DELETE FROM legacy_user_answers'),
+    c.env.DB.prepare('DELETE FROM legacy_daily_scores'),
+  ]);
+  await c.env.ARENA.getByName('live').fetch('https://arena.local/reset', { method: 'POST' });
+  return c.json({ ok: true });
+});
+
 adminRoutes.get('/backup', async (c) => {
   const [questions, dailyGames, legacyDailyGames, users, dailyScores, legacyDailyScores, dailyTurns, reports] = await Promise.all([
     c.env.DB.prepare('SELECT * FROM questions').all(),

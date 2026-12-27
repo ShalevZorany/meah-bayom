@@ -1,6 +1,9 @@
 import { BRAND } from '../config/brand';
+import { androidView } from '../lib/android';
 import { useLanguage } from '../lib/i18n';
+import { detectMobilePlatform, isStandaloneWebApp } from '../lib/pwa';
 import { Modal } from './Modal';
+import { createPortal } from 'react-dom';
 import { useEffect, useMemo, useState } from 'react';
 import {
   buildShareChannelUrl,
@@ -78,26 +81,52 @@ export function ShareModal({
 
   if (!open) return null;
 
-  const openChannel = (channel: DirectChannel) => {
-    trackEvent(`share_${channel}`, { mode });
-    const targetUrl = buildShareChannelUrl(channel, shareText, shareUrl);
-    window.open(targetUrl, '_blank', 'noopener,noreferrer');
+  const openExternal = androidView || isStandaloneWebApp();
+
+  const copyTextSafe = async (text: string): Promise<boolean> => {
+    if (window.MeahAndroid?.copyText) {
+      try {
+        window.MeahAndroid.copyText(text);
+        return true;
+      } catch { /* fall through */ }
+    }
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch { /* fall through */ }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('aria-hidden', 'true');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      const ok = document.execCommand('copy');
+      ta.remove();
+      if (ok) return true;
+    } catch { /* fall through */ }
+    const preview = document.querySelector<HTMLTextAreaElement>('#share-preview-text');
+    preview?.focus();
+    preview?.select();
+    try {
+      return document.execCommand('copy');
+    } catch {
+      return false;
+    }
   };
 
   const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(shareText);
-    } catch {
-      const preview = document.querySelector<HTMLTextAreaElement>('#share-preview-text');
-      preview?.focus();
-      preview?.select();
-      try {
-        if (!document.execCommand('copy')) throw new Error();
-      } catch {
-        setCopied(false);
-        setCopyFailed(true);
-        return;
-      }
+    const ok = await copyTextSafe(shareText);
+    if (!ok) {
+      setCopied(false);
+      setCopyFailed(true);
+      return;
     }
     setCopyFailed(false);
     setCopied(true);
@@ -208,18 +237,23 @@ export function ShareModal({
         })()}
 
         <div className="share-channel-grid" role="group" aria-label={isEn ? 'Direct share channels' : 'ערוצי שיתוף ישירים'}>
-          {CHANNELS.map((ch) => (
-            <button
-              key={ch.id}
-              type="button"
-              className="share-channel-btn"
-              data-testid={`share-channel-${ch.id}`}
-              style={{ '--share-color': ch.color } as React.CSSProperties}
-              onClick={() => openChannel(ch.id)}
-            >
-              <span>{isEn ? ch.labelEn : ch.labelHe}</span>
-            </button>
-          ))}
+          {CHANNELS.map((ch) => {
+            const href = buildShareChannelUrl(ch.id, shareText, shareUrl);
+            return (
+              <a
+                key={ch.id}
+                href={href}
+                target={openExternal ? '_self' : '_blank'}
+                rel="noopener noreferrer"
+                className="share-channel-btn"
+                style={{ '--share-color': ch.color, textDecoration: 'none' } as React.CSSProperties}
+                data-testid={`share-channel-${ch.id}`}
+                onClick={() => trackEvent(`share_${ch.id}`, { mode })}
+              >
+                <span>{isEn ? ch.labelEn : ch.labelHe}</span>
+              </a>
+            );
+          })}
         </div>
 
         <div className="field" style={{ marginTop: 12, marginBottom: 10 }}>
@@ -307,40 +341,90 @@ export function ShareModal({
   );
 }
 
-export function GameShareButton() {
+export function GameShareButton({ menuItem = false }: { menuItem?: boolean } = {}) {
   const { isEn } = useLanguage();
   const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
 
-  async function copyGame() {
+  async function shareGame() {
     const shareUrl = buildShareUrl(BRAND.gameUrl, 'share');
+    const title = isEn ? '100 a Day' : BRAND.name;
     const text = isEn
-      ? `Israeli trivia game | 100 a Day\n20 fresh daily questions, up to 100 points, 4 hints.\nPlay without sign-up: ${shareUrl}`
-      : `משחק טריוויה ישראלי | ${BRAND.name}\n20 שאלות חדשות בכל יום, עד 100 נקודות, 4 רמזים.\nשחקו עכשיו בלי הרשמה: ${shareUrl}`;
+      ? `Israeli trivia game | 100 a Day\n20 fresh daily questions, up to 100 points, 2 x 50:50 hints.\nPlay without sign-up: ${shareUrl}`
+      : `משחק טריוויה ישראלי | ${BRAND.name}\n20 שאלות חדשות בכל יום, עד 100 נקודות, 2 רמזי 50:50.\nשחקו עכשיו בלי הרשמה: ${shareUrl}`;
+
+    if (window.MeahAndroid?.share) {
+      window.MeahAndroid.share(title, text, '');
+      trackEvent('share_clicked', { mode: 'daily' });
+      setStatus('copied');
+      window.setTimeout(() => setStatus('idle'), 2400);
+      return;
+    }
+
+    if (detectMobilePlatform() !== 'desktop' && typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title, text, url: shareUrl });
+        trackEvent('share_completed', { mode: 'daily' });
+        return;
+      } catch (err) {
+        if ((err as DOMException)?.name === 'AbortError') return;
+      }
+    }
+
+    let ok = false;
     try {
-      await navigator.clipboard.writeText(text);
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      }
+    } catch { /* fall through */ }
+    if (!ok) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        ok = document.execCommand('copy');
+        ta.remove();
+      } catch { /* fall through */ }
+    }
+    if (ok) {
       setStatus('copied');
       trackEvent('share_copy', { mode: 'daily' });
-    } catch {
+    } else {
       window.prompt(isEn ? 'Copy the link' : 'העתיקו את ההזמנה', text);
       setStatus('failed');
     }
-    window.setTimeout(() => setStatus('idle'), 2400);
+    window.setTimeout(() => setStatus('idle'), 2600);
   }
 
+  const label = status === 'copied'
+    ? isEn ? 'Link copied!' : 'הקישור הועתק!'
+    : isEn ? 'Share the game' : 'שתפו את המשחק';
+
   return (
-    <button
-      type="button"
-      className="icon-btn"
-      onClick={copyGame}
-      data-testid="header-share-btn"
-      aria-label={
-        status === 'copied'
-          ? isEn ? 'Link copied' : 'הקישור הועתק'
-          : isEn ? 'Share the game' : 'שתפו את המשחק'
-      }
-      title={isEn ? 'Share the game' : 'שתפו את המשחק'}
-    >
-      {status === 'copied' ? <CheckIcon /> : <ShareIcon />}
-    </button>
+    <>
+      <button
+        type="button"
+        className={menuItem ? 'daily-menu-share-btn' : 'icon-btn'}
+        onClick={shareGame}
+        data-testid="header-share-btn"
+        aria-label={label}
+        title={label}
+      >
+        {status === 'copied' ? <CheckIcon size={18} /> : <ShareIcon size={18} />}
+        {menuItem && <span>{label}</span>}
+      </button>
+      {status === 'copied' && typeof document !== 'undefined' && createPortal(
+        <div className="share-toast" role="status" aria-live="polite" data-testid="share-toast">
+          {label}
+        </div>,
+        document.body,
+      )}
+    </>
   );
 }

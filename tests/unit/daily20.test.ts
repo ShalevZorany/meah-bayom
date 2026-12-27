@@ -55,41 +55,48 @@ beforeEach(async()=>{
 });
 afterEach(()=>{db.close();vi.useRealTimers()});
 
-it.each([0,4])('scores a full day with %i hints and isolates legacy scores',async hints=>{
+it.each([0,2])('scores a full day with %i 50:50 hints and isolates legacy scores',async hints=>{
   expect((await call('today')).progress).toMatchObject({answeredCount:0,dayStreak:2});
   for(let i=0;i<20;i++){
-    expect((await turn(i)).remainingMs).toBe(30000);
+    expect((await turn(i)).hintsLeft).toBe(Math.max(0, 2 - Math.min(i, hints)));
     if(i<hints){
       const state=await turn(i,'half');
       expect(state.visible).toHaveLength(2);
       expect(new Set(state.visible).size).toBe(2);
       expect(state.visible).toContain(i%4);
-      expect(await turn(i,'time')).toMatchObject({applied:false,visible:state.visible,hintsLeft:3-i,remainingMs:30000});
+      expect(await turn(i,'half')).toMatchObject({applied:false,visible:state.visible,hintsLeft:1-i});
     }
-    if(hints && i===4)expect(await turn(i,'time')).toMatchObject({applied:false,hintsLeft:0,hint:null});
+    if(hints && i===2)expect(await turn(i,'half')).toMatchObject({applied:false,hintsLeft:0,hint:null});
     expect((await answer(i)).pointsEarned).toBe(i<hints?3:5);
     const snapshot=await call('today');
     expect(snapshot.progress.score).toBe((i+1)*5-2*Math.min(i+1,hints));
     expect(snapshot.questions.filter((q:any)=>q.hint)).toHaveLength(Math.min(i+1,hints));
   }
-  const score=hints?92:100;
+  const score=hints?96:100;
   expect((await call('stats/me'))).toMatchObject({totalAnswered:20,totalCorrect:20,currentDayStreak:2,bestDailyScore:score,totalDaysPlayed:1});
   for(const period of ['daily','weekly','monthly'])expect((await call('leaderboard?period='+period)).entries).toMatchObject([{score,nickname:'Player',answeredCount:20}]);
   expect(db.prepare("SELECT count(*) n FROM mb_events WHERE event='question_answered'").get()?.n).toBe(20);
   expect(db.prepare("SELECT count(*) n FROM mb_events WHERE event='game_completed'").get()?.n).toBe(1);
 });
-it('extends exactly once, persists the deadline, times out, resets at midnight',async()=>{
+it('never times out after 30s, rejects extra-time hint, and resets hints at midnight',async()=>{
   await turn(0);
-  vi.setSystemTime(Date.now()+5000);
-  expect(await turn(0,'time')).toMatchObject({remainingMs:55000,hintsLeft:3});
-  expect(await turn(0,'time')).toMatchObject({remainingMs:55000,applied:false});
-  vi.setSystemTime(Date.now()+55000);
-  expect(await answer(0)).toMatchObject({timedOut:true,pointsEarned:0});
+  // Reject 'time' hint
+  const timeRes = await gameRoutes.request('/turn', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + token, 'X-Daily-Format': '20', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ gameDate: day, questionOrder: 1, questionId: ids[0], hint: 'time' }),
+  }, env);
+  expect(timeRes.status).toBe(409);
+
+  // Waiting 90 seconds (past old 30s limit, before midnight) must NOT time out
+  vi.setSystemTime(Date.now()+90000);
+  expect(await answer(0, 0)).toMatchObject({timedOut:false,pointsEarned:5});
+
   await turn(1);
   expect(await answer(1,0)).toMatchObject({timedOut:false,pointsEarned:0});
   vi.setSystemTime(new Date(day+'T22:00:00Z'));
   expect((await call('today')).progress).toMatchObject({gameDate:'2026-12-28',score:0,answeredCount:0,dayStreak:2});
-  expect(await turn(0,undefined,'2026-12-28')).toMatchObject({remainingMs:30000,hintsLeft:4,hint:null});
+  expect(await turn(0,undefined,'2026-12-28')).toMatchObject({hintsLeft:2,hint:null});
 });
 
 it('keeps legacy App Store iOS 2.1.4 clients working on legacy tables without mixing leaderboards', async () => {

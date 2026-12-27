@@ -1,5 +1,11 @@
 # מעקב הפצה ל-iOS
 
+## ביטול טיימר יומי, 2 רמזי 50:50 וחיווט אתגר דו-קרב - 2.7.0 (25) ב-28.12.2026
+
+עודכנו חוקי המשחק היומי ב-iOS להתאמה מלאה לשרת `1.7.0`: הוסרו פס הטיימר ותגית ה-`30 שנ׳` מהמשחק היומי, בוטלה פקיעת הזמן האוטומטית ב-`tick()`, צומצמו הרמזים ל-**2 רמזי `50:50` בלבד** (`GameRules.hints = 2`, ללא `+30 שנ׳`), עודכנו ההסברים ב-`InfoSheet`, `HomeView` ו-`NotificationManager`, וחובר כפתור `אתגר חבר לדו-קרב` במסך התוצאות דרך `AppState.pendingChallenge` לפתיחת חדר פרטי ב-`LiveView`.
+
+הקומפילציה אומתה בהצלחה (`xcodebuild -project ios/MeahBaYom.xcodeproj -scheme MeahBaYom -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build` -> `BUILD SUCCEEDED`). טרם הועלתה בנייה `25` ל-TestFlight ולא בוצעה בדיקה על מכשיר iPhone פיזי.
+
 ## עיצוב מחדש והתאמה מלאה לאתר - 2.6.0 (24) ב-28.12.2026
 
 קוד אפליקציית iOS עודכן להתאמה מלאה לעיצוב החדש של האתר (`1.6.0`): הוספו `DailyRank` ו-`QuestionStage` ב-`Models.swift`, עודכן `TactileButtonStyle` ב-`Theme.swift` לסגנון קפסולה נקי, אוחד צבע המותג (`AppPalette.accentPrimary`) במסך הבית עם גלולת רצף, תווית יעד ומיני-רשת תוצאות, עודכנה שורת המשחק ברשת ל-`LiveView.swift`, נוסף פס 20 מקטעים חי וסרגל תחתון קבוע לרמזים/המשך ב-`PlayView.swift`, ושודרגו כרטיס התוצאות, `ShareSheet.swift` ותמונת הסטורי `9:16`.

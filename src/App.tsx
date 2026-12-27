@@ -389,7 +389,7 @@ export function App() {
                   {isEn ? 'Daily reminder' : 'תזכורת יומית'}{reminderActive && ' ✓'}
                 </button>
                 <button data-testid="header-lang-btn" onClick={toggleLang}>{isEn ? 'עברית' : 'English'}</button>
-                <GameShareButton />
+                <GameShareButton menuItem />
               </div>
             </details>
           </div> : (

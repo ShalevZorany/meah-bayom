@@ -13,7 +13,7 @@ import { createNotificationRoutes, sendHourlyReminders } from './routes/notifica
 
 const REMINDER_COPY = {
   title: 'מאה ביום',
-  body: 'המשחק היומי מחכה לך - 20 שאלות, עד 100 נקודות, 4 רמזים',
+  body: 'המשחק היומי מחכה לך - 20 שאלות, עד 100 נקודות, 2 רמזי 50:50',
 };
 
 const app = new Hono<{ Bindings: Env }>();

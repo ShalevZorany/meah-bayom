@@ -133,7 +133,7 @@ struct HomeView: View {
                 } else if started {
                     Text(app.t("שאלות שנענו \(progress.answeredCount)/\(totalQuestions)", "Questions answered \(progress.answeredCount)/\(totalQuestions)"))
                 } else {
-                    Text(app.t("20 שאלות · 4 רמזים · כ-3 דקות", "20 questions · 4 hints · ~3 min"))
+                    Text(app.t("20 שאלות · 2 רמזי 50:50", "20 questions · 2 × 50:50 hints"))
                 }
             }.font(.subheadline.weight(.medium)).foregroundStyle(AppPalette.inkSecondary)
             if finished {

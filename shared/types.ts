@@ -60,9 +60,9 @@ export const QUESTIONS_PER_ROUND = DAILY_QUESTION_COUNT;
 export const POINTS_PER_CORRECT = 5;
 export const MAX_DAILY_SCORE = DAILY_QUESTION_COUNT * POINTS_PER_CORRECT;
 export const QUESTION_TIME_SECONDS = 30;
-export const DAILY_HINTS = 4;
+export const DAILY_HINTS = 2;
 export const HINT_POINTS = 3;
-export type Hint = 'half' | 'time';
+export type Hint = 'half';
 
 export const LEGACY_DAILY_QUESTION_COUNT = 100;
 export const LEGACY_QUESTIONS_PER_ROUND = 10;
