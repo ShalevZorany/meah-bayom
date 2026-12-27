@@ -51,7 +51,7 @@ interface PlayProps {
     patch: Partial<ClientQuestion>,
     nextProgress: Partial<DailyProgress>
   ) => void;
-  onGameChanged: (message: string) => void;
+  onGameChanged: (message: string, code?: string) => void;
 }
 
 export function PlayView(props: PlayProps) {
@@ -199,7 +199,7 @@ function PlayQuestion({
         question.hint = 'half';
         trackEvent('hint_half', { mode: 'daily' });
       } catch (err) {
-        if (err instanceof ApiError && err.status === 409) return onGameChanged(err.message);
+        if (err instanceof ApiError && err.status === 409) return onGameChanged(err.message, err.code);
         setError(isEn ? 'Connection lost' : 'החיבור נקטע');
       } finally {
         setLoadingTurn(false);
@@ -216,7 +216,7 @@ function PlayQuestion({
       if (state.applied && state.hint === 'half') trackEvent('hint_half', { mode: 'daily' });
       if (!awaitingSave) setError('');
     } catch (err) {
-      if (err instanceof ApiError && [401, 409].includes(err.status)) return onGameChanged(err.message);
+      if (err instanceof ApiError && [401, 409].includes(err.status)) return onGameChanged(err.message, err.code);
       setTurn(undefined);
       setError(isEn ? 'Connection lost' : 'החיבור נקטע');
     } finally {
@@ -377,7 +377,9 @@ function PlayQuestion({
         }
       } catch (err) {
         if (err instanceof ApiError && (err.status === 401 || err.status === 409)) {
-          onGameChanged(err.message);
+          try { sessionStorage.removeItem(retryKey); } catch { /* optional */ }
+          setPending(null);
+          onGameChanged(err.message, err.code);
           return;
         }
         setError(

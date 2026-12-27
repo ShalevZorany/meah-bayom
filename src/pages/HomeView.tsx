@@ -53,6 +53,7 @@ export function HomeView({
   rolloverAt,
   questions,
   notice,
+  onDismissNotice,
   onRetrySync,
   onStartPlay,
 
@@ -63,6 +64,7 @@ export function HomeView({
   rolloverAt: number;
   questions: ClientQuestion[];
   notice: string;
+  onDismissNotice?: () => void;
   onRetrySync?: () => void;
 
   onStartPlay: (target: PlayTarget) => void;
@@ -85,7 +87,21 @@ export function HomeView({
 
   return (
     <main className="container home-fit">
-      {notice && <div className="alert-box info" role="status">{notice}</div>}
+      {notice && (
+        <div className="alert-box info alert-dismissible" role="status">
+          <span>{notice}</span>
+          {onDismissNotice && (
+            <button
+              type="button"
+              className="alert-close"
+              onClick={onDismissNotice}
+              aria-label={isEn ? 'Dismiss notice' : 'סגירת הודעה'}
+            >
+              ×
+            </button>
+          )}
+        </div>
+      )}
       {onRetrySync && (
         <div className="alert-box info" role="status">
           {isEn ? 'Could not refresh. Showing the last available results.' : 'לא הצלחנו לעדכן את הלוח. מוצגים הנתונים האחרונים שהתקבלו.'}{' '}

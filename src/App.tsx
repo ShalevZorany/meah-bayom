@@ -52,6 +52,11 @@ export function App() {
   const questions = board?.questions ?? [];
   const [playStartOrder, setPlayStartOrder] = useState(1);
   const [savingAnswer, setSavingAnswer] = useState(false);
+  const savingAnswerRef = useRef(false);
+  const handleSavingChange = useCallback((saving: boolean) => {
+    savingAnswerRef.current = saving;
+    setSavingAnswer(saving);
+  }, []);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [gameNotice, setGameNotice] = useState('');
@@ -157,8 +162,7 @@ export function App() {
         throw new Error('הפרופיל הפעיל השתנה. יש לטעון את המשחק מחדש.');
       }
       const snapshot = { ...gameRes, rolloverAt: Date.now() + gameRes.progress.msUntilMidnight };
-      setBoard(prev => prev && prev.playerId === owner && prev.progress.gameDate === gameRes.progress.gameDate
-        && prev.progress.answeredCount > gameRes.progress.answeredCount ? prev : snapshot);
+      setBoard(snapshot);
       if (requestedRound !== null && currentUser) {
         setPlayStartOrder(startQuestion(gameRes.questions, requestedRound).order);
         setRoute('play');
@@ -186,6 +190,7 @@ export function App() {
 
   useEffect(() => {
     trackEvent('screen_view', { screen_name: route });
+    if (route !== 'home') setGameNotice('');
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
   }, [route]);
 
@@ -211,19 +216,17 @@ export function App() {
 
   const isAdmin = route === 'admin';
   const refreshProgress = useCallback(async () => {
-    if (!gameDate || !playerId) return;
+    if (!gameDate || !playerId || savingAnswerRef.current) return;
     const version = loadVersion.current;
     try {
       const game = await api.getTodayGame();
-      if (version !== loadVersion.current) return;
+      if (version !== loadVersion.current || savingAnswerRef.current) return;
       if (game.playerId !== playerId || game.progress.gameDate !== gameDate) {
         window.location.reload();
         return;
       }
-      // A slower response must not undo an answer committed while this request was in flight.
       const snapshot = { ...game, rolloverAt: Date.now() + game.progress.msUntilMidnight };
-      setBoard(prev => prev && prev.playerId === playerId && prev.progress.gameDate === gameDate
-        && prev.progress.answeredCount <= game.progress.answeredCount ? snapshot : prev);
+      setBoard(snapshot);
       setError('');
     } catch {
       // Keep the active question and the retry controls usable during a network failure.
@@ -508,6 +511,7 @@ export function App() {
               rolloverAt={board.rolloverAt}
               questions={questions}
               notice={gameNotice}
+              onDismissNotice={() => setGameNotice('')}
               onRetrySync={error && isOnline ? () => void loadData() : undefined}
               onStartPlay={handleStartPlay}
               onMidnightRollover={loadData}
@@ -520,7 +524,7 @@ export function App() {
               playerId={user?.id ?? 'guest'}
               isGuest={!user}
               rolloverAt={board?.rolloverAt ?? Date.now() + progress.msUntilMidnight}
-              onSavingChange={setSavingAnswer}
+              onSavingChange={handleSavingChange}
               progress={progress}
               questions={questions}
               initialOrder={playStartOrder}
@@ -535,8 +539,8 @@ export function App() {
                 setUser(savedUser);
                 void loadData();
               }}
-              onGameChanged={(message) => {
-                setGameNotice(message);
+              onGameChanged={(message, code) => {
+                setGameNotice(code === 'ROUND_LOCKED' ? '' : message);
                 setBoard(null);
                 setRoute('home');
               }}

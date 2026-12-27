@@ -1633,6 +1633,26 @@ div.modal-backdrop { background: rgba(16, 24, 38, 0.62); }
   border: 1.5px solid var(--accent-primary);
 }
 
+.alert-dismissible {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.alert-close {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 1.25rem;
+  line-height: 1;
+  min-width: 32px;
+  min-height: 32px;
+  cursor: pointer;
+  flex-shrink: 0;
+  border-radius: 8px;
+}
+
 .recovery-code-box {
   overflow-wrap: anywhere;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
