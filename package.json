@@ -14,6 +14,7 @@
     "db:migrate:remote": "CI=true wrangler d1 migrations apply DB --remote",
     "questions:build": "tsx scripts/build-question-bank.ts",
     "questions:validate": "tsx scripts/validate-questions.ts",
+    "questions:runway": "tsx scripts/check-runway.ts",
     "questions:seed:local": "tsx scripts/seed-d1.ts --local",
     "questions:seed:remote": "tsx scripts/seed-d1.ts --remote",
     "questions:translations:remote": "tsx scripts/seed-translations.ts --remote",
