@@ -325,7 +325,7 @@ export function ShareModal({
             </div>
           )}
 
-          {(window.MeahAndroid?.share || typeof navigator !== 'undefined' && typeof navigator.share === 'function') && (
+          {(window.MeahAndroid?.share || (detectMobilePlatform() !== 'desktop' && typeof navigator !== 'undefined' && typeof navigator.share === 'function')) && (
             <button
               type="button"
               className="btn btn-secondary btn-sm btn-block"
@@ -341,32 +341,38 @@ export function ShareModal({
   );
 }
 
-export function GameShareButton({ menuItem = false }: { menuItem?: boolean } = {}) {
+export function GameShareButton({ menuItem = false, onAfterShare }: { menuItem?: boolean; onAfterShare?: () => void } = {}) {
   const { isEn } = useLanguage();
   const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
 
   async function shareGame() {
     const shareUrl = buildShareUrl(BRAND.gameUrl, 'share');
     const title = isEn ? '100 a Day' : BRAND.name;
-    const text = isEn
-      ? `Israeli trivia game | 100 a Day\n20 fresh daily questions, up to 100 points, 2 x 50:50 hints.\nPlay without sign-up: ${shareUrl}`
-      : `משחק טריוויה ישראלי | ${BRAND.name}\n20 שאלות חדשות בכל יום, עד 100 נקודות, 2 רמזי 50:50.\nשחקו עכשיו בלי הרשמה: ${shareUrl}`;
+    const shareBody = isEn
+      ? 'Israeli trivia game | 100 a Day\n20 fresh daily questions, up to 100 points, 2 x 50:50 hints.\nPlay without sign-up:'
+      : `משחק טריוויה ישראלי | ${BRAND.name}\n20 שאלות חדשות בכל יום, עד 100 נקודות, 2 רמזי 50:50.\nשחקו עכשיו בלי הרשמה:`;
+    const text = `${shareBody} ${shareUrl}`;
 
     if (window.MeahAndroid?.share) {
       window.MeahAndroid.share(title, text, '');
       trackEvent('share_clicked', { mode: 'daily' });
       setStatus('copied');
+      onAfterShare?.();
       window.setTimeout(() => setStatus('idle'), 2400);
       return;
     }
 
     if (detectMobilePlatform() !== 'desktop' && typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       try {
-        await navigator.share({ title, text, url: shareUrl });
+        await navigator.share({ title, text: shareBody, url: shareUrl });
         trackEvent('share_completed', { mode: 'daily' });
+        onAfterShare?.();
         return;
       } catch (err) {
-        if ((err as DOMException)?.name === 'AbortError') return;
+        if ((err as DOMException)?.name === 'AbortError') {
+          onAfterShare?.();
+          return;
+        }
       }
     }
 
@@ -399,6 +405,7 @@ export function GameShareButton({ menuItem = false }: { menuItem?: boolean } = {
       window.prompt(isEn ? 'Copy the link' : 'העתיקו את ההזמנה', text);
       setStatus('failed');
     }
+    onAfterShare?.();
     window.setTimeout(() => setStatus('idle'), 2600);
   }
 
@@ -410,6 +417,7 @@ export function GameShareButton({ menuItem = false }: { menuItem?: boolean } = {
     <>
       <button
         type="button"
+        role={menuItem ? 'menuitem' : undefined}
         className={menuItem ? 'daily-menu-share-btn' : 'icon-btn'}
         onClick={shareGame}
         data-testid="header-share-btn"

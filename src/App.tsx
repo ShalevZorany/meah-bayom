@@ -61,6 +61,8 @@ export function App() {
   const [error, setError] = useState('');
   const [gameNotice, setGameNotice] = useState('');
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
   const [challengeTrigger, setChallengeTrigger] = useState(0);
   const loadVersion = useRef(0);
   const updates = useRef<BroadcastChannel | null>(null);
@@ -200,9 +202,33 @@ export function App() {
 
   useEffect(() => {
     trackEvent('screen_view', { screen_name: route });
-    if (route !== 'home') setGameNotice('');
+    if (route !== 'home') {
+      setGameNotice('');
+      setMenuOpen(false);
+    }
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
   }, [route]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (!menuRef.current?.contains(event.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMenuOpen(false);
+        menuRef.current?.querySelector<HTMLButtonElement>('[data-testid="home-menu"]')?.focus();
+      }
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [menuOpen]);
 
   // Tabs exchange only change notices. The saved answers always come from the server.
   const playerId = user?.id ?? null;
@@ -379,32 +405,56 @@ export function App() {
             </button>
             <button className="daily-help" onClick={()=>setInfoModalTab('how')}
               aria-label={isEn?'How to play':'איך משחקים'} data-testid="header-info-btn"><HelpCircleIcon size={22}/></button>
-            <details className="daily-menu" onKeyDown={event=>{
-              if (event.key === 'Escape') {
-                event.currentTarget.open=false;
-                event.currentTarget.querySelector('summary')?.focus();
-              }
-            }} onBlur={event=>{
-              if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open=false;
-            }}>
-              <summary aria-label={isEn ? 'Menu' : 'תפריט'} data-testid="home-menu">
+            <div className="daily-menu" ref={menuRef}>
+              <button
+                type="button"
+                className="daily-menu-trigger"
+                aria-label={isEn ? 'Menu' : 'תפריט'}
+                aria-expanded={menuOpen}
+                aria-haspopup="menu"
+                data-testid="home-menu"
+                onClick={() => setMenuOpen((open) => !open)}
+              >
                 <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M3 5h18M3 12h18M3 19h18"/></svg>
-              </summary>
-              <div className="daily-menu-list" onClick={event=>{
-                if ((event.target as HTMLElement).closest('button:not([data-testid="header-share-btn"])'))
-                  event.currentTarget.closest('details')!.open=false;
-              }}>
-                <button data-testid={user ? 'header-profile-btn':'header-login-btn'}
-                  onClick={()=>user ? setRoute('profile') : openAuth()}>
+              </button>
+              <div className="daily-menu-list" role="menu" hidden={!menuOpen}>
+                <button
+                  type="button"
+                  role="menuitem"
+                  data-testid={user ? 'header-profile-btn' : 'header-login-btn'}
+                  onClick={() => {
+                    setMenuOpen(false);
+                    if (user) setRoute('profile');
+                    else openAuth();
+                  }}
+                >
                   {user ? user.nickname : isEn ? 'Sign in' : 'כניסה'}
                 </button>
-                <button data-testid="header-reminder-btn" onClick={()=>setReminderModalOpen(true)}>
+                <button
+                  type="button"
+                  role="menuitem"
+                  data-testid="header-reminder-btn"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setReminderModalOpen(true);
+                  }}
+                >
                   {isEn ? 'Daily reminder' : 'תזכורת יומית'}{reminderActive && ' ✓'}
                 </button>
-                <button data-testid="header-lang-btn" onClick={toggleLang}>{isEn ? 'עברית' : 'English'}</button>
-                <GameShareButton menuItem />
+                <button
+                  type="button"
+                  role="menuitem"
+                  data-testid="header-lang-btn"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    toggleLang();
+                  }}
+                >
+                  {isEn ? 'עברית' : 'English'}
+                </button>
+                <GameShareButton menuItem onAfterShare={() => setMenuOpen(false)} />
               </div>
-            </details>
+            </div>
           </div> : (
           <div className="header-actions">
             <GameShareButton />

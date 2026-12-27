@@ -1,5 +1,11 @@
 # מאה ביום - משחק טריוויה יומי בעברית
 
+## תיקון תפריט המבורגר ב-iOS WebKit ושיתוף iOS (1.8.1) ב-28.12.2026
+
+- **הבעיה:** ב-iPhone Safari וב-WebApp (מנוע WebKit), לחיצת מגע על `<button>` אינה מעניקה לו פוקוס (`relatedTarget === null`). בגלל מאזין `onBlur` על `<details className="daily-menu">`, כל לחיצה על כל אחד מ-4 הכפתורים בתפריט סגרה את התפריט לפני שה-`click` הספיק לרוץ (כניסה/פרופיל, תזכורת יומית, שפה ושיתוף משחק). התקלה שוחזרה במלואה ב-Playwright WebKit (`iPhone 15 Pro Max`).
+- **התיקון:** התפריט הוחלף ב-`src/App.tsx` וב-`src/styles/theme.css` לתפריט React מבוקר (`menuOpen`, `aria-expanded`, `role="menu"` / `role="menuitem"`, סגירה בלחיצת חוץ ב-`pointerdown` וב-`Escape`, ושמירת DOM עם `hidden={!menuOpen}` כך שהתראת `.share-toast` נשארת גלויה גם אחרי סגירת התפריט). ב-`src/components/ShareModal.tsx` הוסרה כפילות הקישור מתוך `text` ב-`navigator.share` ונוסף `onAfterShare`, וכפתור השיתוף הטבעי ב-`ShareModal` הוגבל למובייל בלבד.
+- **פריסה ואימות חי ב-WebKit:** האתר נפרס ל-Cloudflare Workers בגרסה `1.8.1` (`7241efc9-2c74-4589-9307-f4eaaf66f370`, מטמון `sw.js` בגרסה `v22`, נכס `/assets/index-N1FOd5BN.js`). עברו `40/40` בדיקות יחידה, `typecheck`, `build`, `5/5` בדיקות Playwright קיימות, סקריפט QA מלא במנוע WebKit אמיתי (`iPhone 15 Pro Max`, `navigator.standalone = true`, `tap()` אמיתי על כל כפתורי התפריט, נושא, עזרה, משחק ברשת, 4 לשוניות ניווט, `50:50`, משוב, דיווח, מודאל שיתוף ופרופיל), ואימות חי ב-WebKit מול ייצור שבו כל 4 כפתורי התפריט (`English`, `תזכורת יומית`, `כניסה`, `שתפו את המשחק`) עבדו במגע אמיתי.
+
 ## הצמדת סרגל ניווט ב-WebApp, ניקוי קוד מת והאצת טעינה (1.8.0) ב-28.12.2026
 
 - **הפרדת סרגל ניווט בין WebApp לאתר רגיל:** הקובץ `src/main.tsx` מגדיר כעת את `data-display` (`standalone` או `browser`) באופן סינכרוני לפני הרינדור הראשון (כולל מעטפת Android). במצב WebApp/Android הוסר `container-type` מ-`.bottom-nav`, הוחל תיקון גובה `100vh` לבאג ה-`~59px` ב-iOS `black-translucent`, ונוספה הארכת רקע `::after` בגובה `90px` לסרגל הניווט ול-`.play-bottom-dock` כדי למנוע רווח מתחת לסרגל. באתר הרגיל (מובייל ודסקטופ) סרגל הניווט צף עם פינות מעוגלות (`18px`), רווח תחתון של `12px` ומרכוז עד רוחב `560px`.
