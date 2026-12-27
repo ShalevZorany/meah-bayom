@@ -305,6 +305,12 @@ export const api = {
       { method: 'POST', body: JSON.stringify({ excluded }) }
     ),
 
+  adminResetUserToday: (id: string, gameDate?: string) =>
+    requestJson<{ ok: boolean; userId: string; gameDate: string }>(
+      `/api/admin/users/${encodeURIComponent(id)}/reset-today`,
+      { method: 'POST', body: JSON.stringify(gameDate ? { gameDate } : {}) }
+    ),
+
   adminListQuestions: (params: Record<string, string | number>) => {
     const qs = new URLSearchParams(
       Object.entries(params)

@@ -913,7 +913,7 @@ adminRoutes.get('/users', async (c) => {
             COALESCE(ds.answered_count, 0) AS answered_count,
             COALESCE(ds.score, 0) AS score
      FROM users u
-     LEFT JOIN mb_excluded x ON x.user_id = u.id
+     LEFT JOIN leaderboard_excluded x ON x.user_id = u.id
      LEFT JOIN daily_scores ds ON ds.user_id = u.id AND ds.game_date = ?
      ORDER BY u.last_active_at DESC
      LIMIT 200`
@@ -928,11 +928,30 @@ adminRoutes.post('/users/:id/exclude', async (c) => {
   const exists = await c.env.DB.prepare('SELECT id FROM users WHERE id = ?').bind(userId).first();
   if (!exists) return c.json({ error: 'הפרופיל לא נמצא' }, 404);
   if (excluded) {
-    await c.env.DB.prepare('INSERT OR IGNORE INTO mb_excluded (user_id) VALUES (?)').bind(userId).run();
+    await c.env.DB.prepare('INSERT OR IGNORE INTO leaderboard_excluded (user_id) VALUES (?)').bind(userId).run();
   } else {
-    await c.env.DB.prepare('DELETE FROM mb_excluded WHERE user_id = ?').bind(userId).run();
+    await c.env.DB.prepare('DELETE FROM leaderboard_excluded WHERE user_id = ?').bind(userId).run();
   }
   return c.json({ ok: true, userId, excluded });
+});
+
+adminRoutes.post('/users/:id/reset-today', async (c) => {
+  const userId = c.req.param('id');
+  const body = await c.req.json().catch(() => null) as { gameDate?: string } | null;
+  const gameDate =
+    body?.gameDate && /^\d{4}-\d{2}-\d{2}$/.test(body.gameDate)
+      ? body.gameDate
+      : getIsraelDateString(new Date());
+  const exists = await c.env.DB.prepare('SELECT id FROM users WHERE id = ?').bind(userId).first();
+  if (!exists) return c.json({ error: 'הפרופיל לא נמצא' }, 404);
+  await c.env.DB.batch([
+    c.env.DB.prepare('DELETE FROM daily_turns WHERE user_id = ? AND game_date = ?').bind(userId, gameDate),
+    c.env.DB.prepare('DELETE FROM user_answers WHERE user_id = ? AND game_date = ?').bind(userId, gameDate),
+    c.env.DB.prepare('DELETE FROM daily_scores WHERE user_id = ? AND game_date = ?').bind(userId, gameDate),
+    c.env.DB.prepare('DELETE FROM legacy_user_answers WHERE user_id = ? AND game_date = ?').bind(userId, gameDate),
+    c.env.DB.prepare('DELETE FROM legacy_daily_scores WHERE user_id = ? AND game_date = ?').bind(userId, gameDate),
+  ]);
+  return c.json({ ok: true, userId, gameDate });
 });
 
 adminRoutes.get('/backup', async (c) => {

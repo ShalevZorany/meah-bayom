@@ -288,7 +288,7 @@ gameRoutes.get('/percentile', async (c) => {
             SUM(CASE WHEN score < ? THEN 1 ELSE 0 END) AS lower_count
      FROM daily_scores
      WHERE game_date = ? AND answered_count >= ?
-       AND user_id NOT IN (SELECT user_id FROM mb_excluded)
+       AND user_id NOT IN (SELECT user_id FROM leaderboard_excluded)
        AND (? IS NULL OR user_id != ?)`
   )
     .bind(scoreRaw, date, DAILY_QUESTION_COUNT, user?.id ?? null, user?.id ?? null)

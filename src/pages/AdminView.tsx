@@ -323,7 +323,7 @@ export function AdminView({ onExitAdmin }: { onExitAdmin: () => void }) {
                     <td className="tabular">{u.answered_count}/20</td>
                     <td className="tabular" style={{ fontWeight: 800 }}>{u.score}</td>
                     <td>{u.is_excluded ? 'בדיקה / פנימי (מוסתר)' : 'ציבורי'}</td>
-                    <td>
+                    <td style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                       <button
                         type="button"
                         className="btn btn-secondary btn-sm"
@@ -344,6 +344,28 @@ export function AdminView({ onExitAdmin }: { onExitAdmin: () => void }) {
                       >
                         {u.is_excluded ? 'החזר לטבלה' : 'סמן כפרופיל בדיקה'}
                       </button>
+                      {u.answered_count > 0 && (
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-sm"
+                          disabled={excludingId === u.id}
+                          onClick={async () => {
+                            if (!window.confirm(`לאפס את המשחק של היום עבור ${u.nickname}?`)) return;
+                            setExcludingId(u.id);
+                            try {
+                              await api.adminResetUserToday(u.id);
+                              setAdminUsers((prev) => prev.map((x) => (x.id === u.id ? { ...x, answered_count: 0, score: 0 } : x)));
+                              setNotice(`המשחק של היום אופס עבור ${u.nickname}`);
+                            } catch (err) {
+                              setNotice(err instanceof Error ? err.message : 'שגיאה באיפוס');
+                            } finally {
+                              setExcludingId(null);
+                            }
+                          }}
+                        >
+                          אפס היום
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))}

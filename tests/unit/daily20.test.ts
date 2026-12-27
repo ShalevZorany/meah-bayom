@@ -151,10 +151,13 @@ it('supports guest play, hides excluded test profiles from leaderboards, and gat
   }
   db.prepare(`INSERT INTO users(id,nickname,nickname_normalized,avatar_id,recovery_hash,recovery_salt) VALUES('tester','QA','qa','owl','x','x')`).run();
   db.prepare(`INSERT INTO daily_scores(user_id,game_date,answered_count,correct_count,score) VALUES('tester',?,20,20,100)`).run(day);
-  db.prepare(`INSERT INTO mb_excluded(user_id) VALUES('tester')`).run();
+  db.prepare(`INSERT INTO leaderboard_excluded(user_id) VALUES('tester')`).run();
+  // Analytics-only exclusion (mb_excluded) must NOT hide an owner/player from the public leaderboard.
+  db.prepare(`INSERT INTO mb_excluded(user_id) VALUES('u0')`).run();
 
   const lb = await call('leaderboard?period=daily');
   expect(lb.entries.some((e: any) => e.userId === 'tester')).toBe(false);
+  expect(lb.entries.some((e: any) => e.userId === 'u0')).toBe(true);
   expect(lb.entries).toHaveLength(6);
 
   // Score 65 beats 4 of 6 real players (15,30,45,60) -> 67%

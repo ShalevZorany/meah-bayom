@@ -41,7 +41,7 @@ leaderboardRoutes.get('/leaderboard', async (c) => {
          FROM ${scoreTable} ds
          JOIN users u ON u.id = ds.user_id
          WHERE ds.game_date >= ? AND ds.game_date <= ? AND ds.answered_count > 0
-           AND ds.user_id NOT IN (SELECT user_id FROM mb_excluded)
+           AND ds.user_id NOT IN (SELECT user_id FROM leaderboard_excluded)
          GROUP BY ds.user_id
        )
        SELECT *, DENSE_RANK() OVER (ORDER BY total_score DESC) AS rank_num
@@ -64,7 +64,7 @@ leaderboardRoutes.get('/leaderboard', async (c) => {
          FROM ${scoreTable} ds
          JOIN users u ON u.id = ds.user_id
          WHERE ds.game_date >= ? AND ds.game_date <= ? AND ds.answered_count > 0
-           AND ds.user_id NOT IN (SELECT user_id FROM mb_excluded)
+           AND ds.user_id NOT IN (SELECT user_id FROM leaderboard_excluded)
          GROUP BY ds.user_id
        )
        SELECT *, DENSE_RANK() OVER (ORDER BY total_score DESC) AS rank_num
@@ -86,7 +86,7 @@ leaderboardRoutes.get('/leaderboard', async (c) => {
        FROM ${scoreTable} ds
        JOIN users u ON u.id = ds.user_id
        WHERE ds.game_date = ? AND ds.answered_count > 0
-         AND ds.user_id NOT IN (SELECT user_id FROM mb_excluded)
+         AND ds.user_id NOT IN (SELECT user_id FROM leaderboard_excluded)
        ORDER BY ds.score DESC, ds.best_streak DESC, u.nickname ASC
        LIMIT 100`
     )
