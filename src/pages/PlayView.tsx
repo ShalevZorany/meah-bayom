@@ -31,11 +31,14 @@ const OPTION_LETTERS_EN = ['A', 'B', 'C', 'D'] as const;
 
 interface PlayProps {
   playerId: string;
+  isGuest?: boolean;
   onSavingChange: (saving: boolean) => void;
   progress: DailyProgress;
   questions: ClientQuestion[];
   initialOrder: number;
   onBackHome: () => void;
+  onChallengeFriend?: () => void;
+  onRequestAuth?: () => void;
   onQuestionAnswered: (
     order: number,
     patch: Partial<ClientQuestion>,
@@ -60,7 +63,7 @@ export function PlayView(props: PlayProps) {
 }
 
 function PlayQuestion({
-  playerId, progress, questions, question, sessionKey, setOrder, onBackHome, onQuestionAnswered, onGameChanged, onSavingChange,
+  playerId, isGuest = false, progress, questions, question, sessionKey, setOrder, onBackHome, onChallengeFriend, onRequestAuth, onQuestionAnswered, onGameChanged, onSavingChange,
 }: PlayProps & { question: ClientQuestion; sessionKey: string; setOrder: (order: number) => void }) {
   const { lang, isEn } = useLanguage();
   const optionLetters = isEn ? OPTION_LETTERS_EN : OPTION_LETTERS_HE;
@@ -78,13 +81,71 @@ function PlayQuestion({
   const [reportDetails, setReportDetails] = useState('');
   const [reportSent, setReportSent] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const [percentile, setPercentile] = useState<{ beatenPercent: number; totalPlayers: number } | null>(null);
   const [turn, setTurn] = useState<Awaited<ReturnType<typeof api.turn>>>();
   const [deadline,setDeadline] = useState(0);
   const [secondsLeft,setSecondsLeft] = useState(QUESTION_TIME_SECONDS);
   const [loadingTurn,setLoadingTurn] = useState(false);
   const busy = useRef(false);
+  const guestUsedHints = questions.filter((q) => Boolean(q.hint)).length;
   async function loadTurn(hint?: ClientQuestion['hint']) {
     if (busy.current || question.answered || inFlight.current) return;
+    if (isGuest) {
+      const storageKey = `mb_guest_turn:${progress.gameDate}:${question.order}`;
+      if (!hint) {
+        let savedEnd = 0;
+        let savedHint: ClientQuestion['hint'] | null = question.hint ?? null;
+        let savedVisible: number[] | undefined;
+        try {
+          const raw = sessionStorage.getItem(storageKey);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            savedEnd = Number(parsed.deadline) || 0;
+            savedHint = parsed.hint ?? savedHint;
+            savedVisible = Array.isArray(parsed.visible) ? parsed.visible : undefined;
+          }
+        } catch { /* optional */ }
+        const end = savedEnd > 0 ? savedEnd : Date.now() + QUESTION_TIME_SECONDS * 1000;
+        try {
+          sessionStorage.setItem(storageKey, JSON.stringify({ deadline: end, hint: savedHint, visible: savedVisible }));
+        } catch { /* optional */ }
+        const rem = Math.max(0, end - Date.now());
+        setTurn({ hint: savedHint, visible: savedVisible, hintsLeft: Math.max(0, DAILY_HINTS - guestUsedHints), remainingMs: rem, started: false, applied: false });
+        setDeadline(end);
+        setSecondsLeft(Math.ceil(rem / 1000));
+        if (question.order === 1 && !savedEnd) trackEvent('game_start', { mode: 'daily' });
+        return;
+      }
+      if (question.hint || turn?.hint || guestUsedHints >= DAILY_HINTS) return;
+      busy.current = true;
+      setLoadingTurn(true);
+      try {
+        let visible: number[] | undefined;
+        let nextEnd = deadline;
+        if (hint === 'half') {
+          const res = await api.guestHint(progress.gameDate, question);
+          visible = res.visible;
+        } else {
+          nextEnd = deadline + QUESTION_TIME_SECONDS * 1000;
+        }
+        try {
+          sessionStorage.setItem(storageKey, JSON.stringify({ deadline: nextEnd, hint, visible }));
+        } catch { /* optional */ }
+        const rem = Math.max(0, nextEnd - Date.now());
+        setTurn({ hint, visible, hintsLeft: Math.max(0, DAILY_HINTS - guestUsedHints - 1), remainingMs: rem, started: false, applied: true });
+        setDeadline(nextEnd);
+        setSecondsLeft(Math.ceil(rem / 1000));
+        question.hint = hint;
+        trackEvent(hint === 'half' ? 'hint_half' : 'hint_time', { mode: 'daily' });
+      } catch (err) {
+        if (err instanceof ApiError && err.status === 409) return onGameChanged(err.message);
+        setError(isEn ? 'Connection lost' : 'החיבור נקטע');
+      } finally {
+        setLoadingTurn(false);
+        busy.current = false;
+      }
+      return;
+    }
     busy.current = true;
     setLoadingTurn(true);
     try {
@@ -105,6 +166,14 @@ function PlayQuestion({
     }
   }
   useEffect(()=>{ void loadTurn(); },[sessionKey]);
+  useEffect(() => {
+    if (!showSummary) return;
+    let cancelled = false;
+    api.getPercentile(progress.score, progress.gameDate)
+      .then((res) => { if (!cancelled) setPercentile(res.percentile); })
+      .catch(() => { if (!cancelled) setPercentile(null); });
+    return () => { cancelled = true; };
+  }, [showSummary, progress.score, progress.gameDate]);
   const retryKey = sessionKey + ':retry';
   const [pending, setPending] = useState<AnswerChoice | null>(() => {
     if (question.answered) return null;
@@ -161,6 +230,52 @@ function PlayQuestion({
       onSavingChange(true);
 
       try {
+        if (isGuest) {
+          const activeHint = turn?.hint ?? question.hint;
+          const res = await api.guestCheck({
+            gameDate: progress.gameDate,
+            questionOrder: question.order,
+            questionId: question.id,
+            selectedIndex,
+            timedOut,
+            hint: activeHint ?? undefined,
+          });
+          const nextAnswered = progress.answeredCount + 1;
+          const nextCorrect = progress.correctCount + (res.isCorrect ? 1 : 0);
+          const nextScore = progress.score + res.pointsEarned;
+          const nextStreak = res.isCorrect ? progress.currentStreak + 1 : 0;
+          const nextBest = Math.max(progress.bestStreak, nextStreak);
+          setPending(null);
+          setJustAnswered(true);
+          onQuestionAnswered(
+            question.order,
+            {
+              answered: true,
+              hint: res.hint,
+              selectedIndex: res.selectedIndex,
+              isCorrect: res.isCorrect,
+              timedOut: res.timedOut,
+              correctIndex: res.correctIndex,
+              explanation: res.explanation,
+              sourceName: res.sourceName,
+              explanationEn: res.explanationEn,
+              sourceNameEn: res.sourceNameEn,
+            },
+            {
+              answeredCount: nextAnswered,
+              correctCount: nextCorrect,
+              score: nextScore,
+              currentStreak: nextStreak,
+              bestStreak: nextBest,
+            }
+          );
+          trackEvent('question_answered', { mode: 'daily', question_order: question.order, category_id: question.categoryId, is_correct: Number(res.isCorrect), timed_out: Number(!!res.timedOut) });
+          if (nextAnswered === DAILY_QUESTION_COUNT) {
+            trackEvent('game_completed', { mode: 'daily' });
+            setShowSummary(true);
+          }
+          return;
+        }
         const res = await api.submitAnswer({
           playerId,
           questionOrder: question.order,
@@ -534,7 +649,7 @@ function PlayQuestion({
                 ? `You got ${summaryCorrect} out of ${QUESTIONS_PER_ROUND} questions right.`
                 : `ענית נכון על ${summaryCorrect} מתוך ${QUESTIONS_PER_ROUND} שאלות.`}
             </p>
-            <div className="hero-metrics" style={{ marginBottom: 16 }}>
+            <div className="hero-metrics" style={{ marginBottom: 12 }}>
               <div className="metric-box">
                 <span className="metric-value tabular" dir="ltr">{questions.filter(q=>q.hint).length}</span>
                 <span className="metric-label">{isEn ? 'Hints used' : 'רמזים שנוצלו'}</span>
@@ -548,16 +663,45 @@ function PlayQuestion({
                 <span className="metric-label">{isEn ? 'Day streak' : 'רצף ימים'}</span>
               </div>
             </div>
+            {percentile && (
+              <div className="percentile-pill" data-testid="daily-percentile">
+                {isEn
+                  ? `You beat ${percentile.beatenPercent}% of players today (${percentile.totalPlayers} finished)`
+                  : `עקפת ${percentile.beatenPercent}% מהשחקנים שסיימו היום`}
+              </div>
+            )}
             <div style={{ display: 'grid', gap: 10 }}>
-              <MistakeReview questions={roundQuestions} />
               <button
                 type="button"
-                className="btn btn-secondary btn-block"
+                className="btn btn-primary btn-block"
+                data-testid="results-share-btn"
                 onClick={() => { trackEvent('share_clicked',{mode:'daily'}); setShareOpen(true); }}
               >
                 <ShareIcon size={16} />
-                <span>{isEn ? 'Share Score' : 'שתף ופרסם תוצאה'}</span>
+                <span>{isEn ? 'Share Result' : 'שיתוף תוצאה'}</span>
               </button>
+              {onChallengeFriend && (
+                <button
+                  type="button"
+                  className="btn btn-warm btn-block"
+                  data-testid="challenge-friend-btn"
+                  onClick={() => {
+                    onChallengeFriend();
+                  }}
+                >
+                  <span>{isEn ? 'Challenge a Friend to a Duel' : 'אתגר חבר לדו-קרב'}</span>
+                </button>
+              )}
+              {isGuest && onRequestAuth && (
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-block"
+                  onClick={onRequestAuth}
+                >
+                  <span>{isEn ? 'Save your score & join leaderboard' : 'שמור ניקוד והצטרף לטבלת המובילים'}</span>
+                </button>
+              )}
+              <MistakeReview questions={roundQuestions} />
               <button
                 type="button"
                 className="btn btn-secondary btn-block"

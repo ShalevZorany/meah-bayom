@@ -364,24 +364,63 @@ export interface ShareParams {
   lang?: 'he' | 'en';
 }
 
+export const SHARE_BASE_URL = 'https://meah-bayom.connection-lab-il.workers.dev/?src=share';
+
+export function buildShareUrl(baseUrl = 'https://meah-bayom.connection-lab-il.workers.dev/', src = 'share'): string {
+  const url = new URL(baseUrl);
+  url.searchParams.set('src', src);
+  return url.toString();
+}
+
+export function buildChallengeUrl(code: string, baseUrl = 'https://meah-bayom.connection-lab-il.workers.dev/'): string {
+  const url = new URL(baseUrl);
+  url.searchParams.set('duel', code);
+  url.searchParams.set('src', 'challenge');
+  return url.toString();
+}
+
+export function buildChallengeShareText(code: string, baseUrl = 'https://meah-bayom.connection-lab-il.workers.dev/', lang: 'he' | 'en' = 'he'): string {
+  const link = buildChallengeUrl(code, baseUrl);
+  return lang === 'en'
+    ? `I challenged you to a 100 a Day trivia duel!\nRoom code: ${code}\nWho wins?\n${link}`
+    : `אתגרתי אותך לדו-קרב טריוויה במאה ביום!\nקוד חדר: ${code}\nמי מנצח?\n${link}`;
+}
+
+export function buildShareChannelUrl(network: Extract<SocialNetwork, 'whatsapp' | 'telegram' | 'x' | 'facebook'>, text: string, shareUrl: string): string {
+  switch (network) {
+    case 'whatsapp':
+      return `https://wa.me/?text=${encodeURIComponent(text)}`;
+    case 'telegram': {
+      const textWithoutUrl = text.replace(shareUrl, '').trim();
+      return `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(textWithoutUrl)}`;
+    }
+    case 'x':
+      return `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
+    case 'facebook':
+      return `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}&quote=${encodeURIComponent(text)}`;
+  }
+}
+
 /**
- * Generates spoiler-free share copy tailored specifically to each social network.
+ * Generates spoiler-free share copy matching the exact Stage 2 format.
  */
-export function buildSocialShareText(network: SocialNetwork, params: ShareParams): string {
+export function buildSocialShareText(_network: SocialNetwork, params: ShareParams): string {
   const { appName, gameDate, score, correctCount, results, appUrl, lang } = params;
   const grid = results.map(q => !q.isCorrect ? '🟥' : q.hint ? '🟨' : '🟩');
   const used = results.filter(q => q.hint).length;
-  const rows = Array.from({length: 4}, (_, i) => grid.slice(i * 5, i * 5 + 5).join(''));
+  const rows = Array.from({ length: 4 }, (_, i) => grid.slice(i * 5, i * 5 + 5).join(''));
+  const link = appUrl.includes('src=') ? appUrl : buildShareUrl(appUrl, 'share');
+  const title = lang === 'en' ? '100 a Day' : appName;
+  const summary = lang === 'en'
+    ? `${score}/100 pts | ${correctCount}/20 correct | ${used} hints`
+    : `${score}/100 נקודות | ${correctCount}/20 נכונות | ${used} רמזים`;
+  const cta = lang === 'en' ? 'Who can beat me?' : 'מי מנצח אותי?';
   return [
-    appName + ' - ' + formatIsraelShortDate(gameDate),
-    '',
+    `${title} | ${formatIsraelShortDate(gameDate)}`,
     ...rows,
-    '',
-    lang === 'en'
-      ? `Score: ${score}/100\nCorrect answers: ${correctCount}/20\nHints used: ${used}`
-      : `ניקוד: ${score}/100\nתשובות נכונות: ${correctCount}/20\nרמזים שנוצלו: ${used}`,
-    '',
-    appUrl,
+    summary,
+    cta,
+    link,
   ].join('\n');
 }
 

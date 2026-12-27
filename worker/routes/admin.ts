@@ -905,6 +905,36 @@ adminRoutes.get('/analytics', async (c) => {
   });
 });
 
+adminRoutes.get('/users', async (c) => {
+  const today = getIsraelDateString(new Date());
+  const rows = await c.env.DB.prepare(
+    `SELECT u.id, u.nickname, u.auth_provider, u.created_at, u.last_active_at,
+            CASE WHEN x.user_id IS NOT NULL THEN 1 ELSE 0 END AS is_excluded,
+            COALESCE(ds.answered_count, 0) AS answered_count,
+            COALESCE(ds.score, 0) AS score
+     FROM users u
+     LEFT JOIN mb_excluded x ON x.user_id = u.id
+     LEFT JOIN daily_scores ds ON ds.user_id = u.id AND ds.game_date = ?
+     ORDER BY u.last_active_at DESC
+     LIMIT 200`
+  ).bind(today).all();
+  return c.json({ users: rows.results });
+});
+
+adminRoutes.post('/users/:id/exclude', async (c) => {
+  const userId = c.req.param('id');
+  const body = await c.req.json().catch(() => null);
+  const excluded = body?.excluded !== false;
+  const exists = await c.env.DB.prepare('SELECT id FROM users WHERE id = ?').bind(userId).first();
+  if (!exists) return c.json({ error: 'הפרופיל לא נמצא' }, 404);
+  if (excluded) {
+    await c.env.DB.prepare('INSERT OR IGNORE INTO mb_excluded (user_id) VALUES (?)').bind(userId).run();
+  } else {
+    await c.env.DB.prepare('DELETE FROM mb_excluded WHERE user_id = ?').bind(userId).run();
+  }
+  return c.json({ ok: true, userId, excluded });
+});
+
 adminRoutes.get('/backup', async (c) => {
   const [questions, dailyGames, legacyDailyGames, users, dailyScores, legacyDailyScores, dailyTurns, reports] = await Promise.all([
     c.env.DB.prepare('SELECT * FROM questions').all(),

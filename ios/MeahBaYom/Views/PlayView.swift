@@ -122,9 +122,40 @@ struct PlayView: View {
 
     @State private var state: TurnState?
     @State private var loadingTurn = false
+    @State private var percentileText: String? = nil
 
     private func loadTurn(_ hint: String? = nil) {
         guard let q = question, !q.answered, !loadingTurn, let date = app.progress?.gameDate else { return }
+        if app.user == nil {
+            let used = app.questions.filter { $0.hint != nil }.count
+            if hint == nil {
+                state = TurnState(hint: q.hint, visible: nil, remainingMs: Int(turn.seconds(at: Date()) * 1000), hintsLeft: max(0, GameRules.hints - used), started: false, applied: false)
+                return
+            }
+            guard q.hint == nil, used < GameRules.hints else { return }
+            loadingTurn = true
+            Task { @MainActor in
+                defer { loadingTurn = false }
+                do {
+                    if hint == "half" {
+                        let res = try await APIClient.shared.guestHint(q, date: date)
+                        guard question?.id == q.id else { return }
+                        if let idx = app.questions.firstIndex(where: { $0.id == q.id }) { app.questions[idx].hint = "half" }
+                        state = TurnState(hint: "half", visible: res.visible, remainingMs: Int(turn.seconds(at: Date()) * 1000), hintsLeft: max(0, GameRules.hints - used - 1), started: false, applied: true)
+                        FirebaseService.shared.logEvent("hint_half", parameters: ["mode": "daily"])
+                    } else {
+                        turn.deadline = (turn.deadline ?? Date().addingTimeInterval(30)).addingTimeInterval(30)
+                        secondsLeft = turn.seconds(at: Date())
+                        if let idx = app.questions.firstIndex(where: { $0.id == q.id }) { app.questions[idx].hint = "time" }
+                        state = TurnState(hint: "time", visible: nil, remainingMs: secondsLeft * 1000, hintsLeft: max(0, GameRules.hints - used - 1), started: false, applied: true)
+                        FirebaseService.shared.logEvent("hint_time", parameters: ["mode": "daily"])
+                    }
+                } catch {
+                    errorMsg = app.t("החיבור נקטע. נסו שוב.", "Connection lost. Try again.")
+                }
+            }
+            return
+        }
         loadingTurn = true
         Task { @MainActor in
             defer { loadingTurn = false }
@@ -420,10 +451,52 @@ struct PlayView: View {
 
     private func submit() {
         guard let q = question, !q.answered, !isSubmitting, let index = turn.choice,
-              let progress = app.progress, let user = app.user, user.id == daily.owner,
-              progress.gameDate == daily.date else { return }
+              let progress = app.progress, progress.gameDate == daily.date else { return }
         let timedOut = index == QuestionTurn.timeout
         let key = turnKey
+        if app.user == nil {
+            isSubmitting = true
+            Task { @MainActor in
+                defer { isSubmitting = false }
+                do {
+                    let res = try await APIClient.shared.guestCheck(
+                        q, date: progress.gameDate, selectedIndex: timedOut ? nil : index, timedOut: timedOut, hint: q.hint
+                    )
+                    errorMsg = nil
+                    daily.store(nil, key: key)
+                    turnKey = ""
+                    turn = QuestionTurn()
+                    if let idx = app.questions.firstIndex(where: { $0.order == q.order }) {
+                        app.questions[idx].answered = true
+                        app.questions[idx].selectedIndex = res.selectedIndex
+                        app.questions[idx].isCorrect = res.isCorrect
+                        app.questions[idx].timedOut = res.timedOut
+                        app.questions[idx].correctIndex = res.correctIndex
+                        app.questions[idx].explanation = res.explanation
+                        app.questions[idx].sourceName = res.sourceName
+                        app.questions[idx].explanationEn = res.explanationEn
+                        app.questions[idx].sourceNameEn = res.sourceNameEn
+                    }
+                    if var p = app.progress {
+                        p.answeredCount += 1
+                        if res.isCorrect { p.correctCount += 1; p.currentStreak += 1 } else { p.currentStreak = 0 }
+                        p.bestStreak = max(p.bestStreak, p.currentStreak)
+                        p.score += res.pointsEarned
+                        app.progress = p
+                        if p.answeredCount == GameRules.dailyQuestionCount {
+                            showingResults = true
+                            loadPercentile()
+                        }
+                    }
+                    justAnswered = true
+                    if res.isCorrect { Haptics.success() } else { Haptics.error() }
+                } catch {
+                    errorMsg = app.t("החיבור נקטע. נסו שוב.", "Connection lost. Try again.")
+                }
+            }
+            return
+        }
+        guard let user = app.user, user.id == daily.owner else { return }
         isSubmitting = true
         Task { @MainActor in
             defer { isSubmitting = false }
@@ -451,6 +524,7 @@ struct PlayView: View {
                 let needsSync = res.progress.answeredCount != app.questions.filter(\.answered).count + 1
                 app.applyAnswerResult(res)
                 showingResults = res.progress.answeredCount == GameRules.dailyQuestionCount
+                if showingResults { loadPercentile() }
                 if res.isCorrect { Haptics.success() } else { Haptics.error() }
                 if !res.alreadyAnswered {
                     let count = res.progress.answeredCount
@@ -496,14 +570,38 @@ struct PlayView: View {
                 summaryBox("\(app.progress?.dayStreak ?? 0)", app.t("רצף ימים", "Day streak"))
             }
 
-            MistakeReviewButton(questions: qs).environmentObject(app)
+            if let pct = percentileText {
+                Text(pct)
+                    .font(.system(size: 14, weight: .heavy, design: .rounded))
+                    .foregroundStyle(AppPalette.accentPrimary)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 7)
+                    .background(Capsule().fill(AppPalette.accentPrimarySoft))
+            }
 
             Button {
                 app.showShareSheet = true
             } label: {
-                Label(app.t("שתף ופרסם תוצאה", "Share Score"), systemImage: "square.and.arrow.up")
+                Label(app.t("שיתוף תוצאה", "Share Result"), systemImage: "square.and.arrow.up")
             }
-            .buttonStyle(TactileButtonStyle(fill: AppPalette.surface, lip: AppPalette.lipSoft, textColor: AppPalette.inkPrimary, border: AppPalette.borderSoft))
+            .buttonStyle(TactileButtonStyle())
+
+            Button {
+                FirebaseService.shared.logEvent("challenge_created", parameters: ["mode": "private"])
+                app.activePlayOrder = nil
+            } label: {
+                Label(app.t("אתגר חבר לדו-קרב", "Challenge a Friend to a Duel"), systemImage: "person.2.fill")
+            }
+            .buttonStyle(TactileButtonStyle(fill: AppPalette.accentWarm, lip: AppPalette.accentWarm.opacity(0.75)))
+
+            if app.user == nil {
+                Button(app.t("שמור ניקוד והצטרף לטבלת המובילים", "Save score & join leaderboard")) {
+                    app.showAuthSheet = true
+                }
+                .buttonStyle(TactileButtonStyle(fill: AppPalette.surface, lip: AppPalette.lipSoft, textColor: AppPalette.inkPrimary, border: AppPalette.borderSoft))
+            }
+
+            MistakeReviewButton(questions: qs).environmentObject(app)
 
             Button(isDayComplete ? app.t("חזרה למסך הבית", "Return Home") : app.t("עצור וחזור למסך הבית", "Pause & Return Home")) {
                 app.activePlayOrder = nil
@@ -511,6 +609,21 @@ struct PlayView: View {
             .foregroundStyle(AppPalette.inkSecondary)
         }
             .padding(22)
+        }
+    }
+
+    private func loadPercentile() {
+        guard let p = app.progress else { return }
+        Task { @MainActor in
+            if let res = try? await APIClient.shared.getPercentile(score: p.score, date: p.gameDate),
+               let info = res.percentile {
+                percentileText = app.t(
+                    "עקפת \(info.beatenPercent)% מהשחקנים שסיימו היום",
+                    "You beat \(info.beatenPercent)% of players today"
+                )
+            } else {
+                percentileText = nil
+            }
         }
     }
 

@@ -12,7 +12,7 @@ import { ReminderModal } from './components/ReminderModal';
 import { BellIcon, HelpCircleIcon, UserPlusIcon } from './components/UiIcons';
 import { type BeforeInstallPromptEvent, isStandaloneWebApp, supportsWebPush } from './lib/pwa';
 import { syncNativeTheme } from './lib/android';
-import { initAnalytics, play, trackEvent } from './lib/analytics';
+import { initAnalytics, markShareGameStart, play, trackEvent } from './lib/analytics';
 import { useLanguage } from './lib/i18n';
 import { startQuestion, type PlayTarget } from './lib/playSession';
 import { HomeView } from './pages/HomeView';
@@ -56,6 +56,7 @@ export function App() {
   const [error, setError] = useState('');
   const [gameNotice, setGameNotice] = useState('');
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [challengeTrigger, setChallengeTrigger] = useState(0);
   const loadVersion = useRef(0);
   const updates = useRef<BroadcastChannel | null>(null);
   const playAfterAuth = useRef<PlayTarget | null>(null);
@@ -265,10 +266,7 @@ export function App() {
   };
 
   const handleStartPlay = (target: PlayTarget) => {
-    if (!user) {
-      openAuth(target);
-      return;
-    }
+    markShareGameStart();
     setGameNotice('');
     // Ignore an earlier home refresh that could overwrite the next submission.
     ++loadVersion.current;
@@ -284,7 +282,8 @@ export function App() {
     nextProgress: Partial<DailyProgress>
   ) => {
     setBoard(prev => {
-      if (!prev || prev.playerId !== playerId || prev.progress.gameDate !== gameDate) return prev;
+      if (!prev || prev.progress.gameDate !== gameDate) return prev;
+      if (user && prev.playerId !== playerId) return prev;
       return {
         ...prev,
         questions: prev.questions.map(q => q.order === order ? { ...q, ...patch } : q),
@@ -292,9 +291,11 @@ export function App() {
           ? { ...prev.progress, ...nextProgress } : prev.progress,
       };
     });
-    updates.current?.postMessage('answer');
-    if (nextProgress.answeredCount !== questions.filter(q => q.answered).length + 1) {
-      void refreshProgress();
+    if (user) {
+      updates.current?.postMessage('answer');
+      if (nextProgress.answeredCount !== questions.filter(q => q.answered).length + 1) {
+        void refreshProgress();
+      }
     }
   };
 
@@ -466,16 +467,19 @@ export function App() {
             />
           )}
 
-          {route === 'play' && progress && user && (
+          {route === 'play' && progress && (
             <PlayView
-              key={`${user.id}:${progress.gameDate}`}
-              playerId={user.id}
+              key={`${user?.id ?? 'guest'}:${progress.gameDate}`}
+              playerId={user?.id ?? 'guest'}
+              isGuest={!user}
               onSavingChange={setSavingAnswer}
               progress={progress}
               questions={questions}
               initialOrder={playStartOrder}
               onBackHome={() => setRoute('home')}
               onQuestionAnswered={handleQuestionAnswered}
+              onChallengeFriend={() => setChallengeTrigger((c) => c + 1)}
+              onRequestAuth={() => openAuth(null)}
               onGameChanged={(message) => {
                 setGameNotice(message);
                 setBoard(null);
@@ -507,7 +511,7 @@ export function App() {
         </>
       )}
 
-      <Live home={route==="home"} id={playerId} en={isEn} login={()=>setAuthModalOpen(true)} />
+      <Live home={route==="home"} id={playerId} en={isEn} login={()=>setAuthModalOpen(true)} challengeTrigger={challengeTrigger} />
       {route !== 'play' && (
         <nav className="bottom-nav" inert={!progress} aria-label={isEn ? 'Main navigation' : 'ניווט ראשי'}>
           <div className="bottom-nav-inner">

@@ -275,6 +275,28 @@ enum SocialNetwork: String, CaseIterable, Identifiable {
         }
     }
 
+    static let shareURL = "https://meah-bayom.connection-lab-il.workers.dev/?src=share"
+
+    func channelURL(text: String, url: String = SocialNetwork.shareURL) -> URL? {
+        let enc = CharacterSet.urlQueryAllowed.subtracting(CharacterSet(charactersIn: "&+=?#"))
+        let encodedText = text.addingPercentEncoding(withAllowedCharacters: enc) ?? ""
+        let encodedUrl = url.addingPercentEncoding(withAllowedCharacters: enc) ?? ""
+        switch self {
+        case .whatsapp:
+            return URL(string: "https://wa.me/?text=\(encodedText)")
+        case .telegram:
+            let stripped = text.replacingOccurrences(of: url, with: "").trimmingCharacters(in: .whitespacesAndNewlines)
+            let encodedStripped = stripped.addingPercentEncoding(withAllowedCharacters: enc) ?? ""
+            return URL(string: "https://t.me/share/url?url=\(encodedUrl)&text=\(encodedStripped)")
+        case .x:
+            return URL(string: "https://twitter.com/intent/tweet?text=\(encodedText)")
+        case .facebook:
+            return URL(string: "https://www.facebook.com/sharer/sharer.php?u=\(encodedUrl)&quote=\(encodedText)")
+        default:
+            return nil
+        }
+    }
+
     func buildCopy(progress: DailyProgress, questions: [ClientQuestion], en: Bool = false) -> String {
         let symbols = questions.map { q in
             !q.answered ? "⬜" : q.isCorrect != true ? "🟥" : q.hint == nil ? "🟩" : "🟨"
@@ -283,11 +305,40 @@ enum SocialNetwork: String, CaseIterable, Identifiable {
             symbols[$0..<min($0 + 5, symbols.count)].joined()
         }
         let used = questions.filter { $0.hint != nil }.count
-        let title = (en ? "100 a Day" : "מאה ביום") + " - " + formatIsraelShortDate(progress.gameDate)
-        let score = en ? "Score: \(progress.score)/100\nCorrect answers: \(progress.correctCount)/20\nHints used: \(used)"
-                       : "ניקוד: \(progress.score)/100\nתשובות נכונות: \(progress.correctCount)/20\nרמזים שנוצלו: \(used)"
-        return ([title, ""] + rows + ["", score, "", "https://meah-bayom.connection-lab-il.workers.dev/"]).joined(separator: "\n")
+        let title = (en ? "100 a Day" : "מאה ביום") + " | " + formatIsraelShortDate(progress.gameDate)
+        let score = en ? "\(progress.score)/100 pts | \(progress.correctCount)/20 correct | \(used) hints"
+                       : "\(progress.score)/100 נקודות | \(progress.correctCount)/20 נכונות | \(used) רמזים"
+        let cta = en ? "Who can beat me?" : "מי מנצח אותי?"
+        return ([title] + rows + [score, cta, Self.shareURL]).joined(separator: "\n")
     }
+}
+
+struct PercentileResponse: Decodable {
+    struct Info: Decodable {
+        let beatenPercent: Int
+        let totalPlayers: Int
+    }
+    let percentile: Info?
+    let totalPlayers: Int
+    let minSample: Int
+}
+
+struct GuestHintResponse: Decodable {
+    let visible: [Int]
+}
+
+struct GuestCheckResponse: Decodable {
+    let questionOrder: Int
+    let selectedIndex: Int?
+    let isCorrect: Bool
+    let timedOut: Bool?
+    let correctIndex: Int
+    let explanation: String
+    let sourceName: String
+    let explanationEn: String?
+    let sourceNameEn: String?
+    let hint: String?
+    let pointsEarned: Int
 }
 
 // The same navigation rules apply when a player jumps over a question or starts a later round.

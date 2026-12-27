@@ -91,10 +91,10 @@ export function InfoModal({
                 <li>{isEn ? "Hints are final. A correct answer with a hint earns 3 points instead of 5." : "אי אפשר לבטל רמז. תשובה נכונה עם רמז שווה 3 נקודות במקום 5."}</li>
                 <li>{isEn ? "Progress is saved after each answer. The timer keeps running when you leave. Answer at least once each day to keep your streak." : "ההתקדמות נשמרת אחרי כל תשובה. השעון ממשיך גם ביציאה. כדי לשמור על רצף הימים יש לענות לפחות על שאלה אחת בכל יום."}</li>
                 <li>
-                  <strong>{isEn ? 'Share & compete:' : 'שיתוף ותחרות:'}</strong>{' '}
+                  <strong>{isEn ? 'Share & challenge friends:' : 'שיתוף והזמנת חברים:'}</strong>{' '}
                   {isEn
-                    ? 'The leaderboard updates live (daily, weekly, monthly) and you can copy a spoiler-free summary to any social app.'
-                    : 'טבלת המובילים מתעדכנת בזמן אמת (יומית, שבועית וחודשית) וניתן להעתיק סיכום תוצאה ללא ספוילרים לכל רשת חברתית.'}
+                    ? 'Share directly to WhatsApp, Telegram, X, Facebook, copy the text, create a 9:16 Instagram Story image, or challenge a friend to a private duel room. Friends opening a shared link can play today’s daily game immediately without signing up.'
+                    : 'בסיום המשחק ניתן לשתף ישירות ל-WhatsApp, Telegram, X או Facebook, להעתיק את נוסח התוצאה, ליצור תמונת תוצאה מוכנה לסטורי באינסטגרם, או לאתגר חבר לדו-קרב בחדר פרטי. חברים שמגיעים מקישור שיתוף יכולים להתחיל לשחק מיד בלי הרשמה.'}
                 </li>
               </ul>
             </div>

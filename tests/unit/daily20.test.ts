@@ -119,3 +119,45 @@ it('keeps legacy App Store iOS 2.1.4 clients working on legacy tables without mi
   expect((await call('leaderboard?period=daily')).entries[0].score).toBe(5);
   expect((await call('leaderboard?period=daily', undefined, legacyHeaders)).entries[0].score).toBe(10);
 });
+
+it('supports guest play, hides excluded test profiles from leaderboards, and gates daily percentile', async () => {
+  // Guest hint and guest check work without auth token and do not persist scores
+  const gh = await gameRoutes.request('/guest-hint', {
+    method: 'POST', headers: { 'X-Daily-Format': '20', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ gameDate: day, questionOrder: 1, questionId: ids[0] }),
+  }, env);
+  expect(gh.status).toBe(200);
+  const ghBody = await gh.json() as { visible: number[] };
+  expect(ghBody.visible).toHaveLength(2);
+  expect(ghBody.visible).toContain(0);
+
+  const gc = await gameRoutes.request('/guest-check', {
+    method: 'POST', headers: { 'X-Daily-Format': '20', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ gameDate: day, questionOrder: 1, questionId: ids[0], selectedIndex: 0, hint: 'half' }),
+  }, env);
+  expect(gc.status).toBe(200);
+  expect(await gc.json()).toMatchObject({ isCorrect: true, pointsEarned: 3 });
+
+  // Fewer than 5 finished players -> percentile is null
+  const pctLow = await call(`percentile?score=80&date=${day}`);
+  expect(pctLow.percentile).toBeNull();
+
+  // Seed 6 finished real players and 1 excluded test player
+  for (let i = 0; i < 6; i++) {
+    db.prepare(`INSERT INTO users(id,nickname,nickname_normalized,avatar_id,recovery_hash,recovery_salt) VALUES(?,?,?,'owl','x','x')`)
+      .run('u' + i, 'User' + i, 'user' + i);
+    db.prepare(`INSERT INTO daily_scores(user_id,game_date,answered_count,correct_count,score) VALUES(?,?,20,?,?)`)
+      .run('u' + i, day, i + 10, (i + 1) * 15);
+  }
+  db.prepare(`INSERT INTO users(id,nickname,nickname_normalized,avatar_id,recovery_hash,recovery_salt) VALUES('tester','QA','qa','owl','x','x')`).run();
+  db.prepare(`INSERT INTO daily_scores(user_id,game_date,answered_count,correct_count,score) VALUES('tester',?,20,20,100)`).run(day);
+  db.prepare(`INSERT INTO mb_excluded(user_id) VALUES('tester')`).run();
+
+  const lb = await call('leaderboard?period=daily');
+  expect(lb.entries.some((e: any) => e.userId === 'tester')).toBe(false);
+  expect(lb.entries).toHaveLength(6);
+
+  // Score 65 beats 4 of 6 real players (15,30,45,60) -> 67%
+  const pctOk = await call(`percentile?score=65&date=${day}`);
+  expect(pctOk.percentile).toMatchObject({ totalPlayers: 6, beatenPercent: 67 });
+});

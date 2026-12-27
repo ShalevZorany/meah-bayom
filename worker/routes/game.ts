@@ -271,6 +271,113 @@ gameRoutes.get('/today', async (c) => {
   });
 });
 
+gameRoutes.get('/percentile', async (c) => {
+  const scoreRaw = Number(c.req.query('score'));
+  if (!Number.isInteger(scoreRaw) || scoreRaw < 0 || scoreRaw > 100) {
+    return c.json({ error: 'ציון לא תקין' }, 400);
+  }
+  const date = c.req.query('date') || getIsraelDateString(new Date());
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    return c.json({ error: 'תאריך לא תקין' }, 400);
+  }
+  const user = await getAuthedUser(c.req.raw, c.env.DB);
+  const MIN_SAMPLE = 5;
+  const row = await c.env.DB.prepare(
+    `SELECT COUNT(*) AS total,
+            SUM(CASE WHEN score < ? THEN 1 ELSE 0 END) AS lower_count
+     FROM daily_scores
+     WHERE game_date = ? AND answered_count >= ?
+       AND user_id NOT IN (SELECT user_id FROM mb_excluded)
+       AND (? IS NULL OR user_id != ?)`
+  )
+    .bind(scoreRaw, date, DAILY_QUESTION_COUNT, user?.id ?? null, user?.id ?? null)
+    .first<{ total: number; lower_count: number | null }>();
+  const totalPlayers = Number(row?.total ?? 0);
+  if (totalPlayers < MIN_SAMPLE) {
+    return c.json({ percentile: null, totalPlayers, minSample: MIN_SAMPLE });
+  }
+  const lower = Number(row?.lower_count ?? 0);
+  const beatenPercent = Math.round((lower / totalPlayers) * 100);
+  return c.json({
+    percentile: { beatenPercent, totalPlayers },
+    totalPlayers,
+    minSample: MIN_SAMPLE,
+  });
+});
+
+gameRoutes.post('/guest-hint', async (c) => {
+  const ip = getClientIp(c.req.raw);
+  const rl = await checkRateLimit(c.env.DB, `ghint:${ip}`, 30, 60);
+  if (!rl.allowed) return c.json({ error: 'יותר מדי בקשות. נסו שוב בעוד מספר שניות.' }, 429);
+  const body = await c.req.json().catch(() => null);
+  const day = getIsraelDateString();
+  const order = body?.questionOrder;
+  if (body?.gameDate !== day || !Number.isInteger(order) || order < 1 || order > DAILY_QUESTION_COUNT) {
+    return c.json({ error: 'לוח המשחק השתנה. יש לטעון אותו מחדש.' }, 409);
+  }
+  const ids = await ensureDailyGame(c.env.DB, day);
+  if (ids[order - 1] !== body?.questionId) {
+    return c.json({ error: 'לוח המשחק השתנה. יש לטעון אותו מחדש.' }, 409);
+  }
+  const q = await c.env.DB.prepare('SELECT correct_index FROM questions WHERE id = ?')
+    .bind(body.questionId).first<{ correct_index: number }>();
+  if (!q) return c.json({ error: 'השאלה לא נמצאה' }, 404);
+  const other = (q.correct_index + 1 + Math.floor(Math.random() * 3)) % 4;
+  return c.json({ visible: [q.correct_index, other].sort((a, b) => a - b) });
+});
+
+gameRoutes.post('/guest-check', async (c) => {
+  const ip = getClientIp(c.req.raw);
+  const rl = await checkRateLimit(c.env.DB, `gchk:${ip}`, 80, 60);
+  if (!rl.allowed) return c.json({ error: 'קצב התשובות מהיר מדי. המתן מספר שניות.' }, 429);
+  const body = await c.req.json().catch(() => null);
+  const day = getIsraelDateString();
+  const order = body?.questionOrder;
+  const isTimeout = body?.timedOut === true;
+  const selectedIndex = body?.selectedIndex ?? -1;
+  const usedHint = body?.hint === 'half' || body?.hint === 'time';
+  if (body?.gameDate !== day || !Number.isInteger(order) || order < 1 || order > DAILY_QUESTION_COUNT) {
+    return c.json({ error: 'לוח המשחק השתנה. יש לטעון אותו מחדש.', code: 'DATE_CHANGED' }, 409);
+  }
+  if (!isTimeout && (!Number.isInteger(selectedIndex) || selectedIndex < 0 || selectedIndex > 3)) {
+    return c.json({ error: 'בחירת תשובה לא תקינה' }, 400);
+  }
+  const ids = await ensureDailyGame(c.env.DB, day);
+  const questionId = ids[order - 1];
+  if (!questionId || (body?.questionId !== undefined && body.questionId !== questionId)) {
+    return c.json({ error: 'לוח המשחק השתנה. יש לטעון אותו מחדש.', code: 'DATE_CHANGED' }, 409);
+  }
+  const question = await c.env.DB.prepare(
+    `SELECT id, prompt, options_json, correct_index, explanation, source_name, explanation_en, source_name_en
+     FROM questions WHERE id = ?`
+  ).bind(questionId).first<{
+    id: string;
+    prompt: string;
+    options_json: string;
+    correct_index: number;
+    explanation: string;
+    source_name: string;
+    explanation_en: string | null;
+    source_name_en: string | null;
+  }>();
+  if (!question) return c.json({ error: 'השאלה לא נמצאה' }, 404);
+  const isCorrect = !isTimeout && selectedIndex === question.correct_index;
+  const pointsEarned = isCorrect ? (usedHint ? HINT_POINTS : POINTS_PER_CORRECT) : 0;
+  return c.json({
+    questionOrder: order,
+    selectedIndex: isTimeout ? undefined : selectedIndex,
+    isCorrect,
+    timedOut: isTimeout,
+    correctIndex: question.correct_index,
+    explanation: question.explanation,
+    sourceName: question.source_name,
+    explanationEn: question.explanation_en?.trim() || undefined,
+    sourceNameEn: question.source_name_en?.trim() || undefined,
+    hint: usedHint ? body.hint : undefined,
+    pointsEarned,
+  });
+});
+
 interface Turn { deadline: number; hint: Hint | null; other: number | null }
 
 gameRoutes.post('/turn', async c => {

@@ -1,5 +1,9 @@
 # מעקב הפצה ל-iOS
 
+## בדיקות פנימיות 2.3.0 (15) - שלב 2 ב-27.12.2026
+
+גרסת האייפון [2.3.0 (15)](https://appstoreconnect.apple.com/apps/6844099658/testflight/ios/723ed2ce-ed90-430b-91e2-f462c8917611) נבנתה מקומית והופצה לקבוצת ״בדיקות פנימיות״ בלבד (`d54c8707-d086-4fc6-88d4-31441ac2ba05`). אומתו `VALID`, `INTERNAL_ONLY`, `IN_BETA_TESTING` ו-`externalBuildState = NOT_APPLICABLE`. לא הוגשה לחנות. כוללת שיתוף ישיר ל-WhatsApp, Telegram, X ו-Facebook עם נוסח השיתוף החדש (`?src=share`), העתקת טקסט, יצירת תמונת סטורי 1080×1920 לאינסטגרם, תמיכה במשחק ללא הרשמה (`guest-hint`/`guest-check`), הצגת אחוזון יומי (רק עם 5 שחקנים ומעלה), כפתור אתגר חבר לדו-קרב, עדכון מסך העזרה ואירועי מדידה ייעודיים.
+
 ## בדיקות פנימיות 2.2.0 (14) ב-27.12.2026
 
 גרסת האייפון [2.2.0 (14)](https://appstoreconnect.apple.com/apps/6844099658/testflight/ios/e79bcc28-641c-4ea3-a4ce-120e024f60a3) נבנתה מקומית (ארכיון וייצוא עם `testFlightInternalTestingOnly = true`) והופצה לקבוצת ״בדיקות פנימיות״ בלבד (`d54c8707-d086-4fc6-88d4-31441ac2ba05`). אומתו ב-App Store Connect המצבים `VALID`, `INTERNAL_ONLY`, `IN_BETA_TESTING` ו-`externalBuildState = NOT_APPLICABLE`. לא בוצעה הגשה לחנות או לבדיקות חיצוניות. גרסת החנות הפעילה נשארה `2.1.4` (`READY_FOR_SALE`) וממשיכה לפעול מול השרת באמצעות שכבת התאימות לאחור לפורמט הישן של 100 שאלות.

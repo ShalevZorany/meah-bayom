@@ -49,7 +49,12 @@ app.post('/api/engagement', async (c) => {
   const b = await c.req.json().catch(() => null);
   if (
     !b ||
-    !['visit', 'play_open', 'active_time', 'share', 'share_clicked', 'share_completed', 'login', 'sign_up', 'play_exit', 'client_error'].includes(b.event) ||
+    ![
+      'visit', 'play_open', 'active_time', 'share', 'share_clicked', 'share_completed',
+      'share_whatsapp', 'share_telegram', 'share_x', 'share_facebook', 'share_instagram', 'share_copy',
+      'challenge_created', 'share_landing', 'share_game_start',
+      'login', 'sign_up', 'play_exit', 'client_error',
+    ].includes(b.event) ||
     typeof b.id !== 'string' ||
     !/^[a-f0-9-]{36}$/i.test(b.id)
   )

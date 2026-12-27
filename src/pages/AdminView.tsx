@@ -21,6 +21,8 @@ export function AdminView({ onExitAdmin }: { onExitAdmin: () => void }) {
 
   const [tab, setTab] = useState<AdminTab>('analytics');
   const [analytics, setAnalytics] = useState<Record<string, any> | null>(null);
+  const [adminUsers, setAdminUsers] = useState<Array<{ id: string; nickname: string; auth_provider: string | null; is_excluded: number; answered_count: number; score: number }>>([]);
+  const [excludingId, setExcludingId] = useState<string | null>(null);
   const [overview, setOverview] = useState<Record<string, any> | null>(null);
   const [questions, setQuestions] = useState<AdminQuestionRecord[]>([]);
   const [qTotal, setQTotal] = useState(0);
@@ -63,7 +65,10 @@ export function AdminView({ onExitAdmin }: { onExitAdmin: () => void }) {
 
   useEffect(() => {
     if (!authed) return;
-    if (tab === 'analytics') api.adminAnalytics().then(setAnalytics).catch(() => {});
+    if (tab === 'analytics') {
+      api.adminAnalytics().then(setAnalytics).catch(() => {});
+      api.adminUsers().then((r) => setAdminUsers(r.users)).catch(() => {});
+    }
     if (tab === 'overview') loadOverview().catch(() => {});
     if (tab === 'questions') loadQuestions().catch(() => {});
     if (tab === 'planner') loadPlanner(planDate).catch(() => {});
@@ -290,6 +295,60 @@ export function AdminView({ onExitAdmin }: { onExitAdmin: () => void }) {
               </span>
               <span className="metric-label">חשבונות משויכים</span>
             </div>
+          </div>
+
+          <div className="section-head">
+            <h2 className="section-title">שחקנים וסינון פרופילים מטבלת המובילים</h2>
+            <span className="section-meta tabular">{adminUsers.length} פרופילים</span>
+          </div>
+          <div className="admin-table-wrap" style={{ marginBottom: 16 }}>
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>כינוי</th>
+                  <th>סוג חשבון</th>
+                  <th>נענו היום</th>
+                  <th>ניקוד היום</th>
+                  <th>מצב בטבלה</th>
+                  <th>פעולה</th>
+                </tr>
+              </thead>
+              <tbody>
+                {adminUsers.map((u) => (
+                  <tr key={u.id}>
+                    <td style={{ fontWeight: 700 }}>{u.nickname}</td>
+                    <td>
+                      {u.auth_provider === 'apple' ? 'אפל' : u.auth_provider === 'google' ? 'גוגל' : 'כינוי בלבד'}
+                    </td>
+                    <td className="tabular">{u.answered_count}/20</td>
+                    <td className="tabular" style={{ fontWeight: 800 }}>{u.score}</td>
+                    <td>{u.is_excluded ? 'בדיקה / פנימי (מוסתר)' : 'ציבורי'}</td>
+                    <td>
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        disabled={excludingId === u.id}
+                        onClick={async () => {
+                          setExcludingId(u.id);
+                          try {
+                            const next = !u.is_excluded;
+                            await api.adminSetUserExcluded(u.id, next);
+                            setAdminUsers((prev) => prev.map((x) => (x.id === u.id ? { ...x, is_excluded: next ? 1 : 0 } : x)));
+                            setNotice(next ? `הפרופיל ${u.nickname} סומן כבדיקה והוסר מהטבלה` : `הפרופיל ${u.nickname} הוחזר לטבלה`);
+                          } catch (err) {
+                            setNotice(err instanceof Error ? err.message : 'שגיאה בעדכון');
+                          } finally {
+                            setExcludingId(null);
+                          }
+                        }}
+                      >
+                        {u.is_excluded ? 'החזר לטבלה' : 'סמן כפרופיל בדיקה'}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
 
           <div className="section-head">

@@ -4,6 +4,8 @@ import { AvatarIcon } from './Avatars';
 import { CheckIcon, CopyIcon, PlayersIcon, PlayIcon, LockIcon, TrophyIcon } from './UiIcons';
 import './live.css';
 import { liveMetric,liveQuery,trackEvent } from '../lib/analytics';
+import { buildChallengeShareText, buildChallengeUrl } from '../../shared/gameLogic';
+import { ShareModal } from './ShareModal';
 
 const OPTION_LETTERS_HE = ['א', 'ב', 'ג', 'ד'] as const;
 const OPTION_LETTERS_EN = ['A', 'B', 'C', 'D'] as const;
@@ -13,12 +15,16 @@ export function Live({
   id,
   en,
   login,
+  challengeTrigger = 0,
 }: {
   home: boolean;
   id: string | null;
   en: boolean;
   login: () => void;
+  challengeTrigger?: number;
 }) {
+  const [challengeShareOpen, setChallengeShareOpen] = useState(false);
+  const lastTrigger = useRef(challengeTrigger);
   const t = (he: string, eng: string) => (en ? eng : he);
   const letters = en ? OPTION_LETTERS_EN : OPTION_LETTERS_HE;
   const socket = useRef<WebSocket | null>(null);
@@ -116,6 +122,22 @@ export function Live({
   useEffect(() => {
     if (code && location.search.includes('duel=')) show('invite');
   }, [id]);
+  useEffect(() => {
+    if (challengeTrigger === lastTrigger.current) return;
+    lastTrigger.current = challengeTrigger;
+    if (!id) {
+      login();
+      return;
+    }
+    trackEvent('challenge_created', { mode: 'private' });
+    fail('');
+    if (socket.current?.readyState === 1) {
+      socket.current.send(JSON.stringify({ action: 'join', private: true }));
+      setChallengeShareOpen(true);
+    } else {
+      show('invite');
+    }
+  }, [challengeTrigger, id, login]);
   function join(extra = {}) {
     if (!id) {
       show('');
@@ -149,7 +171,8 @@ export function Live({
     review = d?.phase === 'review';
   const gain = d?.players?.[0]?.gain ?? 0;
   const bonus = gain - CORRECT_POINTS;
-  const link = location.origin + '/?duel=' + d?.code;
+  const link = d?.code ? buildChallengeUrl(d.code, location.origin + '/') : '';
+  const challengeText = d?.code ? buildChallengeShareText(d.code, location.origin + '/', en ? 'en' : 'he') : '';
   const outcome = (n: number) =>
     n > 0 ? t('ניצחת!', 'You won!') : n < 0 ? t('הפסדת', 'You lost') : t('תיקו', 'Draw');
   const message =
@@ -199,6 +222,25 @@ export function Live({
             {message && !page && <small className="multiplayerError" role="alert">{message}</small>}
           </div>
         </section>
+      )}
+      {d?.code && (
+        <ShareModal
+          open={challengeShareOpen}
+          onClose={() => setChallengeShareOpen(false)}
+          mode="challenge"
+          customText={challengeText}
+          customUrl={link}
+          params={{
+            appName: en ? '100 a Day' : 'מאה ביום',
+            gameDate: '',
+            score: 0,
+            answeredCount: 0,
+            correctCount: 0,
+            results: [],
+            appUrl: link,
+            lang: en ? 'en' : 'he',
+          }}
+        />
       )}
       {(page || d) && (
         <div className="liveCover" role="dialog" aria-modal="true">

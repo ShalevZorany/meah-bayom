@@ -153,6 +153,36 @@ final class APIClient {
         return try await request("/api/game/turn", method: "POST", body: payload)
     }
 
+    func guestHint(_ q: ClientQuestion, date: String) async throws -> GuestHintResponse {
+        try await request("/api/game/guest-hint", method: "POST", body: [
+            "gameDate": date, "questionOrder": q.order, "questionId": q.id
+        ])
+    }
+
+    func guestCheck(_ q: ClientQuestion, date: String, selectedIndex: Int?, timedOut: Bool, hint: String?) async throws -> GuestCheckResponse {
+        var payload: [String: Any] = [
+            "gameDate": date, "questionOrder": q.order, "questionId": q.id, "timedOut": timedOut
+        ]
+        if let selectedIndex { payload["selectedIndex"] = selectedIndex }
+        if let hint { payload["hint"] = hint }
+        return try await request("/api/game/guest-check", method: "POST", body: payload)
+    }
+
+    func getPercentile(score: Int, date: String) async throws -> PercentileResponse {
+        var comps = URLComponents(url: baseURL.appendingPathComponent("/api/game/percentile"), resolvingAgainstBaseURL: false)!
+        comps.queryItems = [
+            URLQueryItem(name: "score", value: String(score)),
+            URLQueryItem(name: "date", value: date)
+        ]
+        var req = URLRequest(url: comps.url!)
+        Self.tag(&req)
+        if let token = KeychainStore.loadToken() {
+            req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        }
+        let (data, _) = try await URLSession.shared.data(for: req)
+        return try JSONDecoder().decode(PercentileResponse.self, from: data)
+    }
+
     func getTodayGame() async throws -> TodayGameResponse {
         try await request("/api/game/today")
     }

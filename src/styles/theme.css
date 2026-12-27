@@ -2264,3 +2264,56 @@ html[dir="rtl"] :is(.android-version, .android-update-actions) { direction: rtl;
 .daily-hints strong {margin-inline-end:auto}
 .daily-hints button {min-height:40px;padding:6px 10px}
 .app-shell.web-home > .modeArea {padding-bottom:8px}
+
+.share-channel-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.share-channel-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 0;
+  background: var(--share-color, var(--accent-primary));
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.94rem;
+  cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.15s ease;
+}
+.share-channel-btn:hover { opacity: 0.92; }
+.share-channel-btn:active { transform: translateY(1px); }
+.share-instagram-btn {
+  background: linear-gradient(135deg, #c13584, #e1306c, #f77737);
+  color: #fff !important;
+  border: none !important;
+}
+.story-preview-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 8px;
+  border-radius: 12px;
+  background: var(--bg-subtle, rgba(0, 0, 0, 0.04));
+}
+.story-preview-img {
+  max-height: 220px;
+  width: auto;
+  border-radius: 10px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+}
+.percentile-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 12px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--accent-primary-soft);
+  color: var(--accent-primary);
+  font-weight: 800;
+  font-size: 0.9rem;
+}

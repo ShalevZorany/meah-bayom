@@ -75,7 +75,11 @@ describe('Daily Game Assembly & Game Logic', () => {
     expect(achs.every((a) => a.unlocked)).toBe(true);
   });
 
-  it('builds spoiler-free WhatsApp share text', () => {
+  it('builds exact Stage 2 spoiler-free share text and channel URLs', async () => {
+    const { buildShareChannelUrl, buildShareUrl, buildChallengeUrl } = await import('../../shared/gameLogic');
+    const url = buildShareUrl('https://meah-bayom.connection-lab-il.workers.dev/', 'share');
+    expect(url).toBe('https://meah-bayom.connection-lab-il.workers.dev/?src=share');
+    expect(buildChallengeUrl('abc123', 'https://meah-bayom.connection-lab-il.workers.dev/')).toBe('https://meah-bayom.connection-lab-il.workers.dev/?duel=abc123&src=challenge');
     const text = buildWhatsAppShareText({
       appName: 'מאה ביום',
       gameDate: '2026-12-07',
@@ -83,12 +87,17 @@ describe('Daily Game Assembly & Game Logic', () => {
       answeredCount: 20,
       correctCount: 20,
       results: Array.from({length:20},(_,i)=>({isCorrect:true,hint:i<4?'time':undefined})),
-      appUrl: 'https://meah-bayom.workers.dev',
+      appUrl: 'https://meah-bayom.connection-lab-il.workers.dev/',
     });
-    expect(text).toContain('ניקוד: 92/100');
-    expect(text).toContain('תשובות נכונות: 20/20');
-    expect(text).toContain('רמזים שנוצלו: 4');
-    expect(text).toContain('מאה ביום');
-    expect(text.split('\n').slice(2,6)).toEqual(['🟨🟨🟨🟨🟩',...Array(3).fill('🟩'.repeat(5))]);
+    const lines = text.split('\n');
+    expect(lines[0]).toBe('מאה ביום | 07.12.2026');
+    expect(lines.slice(1,5)).toEqual(['🟨🟨🟨🟨🟩',...Array(3).fill('🟩'.repeat(5))]);
+    expect(lines[5]).toBe('92/100 נקודות | 20/20 נכונות | 4 רמזים');
+    expect(lines[6]).toBe('מי מנצח אותי?');
+    expect(lines[7]).toBe('https://meah-bayom.connection-lab-il.workers.dev/?src=share');
+    expect(buildShareChannelUrl('whatsapp', text, url)).toContain('https://wa.me/?text=');
+    expect(buildShareChannelUrl('telegram', text, url)).toContain('https://t.me/share/url?url=');
+    expect(buildShareChannelUrl('x', text, url)).toContain('https://twitter.com/intent/tweet?text=');
+    expect(buildShareChannelUrl('facebook', text, url)).toContain('https://www.facebook.com/sharer/sharer.php?u=');
   });
 });

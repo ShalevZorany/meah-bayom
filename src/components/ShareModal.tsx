@@ -3,47 +3,65 @@ import { useLanguage } from '../lib/i18n';
 import { Modal } from './Modal';
 import { useEffect, useMemo, useState } from 'react';
 import {
+  buildShareChannelUrl,
+  buildShareUrl,
   buildSocialShareText,
   type ShareParams,
-  type SocialNetwork,
 } from '../../shared/gameLogic';
 import { CheckIcon, CopyIcon, ShareIcon } from './UiIcons';
 import { trackEvent } from '../lib/analytics';
+import { generateStoryImageBlob, shareOrDownloadStoryImage } from '../lib/storyImage';
 
-const NETWORKS: Array<{ id: SocialNetwork; label: string }> = [
-  { id: 'whatsapp', label: 'וואטסאפ' },
-  { id: 'telegram', label: 'טלגרם' },
-  { id: 'x', label: 'X / טוויטר' },
-  { id: 'instagram', label: 'אינסטגרם' },
-  { id: 'facebook', label: 'פייסבוק' },
-  { id: 'threads', label: 'ת׳רדס' },
+type DirectChannel = 'whatsapp' | 'telegram' | 'x' | 'facebook';
+
+const CHANNELS: Array<{ id: DirectChannel; labelHe: string; labelEn: string; color: string }> = [
+  { id: 'whatsapp', labelHe: 'WhatsApp', labelEn: 'WhatsApp', color: '#1F9D55' },
+  { id: 'telegram', labelHe: 'Telegram', labelEn: 'Telegram', color: '#229ED9' },
+  { id: 'x', labelHe: 'X', labelEn: 'X', color: '#1D2733' },
+  { id: 'facebook', labelHe: 'Facebook', labelEn: 'Facebook', color: '#1877F2' },
 ];
 
 export function ShareModal({
   open,
   params,
+  customText,
+  customUrl,
+  mode = 'daily',
   onClose,
 }: {
   open: boolean;
   params: ShareParams;
+  customText?: string;
+  customUrl?: string;
+  mode?: 'daily' | 'challenge';
   onClose: () => void;
 }) {
-  const [network, setNetwork] = useState<SocialNetwork>('whatsapp');
+  const { isEn, lang } = useLanguage();
   const [copied, setCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
+  const [storyStatus, setStoryStatus] = useState<'idle' | 'busy' | 'shared' | 'downloaded' | 'error'>('idle');
+  const [storyPreviewUrl, setStoryPreviewUrl] = useState<string | null>(null);
 
-  const generatedText = useMemo(
-    () => buildSocialShareText(network, params),
-    [network, params]
-  );
+  const shareUrl = useMemo(() => {
+    if (customUrl) return customUrl;
+    return buildShareUrl(params.appUrl || BRAND.gameUrl, 'share');
+  }, [customUrl, params.appUrl]);
 
-  const [draftText, setDraftText] = useState(generatedText);
+  const shareText = useMemo(() => {
+    if (customText) return customText;
+    return buildSocialShareText('whatsapp', { ...params, appUrl: shareUrl, lang: params.lang ?? lang });
+  }, [customText, params, shareUrl, lang]);
 
   useEffect(() => {
-    setDraftText(generatedText);
     setCopied(false);
     setCopyFailed(false);
-  }, [generatedText, open]);
+    setStoryStatus('idle');
+    if (storyPreviewUrl) {
+      URL.revokeObjectURL(storyPreviewUrl);
+      setStoryPreviewUrl(null);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, shareText]);
 
   useEffect(() => {
     if (!copied) return;
@@ -51,15 +69,24 @@ export function ShareModal({
     return () => window.clearTimeout(timeout);
   }, [copied]);
 
+  useEffect(() => {
+    return () => {
+      if (storyPreviewUrl) URL.revokeObjectURL(storyPreviewUrl);
+    };
+  }, [storyPreviewUrl]);
+
   if (!open) return null;
 
-  const activeLabel = NETWORKS.find((n) => n.id === network)?.label ?? '';
+  const openChannel = (channel: DirectChannel) => {
+    trackEvent(`share_${channel}`, { mode });
+    const targetUrl = buildShareChannelUrl(channel, shareText, shareUrl);
+    window.open(targetUrl, '_blank', 'noopener,noreferrer');
+  };
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(draftText);
+      await navigator.clipboard.writeText(shareText);
     } catch {
-      // Keep the visible text selected if the browser requires manual copying.
       const preview = document.querySelector<HTMLTextAreaElement>('#share-preview-text');
       preview?.focus();
       preview?.select();
@@ -73,108 +100,179 @@ export function ShareModal({
     }
     setCopyFailed(false);
     setCopied(true);
-    trackEvent('share_copied', {
-      social_network: network,
-      score: params.score,
-      answered_count: params.answeredCount,
-    });
+    trackEvent('share_copy', { mode });
+  };
+
+  const handleStoryShare = async () => {
+    if (storyStatus === 'busy') return;
+    setStoryStatus('busy');
+    trackEvent('share_instagram', { mode: 'daily' });
+    try {
+      const blob = await generateStoryImageBlob({
+        appName: isEn ? '100 a Day' : BRAND.name,
+        gameDate: params.gameDate,
+        score: params.score,
+        correctCount: params.correctCount,
+        results: params.results,
+        lang: params.lang ?? lang,
+      });
+      if (storyPreviewUrl) URL.revokeObjectURL(storyPreviewUrl);
+      setStoryPreviewUrl(URL.createObjectURL(blob));
+      const outcome = await shareOrDownloadStoryImage(
+        blob,
+        `meah-bayom-${params.gameDate}.png`,
+        isEn ? '100 a Day' : BRAND.name,
+      );
+      setStoryStatus(outcome);
+      if (outcome === 'shared') trackEvent('share_completed', { mode: 'daily' });
+    } catch {
+      setStoryStatus('error');
+    }
   };
 
   const handleNativeShare = async () => {
     if (window.MeahAndroid?.share) {
-      window.MeahAndroid.share(params.appName,draftText,'');
+      window.MeahAndroid.share(params.appName, shareText, '');
       return;
     }
     if (!navigator.share) return;
     try {
-      await navigator.share({
-        title: params.appName,
-        text: draftText,
-      });
-      trackEvent('share_completed',{mode:'daily'});
+      await navigator.share({ title: params.appName, text: shareText });
+      trackEvent('share_completed', { mode });
     } catch {
       // User dismissed share sheet
     }
   };
 
   return (
-    <Modal aria-label="שיתוף ופרסום תוצאה">
-      <div className="modal-sheet" style={{ maxWidth: 460 }}>
+    <Modal aria-label={mode === 'challenge' ? (isEn ? 'Challenge a friend' : 'אתגר חבר לדו-קרב') : (isEn ? 'Share result' : 'שיתוף תוצאה')}>
+      <div className="modal-sheet">
         <div
           style={{
             display: 'flex',
-            justifyContent: 'space-between',
             alignItems: 'center',
+            justifyContent: 'space-between',
             marginBottom: 10,
           }}
         >
-          <h2 className="modal-title" style={{ margin: 0, display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-            <ShareIcon size={20} />
-            <span>שיתוף ופרסום תוצאה</span>
+          <h2 className="modal-title" style={{ margin: 0 }}>
+            {mode === 'challenge'
+              ? (isEn ? 'Invite a Friend to Duel' : 'הזמנת חבר לדו-קרב')
+              : (isEn ? 'Share Your Result' : 'שיתוף התוצאה')}
           </h2>
-          <button type="button" className="icon-btn" data-modal-close onClick={onClose} aria-label="סגירה">
+          <button
+            type="button"
+            className="icon-btn"
+            data-modal-close
+            onClick={onClose}
+            aria-label={isEn ? 'Close' : 'סגירה'}
+          >
             ✕
           </button>
         </div>
 
-        <p style={{ margin: '0 0 10px', fontSize: '0.86rem', color: 'var(--ink-secondary)' }}>
-          בחר רשת חברתית, העתק את הנוסח המותאם והדבק בקלות (ללא חשיפת תשובות):
+        <p style={{ color: 'var(--ink-secondary)', fontSize: '0.88rem', marginTop: 0, marginBottom: 10 }}>
+          {mode === 'challenge'
+            ? (isEn
+                ? 'Send the direct room link to your friend. Tapping opens the duel room immediately.'
+                : 'בחרו ערוץ לשליחת קישור ישיר לחדר הפרטי. חבר שלוחץ נכנס מיד להזמנה.')
+            : (isEn
+                ? 'Share directly without revealing any questions or answers:'
+                : 'שתפו בלחיצה אחת בלי לחשוף שאלות או תשובות:')}
         </p>
 
-        <div className="network-grid" role="tablist" aria-label="בחירת רשת חברתית">
-          {NETWORKS.map((n) => (
+        <div className="share-channel-grid" role="group" aria-label={isEn ? 'Direct share channels' : 'ערוצי שיתוף ישירים'}>
+          {CHANNELS.map((ch) => (
             <button
-              key={n.id}
+              key={ch.id}
               type="button"
-              role="tab"
-              aria-selected={network === n.id}
-              className={`network-pill ${network === n.id ? 'active' : ''}`}
-              onClick={() => setNetwork(n.id)}
-              data-testid={`share-net-${n.id}`}
+              className="share-channel-btn"
+              data-testid={`share-channel-${ch.id}`}
+              style={{ '--share-color': ch.color } as React.CSSProperties}
+              onClick={() => openChannel(ch.id)}
             >
-              {n.label}
+              <span>{isEn ? ch.labelEn : ch.labelHe}</span>
             </button>
           ))}
         </div>
 
-        <div className="field" style={{ marginTop: 10, marginBottom: 12 }}>
-          <label htmlFor="share-preview-text">נוסח מותאם ל-{activeLabel}</label>
+        <div className="field" style={{ marginTop: 12, marginBottom: 10 }}>
+          <label htmlFor="share-preview-text">{isEn ? 'Share message' : 'נוסח השיתוף'}</label>
           <textarea
             id="share-preview-text"
             className="textarea"
-            rows={10}
-            style={{ fontSize: '0.9rem', lineHeight: 1.45, resize: 'none' }}
-            value={draftText}
-            onChange={(e) => {
-              setDraftText(e.target.value);
-              setCopied(false);
-              setCopyFailed(false);
-            }}
-            data-testid="share-preview-textarea"
+            rows={mode === 'challenge' ? 5 : 9}
+            readOnly
+            dir={isEn ? 'ltr' : 'rtl'}
+            style={{ fontSize: '0.82rem', lineHeight: 1.48, resize: 'none' }}
+            value={shareText}
+            data-testid="share-preview-text"
           />
         </div>
 
-        {copyFailed && <p role="alert">ההעתקה נכשלה. אפשר להעתיק את הטקסט המסומן ידנית.</p>}
+        {copyFailed && (
+          <p className="alert-box error" role="alert">
+            {isEn
+              ? 'Automatic copy is unavailable. The text above is selected for manual copying.'
+              : 'ההעתקה האוטומטית נחסמה. הטקסט למעלה מסומן להעתקה ידנית.'}
+          </p>
+        )}
+
         <div style={{ display: 'grid', gap: 8 }}>
           <button
             type="button"
             className={`btn ${copied ? 'btn-warm' : 'btn-primary'} btn-block`}
             onClick={handleCopy}
-            disabled={!draftText.trim()}
-            data-testid="share-copy-btn"
+            data-testid="copy-share-btn"
           >
-            {copied ? <CheckIcon size={18} /> : <CopyIcon size={18} />}
-            <span>{copied ? `הועתק ללוח! מוכן להדבקה ב-${activeLabel}` : `העתק נוסח ל-${activeLabel}`}</span>
+            {copied ? <CheckIcon size={17} /> : <CopyIcon size={17} />}
+            <span>
+              {copied
+                ? (isEn ? 'Copied!' : 'הטקסט הועתק ללוח!')
+                : (isEn ? 'Copy text' : 'העתקת טקסט')}
+            </span>
           </button>
 
-          {(window.MeahAndroid?.share || navigator.share !== undefined) && (
+          {mode === 'daily' && (
+            <button
+              type="button"
+              className="btn btn-secondary btn-block share-instagram-btn"
+              onClick={handleStoryShare}
+              disabled={storyStatus === 'busy'}
+              data-testid="share-instagram-btn"
+            >
+              <span>
+                {storyStatus === 'busy'
+                  ? (isEn ? 'Creating Story image...' : 'יוצר תמונת סטורי...')
+                  : storyStatus === 'shared'
+                    ? (isEn ? 'Story image ready to share' : 'תמונת הסטורי נשלחה לשיתוף')
+                    : storyStatus === 'downloaded'
+                      ? (isEn ? 'Story image saved (ready for Instagram)' : 'התמונה נשמרה - מוכנה לסטורי באינסטגרם')
+                      : storyStatus === 'error'
+                        ? (isEn ? 'Could not create image. Try again.' : 'יצירת התמונה נכשלה. נסו שוב.')
+                        : (isEn ? 'Instagram Story image (9:16)' : 'תמונת תוצאה לסטורי באינסטגרם')}
+              </span>
+            </button>
+          )}
+
+          {storyPreviewUrl && mode === 'daily' && (
+            <div className="story-preview-wrap">
+              <img
+                src={storyPreviewUrl}
+                alt={isEn ? 'Instagram Story result preview' : 'תצוגה מקדימה של תמונת התוצאה לסטורי'}
+                className="story-preview-img"
+              />
+            </div>
+          )}
+
+          {(window.MeahAndroid?.share || typeof navigator !== 'undefined' && typeof navigator.share === 'function') && (
             <button
               type="button"
               className="btn btn-secondary btn-sm btn-block"
               onClick={handleNativeShare}
             >
-              <ShareIcon size={16} />
-              <span>פתח תפריט שיתוף במכשיר</span>
+              <ShareIcon size={15} />
+              <span>{isEn ? 'Open device share menu' : 'פתח תפריט שיתוף במכשיר'}</span>
             </button>
           )}
         </div>
@@ -185,61 +283,38 @@ export function ShareModal({
 
 export function GameShareButton() {
   const { isEn } = useLanguage();
-  const [copied, setCopied] = useState(false);
-  const [manualText, setManualText] = useState('');
-  const label = isEn ? 'Share game - copy links' : 'שיתוף המשחק - העתקת הקישורים';
-
-  useEffect(() => {
-    if (!copied) return;
-    const timer = window.setTimeout(() => setCopied(false), 2500);
-    return () => window.clearTimeout(timer);
-  }, [copied]);
+  const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
 
   async function copyGame() {
+    const shareUrl = buildShareUrl(BRAND.gameUrl, 'share');
     const text = isEn
-      ? `Israeli trivia game | 100 a Day
-Take on 20 new trivia questions every day. How many can you get right?
-
-Play online: ${BRAND.gameUrl}
-Get the app: ${BRAND.appStoreUrl}`
-      : `משחק טריוויה ישראלי | ${BRAND.name}
-בכל יום מחכות לכם 20 שאלות טריוויה חדשות. על כמה תצליחו לענות נכון?
-
-בדפדפן: ${BRAND.gameUrl}
-אפליקציה: ${BRAND.appStoreUrl}`;
+      ? `Israeli trivia game | 100 a Day\n20 fresh daily questions, up to 100 points, 4 hints.\nPlay without sign-up: ${shareUrl}`
+      : `משחק טריוויה ישראלי | ${BRAND.name}\n20 שאלות חדשות בכל יום, עד 100 נקודות, 4 רמזים.\nשחקו עכשיו בלי הרשמה: ${shareUrl}`;
     try {
       await navigator.clipboard.writeText(text);
-      trackEvent('share');
-      setCopied(true);
+      setStatus('copied');
+      trackEvent('share_copy', { mode: 'daily' });
     } catch {
-      setCopied(false);
-      setManualText(text);
+      window.prompt(isEn ? 'Copy the link' : 'העתיקו את ההזמנה', text);
+      setStatus('failed');
     }
+    window.setTimeout(() => setStatus('idle'), 2400);
   }
 
   return (
-    <>
-      <button type="button" className="icon-btn" onClick={copyGame}
-        title={label} aria-label={label} data-testid="header-share-btn">
-        {copied ? <CheckIcon size={19} /> : <ShareIcon size={19} />}
-      </button>
-      <span className="game-copy-status" role="status">
-        {copied && (isEn ? 'Game invitation copied' : 'ההזמנה למשחק הועתקה')}
-      </span>
-      {manualText && (
-        <Modal aria-label={label}>
-          <div className="modal-sheet">
-            <label htmlFor="game-invite">
-              {isEn ? 'Copy this invitation manually' : 'אפשר להעתיק את ההזמנה ידנית'}
-            </label>
-            <textarea id="game-invite" readOnly rows={8} value={manualText}
-              style={{ width: '100%' }} data-initial-focus onFocus={event => event.currentTarget.select()} />
-            <button type="button" className="btn btn-primary" data-modal-close onClick={() => setManualText('')}>
-              {isEn ? 'Close' : 'סגירה'}
-            </button>
-          </div>
-        </Modal>
-      )}
-    </>
+    <button
+      type="button"
+      className="icon-btn"
+      onClick={copyGame}
+      data-testid="header-share-btn"
+      aria-label={
+        status === 'copied'
+          ? isEn ? 'Link copied' : 'הקישור הועתק'
+          : isEn ? 'Share the game' : 'שתפו את המשחק'
+      }
+      title={isEn ? 'Share the game' : 'שתפו את המשחק'}
+    >
+      {status === 'copied' ? <CheckIcon /> : <ShareIcon />}
+    </button>
   );
 }

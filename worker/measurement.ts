@@ -16,7 +16,7 @@ export function tags(req: Request) {
   return {
     platform: platform === 'ios' || platform === 'web' || platform === 'android' ? platform : null,
     version: version && /^[0-9.]{1,24}$/.test(version) ? version : null,
-    source: source && /^(direct|invite|search|social|referral|campaign|app)$/.test(source) ? source : null,
+    source: source && /^(direct|invite|share|search|social|referral|campaign|app)$/.test(source) ? source : null,
     visit: visit && /^[a-f0-9-]{36}$/i.test(visit) ? visit : null,
     test: Number(read('test') === '1' || ['localhost', '127.0.0.1'].includes(url.hostname)),
   };

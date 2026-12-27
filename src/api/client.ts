@@ -147,6 +147,35 @@ export const api = {
   turn: (gameDate: string, q: ClientQuestion, hint?: ClientQuestion['hint']) =>
     requestJson<{hint: ClientQuestion['hint'] | null; visible?: number[]; hintsLeft: number; remainingMs: number; started: boolean; applied: boolean}>(
       '/api/game/turn', {method:'POST',body:JSON.stringify({gameDate, questionOrder:q.order, questionId:q.id, hint})}),
+  guestHint: (gameDate: string, q: ClientQuestion) =>
+    requestJson<{ visible: number[] }>(
+      '/api/game/guest-hint', { method: 'POST', body: JSON.stringify({ gameDate, questionOrder: q.order, questionId: q.id }) }
+    ),
+  guestCheck: (payload: {
+    gameDate: string;
+    questionOrder: number;
+    questionId: string;
+    selectedIndex?: number;
+    timedOut?: boolean;
+    hint?: ClientQuestion['hint'];
+  }) =>
+    requestJson<{
+      questionOrder: number;
+      selectedIndex?: number;
+      isCorrect: boolean;
+      timedOut?: boolean;
+      correctIndex: number;
+      explanation: string;
+      sourceName: string;
+      explanationEn?: string;
+      sourceNameEn?: string;
+      hint?: ClientQuestion['hint'];
+      pointsEarned: number;
+    }>('/api/game/guest-check', { method: 'POST', body: JSON.stringify(payload) }),
+  getPercentile: (score: number, date: string) =>
+    requestJson<{ percentile: { beatenPercent: number; totalPlayers: number } | null; totalPlayers: number; minSample: number }>(
+      `/api/game/percentile?score=${encodeURIComponent(score)}&date=${encodeURIComponent(date)}`
+    ),
   submitAnswer: async (payload: {
     playerId: string;
     version?: string;
@@ -247,6 +276,26 @@ export const api = {
   adminOverview: () => requestJson<Record<string, unknown>>('/api/admin/overview'),
 
   adminAnalytics: () => requestJson<Record<string, any>>('/api/admin/analytics'),
+
+  adminUsers: () =>
+    requestJson<{
+      users: Array<{
+        id: string;
+        nickname: string;
+        auth_provider: string | null;
+        created_at: string;
+        last_active_at: string;
+        is_excluded: number;
+        answered_count: number;
+        score: number;
+      }>;
+    }>('/api/admin/users'),
+
+  adminSetUserExcluded: (id: string, excluded: boolean) =>
+    requestJson<{ ok: boolean; userId: string; excluded: boolean }>(
+      `/api/admin/users/${encodeURIComponent(id)}/exclude`,
+      { method: 'POST', body: JSON.stringify({ excluded }) }
+    ),
 
   adminListQuestions: (params: Record<string, string | number>) => {
     const qs = new URLSearchParams(

@@ -86,7 +86,7 @@ final class FirebaseService: NSObject {
         let id = UUID().uuidString
         p["event_id"] = id
         if !APIClient.testing { Analytics.logEvent(event,parameters:p) }
-        guard ["visit","play_open","active_time","play_exit","share","share_clicked","share_completed","login","sign_up"].contains(event) else { return }
+        guard ["visit","play_open","active_time","play_exit","share","share_clicked","share_completed","share_whatsapp","share_telegram","share_x","share_facebook","share_instagram","share_copy","challenge_created","share_landing","share_game_start","login","sign_up"].contains(event) else { return }
         var body: [String:Any] = ["event":event,"id":id,"visit":APIClient.visit]
         body["mode"] = p["mode"]
         body["game"] = match

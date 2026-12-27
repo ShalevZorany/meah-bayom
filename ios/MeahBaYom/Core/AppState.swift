@@ -125,11 +125,6 @@ final class AppState: ObservableObject {
 
     func startPlay(round: Int? = nil) {
         guard !isLoading, progress != nil else { return }
-        guard user != nil else {
-            pendingRound = round ?? 0
-            showAuthSheet = true
-            return
-        }
         guard let target = DailyPlay.start(questions, round: round) else { return }
         activePlayOrder = target.order
         FirebaseService.shared.play("daily")

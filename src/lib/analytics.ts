@@ -14,17 +14,33 @@ const qa = import.meta.env.DEV && location.hostname === '127.0.0.1' && location.
 const property = qa ? 'G-TEC89YFMBY' : 'G-SZ0NHF1L7V';
 const testing = location.hostname !== 'meah-bayom.connection-lab-il.workers.dev' || navigator.webdriver;
 const query = new URLSearchParams(location.search);
+const arrivedFromShare = query.get('src') === 'share' || query.get('utm_source') === 'share';
+if (arrivedFromShare) {
+  try { sessionStorage.setItem('mb_from_share', '1'); } catch { /* optional */ }
+}
+export function isShareVisitor(): boolean {
+  if (arrivedFromShare) return true;
+  try { return sessionStorage.getItem('mb_from_share') === '1'; } catch { return false; }
+}
+let shareStartLogged = false;
+export function markShareGameStart() {
+  if (shareStartLogged || !isShareVisitor()) return;
+  shareStartLogged = true;
+  trackEvent('share_game_start', { mode: 'daily' });
+}
 const source = query.has('duel')
   ? 'invite'
-  : query.has('utm_source')
-    ? 'campaign'
-    : !document.referrer
-      ? 'direct'
-      : /google\.|bing\./.test(document.referrer)
-        ? 'search'
-        : /facebook\.|instagram\.|t\.co\//.test(document.referrer)
-          ? 'social'
-          : 'referral';
+  : arrivedFromShare
+    ? 'share'
+    : query.has('utm_source')
+      ? 'campaign'
+      : !document.referrer
+        ? 'direct'
+        : /google\.|bing\./.test(document.referrer)
+          ? 'search'
+          : /facebook\.|instagram\.|t\.co\//.test(document.referrer)
+            ? 'social'
+            : 'referral';
 const tags = {
   platform: apkLaunch ? 'android' : 'web',
   version,
@@ -127,6 +143,7 @@ export function initAnalytics(
   if (!entered) {
     entered = true;
     trackEvent('visit');
+    if (arrivedFromShare) trackEvent('share_landing', { mode: 'daily' });
     if (apkLaunch) trackEvent('android_apk_open');
   }
   for (const [name, p] of pending.splice(0)) trackEvent(name, p);
@@ -164,6 +181,8 @@ export function trackEvent(name: string, params: Params = {}) {
       'active_time',
       'play_exit',
       'share', 'share_clicked', 'share_completed',
+      'share_whatsapp', 'share_telegram', 'share_x', 'share_facebook', 'share_instagram', 'share_copy',
+      'challenge_created', 'share_landing', 'share_game_start',
       'login',
       'sign_up',
       'client_error',
