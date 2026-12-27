@@ -1,5 +1,11 @@
 # מעקב הפצה ל-iOS
 
+## בדיקות פנימיות 2.5.0 (19) - משוב שאלה 20 ב-27.12.2026
+
+גרסת האייפון [2.5.0 (19)](https://appstoreconnect.apple.com/apps/6844099658/testflight/ios/8a19df5d-aa42-4394-a532-8c2149ff5668) נבנתה מקומית (ארכיון וייצוא עם `testFlightInternalTestingOnly = true`) והופצה לקבוצת ״בדיקות פנימיות״ בלבד (`d54c8707-d086-4fc6-88d4-31441ac2ba05`). אומתו `VALID`, `INTERNAL_ONLY`, `IN_BETA_TESTING`, `externalBuildState = NOT_APPLICABLE` ומצב העלאה `COMPLETE` ללא שגיאות או אזהרות. לא הוגשה לחנות.
+
+התיקון מסיר את המעבר המיידי למסך התוצאות בתום שאלה 20, כך שמוצג כרטיס המשוב המלא (נכון/שגוי/נגמר הזמן, הסבר וניקוד) עם כפתור `לתוצאות היום`. לחיצה עליו מעבירה למסך התוצאות ומפעילה את `loadPercentile()`. לא נבדקה ידנית על iPhone פיזי.
+
 ## בדיקות פנימיות 2.5.0 (18) - שלב 4 ב-27.12.2026
 
 גרסת האייפון [2.5.0 (18)](https://appstoreconnect.apple.com/apps/6844099658/testflight/ios/af6c9e19-fbe5-4f29-8835-3fd36a77702b) נבנתה מקומית (ארכיון וייצוא עם `testFlightInternalTestingOnly = true`) והופצה לקבוצת ״בדיקות פנימיות״ בלבד (`d54c8707-d086-4fc6-88d4-31441ac2ba05`). אומתו `VALID`, `INTERNAL_ONLY`, `IN_BETA_TESTING`, `externalBuildState = NOT_APPLICABLE` ומצב העלאה `COMPLETE` ללא שגיאות או אזהרות. לא הוגשה לחנות.

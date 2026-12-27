@@ -350,7 +350,6 @@ function PlayQuestion({
           trackEvent('question_answered', { mode: 'daily', question_order: question.order, category_id: question.categoryId, is_correct: Number(res.isCorrect), timed_out: Number(!!res.timedOut) });
           if (nextAnswered === DAILY_QUESTION_COUNT) {
             trackEvent('game_completed', { mode: 'daily' });
-            setShowSummary(true);
           }
           return;
         }
@@ -391,8 +390,6 @@ function PlayQuestion({
             is_correct:Number(res.isCorrect),timed_out:Number(!!res.timedOut)});
           if(count===DAILY_QUESTION_COUNT) trackEvent('game_completed',{mode:'daily'});
         }
-
-        if (res.progress.answeredCount === DAILY_QUESTION_COUNT) setShowSummary(true);
       } catch (err) {
         if (err instanceof ApiError && (err.status === 401 || err.status === 409)) {
           onGameChanged(err.message);

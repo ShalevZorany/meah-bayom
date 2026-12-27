@@ -485,10 +485,6 @@ struct PlayView: View {
                         p.bestStreak = max(p.bestStreak, p.currentStreak)
                         p.score += res.pointsEarned
                         app.progress = p
-                        if p.answeredCount == GameRules.dailyQuestionCount {
-                            showingResults = true
-                            loadPercentile()
-                        }
                     }
                     justAnswered = true
                     if res.isCorrect { Haptics.success() } else { Haptics.error() }
@@ -525,8 +521,6 @@ struct PlayView: View {
                 justAnswered = true
                 let needsSync = res.progress.answeredCount != app.questions.filter(\.answered).count + 1
                 app.applyAnswerResult(res)
-                showingResults = res.progress.answeredCount == GameRules.dailyQuestionCount
-                if showingResults { loadPercentile() }
                 if res.isCorrect { Haptics.success() } else { Haptics.error() }
                 if !res.alreadyAnswered {
                     let count = res.progress.answeredCount
@@ -552,6 +546,7 @@ struct PlayView: View {
             currentOrder = next.order
         } else {
             showingResults = true
+            loadPercentile()
         }
     }
 
