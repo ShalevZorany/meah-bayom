@@ -23,6 +23,7 @@ import { buildPoliticsQuestions } from './datasets/politics';
 import { buildFunGeneralAndBibleQuestions } from './datasets/fun_general_bible';
 import { buildFunIsraelEntertainmentQuestions } from './datasets/fun_israel_entertainment';
 import { buildFunGlobalPopAndTechQuestions } from './datasets/fun_global_pop_tech';
+import { buildFunGrowth202612Questions } from './datasets/fun_growth_2026_12';
 
 export interface BuiltQuestion {
   id: string;
@@ -82,6 +83,7 @@ function main() {
     ...buildFunGeneralAndBibleQuestions(),
     ...buildFunIsraelEntertainmentQuestions(),
     ...buildFunGlobalPopAndTechQuestions(),
+    ...buildFunGrowth202612Questions(),
   ];
 
   const seenHashes = new Set<string>();

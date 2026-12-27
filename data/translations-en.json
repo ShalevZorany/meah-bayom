@@ -21624,5 +21624,3470 @@
     ],
     "explanationEn": "Tiny microphones sample ambient noise and emit an exact inverse sound wave that cancels out the rumble before it reaches your ear.",
     "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_politics_ea2550b764": {
+    "promptEn": "How many years does a single term of the President of Israel last by law?",
+    "optionsEn": [
+      "Four years",
+      "Five years",
+      "Six years",
+      "Seven years"
+    ],
+    "explanationEn": "Under Israel Basic Law on the President, the Knesset elects the President for a single seven-year term.",
+    "sourceNameEn": "Knesset Website"
+  },
+  "q_politics_0b50d42cbd": {
+    "promptEn": "Which branch of government in Israel is responsible for enacting laws and passing the state budget?",
+    "optionsEn": [
+      "Legislative branch",
+      "Executive branch",
+      "Judicial branch",
+      "Municipal branch"
+    ],
+    "explanationEn": "The Knesset serves as Israel legislative branch, enacting laws, overseeing the cabinet, and approving the budget.",
+    "sourceNameEn": "Knesset Website"
+  },
+  "q_politics_48729c21a8": {
+    "promptEn": "In which Jerusalem building did the Knesset meet before moving to its permanent home in 1966?",
+    "optionsEn": [
+      "Beit HaNassi",
+      "Beit Ticho",
+      "Beit Froumine",
+      "Beit Hansen"
+    ],
+    "explanationEn": "From 1950 to 1966, the Knesset held its sessions in Beit Froumine on King George Street in Jerusalem.",
+    "sourceNameEn": "Knesset Archives"
+  },
+  "q_politics_3d6752f8f1": {
+    "promptEn": "How many readings in the Knesset plenum are required for a bill to become law in Israel?",
+    "optionsEn": [
+      "Two readings",
+      "Three readings",
+      "Four readings",
+      "Five readings"
+    ],
+    "explanationEn": "Every bill in Israel must pass a first, second, and third reading in the Knesset plenum to become law.",
+    "sourceNameEn": "Knesset Website"
+  },
+  "q_politics_af2271d3d3": {
+    "promptEn": "How many permanent veto-holding member states sit on the UN Security Council?",
+    "optionsEn": [
+      "Ten states",
+      "Nine states",
+      "Seven states",
+      "Five states"
+    ],
+    "explanationEn": "The five permanent Security Council members are the United States, United Kingdom, France, Russia, and China.",
+    "sourceNameEn": "United Nations"
+  },
+  "q_politics_f251327239": {
+    "promptEn": "How many justices serve on the Supreme Court of the United States?",
+    "optionsEn": [
+      "Nine justices",
+      "Fifteen justices",
+      "Seven justices",
+      "Eleven justices"
+    ],
+    "explanationEn": "Since 1869, the US Supreme Court has consisted of one Chief Justice and eight Associate Justices.",
+    "sourceNameEn": "US Supreme Court"
+  },
+  "q_politics_028484a928": {
+    "promptEn": "What is the name of the upper chamber of the United States Congress?",
+    "optionsEn": [
+      "The Assembly",
+      "The Cabinet",
+      "The Senate",
+      "The Council"
+    ],
+    "explanationEn": "The US Congress has two chambers: the House of Representatives and the 100-member Senate as the upper house.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_politics_b3b432f9a2": {
+    "promptEn": "In which French city does the European Parliament hold its official plenary sessions?",
+    "optionsEn": [
+      "Strasbourg",
+      "Toulouse",
+      "Marseille",
+      "Bordeaux"
+    ],
+    "explanationEn": "Alongside committee work in Brussels, Strasbourg in eastern France is the official plenary seat of the European Parliament.",
+    "sourceNameEn": "European Parliament"
+  },
+  "q_politics_bc3dd12917": {
+    "promptEn": "In which year was the Maastricht Treaty signed, formally establishing the European Union?",
+    "optionsEn": [
+      "1997",
+      "2001",
+      "1986",
+      "1992"
+    ],
+    "explanationEn": "Signed in the Netherlands in February 1992, the Maastricht Treaty founded the European Union and paved the way for the euro.",
+    "sourceNameEn": "European Union"
+  },
+  "q_politics_189bc55fba": {
+    "promptEn": "Who was the first woman elected Prime Minister of the United Kingdom?",
+    "optionsEn": [
+      "Angela Merkel",
+      "Margaret Thatcher",
+      "Indira Gandhi",
+      "Theresa May"
+    ],
+    "explanationEn": "Margaret Thatcher took office as UK Prime Minister in 1979 and served for eleven years until 1990.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_politics_ce37b5629a": {
+    "promptEn": "What form of government has Switzerland operated under since 1848?",
+    "optionsEn": [
+      "Federal republic",
+      "City principality",
+      "Grand duchy",
+      "Royal monarchy"
+    ],
+    "explanationEn": "Switzerland is a federal republic of 26 cantons widely known for its system of direct democratic referendums.",
+    "sourceNameEn": "Swiss Federal Portal"
+  },
+  "q_politics_d06e1ad68c": {
+    "promptEn": "Who served as the second President of Israel following Chaim Weizmann?",
+    "optionsEn": [
+      "Zalman Shazar",
+      "Yitzhak Navon",
+      "Yitzhak Ben-Zvi",
+      "Ephraim Katzir"
+    ],
+    "explanationEn": "Yitzhak Ben-Zvi served as Israel second President from 1952 to 1963 and is the only president elected three times.",
+    "sourceNameEn": "President of Israel Website"
+  },
+  "q_politics_49fb2acc84": {
+    "promptEn": "What is the elected lower chamber of the Parliament of Canada in Ottawa called?",
+    "optionsEn": [
+      "Federal Assembly",
+      "House of Commons",
+      "Council of States",
+      "Chamber of Cantons"
+    ],
+    "explanationEn": "The Parliament of Canada sits in Ottawa and consists of the appointed Senate and the elected House of Commons.",
+    "sourceNameEn": "Parliament of Canada"
+  },
+  "q_politics_75d39f5b1b": {
+    "promptEn": "Which country was the first in the world to grant women the right to vote in national elections in 1893?",
+    "optionsEn": [
+      "Australia",
+      "Finland",
+      "Norway",
+      "New Zealand"
+    ],
+    "explanationEn": "In 1893, New Zealand passed the Electoral Act granting all women the right to vote in parliamentary elections.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_politics_ded3490f7e": {
+    "promptEn": "What is the name of the official residence of the President of France in Paris?",
+    "optionsEn": [
+      "Schonbrunn Palace",
+      "Versailles Palace",
+      "Louvre Palace",
+      "Elysee Palace"
+    ],
+    "explanationEn": "The Elysee Palace in central Paris has served as the official residence of the French President since 1848.",
+    "sourceNameEn": "Elysee Palace"
+  },
+  "q_politics_638e9b9d85": {
+    "promptEn": "What is the famous official London address of the British Prime Minister?",
+    "optionsEn": [
+      "10 Downing Street",
+      "40 Fleet Street",
+      "221 Baker Street",
+      "15 Oxford Street"
+    ],
+    "explanationEn": "10 Downing Street in Westminster, London has served as the Prime Minister residence and office for centuries.",
+    "sourceNameEn": "UK Government"
+  },
+  "q_politics_5168107333": {
+    "promptEn": "How many gold stars appear in the circle on the flag of the European Union?",
+    "optionsEn": [
+      "Ten stars",
+      "Twelve stars",
+      "Twenty stars",
+      "Fifteen stars"
+    ],
+    "explanationEn": "The EU flag always displays twelve gold stars symbolizing unity and harmony, regardless of member state count.",
+    "sourceNameEn": "European Union"
+  },
+  "q_politics_9df00a05b0": {
+    "promptEn": "In which year was the United Nations officially founded after World War II?",
+    "optionsEn": [
+      "1942",
+      "1951",
+      "1945",
+      "1948"
+    ],
+    "explanationEn": "The UN Charter was signed in San Francisco in June 1945 and entered into force in October 1945.",
+    "sourceNameEn": "United Nations"
+  },
+  "q_politics_afde91b7d5": {
+    "promptEn": "What title is held by the head of government of the Federal Republic of Germany?",
+    "optionsEn": [
+      "Senator",
+      "Premier",
+      "Chancellor",
+      "Governor"
+    ],
+    "explanationEn": "The Federal Chancellor heads the German government and is elected by the Bundestag, while the President is head of state.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_politics_aba3dc8b16": {
+    "promptEn": "Who was the first woman to serve as United States Secretary of State?",
+    "optionsEn": [
+      "Condoleezza Rice",
+      "Madeleine Albright",
+      "Hillary Clinton",
+      "Kamala Harris"
+    ],
+    "explanationEn": "Appointed in 1997 under President Bill Clinton, Madeleine Albright became the first female US Secretary of State.",
+    "sourceNameEn": "US Department of State"
+  },
+  "q_history_f4930151a1": {
+    "promptEn": "Who invented the movable-type printing press in Europe in the 15th century?",
+    "optionsEn": [
+      "Johannes Gutenberg",
+      "Isaac Newton",
+      "Galileo Galilei",
+      "Leonardo da Vinci"
+    ],
+    "explanationEn": "Around 1440 in Mainz, Germany, Johannes Gutenberg developed the movable-type printing press, revolutionizing publishing.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_history_67b65cf136": {
+    "promptEn": "In which year was the city of Tel Aviv founded from the Ahuzat Bayit neighborhood?",
+    "optionsEn": [
+      "1897",
+      "1917",
+      "1925",
+      "1909"
+    ],
+    "explanationEn": "Tel Aviv was founded in April 1909 during the famous seashell land lottery on the dunes north of Jaffa.",
+    "sourceNameEn": "Tel Aviv Municipal Archives"
+  },
+  "q_history_03dfba626b": {
+    "promptEn": "Which of Christopher Columbus ships served as his flagship on the 1492 voyage?",
+    "optionsEn": [
+      "Endeavour",
+      "Santa Maria",
+      "Mayflower",
+      "Victoria"
+    ],
+    "explanationEn": "Columbus 1492 fleet included the Nina, the Pinta, and the larger flagship Santa Maria.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_history_0924c856de": {
+    "promptEn": "In which modern country did the Nabataeans carve the famous rock city of Petra?",
+    "optionsEn": [
+      "Morocco",
+      "Oman",
+      "Jordan",
+      "Egypt"
+    ],
+    "explanationEn": "The Nabataeans carved Petra into rose-red cliffs in southern Jordan, creating a major caravan trading hub.",
+    "sourceNameEn": "UNESCO"
+  },
+  "q_history_587bea97c1": {
+    "promptEn": "Who was the first woman to win a Nobel Prize and the first person to win it twice?",
+    "optionsEn": [
+      "Rosalind Franklin",
+      "Ada Lovelace",
+      "Lise Meitner",
+      "Marie Curie"
+    ],
+    "explanationEn": "Marie Curie won the Nobel Prize in Physics in 1903 and the Nobel Prize in Chemistry in 1911.",
+    "sourceNameEn": "Nobel Prize Website"
+  },
+  "q_history_0fbc66fa3e": {
+    "promptEn": "Which ancient stone from Egypt enabled Jean-Francois Champollion to decipher hieroglyphs?",
+    "optionsEn": [
+      "Rosetta Stone",
+      "Mesha Stele",
+      "Palermo Stone",
+      "Behistun Rock"
+    ],
+    "explanationEn": "The Rosetta Stone inscribed the same decree in three scripts including Greek, enabling decipherment in 1822.",
+    "sourceNameEn": "British Museum"
+  },
+  "q_history_0c090472a0": {
+    "promptEn": "In which year did the Suez Canal officially open, linking the Mediterranean and Red Seas?",
+    "optionsEn": [
+      "1869",
+      "1884",
+      "1852",
+      "1914"
+    ],
+    "explanationEn": "Opened in November 1869, the Suez Canal dramatically shortened maritime travel between Europe and Asia.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_history_20a76ae0fc": {
+    "promptEn": "Which Portuguese explorer launched the first expedition to circumnavigate the globe?",
+    "optionsEn": [
+      "Vasco da Gama",
+      "Ferdinand Magellan",
+      "James Cook",
+      "Amerigo Vespucci"
+    ],
+    "explanationEn": "Magellan expedition departed in 1519 and Juan Sebastian Elcano completed the circumnavigation in 1522.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_history_fb84b46c3a": {
+    "promptEn": "Which French engineer built the Eiffel Tower for the 1889 Paris World Fair?",
+    "optionsEn": [
+      "Auguste Rodin",
+      "Baron Haussmann",
+      "Gustave Eiffel",
+      "Jules Verne"
+    ],
+    "explanationEn": "Gustave Eiffel engineering firm built the tower as the entrance arch for the 1889 Exposition Universelle.",
+    "sourceNameEn": "Eiffel Tower Official Site"
+  },
+  "q_history_6e3928075b": {
+    "promptEn": "Which ancient Roman city was preserved under volcanic ash by Mount Vesuvius in 79 CE?",
+    "optionsEn": [
+      "Venice",
+      "Florence",
+      "Verona",
+      "Pompeii"
+    ],
+    "explanationEn": "The eruption of Mount Vesuvius in 79 CE buried Pompeii under ash, preserving streets, frescoes, and daily objects.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_history_c2c71f667e": {
+    "promptEn": "In which year did the Technion in Haifa open its doors as Israel first university?",
+    "optionsEn": [
+      "1912",
+      "1948",
+      "1936",
+      "1924"
+    ],
+    "explanationEn": "Classes began at the Technion in Haifa in 1924 with an inaugural class of 17 architecture and engineering students.",
+    "sourceNameEn": "Technion Website"
+  },
+  "q_history_9e6b8c5796": {
+    "promptEn": "Which ancient civilization built the mountain citadel of Machu Picchu in Peru?",
+    "optionsEn": [
+      "Maya Empire",
+      "Aztec Empire",
+      "Inca Empire",
+      "Olmec Culture"
+    ],
+    "explanationEn": "Machu Picchu was built in the 15th century in the Andes by the Inca Empire and became a UNESCO World Heritage site.",
+    "sourceNameEn": "UNESCO"
+  },
+  "q_history_47f51cb8b9": {
+    "promptEn": "Which pair of American brothers achieved the first powered flight at Kitty Hawk in 1903?",
+    "optionsEn": [
+      "Warner brothers",
+      "Wright brothers",
+      "Grimm brothers",
+      "Lumiere brothers"
+    ],
+    "explanationEn": "Orville and Wilbur Wright flew for 12 seconds in North Carolina in December 1903, launching modern aviation.",
+    "sourceNameEn": "Smithsonian Air and Space Museum"
+  },
+  "q_history_1be1b1acbb": {
+    "promptEn": "Which prized trade good gave its name to the ancient overland route linking China and Europe?",
+    "optionsEn": [
+      "Silk",
+      "Salt",
+      "Jade",
+      "Gold"
+    ],
+    "explanationEn": "The Silk Road connected East Asia and the Mediterranean for centuries, carrying silk, paper, spices, and ideas.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_history_c05112a38a": {
+    "promptEn": "Which ancient city was home to the famous Lighthouse counted among the Seven Wonders of the Ancient World?",
+    "optionsEn": [
+      "Thessaloniki",
+      "Carthage",
+      "Corinthia",
+      "Alexandria"
+    ],
+    "explanationEn": "Built in the 3rd century BCE on the island of Pharos, the Lighthouse of Alexandria guided sailors for centuries.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_history_2fbad3e414": {
+    "promptEn": "Which scientist discovered penicillin in 1928 after noticing mold on a petri dish?",
+    "optionsEn": [
+      "Edward Jenner",
+      "Alexander Fleming",
+      "Louis Pasteur",
+      "Robert Koch"
+    ],
+    "explanationEn": "Scottish scientist Alexander Fleming observed in 1928 that Penicillium mold inhibited bacteria, leading to penicillin.",
+    "sourceNameEn": "Nobel Prize Website"
+  },
+  "q_general_337aec86b0": {
+    "promptEn": "Which tree fruit were Adam and Eve forbidden to eat according to the Book of Genesis?",
+    "optionsEn": [
+      "Tree of Cedar",
+      "Tree of Olives",
+      "Tree of Knowledge",
+      "Tree of Figs"
+    ],
+    "explanationEn": "Genesis does not name an apple; it specifies only the fruit of the Tree of the Knowledge of Good and Evil.",
+    "sourceNameEn": "Book of Genesis"
+  },
+  "q_general_743cf19999": {
+    "promptEn": "How many squares in total are on a standard chessboard?",
+    "optionsEn": [
+      "64",
+      "72",
+      "48",
+      "81"
+    ],
+    "explanationEn": "A standard chessboard is an 8-by-8 grid containing 64 alternating light and dark squares.",
+    "sourceNameEn": "FIDE"
+  },
+  "q_general_0d9cec75b7": {
+    "promptEn": "How many colors appear on a classic 3x3 Rubik Cube?",
+    "optionsEn": [
+      "Four colors",
+      "Nine colors",
+      "Six colors",
+      "Eight colors"
+    ],
+    "explanationEn": "Each of the six faces of a classic Rubik Cube has one solid color: white, yellow, red, orange, blue, and green.",
+    "sourceNameEn": "Rubik Official"
+  },
+  "q_general_33181f31b7": {
+    "promptEn": "What is the sum of the dots on any two opposite faces of a standard six-sided die?",
+    "optionsEn": [
+      "8",
+      "7",
+      "6",
+      "9"
+    ],
+    "explanationEn": "On a standard die, opposite faces are paired 1-6, 2-5, and 3-4, always adding up to 7.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_94d95b1fae": {
+    "promptEn": "How many days are in a leap year on the Gregorian calendar?",
+    "optionsEn": [
+      "366 days",
+      "367 days",
+      "364 days",
+      "365 days"
+    ],
+    "explanationEn": "Adding February 29 in a leap year gives the Gregorian calendar 366 days instead of 365.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_31a397fac7": {
+    "promptEn": "What color is the pocket for the number 0 on a European roulette wheel?",
+    "optionsEn": [
+      "Blue",
+      "Black",
+      "White",
+      "Green"
+    ],
+    "explanationEn": "While numbers 1 through 36 alternate red and black on a roulette wheel, the zero pocket is green.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_937b5f8d59": {
+    "promptEn": "Which biblical judge lost his extraordinary strength after his seven locks of hair were cut?",
+    "optionsEn": [
+      "Gideon",
+      "Jephthah",
+      "Samson",
+      "Barak"
+    ],
+    "explanationEn": "The Book of Judges tells how Samson strength as a Nazirite was tied to his uncut hair.",
+    "sourceNameEn": "Book of Judges"
+  },
+  "q_general_61e239010e": {
+    "promptEn": "How many cards are in a standard playing deck excluding jokers?",
+    "optionsEn": [
+      "56 cards",
+      "52 cards",
+      "54 cards",
+      "48 cards"
+    ],
+    "explanationEn": "A standard deck has four suits of 13 cards each, making 52 playing cards without jokers.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_3afc97ed7b": {
+    "promptEn": "What is the sum of the interior angles of a flat five-sided pentagon?",
+    "optionsEn": [
+      "720 degrees",
+      "450 degrees",
+      "360 degrees",
+      "540 degrees"
+    ],
+    "explanationEn": "The interior angles of an n-sided polygon sum to (n - 2) x 180, which equals 540 degrees for a pentagon.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_fa5e3c2ec5": {
+    "promptEn": "Which biblical prophetess and judge held court beneath a palm tree between Ramah and Bethel?",
+    "optionsEn": [
+      "Deborah",
+      "Esther",
+      "Miriam",
+      "Huldah"
+    ],
+    "explanationEn": "Deborah judged Israel beneath the Palm of Deborah and led the victory celebrated in the Song of Deborah.",
+    "sourceNameEn": "Book of Judges"
+  },
+  "q_general_a1393c208a": {
+    "promptEn": "What name is given to the standard English keyboard layout after its top six letter keys?",
+    "optionsEn": [
+      "DVORAK",
+      "QWERTY",
+      "AZERTY",
+      "QWERTZ"
+    ],
+    "explanationEn": "Named after its top-left six letter keys, the QWERTY layout was originally created for 19th-century typewriters.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_c3c065c560": {
+    "promptEn": "How many meters equal one international nautical mile?",
+    "optionsEn": [
+      "1,852 meters",
+      "1,500 meters",
+      "1,609 meters",
+      "2,000 meters"
+    ],
+    "explanationEn": "An international nautical mile is defined as exactly 1,852 meters, based on one minute of latitude.",
+    "sourceNameEn": "BIPM"
+  },
+  "q_general_38c218c9f7": {
+    "promptEn": "Which Roman numeral letter represents the number 50?",
+    "optionsEn": [
+      "Letter C",
+      "Letter V",
+      "Letter L",
+      "Letter D"
+    ],
+    "explanationEn": "In Roman numerals, I is 1, V is 5, X is 10, L is 50, C is 100, and D is 500.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_495f8ebf2c": {
+    "promptEn": "Which wild cat is the largest feline native to the Americas?",
+    "optionsEn": [
+      "Cougar",
+      "Bobcat",
+      "Ocelot",
+      "Jaguar"
+    ],
+    "explanationEn": "The jaguar is the largest wild cat in the Americas and the third-largest feline species in the world.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_6be6d8466d": {
+    "promptEn": "Which Greek exclamation meaning \"I found it\" is famously attributed to Archimedes?",
+    "optionsEn": [
+      "Enigma",
+      "Mantra",
+      "Eureka",
+      "Utopia"
+    ],
+    "explanationEn": "According to legend, Archimedes shouted Eureka upon discovering the principle of buoyancy in his bath.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_a15e883949": {
+    "promptEn": "In the Book of Kings, which queen visited King Solomon in Jerusalem to test him with riddles?",
+    "optionsEn": [
+      "Queen of Sheba",
+      "Queen of Tyre",
+      "Queen of Moab",
+      "Queen of Aram"
+    ],
+    "explanationEn": "The Queen of Sheba traveled to Jerusalem with gold and spices to test King Solomon renowned wisdom.",
+    "sourceNameEn": "Book of Kings"
+  },
+  "q_israel_culture_097f7dabc4": {
+    "promptEn": "What is the name of the fictional supermarket chain in the hit Israeli sitcom Kupa Rashit?",
+    "optionsEn": [
+      "Shuk HaCarmel",
+      "Shefa Yissachar",
+      "Zol VeGadol",
+      "Birkat HaShuk"
+    ],
+    "explanationEn": "The popular Israeli comedy series Kupa Rashit takes place at the Yavne branch of Shefa Yissachar.",
+    "sourceNameEn": "Kan 11"
+  },
+  "q_israel_culture_19246760e9": {
+    "promptEn": "Which character in the Israeli sitcom Kupa Rashit is played by actress Keren Mor?",
+    "optionsEn": [
+      "Shira Steinbuch",
+      "Nissim Shimoni",
+      "Esti Tzegai",
+      "Kochava Shavit"
+    ],
+    "explanationEn": "Keren Mor plays Kochava Shavit, the outspoken head cashier who became a fan favorite on Kupa Rashit.",
+    "sourceNameEn": "Kan 11"
+  },
+  "q_israel_culture_b9e287a869": {
+    "promptEn": "Which Israeli actor plays Ramzi Abd Ramzi, the ultra-dedicated employee in Kupa Rashit?",
+    "optionsEn": [
+      "Amir Shurush",
+      "Daniel Stiopin",
+      "Dov Navon",
+      "Yaniv Swissa"
+    ],
+    "explanationEn": "Amir Shurush portrays Ramzi, whose intense devotion to the supermarket drives many of the show plots.",
+    "sourceNameEn": "Kan 11"
+  },
+  "q_israel_culture_32d7558054": {
+    "promptEn": "Who created and starred as Amir in the hit Israeli comedy series Ramzor (Traffic Light)?",
+    "optionsEn": [
+      "Eli Finish",
+      "Adir Miller",
+      "Assi Cohen",
+      "Mariano Idelman"
+    ],
+    "explanationEn": "Comedian Adir Miller created and starred in Ramzor, which won an International Emmy Award for Best Comedy.",
+    "sourceNameEn": "Keshet TV"
+  },
+  "q_israel_culture_0190179c0a": {
+    "promptEn": "Which 1976 comedy directed by Assi Dayan is the most famous cult film of HaGashash HaHiver?",
+    "optionsEn": [
+      "Operation Grandma",
+      "Snooker Celebration",
+      "Alex Is Lovesick",
+      "Halfon Hill Doesnt Answer"
+    ],
+    "explanationEn": "Directed by Assi Dayan in 1976, Halfon Hill Doesnt Answer became an enduring classic of Israeli cinema.",
+    "sourceNameEn": "Israeli Film Archive"
+  },
+  "q_israel_culture_102d33d18a": {
+    "promptEn": "Who wrote the beloved Israeli children classic A Flat to Let (Dira LeHaskir)?",
+    "optionsEn": [
+      "Miriam Yalan",
+      "Naomi Shemer",
+      "Leah Goldberg",
+      "Nurit Zarchi"
+    ],
+    "explanationEn": "Poet Leah Goldberg wrote Dira LeHaskir, first published in 1948 and cherished by generations of Israeli children.",
+    "sourceNameEn": "National Library of Israel"
+  },
+  "q_israel_culture_27cdac7f0e": {
+    "promptEn": "Who wrote and directed the beloved Israeli television cult comedy Operation Grandma (Mivtza Savta)?",
+    "optionsEn": [
+      "Dror Shaul",
+      "Eran Kolirin",
+      "Joseph Cedar",
+      "Avi Nesher"
+    ],
+    "explanationEn": "Dror Shaul drew on his childhood in Kibbutz Kissufim to create the iconic 1999 comedy Mivtza Savta.",
+    "sourceNameEn": "Israeli Film Archive"
+  },
+  "q_israel_culture_0ac0cda886": {
+    "promptEn": "On which classic Israeli children show did the hedgehog puppet Kippi Ben Kippod star?",
+    "optionsEn": [
+      "Beit Shel Pistuk",
+      "Rechov Sumsum",
+      "Parpar Nechmad",
+      "Rega Im Dodley"
+    ],
+    "explanationEn": "Kippi Ben Kippod was the signature original Israeli puppet on Rechov Sumsum, the Hebrew adaptation of Sesame Street.",
+    "sourceNameEn": "Israeli Educational Television"
+  },
+  "q_israel_culture_a82aca1a3b": {
+    "promptEn": "Which acclaimed Israeli film by Eran Kolirin was adapted into a Tony-winning Broadway musical?",
+    "optionsEn": [
+      "Footnote",
+      "Turn Left",
+      "The Band Visit",
+      "Broken Wings"
+    ],
+    "explanationEn": "The Band Visit won major awards at Cannes and inspired the ten-time Tony-winning Broadway musical.",
+    "sourceNameEn": "Israeli Film Academy"
+  },
+  "q_israel_culture_fdb7fe7081": {
+    "promptEn": "Who has hosted the flagship Israeli satire show Eretz Nehederet since its 2003 debut?",
+    "optionsEn": [
+      "Assi Azar",
+      "Erez Tal",
+      "Ido Rosenblum",
+      "Eyal Kitzis"
+    ],
+    "explanationEn": "Eyal Kitzis has anchored the desk of Eretz Nehederet continuously since its first season in 2003.",
+    "sourceNameEn": "Keshet 12"
+  },
+  "q_israel_culture_3173931455": {
+    "promptEn": "Which national theater in Tel Aviv is famous for its landmark production of The Dybbuk?",
+    "optionsEn": [
+      "Cameri Theatre",
+      "Khan Theatre",
+      "Habima Theatre",
+      "Gesher Theatre"
+    ],
+    "explanationEn": "Habima, Israel national theatre, debuted its famous production of The Dybbuk in 1922 before settling in Tel Aviv.",
+    "sourceNameEn": "Habima Archives"
+  },
+  "q_israel_culture_9acee3c9d3": {
+    "promptEn": "Which Israeli drama series co-created by Lior Raz and Avi Issacharoff became a global Netflix hit?",
+    "optionsEn": [
+      "Hatufim",
+      "Shtisel",
+      "Tehran",
+      "Fauda"
+    ],
+    "explanationEn": "Premiering in 2015, Fauda became one of the most widely watched Israeli series worldwide on Netflix.",
+    "sourceNameEn": "Netflix"
+  },
+  "q_israel_culture_bfe2da8601": {
+    "promptEn": "Which Israeli author created the classic youth adventure book series Hasamba?",
+    "optionsEn": [
+      "Yigal Mossinson",
+      "David Grossman",
+      "Ephraim Kishon",
+      "Amos Oz"
+    ],
+    "explanationEn": "Yigal Mossinson launched Hasamba in 1950 and wrote dozens of adventure books featuring Yaron Zehavi.",
+    "sourceNameEn": "National Library of Israel"
+  },
+  "q_israel_culture_0dcac6eea5": {
+    "promptEn": "Which Israeli singer won the 2018 Eurovision Song Contest in Lisbon with the song Toy?",
+    "optionsEn": [
+      "Eden Golan",
+      "Netta Barzilai",
+      "Noa Kirel",
+      "Shiri Maimon"
+    ],
+    "explanationEn": "Netta Barzilai earned Israel fourth Eurovision victory in May 2018 with the song Toy.",
+    "sourceNameEn": "Eurovision"
+  },
+  "q_cinema_144f3745e3": {
+    "promptEn": "Which director made Jurassic Park, E.T., and Schindler List?",
+    "optionsEn": [
+      "James Cameron",
+      "Ridley Scott",
+      "Steven Spielberg",
+      "George Lucas"
+    ],
+    "explanationEn": "Steven Spielberg is one of Hollywood most celebrated filmmakers, behind numerous box-office and critical classics.",
+    "sourceNameEn": "IMDb"
+  },
+  "q_cinema_428af82b4c": {
+    "promptEn": "What is the name of the fictional Indiana town where Stranger Things is set?",
+    "optionsEn": [
+      "Sunnydale",
+      "Hawkins",
+      "Springfield",
+      "Riverdale"
+    ],
+    "explanationEn": "Stranger Things unfolds mainly in the fictional 1980s town of Hawkins, Indiana.",
+    "sourceNameEn": "Netflix"
+  },
+  "q_cinema_8adc2076be": {
+    "promptEn": "What is the name of the New York coffeehouse where the main cast hangs out on Friends?",
+    "optionsEn": [
+      "Central Perk",
+      "Luke Diner",
+      "Monk Cafe",
+      "MacLaren Pub"
+    ],
+    "explanationEn": "Central Perk and its iconic orange couch served as the main gathering spot throughout all ten seasons of Friends.",
+    "sourceNameEn": "IMDb"
+  },
+  "q_cinema_581fdcabdc": {
+    "promptEn": "Which 1995 Pixar movie was the first feature film created entirely with computer animation?",
+    "optionsEn": [
+      "A Bug Life",
+      "Finding Nemo",
+      "Monsters Inc",
+      "Toy Story"
+    ],
+    "explanationEn": "Released in 1995, Toy Story pioneered full-length 3D computer-animated cinema.",
+    "sourceNameEn": "Pixar Archives"
+  },
+  "q_cinema_426523ad88": {
+    "promptEn": "In which comedy series does Steve Carell play regional manager Michael Scott at Dunder Mifflin?",
+    "optionsEn": [
+      "Brooklyn Nine",
+      "The Office",
+      "Parks and Rec",
+      "Modern Family"
+    ],
+    "explanationEn": "The US version of The Office follows the employees of Dunder Mifflin Scranton branch led by Michael Scott.",
+    "sourceNameEn": "IMDb"
+  },
+  "q_cinema_a620a7d1e1": {
+    "promptEn": "Who directed Inception, Interstellar, and Oppenheimer?",
+    "optionsEn": [
+      "Christopher Nolan",
+      "David Fincher",
+      "Denis Villeneuve",
+      "Quentin Tarantino"
+    ],
+    "explanationEn": "Christopher Nolan is renowned for ambitious sci-fi and drama films and won the Best Director Oscar for Oppenheimer.",
+    "sourceNameEn": "Academy of Motion Picture Arts"
+  },
+  "q_cinema_36a9dd2318": {
+    "promptEn": "Which South Korean film became the first non-English movie to win the Oscar for Best Picture in 2020?",
+    "optionsEn": [
+      "Oldboy",
+      "Memories",
+      "Parasite",
+      "Minari"
+    ],
+    "explanationEn": "Directed by Bong Joon-ho, Parasite won four Academy Awards in 2020 including Best Picture and Best Director.",
+    "sourceNameEn": "Academy of Motion Picture Arts"
+  },
+  "q_cinema_134d0cb6f1": {
+    "promptEn": "Which actor portrayed Tony Stark and Iron Man in the Marvel Cinematic Universe?",
+    "optionsEn": [
+      "Chris Hemsworth",
+      "Jeremy Renner",
+      "Mark Ruffalo",
+      "Robert Downey Jr"
+    ],
+    "explanationEn": "Robert Downey Jr launched the Marvel Cinematic Universe in 2008 with Iron Man and played Stark for over a decade.",
+    "sourceNameEn": "IMDb"
+  },
+  "q_cinema_0685e003cc": {
+    "promptEn": "On which lush fictional moon does James Cameron Avatar take place?",
+    "optionsEn": [
+      "Krypton",
+      "Tatooine",
+      "Arrakis",
+      "Pandora"
+    ],
+    "explanationEn": "Avatar is set on Pandora, a habitable moon inhabited by the Navi people.",
+    "sourceNameEn": "IMDb"
+  },
+  "q_cinema_0d3223f9c6": {
+    "promptEn": "Which European country hosts the annual Cannes Film Festival and awards the Palme dOr?",
+    "optionsEn": [
+      "Italy",
+      "France",
+      "Spain",
+      "Austria"
+    ],
+    "explanationEn": "Held every May on the French Riviera, the Cannes Film Festival is one of cinema most prestigious events.",
+    "sourceNameEn": "Festival de Cannes"
+  },
+  "q_cinema_30429814a7": {
+    "promptEn": "What is the name of the wizarding school attended by Harry Potter in the film series?",
+    "optionsEn": [
+      "Durmstrang",
+      "Camelot",
+      "Hogwarts",
+      "Beauxbatons"
+    ],
+    "explanationEn": "Hogwarts School of Witchcraft and Wizardry is the Scottish castle school at the heart of the Harry Potter saga.",
+    "sourceNameEn": "IMDb"
+  },
+  "q_cinema_6b8ae6cfe6": {
+    "promptEn": "Which actor won four Emmy Awards for playing Walter White on Breaking Bad?",
+    "optionsEn": [
+      "Bryan Cranston",
+      "Jonathan Banks",
+      "Bob Odenkirk",
+      "Aaron Paul"
+    ],
+    "explanationEn": "Bryan Cranston earned four Primetime Emmy Awards for Best Lead Actor in a Drama for Breaking Bad.",
+    "sourceNameEn": "Television Academy"
+  },
+  "q_cinema_0e9c83eb4e": {
+    "promptEn": "Which Japanese animation studio co-founded by Hayao Miyazaki created Spirited Away and My Neighbor Totoro?",
+    "optionsEn": [
+      "Studio Ghibli",
+      "Madhouse Studio",
+      "Toei Animation",
+      "Kyoto Animation"
+    ],
+    "explanationEn": "Founded in Tokyo in 1985, Studio Ghibli won the Academy Award for Best Animated Feature with Spirited Away.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_cinema_f960c1ff94": {
+    "promptEn": "In which 2013 Disney animated hit does Elsa perform the Oscar-winning song Let It Go?",
+    "optionsEn": [
+      "Encanto",
+      "Moana",
+      "Tangled",
+      "Frozen"
+    ],
+    "explanationEn": "Disney 2013 blockbuster Frozen won the Academy Award for Best Original Song for Let It Go.",
+    "sourceNameEn": "Disney"
+  },
+  "q_music_dca297a3ef": {
+    "promptEn": "How many strings are on a standard classical guitar?",
+    "optionsEn": [
+      "Eight strings",
+      "Six strings",
+      "Four strings",
+      "Five strings"
+    ],
+    "explanationEn": "A standard classical or acoustic guitar has six strings tuned E-A-D-G-B-E.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_music_be57a3a773": {
+    "promptEn": "Which iconic British band recorded the 1969 album Abbey Road with the famous crosswalk cover?",
+    "optionsEn": [
+      "Led Zeppelin",
+      "The Rolling Stones",
+      "The Beatles",
+      "Pink Floyd"
+    ],
+    "explanationEn": "Photographed outside Abbey Road Studios in London, the Beatles 1969 album cover became one of music most famous images.",
+    "sourceNameEn": "Rock and Roll Hall of Fame"
+  },
+  "q_music_bb2338fb07": {
+    "promptEn": "Who was the legendary lead singer of Queen who wrote and performed Bohemian Rhapsody?",
+    "optionsEn": [
+      "Mick Jagger",
+      "Freddie Mercury",
+      "Elton John",
+      "David Bowie"
+    ],
+    "explanationEn": "Freddie Mercury wrote Bohemian Rhapsody in 1975 and is celebrated as one of rock greatest vocalists.",
+    "sourceNameEn": "Rock and Roll Hall of Fame"
+  },
+  "q_music_1affe7521d": {
+    "promptEn": "Which Swedish pop group won the 1974 Eurovision Song Contest with Waterloo?",
+    "optionsEn": [
+      "ABBA",
+      "Roxette",
+      "Ace of Base",
+      "Bee Gees"
+    ],
+    "explanationEn": "ABBA victory at Eurovision 1974 in Brighton launched the Swedish quartet to global superstardom.",
+    "sourceNameEn": "Eurovision"
+  },
+  "q_music_b9ed846c5d": {
+    "promptEn": "Which Israeli composer set Avraham Halfi poem Atur Mitzchech to music for Arik Einstein?",
+    "optionsEn": [
+      "Yitzhak Klepter",
+      "Shalom Hanoch",
+      "Yoni Rechter",
+      "Matti Caspi"
+    ],
+    "explanationEn": "Yoni Rechter composed the iconic melody of Atur Mitzchech, widely regarded as one of Israel greatest songs.",
+    "sourceNameEn": "ACUM"
+  },
+  "q_music_42b1789aec": {
+    "promptEn": "Which iconic 1970s Israeli rock band featuring Danny Sanderson and Gidi Gov recorded Natati La Chayai?",
+    "optionsEn": [
+      "T-Slam",
+      "Mashina",
+      "Benzin",
+      "Kaveret"
+    ],
+    "explanationEn": "Kaveret represented Israel at Eurovision 1974 and remains one of the most influential bands in Israeli music.",
+    "sourceNameEn": "Israeli Music Archive"
+  },
+  "q_music_11c4a2c846": {
+    "promptEn": "How many keys are on a standard full-size piano?",
+    "optionsEn": [
+      "96 keys",
+      "72 keys",
+      "76 keys",
+      "88 keys"
+    ],
+    "explanationEn": "A standard full-size piano features 88 keys: 52 white keys and 36 black keys.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_music_50bc39423c": {
+    "promptEn": "Which German composer wrote his Ninth Symphony including Ode to Joy while completely deaf?",
+    "optionsEn": [
+      "Johann Sebastian Bach",
+      "Franz Schubert",
+      "Ludwig van Beethoven",
+      "Wolfgang Mozart"
+    ],
+    "explanationEn": "Beethoven completed his Ninth Symphony in 1824 despite total deafness; Ode to Joy later became the European anthem.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_music_274b77e847": {
+    "promptEn": "Which American pop star set global box-office records with The Eras Tour?",
+    "optionsEn": [
+      "Taylor Swift",
+      "Dua Lipa",
+      "Ariana Grande",
+      "Billie Eilish"
+    ],
+    "explanationEn": "Taylor Swift Eras Tour became the highest-grossing concert tour in music history.",
+    "sourceNameEn": "Billboard"
+  },
+  "q_music_a44aee4bda": {
+    "promptEn": "Which small four-stringed instrument popularized in Hawaii resembles a miniature guitar?",
+    "optionsEn": [
+      "Bouzouki",
+      "Ukulele",
+      "Mandolin",
+      "Banjo"
+    ],
+    "explanationEn": "Developed in Hawaii in the 19th century from Portuguese stringed instruments, the ukulele typically has four strings.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_sports_0d0fb661d1": {
+    "promptEn": "How many players per team are on the court at once in a standard basketball game?",
+    "optionsEn": [
+      "Five players",
+      "Six players",
+      "Nine players",
+      "Seven players"
+    ],
+    "explanationEn": "Standard basketball is played five-on-five, with five active players per team on the court.",
+    "sourceNameEn": "FIBA"
+  },
+  "q_sports_ab8b36e40f": {
+    "promptEn": "How many interlocking rings appear on the official Olympic emblem?",
+    "optionsEn": [
+      "Six rings",
+      "Seven rings",
+      "Four rings",
+      "Five rings"
+    ],
+    "explanationEn": "The five Olympic rings in blue, yellow, black, green, and red represent the union of the five inhabited continents.",
+    "sourceNameEn": "International Olympic Committee"
+  },
+  "q_sports_ae82e4191b": {
+    "promptEn": "Which nation has won the most men FIFA World Cup championships?",
+    "optionsEn": [
+      "Italy",
+      "Germany",
+      "Brazil",
+      "France"
+    ],
+    "explanationEn": "Brazil leads all nations with five FIFA World Cup titles, won in 1958, 1962, 1970, 1994, and 2002.",
+    "sourceNameEn": "FIFA"
+  },
+  "q_sports_9764a81093": {
+    "promptEn": "What is the official distance of a marathon race in kilometers?",
+    "optionsEn": [
+      "45.500 km",
+      "42.195 km",
+      "38.250 km",
+      "40.000 km"
+    ],
+    "explanationEn": "The official marathon distance of 42.195 km (26.2 miles) was standardized from the 1908 London Olympics.",
+    "sourceNameEn": "World Athletics"
+  },
+  "q_sports_87b09d7a75": {
+    "promptEn": "Which Israeli windsurfer won Israel first-ever Olympic gold medal at Athens 2004?",
+    "optionsEn": [
+      "Arik Zeevi",
+      "Or Sasson",
+      "Yael Arad",
+      "Gal Fridman"
+    ],
+    "explanationEn": "Gal Fridman won gold in mens Mistral windsurfing at the 2004 Athens Olympics, Israel first Olympic gold.",
+    "sourceNameEn": "Olympic Committee of Israel"
+  },
+  "q_sports_fa10daebcb": {
+    "promptEn": "On which court surface is the Wimbledon Grand Slam tennis tournament played?",
+    "optionsEn": [
+      "Clay",
+      "Grass",
+      "Wood",
+      "Hard"
+    ],
+    "explanationEn": "Wimbledon is the oldest Grand Slam tennis tournament and the only major still played on natural grass.",
+    "sourceNameEn": "Wimbledon Official"
+  },
+  "q_sports_51d6e6d354": {
+    "promptEn": "Which Jamaican sprinter holds the 100-meter world record of 9.58 seconds?",
+    "optionsEn": [
+      "Usain Bolt",
+      "Carl Lewis",
+      "Tyson Gay",
+      "Yohan Blake"
+    ],
+    "explanationEn": "Usain Bolt set the 9.58-second 100m world record at the 2009 World Championships in Berlin.",
+    "sourceNameEn": "World Athletics"
+  },
+  "q_sports_86697de521": {
+    "promptEn": "How many points is a successful free throw worth in basketball?",
+    "optionsEn": [
+      "Four points",
+      "Two points",
+      "One point",
+      "Three points"
+    ],
+    "explanationEn": "Each made free throw scores one point, while field goals count for two or three points.",
+    "sourceNameEn": "FIBA"
+  },
+  "q_sports_dc45435a94": {
+    "promptEn": "How many pins stand at the end of the lane at the start of a ten-pin bowling frame?",
+    "optionsEn": [
+      "Ten pins",
+      "Twelve pins",
+      "Eight pins",
+      "Nine pins"
+    ],
+    "explanationEn": "Standard ten-pin bowling arranges ten pins in a triangle; knocking all ten down on the first ball is a strike.",
+    "sourceNameEn": "International Bowling Federation"
+  },
+  "q_sports_43c5c96055": {
+    "promptEn": "In which Olympic discipline did Israeli athlete Linoy Ashram win gold at Tokyo 2020?",
+    "optionsEn": [
+      "Artistic gymnastics",
+      "Rhythmic gymnastics",
+      "Synchronized swim",
+      "Platform diving"
+    ],
+    "explanationEn": "Linoy Ashram won the all-around gold medal in rhythmic gymnastics, becoming Israel first female Olympic gold medalist.",
+    "sourceNameEn": "Olympic Committee of Israel"
+  },
+  "q_tech_18c5481c28": {
+    "promptEn": "In which year did Steve Jobs unveil the original iPhone?",
+    "optionsEn": [
+      "2009",
+      "2011",
+      "2007",
+      "2004"
+    ],
+    "explanationEn": "Steve Jobs introduced the first iPhone in January 2007 and Apple launched it in June that year.",
+    "sourceNameEn": "Apple Archive"
+  },
+  "q_tech_3372c2119e": {
+    "promptEn": "Which Japanese gaming company created Mario and the Switch console?",
+    "optionsEn": [
+      "Konami",
+      "Sega",
+      "Capcom",
+      "Nintendo"
+    ],
+    "explanationEn": "Founded in Kyoto in 1889, Nintendo created Mario, Zelda, and the bestselling Nintendo Switch console.",
+    "sourceNameEn": "Nintendo"
+  },
+  "q_tech_9ed53cc84c": {
+    "promptEn": "Which bestselling block-building video game was originally created in Sweden by Markus Persson?",
+    "optionsEn": [
+      "Roblox",
+      "Fortnite",
+      "Terraria",
+      "Minecraft"
+    ],
+    "explanationEn": "Developed by Mojang in Sweden and acquired by Microsoft in 2014, Minecraft is the bestselling video game ever.",
+    "sourceNameEn": "Microsoft"
+  },
+  "q_tech_55fe4d6176": {
+    "promptEn": "Which crowd-sourced GPS navigation app was founded in Israel and acquired by Google in 2013?",
+    "optionsEn": [
+      "Gett",
+      "Waze",
+      "Moovit",
+      "Here"
+    ],
+    "explanationEn": "Founded in Israel in 2008, Waze pioneered real-time community traffic reports and was acquired by Google in 2013.",
+    "sourceNameEn": "Google"
+  },
+  "q_tech_8576459dac": {
+    "promptEn": "Which technology company launched the AI assistant ChatGPT in November 2022?",
+    "optionsEn": [
+      "Anthropic",
+      "Mistral",
+      "OpenAI",
+      "DeepMind"
+    ],
+    "explanationEn": "San Francisco-based OpenAI released ChatGPT in November 2022, sparking the generative AI boom.",
+    "sourceNameEn": "OpenAI"
+  },
+  "q_tech_3f547496f6": {
+    "promptEn": "Which video platform launched in 2005 with its very first upload titled Me at the zoo?",
+    "optionsEn": [
+      "YouTube",
+      "TikTok",
+      "Vimeo",
+      "Twitch"
+    ],
+    "explanationEn": "YouTube launched in February 2005, with co-founder Jawed Karim posting Me at the zoo as its first video.",
+    "sourceNameEn": "YouTube"
+  },
+  "q_tech_f0385d7951": {
+    "promptEn": "Which British computer scientist invented the World Wide Web at CERN in 1989?",
+    "optionsEn": [
+      "Linus Torvalds",
+      "Vint Cerf",
+      "Tim Berners-Lee",
+      "Alan Turing"
+    ],
+    "explanationEn": "At CERN in 1989, Tim Berners-Lee invented HTTP, HTML, and the first web browser, gifting the Web to the world.",
+    "sourceNameEn": "CERN Archives"
+  },
+  "q_tech_bc188eabc4": {
+    "promptEn": "Which short-range wireless technology is named after a 10th-century Danish king who united tribes?",
+    "optionsEn": [
+      "Infrared",
+      "Bluetooth",
+      "Ethernet",
+      "Starlink"
+    ],
+    "explanationEn": "Bluetooth is named after King Harald Bluetooth of Denmark, and its logo combines his runic initials.",
+    "sourceNameEn": "Bluetooth SIG"
+  },
+  "q_general_e582b117ac": {
+    "promptEn": "Who invented the electric generator and discovered electromagnetic induction?",
+    "optionsEn": [
+      "Alessandro Volta",
+      "Wilhelm Röntgen",
+      "Johannes Gutenberg",
+      "Michael Faraday"
+    ],
+    "explanationEn": "The electric generator and electromagnetic induction are credited to Michael Faraday in 1831.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_184f5af21e": {
+    "promptEn": "Which invention is primarily associated with Michael Faraday?",
+    "optionsEn": [
+      "The modern drip irrigation system",
+      "Generator and electromagnetic induction",
+      "The first commercial sewing machine",
+      "Commercial light bulb and phonograph"
+    ],
+    "explanationEn": "Michael Faraday became famous for the electric generator and electromagnetic induction in 1831.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_6165aba727": {
+    "promptEn": "Who invented commercial aspirin?",
+    "optionsEn": [
+      "Nils Bohlin",
+      "Elisha Otis",
+      "Louis Braille",
+      "Felix Hoffmann"
+    ],
+    "explanationEn": "The invention of commercial aspirin is credited to Felix Hoffmann in 1897.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_500d5a8330": {
+    "promptEn": "Which invention is primarily associated with Felix Hoffmann?",
+    "optionsEn": [
+      "Commercial aspirin medicine",
+      "Post-it adhesive sticky notes",
+      "The first electric battery",
+      "Medical X-ray photography"
+    ],
+    "explanationEn": "Felix Hoffmann became famous for developing commercial aspirin in 1897.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_e1a127b279": {
+    "promptEn": "Who invented bubble wrap?",
+    "optionsEn": [
+      "Theodore Maiman",
+      "Edward Jenner",
+      "Alfred Fielding",
+      "Alessandro Volta"
+    ],
+    "explanationEn": "The invention of bubble wrap is credited to Alfred Fielding in 1957.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_39757910f5": {
+    "promptEn": "Which invention is primarily associated with Alfred Fielding?",
+    "optionsEn": [
+      "Solar water heater collector",
+      "Bubble wrap packaging sheet",
+      "First powered flying airplane",
+      "Windshield wipers for cars"
+    ],
+    "explanationEn": "Alfred Fielding became famous for inventing bubble wrap in 1957.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_ddd194cfaa": {
+    "promptEn": "Which famous world landmark matches this description: the largest Roman amphitheater ever built, completed in 80 CE?",
+    "optionsEn": [
+      "The Colosseum",
+      "Mont-Saint-Michel",
+      "Hagia Sophia",
+      "Machu Picchu"
+    ],
+    "explanationEn": "The landmark described is the Colosseum, located in Rome, Italy.",
+    "sourceNameEn": "UNESCO / Encyclopaedia Britannica"
+  },
+  "q_general_d358c87a82": {
+    "promptEn": "Where is the famous landmark \"La Sagrada Família\" located?",
+    "optionsEn": [
+      "New York, USA",
+      "Pisa, Italy",
+      "Barcelona, Spain",
+      "Athens, Greece"
+    ],
+    "explanationEn": "La Sagrada Família is located in Barcelona, Spain - an iconic basilica designed by architect Antoni Gaudí and under construction since 1882.",
+    "sourceNameEn": "UNESCO / Encyclopaedia Britannica"
+  },
+  "q_general_7d6860c0d2": {
+    "promptEn": "Which famous world landmark matches this description: an iconic basilica designed by architect Antoni Gaudí and under construction since 1882?",
+    "optionsEn": [
+      "Leaning Tower of Pisa",
+      "La Sagrada Família",
+      "Golden Pavilion Temple",
+      "Alhambra Palace"
+    ],
+    "explanationEn": "The landmark described is La Sagrada Família, located in Barcelona, Spain.",
+    "sourceNameEn": "UNESCO / Encyclopaedia Britannica"
+  },
+  "q_general_8e699ff071": {
+    "promptEn": "Where is the famous landmark \"the Parthenon on the Acropolis\" located?",
+    "optionsEn": [
+      "New York, USA",
+      "Pisa, Italy",
+      "Kyoto, Japan",
+      "Athens, Greece"
+    ],
+    "explanationEn": "The Parthenon on the Acropolis is located in Athens, Greece - an ancient 5th-century BCE marble temple dedicated to the goddess Athena.",
+    "sourceNameEn": "UNESCO / Encyclopaedia Britannica"
+  },
+  "q_general_2de4d66434": {
+    "promptEn": "Which famous world landmark matches this description: an ancient 5th-century BCE marble temple dedicated to the goddess Athena?",
+    "optionsEn": [
+      "Parthenon on the Acropolis",
+      "The Golden Gate Bridge",
+      "The Golden Pavilion Temple",
+      "The Great Pyramid of Giza"
+    ],
+    "explanationEn": "The landmark described is the Parthenon on the Acropolis, located in Athens, Greece.",
+    "sourceNameEn": "UNESCO / Encyclopaedia Britannica"
+  },
+  "q_general_9e2ded0096": {
+    "promptEn": "Where is the famous landmark \"Stonehenge\" located?",
+    "optionsEn": [
+      "Barcelona, Spain",
+      "San Francisco, USA",
+      "Easter Island, Chile",
+      "Wiltshire, England"
+    ],
+    "explanationEn": "Stonehenge is located in Wiltshire, England - a mysterious prehistoric stone circle aligned with the sunrise on the summer solstice.",
+    "sourceNameEn": "UNESCO / Encyclopaedia Britannica"
+  },
+  "q_general_f07ce412f5": {
+    "promptEn": "Which famous world landmark matches this description: a white marble mausoleum built by Mughal ruler Shah Jahan in memory of his beloved wife Mumtaz?",
+    "optionsEn": [
+      "Mont-Saint-Michel",
+      "The Taj Mahal",
+      "Machu Picchu",
+      "The Eiffel Tower"
+    ],
+    "explanationEn": "The landmark described is the Taj Mahal, located in Agra, India.",
+    "sourceNameEn": "UNESCO / Encyclopaedia Britannica"
+  },
+  "q_general_43d0dbeced": {
+    "promptEn": "Which famous world landmark matches this description: a massive Art Deco statue standing atop Mount Corcovado overlooking the bay?",
+    "optionsEn": [
+      "Leaning Tower of Pisa",
+      "Christ the Redeemer",
+      "Brandenburg Gate",
+      "Golden Pavilion Temple"
+    ],
+    "explanationEn": "The landmark described is Christ the Redeemer, located in Rio de Janeiro, Brazil.",
+    "sourceNameEn": "UNESCO / Encyclopaedia Britannica"
+  },
+  "q_general_23259fa3a0": {
+    "promptEn": "Where is the famous landmark \"Chichen Itza\" located?",
+    "optionsEn": [
+      "Istanbul, Turkey",
+      "Bavaria, Germany",
+      "Berlin, Germany",
+      "Yucatán, Mexico"
+    ],
+    "explanationEn": "Chichen Itza is located on the Yucatán Peninsula, Mexico - an ancient Maya city centered around the stepped El Castillo pyramid.",
+    "sourceNameEn": "UNESCO / Encyclopaedia Britannica"
+  },
+  "q_general_2946d6a65a": {
+    "promptEn": "Where is the famous landmark \"the Statue of Liberty\" located?",
+    "optionsEn": [
+      "New York City, USA",
+      "San Francisco, USA",
+      "Barcelona, Spain",
+      "Easter Island, Chile"
+    ],
+    "explanationEn": "The Statue of Liberty is located in New York, USA - gifted to the United States by France in 1886 and designed by Frédéric Auguste Bartholdi.",
+    "sourceNameEn": "UNESCO / Encyclopaedia Britannica"
+  },
+  "q_general_d8dc5d790b": {
+    "promptEn": "Where is the famous landmark \"the Golden Gate Bridge\" located?",
+    "optionsEn": [
+      "Dubai, U.A.E.",
+      "San Francisco, USA",
+      "Judean Desert, Israel",
+      "New York City, USA"
+    ],
+    "explanationEn": "The Golden Gate Bridge is located in San Francisco, USA - an iconic International Orange suspension bridge that opened in 1937.",
+    "sourceNameEn": "UNESCO / Encyclopaedia Britannica"
+  },
+  "q_general_a57f6af24d": {
+    "promptEn": "Which famous world landmark matches this description: an iconic International Orange suspension bridge that opened in 1937?",
+    "optionsEn": [
+      "Alhambra Palace",
+      "The Forbidden City",
+      "Golden Gate Bridge",
+      "Brandenburg Gate"
+    ],
+    "explanationEn": "The landmark described is the Golden Gate Bridge, located in San Francisco, USA.",
+    "sourceNameEn": "UNESCO / Encyclopaedia Britannica"
+  },
+  "q_general_a45e0666b5": {
+    "promptEn": "Which famous world landmark matches this description: a performing arts center with white sail-shaped roofs designed by Danish architect Jørn Utzon?",
+    "optionsEn": [
+      "Sydney Opera House",
+      "Golden Pavilion Temple",
+      "Burj Khalifa",
+      "Leaning Tower of Pisa"
+    ],
+    "explanationEn": "The landmark described is the Sydney Opera House, located in Sydney, Australia.",
+    "sourceNameEn": "UNESCO / Encyclopaedia Britannica"
+  },
+  "q_general_ac8a97e62b": {
+    "promptEn": "Which famous world landmark matches this description: the largest religious temple complex in the world, built by the Khmer Empire in the 12th century?",
+    "optionsEn": [
+      "Mont-Saint-Michel",
+      "Angkor Wat Temple",
+      "Hagia Sophia",
+      "Machu Picchu"
+    ],
+    "explanationEn": "The landmark described is Angkor Wat, located in Cambodia.",
+    "sourceNameEn": "UNESCO / Encyclopaedia Britannica"
+  },
+  "q_general_6d4b0a144d": {
+    "promptEn": "Where is the famous landmark \"Hagia Sophia\" located?",
+    "optionsEn": [
+      "Easter Island, Chile",
+      "Barcelona, Spain",
+      "Istanbul, Turkey",
+      "San Francisco, USA"
+    ],
+    "explanationEn": "Hagia Sophia is located in Istanbul, Turkey - a monumental 6th-century domed building that served as a Byzantine cathedral, mosque, and museum.",
+    "sourceNameEn": "UNESCO / Encyclopaedia Britannica"
+  },
+  "q_general_e3075009bf": {
+    "promptEn": "Where is the famous landmark \"the Alhambra Palace\" located?",
+    "optionsEn": [
+      "Granada, Spain",
+      "Kyoto, Japan",
+      "Pisa, Italy",
+      "New York, USA"
+    ],
+    "explanationEn": "The Alhambra Palace is located in Granada, Spain - a grand Moorish palace and fortress complex from the era of Muslim rule in Andalusia.",
+    "sourceNameEn": "UNESCO / Encyclopaedia Britannica"
+  },
+  "q_general_b06ea9c3fd": {
+    "promptEn": "Which famous world landmark matches this description: a grand Moorish palace and fortress complex from the era of Muslim rule in Andalusia?",
+    "optionsEn": [
+      "Alhambra Palace",
+      "Eiffel Tower",
+      "Golden Pavilion",
+      "Forbidden City"
+    ],
+    "explanationEn": "The landmark described is the Alhambra Palace, located in Granada, Spain.",
+    "sourceNameEn": "UNESCO / Encyclopaedia Britannica"
+  },
+  "q_general_71505872d6": {
+    "promptEn": "Where is the famous landmark \"Burj Khalifa\" located?",
+    "optionsEn": [
+      "Sydney, Australia",
+      "New York, USA",
+      "Istanbul, Turkey",
+      "Dubai, U.A.E."
+    ],
+    "explanationEn": "Burj Khalifa is located in Dubai, United Arab Emirates - the world's tallest skyscraper since 2010, rising to 828 meters.",
+    "sourceNameEn": "UNESCO / Encyclopaedia Britannica"
+  },
+  "q_general_7655da63a9": {
+    "promptEn": "Which famous world landmark matches this description: the world's tallest skyscraper since 2010, rising to 828 meters?",
+    "optionsEn": [
+      "Statue of Liberty",
+      "Burj Khalifa",
+      "Machu Picchu",
+      "Alhambra Palace"
+    ],
+    "explanationEn": "The landmark described is Burj Khalifa, located in Dubai, United Arab Emirates.",
+    "sourceNameEn": "UNESCO / Encyclopaedia Britannica"
+  },
+  "q_general_4efc439a77": {
+    "promptEn": "Where is the famous landmark \"Neuschwanstein Castle\" located?",
+    "optionsEn": [
+      "New York, USA",
+      "Judean Desert, Israel",
+      "Bavaria, Germany",
+      "Barcelona, Spain"
+    ],
+    "explanationEn": "Neuschwanstein Castle is located in Bavaria, Germany - a 19th-century fairytale palace built by King Ludwig II that inspired Disney films.",
+    "sourceNameEn": "UNESCO / Encyclopaedia Britannica"
+  },
+  "q_general_d4653041fa": {
+    "promptEn": "Which famous world landmark matches this description: a 19th-century fairytale palace built by King Ludwig II that inspired Disney films?",
+    "optionsEn": [
+      "Saint Basil's Cathedral",
+      "Brandenburg Gate",
+      "Neuschwanstein Castle",
+      "Golden Pavilion Temple"
+    ],
+    "explanationEn": "The landmark described is Neuschwanstein Castle, located in Bavaria, Germany.",
+    "sourceNameEn": "UNESCO / Encyclopaedia Britannica"
+  },
+  "q_general_537ea7bb6e": {
+    "promptEn": "Where is the famous landmark \"the Brandenburg Gate\" located?",
+    "optionsEn": [
+      "Berlin, Germany",
+      "Granada, Spain",
+      "New York, USA",
+      "Pisa, Italy"
+    ],
+    "explanationEn": "The Brandenburg Gate is located in Berlin, Germany - an 18th-century neoclassical triumphal monument that became a symbol of German reunification.",
+    "sourceNameEn": "UNESCO / Encyclopaedia Britannica"
+  },
+  "q_general_094c585580": {
+    "promptEn": "Which famous world landmark matches this description: an 18th-century neoclassical triumphal monument that became a symbol of German reunification?",
+    "optionsEn": [
+      "Golden Pavilion Temple",
+      "Brandenburg Gate",
+      "Golden Gate Bridge",
+      "Christ the Redeemer"
+    ],
+    "explanationEn": "The landmark described is the Brandenburg Gate, located in Berlin, Germany.",
+    "sourceNameEn": "UNESCO / Encyclopaedia Britannica"
+  },
+  "q_general_3e9e5df1db": {
+    "promptEn": "Which famous world landmark matches this description: the imperial palace complex that served as home to emperors of the Ming and Qing dynasties for about 500 years?",
+    "optionsEn": [
+      "Mont-Saint-Michel",
+      "The Taj Mahal",
+      "The Forbidden City",
+      "The Moai Statues"
+    ],
+    "explanationEn": "The landmark described is the Forbidden City, located in Beijing, China.",
+    "sourceNameEn": "UNESCO / Encyclopaedia Britannica"
+  },
+  "q_general_96cea21138": {
+    "promptEn": "Where is the famous landmark \"Masada\" located?",
+    "optionsEn": [
+      "Bavaria, Germany",
+      "Judean Desert, Israel",
+      "Beijing, China",
+      "Rio de Janeiro, Brazil"
+    ],
+    "explanationEn": "Masada is located in the Judean Desert, Israel - an ancient site built by King Herod atop an isolated cliff overlooking the Dead Sea.",
+    "sourceNameEn": "UNESCO / Encyclopaedia Britannica"
+  },
+  "q_general_b1db531c96": {
+    "promptEn": "Which famous world landmark matches this description: an ancient site atop an isolated cliff overlooking the Dead Sea, built by King Herod?",
+    "optionsEn": [
+      "Masada Fortress",
+      "The Eiffel Tower",
+      "The Taj Mahal",
+      "The Colosseum"
+    ],
+    "explanationEn": "The landmark described is Masada, located in the Judean Desert, Israel.",
+    "sourceNameEn": "UNESCO / Encyclopaedia Britannica"
+  },
+  "q_general_40fe11b472": {
+    "promptEn": "Where is the famous landmark \"the Moai statues\" located?",
+    "optionsEn": [
+      "Bavaria, Germany",
+      "San Francisco, USA",
+      "Barcelona, Spain",
+      "Easter Island, Chile"
+    ],
+    "explanationEn": "The Moai statues are located on Easter Island, Chile - hundreds of giant stone figures carved from volcanic rock by the people of a remote Polynesian island.",
+    "sourceNameEn": "UNESCO / Encyclopaedia Britannica"
+  },
+  "q_general_2b61ac5f0a": {
+    "promptEn": "Which famous world landmark matches this description: hundreds of giant stone figures carved from volcanic rock by the people of a remote Polynesian island?",
+    "optionsEn": [
+      "Angkor Wat",
+      "Moai Statues",
+      "Machu Picchu",
+      "Golden Gate Bridge"
+    ],
+    "explanationEn": "The landmark described is the Moai statues, located on Easter Island, Chile.",
+    "sourceNameEn": "UNESCO / Encyclopaedia Britannica"
+  },
+  "q_general_c2e12d4cbb": {
+    "promptEn": "Where is the famous landmark \"Mont-Saint-Michel\" located?",
+    "optionsEn": [
+      "Normandy, France",
+      "Pisa, Italy",
+      "Granada, Spain",
+      "Barcelona, Spain"
+    ],
+    "explanationEn": "Mont-Saint-Michel is located in Normandy, France - a small rocky island topped by a fortified Gothic abbey surrounded by water at high tide.",
+    "sourceNameEn": "UNESCO / Encyclopaedia Britannica"
+  },
+  "q_general_e5723e846a": {
+    "promptEn": "Which famous world landmark matches this description: a small rocky island topped by a fortified Gothic abbey surrounded by water at high tide?",
+    "optionsEn": [
+      "The Taj Mahal",
+      "Golden Gate Bridge",
+      "Statue of Liberty",
+      "Mont-Saint-Michel"
+    ],
+    "explanationEn": "The landmark described is Mont-Saint-Michel, located in Normandy, France.",
+    "sourceNameEn": "UNESCO / Encyclopaedia Britannica"
+  },
+  "q_general_0d855a4030": {
+    "promptEn": "Where is the famous landmark \"Charles Bridge\" located?",
+    "optionsEn": [
+      "Rome, Italy",
+      "Granada, Spain",
+      "Prague, Czechia",
+      "Pisa, Italy"
+    ],
+    "explanationEn": "Charles Bridge is located in Prague, Czechia - a historic 14th-century stone bridge crossing the Vltava River, adorned with 30 statues.",
+    "sourceNameEn": "UNESCO / Encyclopaedia Britannica"
+  },
+  "q_general_657d32b351": {
+    "promptEn": "Which famous world landmark matches this description: a historic 14th-century stone crossing over the Vltava River, adorned with 30 statues?",
+    "optionsEn": [
+      "Golden Gate Bridge",
+      "Statue of Liberty",
+      "Angkor Wat",
+      "Charles Bridge"
+    ],
+    "explanationEn": "The landmark described is Charles Bridge, located in Prague, Czechia.",
+    "sourceNameEn": "UNESCO / Encyclopaedia Britannica"
+  },
+  "q_general_61b81dda09": {
+    "promptEn": "Which famous world landmark matches this description: a marble bell tower that began tilting to one side during its 12th-century construction due to soft ground?",
+    "optionsEn": [
+      "Saint Basil's Cathedral",
+      "Leaning Tower of Pisa",
+      "Brandenburg Gate",
+      "Neuschwanstein Castle"
+    ],
+    "explanationEn": "The landmark described is the Leaning Tower of Pisa, located in Pisa, Italy.",
+    "sourceNameEn": "UNESCO / Encyclopaedia Britannica"
+  },
+  "q_general_8d754dc797": {
+    "promptEn": "Where is the famous landmark \"the Golden Pavilion Temple\" located?",
+    "optionsEn": [
+      "Kyoto, Japan",
+      "Rome, Italy",
+      "Prague, Czechia",
+      "Granada, Spain"
+    ],
+    "explanationEn": "The Golden Pavilion Temple is located in Kyoto, Japan - a Zen Buddhist site whose top two floors are covered in pure gold leaf.",
+    "sourceNameEn": "UNESCO / Encyclopaedia Britannica"
+  },
+  "q_general_951b997185": {
+    "promptEn": "Which famous world landmark matches this description: a Zen Buddhist site whose top two floors are covered in pure gold leaf?",
+    "optionsEn": [
+      "La Sagrada Família",
+      "Machu Picchu",
+      "Golden Pavilion",
+      "Golden Gate Bridge"
+    ],
+    "explanationEn": "The landmark described is the Golden Pavilion Temple, located in Kyoto, Japan.",
+    "sourceNameEn": "UNESCO / Encyclopaedia Britannica"
+  },
+  "q_general_05d02930d6": {
+    "promptEn": "Where is the famous landmark \"Saint Basil's Cathedral\" located?",
+    "optionsEn": [
+      "Easter Island, Chile",
+      "Moscow, Russia",
+      "Pisa, Italy",
+      "Rome, Italy"
+    ],
+    "explanationEn": "Saint Basil's Cathedral is located in Moscow, Russia - a 16th-century church famous for its colorful onion domes on Red Square.",
+    "sourceNameEn": "UNESCO / Encyclopaedia Britannica"
+  },
+  "q_general_33b0d664d6": {
+    "promptEn": "Which famous world landmark matches this description: a 16th-century church famous for its colorful onion domes on Red Square?",
+    "optionsEn": [
+      "Christ the Redeemer",
+      "Brandenburg Gate",
+      "Golden Pavilion Temple",
+      "St. Basil's Cathedral"
+    ],
+    "explanationEn": "The landmark described is Saint Basil's Cathedral, located in Moscow, Russia.",
+    "sourceNameEn": "UNESCO / Encyclopaedia Britannica"
+  },
+  "q_general_04b67f2149": {
+    "promptEn": "Which country uses the \"yen\" as its official currency?",
+    "optionsEn": [
+      "Czechia",
+      "India",
+      "Japan",
+      "Israel"
+    ],
+    "explanationEn": "The yen is the official currency of Japan.",
+    "sourceNameEn": "ISO 4217"
+  },
+  "q_general_dfc2a9e810": {
+    "promptEn": "Which country uses the \"pound sterling\" as its official currency?",
+    "optionsEn": [
+      "Britain",
+      "Vietnam",
+      "Poland",
+      "Thailand"
+    ],
+    "explanationEn": "The pound sterling is the official currency of the United Kingdom.",
+    "sourceNameEn": "ISO 4217"
+  },
+  "q_general_bc2116102c": {
+    "promptEn": "What is the official currency of Switzerland?",
+    "optionsEn": [
+      "New shekel",
+      "Swiss franc",
+      "Brazilian real",
+      "UAE dirham"
+    ],
+    "explanationEn": "The official currency used in Switzerland is the Swiss franc.",
+    "sourceNameEn": "ISO 4217"
+  },
+  "q_general_f9616db1ad": {
+    "promptEn": "Which country uses the \"zloty\" as its official currency?",
+    "optionsEn": [
+      "Romania",
+      "Brazil",
+      "Poland",
+      "Switzerland"
+    ],
+    "explanationEn": "The zloty is the official currency of Poland.",
+    "sourceNameEn": "ISO 4217"
+  },
+  "q_general_e2b63be5f7": {
+    "promptEn": "Which country uses the \"forint\" as its official currency?",
+    "optionsEn": [
+      "Poland",
+      "Switzerland",
+      "Bulgaria",
+      "Hungary"
+    ],
+    "explanationEn": "The forint is the official currency of Hungary.",
+    "sourceNameEn": "ISO 4217"
+  },
+  "q_general_e0fbb73068": {
+    "promptEn": "What is the official currency of Czechia?",
+    "optionsEn": [
+      "Czech koruna",
+      "Forint",
+      "UAE dirham",
+      "Brazilian real"
+    ],
+    "explanationEn": "The official currency used in Czechia is the Czech koruna.",
+    "sourceNameEn": "ISO 4217"
+  },
+  "q_general_adbe2cbd04": {
+    "promptEn": "Which country uses the \"rupee\" as its official currency?",
+    "optionsEn": [
+      "Israel",
+      "India",
+      "Malaysia",
+      "Japan"
+    ],
+    "explanationEn": "The rupee is the official currency of India.",
+    "sourceNameEn": "ISO 4217"
+  },
+  "q_general_780818a250": {
+    "promptEn": "Which country uses the \"yuan\" as its official currency?",
+    "optionsEn": [
+      "Japan",
+      "Poland",
+      "China",
+      "Israel"
+    ],
+    "explanationEn": "The yuan is the official currency of China.",
+    "sourceNameEn": "ISO 4217"
+  },
+  "q_general_fe5d6ff049": {
+    "promptEn": "Which country uses the \"won\" as its official currency?",
+    "optionsEn": [
+      "Vietnam",
+      "South Korea",
+      "Georgia",
+      "United Arab Emirates"
+    ],
+    "explanationEn": "The won is the official currency of South Korea.",
+    "sourceNameEn": "ISO 4217"
+  },
+  "q_general_a9982df056": {
+    "promptEn": "Which country uses the \"baht\" as its official currency?",
+    "optionsEn": [
+      "Bulgaria",
+      "Vietnam",
+      "Russia",
+      "Thailand"
+    ],
+    "explanationEn": "The baht is the official currency of Thailand.",
+    "sourceNameEn": "ISO 4217"
+  },
+  "q_general_ad2abc1210": {
+    "promptEn": "What is the official currency of Brazil?",
+    "optionsEn": [
+      "Malaysian ringgit",
+      "Pound sterling",
+      "Brazilian real",
+      "UAE dirham"
+    ],
+    "explanationEn": "The official currency used in Brazil is the Brazilian real.",
+    "sourceNameEn": "ISO 4217"
+  },
+  "q_general_94eaad1443": {
+    "promptEn": "Which country uses the \"rand\" as its official currency?",
+    "optionsEn": [
+      "South Korea",
+      "Georgia",
+      "United Arab Emirates",
+      "South Africa"
+    ],
+    "explanationEn": "The rand is the official currency of South Africa.",
+    "sourceNameEn": "ISO 4217"
+  },
+  "q_general_171a9ec068": {
+    "promptEn": "Which country uses the \"dirham\" as its official currency?",
+    "optionsEn": [
+      "South Korea",
+      "Switzerland",
+      "Georgia",
+      "The Emirates"
+    ],
+    "explanationEn": "The dirham is the official currency of the United Arab Emirates.",
+    "sourceNameEn": "ISO 4217"
+  },
+  "q_general_6658809bf9": {
+    "promptEn": "Which country uses the \"ruble\" as its official currency?",
+    "optionsEn": [
+      "Romania",
+      "Russia",
+      "Switzerland",
+      "Czechia"
+    ],
+    "explanationEn": "The ruble is the official currency of Russia.",
+    "sourceNameEn": "ISO 4217"
+  },
+  "q_general_efa0b2b723": {
+    "promptEn": "Which country uses the \"dong\" as its official currency?",
+    "optionsEn": [
+      "Switzerland",
+      "Bulgaria",
+      "Poland",
+      "Vietnam"
+    ],
+    "explanationEn": "The dong is the official currency of Vietnam.",
+    "sourceNameEn": "ISO 4217"
+  },
+  "q_general_086e3f5c6f": {
+    "promptEn": "Which country uses the \"leu\" as its official currency?",
+    "optionsEn": [
+      "Romania",
+      "Bulgaria",
+      "Russia",
+      "Vietnam"
+    ],
+    "explanationEn": "The leu is the official currency of Romania.",
+    "sourceNameEn": "ISO 4217"
+  },
+  "q_general_0aa4c7ce57": {
+    "promptEn": "Which country uses the \"lev\" as its official currency?",
+    "optionsEn": [
+      "Romania",
+      "Britain",
+      "Bulgaria",
+      "Poland"
+    ],
+    "explanationEn": "The lev is the official currency of Bulgaria.",
+    "sourceNameEn": "ISO 4217"
+  },
+  "q_general_eb5b304b21": {
+    "promptEn": "Which country uses the \"rupiah\" as its official currency?",
+    "optionsEn": [
+      "Indonesia",
+      "South Africa",
+      "Thailand",
+      "Ukraine"
+    ],
+    "explanationEn": "The rupiah is the official currency of Indonesia.",
+    "sourceNameEn": "ISO 4217"
+  },
+  "q_general_72d23fdd12": {
+    "promptEn": "Which country uses the \"ringgit\" as its official currency?",
+    "optionsEn": [
+      "Malaysia",
+      "Poland",
+      "India",
+      "Romania"
+    ],
+    "explanationEn": "The ringgit is the official currency of Malaysia.",
+    "sourceNameEn": "ISO 4217"
+  },
+  "q_general_efa4dcd476": {
+    "promptEn": "Which country uses the \"hryvnia\" as its official currency?",
+    "optionsEn": [
+      "Poland",
+      "Thailand",
+      "Ukraine",
+      "Romania"
+    ],
+    "explanationEn": "The hryvnia is the official currency of Ukraine.",
+    "sourceNameEn": "ISO 4217"
+  },
+  "q_general_06278d7657": {
+    "promptEn": "Which country uses the \"lari\" as its official currency?",
+    "optionsEn": [
+      "Vietnam",
+      "Poland",
+      "Switzerland",
+      "Georgia"
+    ],
+    "explanationEn": "The lari is the official currency of Georgia.",
+    "sourceNameEn": "ISO 4217"
+  },
+  "q_general_74e8121591": {
+    "promptEn": "Which country uses the \"sol\" as its official currency?",
+    "optionsEn": [
+      "Peru",
+      "Israel",
+      "China",
+      "Brazil"
+    ],
+    "explanationEn": "The sol is the official currency of Peru.",
+    "sourceNameEn": "ISO 4217"
+  },
+  "q_general_4fd2cb1aea": {
+    "promptEn": "Which country uses the \"new shekel\" as its official currency?",
+    "optionsEn": [
+      "Romania",
+      "Israel",
+      "Poland",
+      "Japan"
+    ],
+    "explanationEn": "The new shekel is the official currency of Israel.",
+    "sourceNameEn": "ISO 4217"
+  },
+  "q_general_928ece6b3b": {
+    "promptEn": "Who wrote the famous book \"The Little Prince\"?",
+    "optionsEn": [
+      "Fyodor Dostoevsky",
+      "Ernest Hemingway",
+      "Antoine de Saint-Exupéry",
+      "J. K. Rowling"
+    ],
+    "explanationEn": "The book \"The Little Prince\" was written by Antoine de Saint-Exupéry.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_2dd6b6a284": {
+    "promptEn": "Which famous work was written by Antoine de Saint-Exupéry?",
+    "optionsEn": [
+      "Don Quixote",
+      "The Great Gatsby",
+      "Moby-Dick",
+      "The Little Prince"
+    ],
+    "explanationEn": "Antoine de Saint-Exupéry wrote the famous work \"The Little Prince.\"",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_7b4f0cedbe": {
+    "promptEn": "Who wrote the famous book \"1984\"?",
+    "optionsEn": [
+      "George Orwell",
+      "Charlotte Brontë",
+      "William Shakespeare",
+      "Victor Hugo"
+    ],
+    "explanationEn": "The book \"1984\" was written by George Orwell.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_642736c145": {
+    "promptEn": "Which famous work was written by George Orwell?",
+    "optionsEn": [
+      "The Stranger",
+      "Faust",
+      "1984",
+      "Moby-Dick"
+    ],
+    "explanationEn": "George Orwell wrote the famous work \"1984.\"",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_da04fee615": {
+    "promptEn": "Who wrote the famous book \"Don Quixote\"?",
+    "optionsEn": [
+      "Charlotte Brontë",
+      "William Shakespeare",
+      "Dante Alighieri",
+      "Miguel de Cervantes"
+    ],
+    "explanationEn": "\"Don Quixote\" was written by Miguel de Cervantes.",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_35af1827db": {
+    "promptEn": "Which famous work was written by Miguel de Cervantes?",
+    "optionsEn": [
+      "Don Quixote",
+      "Dracula",
+      "Harry Potter",
+      "Wuthering Heights"
+    ],
+    "explanationEn": "Miguel de Cervantes wrote the well-known work \"Don Quixote\".",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_e3925b3988": {
+    "promptEn": "Who wrote the famous work \"Hamlet\"?",
+    "optionsEn": [
+      "Alexandre Dumas",
+      "William Shakespeare",
+      "Charles Dickens",
+      "J. D. Salinger"
+    ],
+    "explanationEn": "\"Hamlet\" was written by William Shakespeare.",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_7b8322570d": {
+    "promptEn": "Which famous work was written by William Shakespeare?",
+    "optionsEn": [
+      "Wuthering Heights",
+      "Hamlet",
+      "Jane Eyre",
+      "Frankenstein"
+    ],
+    "explanationEn": "William Shakespeare wrote the well-known work \"Hamlet\".",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_db8550fe8b": {
+    "promptEn": "Who wrote the famous book \"Pride and Prejudice\"?",
+    "optionsEn": [
+      "Lewis Carroll",
+      "George Orwell",
+      "Jane Austen",
+      "Emily Brontë"
+    ],
+    "explanationEn": "\"Pride and Prejudice\" was written by Jane Austen.",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_8d5aca29c7": {
+    "promptEn": "Which famous work was written by Jane Austen?",
+    "optionsEn": [
+      "Adventures of Huckleberry Finn",
+      "The War of the Worlds",
+      "One Hundred Years of Solitude",
+      "Pride and Prejudice"
+    ],
+    "explanationEn": "Jane Austen wrote the well-known work \"Pride and Prejudice\".",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_a13ba4bd51": {
+    "promptEn": "Who wrote the famous book \"Moby-Dick\"?",
+    "optionsEn": [
+      "Herman Melville",
+      "Emily Brontë",
+      "Mark Twain",
+      "Dante Alighieri"
+    ],
+    "explanationEn": "\"Moby-Dick\" was written by Herman Melville.",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_6649945ba3": {
+    "promptEn": "Which famous work was written by Herman Melville?",
+    "optionsEn": [
+      "Crime and Punishment",
+      "Wuthering Heights",
+      "Moby-Dick",
+      "Jane Eyre"
+    ],
+    "explanationEn": "Herman Melville wrote the well-known work \"Moby-Dick\".",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_1258699606": {
+    "promptEn": "Who wrote the famous book \"Crime and Punishment\"?",
+    "optionsEn": [
+      "Ernest Hemingway",
+      "Fyodor Dostoevsky",
+      "F. Scott Fitzgerald",
+      "J. R. R. Tolkien"
+    ],
+    "explanationEn": "\"Crime and Punishment\" was written by Fyodor Dostoevsky.",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_e95488ac8a": {
+    "promptEn": "Which famous work was written by Fyodor Dostoevsky?",
+    "optionsEn": [
+      "Treasure Island",
+      "Frankenstein",
+      "Jane Eyre",
+      "Crime and Punishment"
+    ],
+    "explanationEn": "Fyodor Dostoevsky wrote the well-known work \"Crime and Punishment\".",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_d7d6209466": {
+    "promptEn": "Who wrote the famous book \"War and Peace\"?",
+    "optionsEn": [
+      "Leo Tolstoy",
+      "Ray Bradbury",
+      "Jane Austen",
+      "Charles Dickens"
+    ],
+    "explanationEn": "\"War and Peace\" was written by Leo Tolstoy.",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_4a8046b8ba": {
+    "promptEn": "Which famous work was written by Leo Tolstoy?",
+    "optionsEn": [
+      "War and Peace",
+      "The Little Prince",
+      "The Great Gatsby",
+      "Fahrenheit 451"
+    ],
+    "explanationEn": "Leo Tolstoy wrote the well-known work \"War and Peace\".",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_7a6f9398fd": {
+    "promptEn": "Who wrote the famous book \"Les Misérables\"?",
+    "optionsEn": [
+      "Dante Alighieri",
+      "Alexandre Dumas",
+      "Bram Stoker",
+      "Victor Hugo"
+    ],
+    "explanationEn": "\"Les Misérables\" was written by Victor Hugo.",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_a777ccf1f4": {
+    "promptEn": "Which famous work was written by Victor Hugo?",
+    "optionsEn": [
+      "Don Quixote",
+      "Les Misérables",
+      "The Great Gatsby",
+      "Oliver Twist"
+    ],
+    "explanationEn": "Victor Hugo wrote the well-known work \"Les Misérables\".",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_8beb1ca02e": {
+    "promptEn": "Who wrote the famous book \"The Count of Monte Cristo\"?",
+    "optionsEn": [
+      "Herman Melville",
+      "J. D. Salinger",
+      "Alexandre Dumas",
+      "Victor Hugo"
+    ],
+    "explanationEn": "\"The Count of Monte Cristo\" was written by Alexandre Dumas.",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_2dff82c56a": {
+    "promptEn": "Which famous work was written by Alexandre Dumas?",
+    "optionsEn": [
+      "War and Peace",
+      "The Count of Monte Cristo",
+      "The Iliad and the Odyssey",
+      "The War of the Worlds"
+    ],
+    "explanationEn": "Alexandre Dumas wrote the well-known work \"The Count of Monte Cristo\".",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_af559b408e": {
+    "promptEn": "Who wrote the famous work \"The Iliad and the Odyssey\"?",
+    "optionsEn": [
+      "Homer",
+      "H. G. Wells",
+      "Jane Austen",
+      "Herman Melville"
+    ],
+    "explanationEn": "\"The Iliad and the Odyssey\" was written by Homer.",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_75ab1e9eda": {
+    "promptEn": "Which famous work was written by Homer?",
+    "optionsEn": [
+      "Adventures of Huckleberry Finn",
+      "Brave New World",
+      "War and Peace",
+      "The Iliad and the Odyssey"
+    ],
+    "explanationEn": "Homer wrote the well-known work \"The Iliad and the Odyssey\".",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_1e2669a909": {
+    "promptEn": "Who wrote the famous work \"The Divine Comedy\"?",
+    "optionsEn": [
+      "Ray Bradbury",
+      "Emily Brontë",
+      "Dante Alighieri",
+      "Charlotte Brontë"
+    ],
+    "explanationEn": "\"The Divine Comedy\" was written by Dante Alighieri.",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_79425528cb": {
+    "promptEn": "Which famous work was written by Dante Alighieri?",
+    "optionsEn": [
+      "Crime and Punishment",
+      "Oliver Twist",
+      "The Divine Comedy",
+      "The Count of Monte Cristo"
+    ],
+    "explanationEn": "Dante Alighieri wrote the well-known work \"The Divine Comedy\".",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_7b40286b9c": {
+    "promptEn": "Who wrote the famous work \"Faust\"?",
+    "optionsEn": [
+      "Gabriel García Márquez",
+      "Miguel de Cervantes",
+      "Fyodor Dostoevsky",
+      "Johann Wolfgang von Goethe"
+    ],
+    "explanationEn": "\"Faust\" was written by Johann Wolfgang von Goethe.",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_11b4b5fa21": {
+    "promptEn": "Which famous work was written by Johann Wolfgang von Goethe?",
+    "optionsEn": [
+      "Faust",
+      "Harry Potter",
+      "Hamlet",
+      "Jane Eyre"
+    ],
+    "explanationEn": "Johann Wolfgang von Goethe wrote the well-known work \"Faust\".",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_2cbd6582ad": {
+    "promptEn": "Who wrote the famous book \"Frankenstein\"?",
+    "optionsEn": [
+      "H. G. Wells",
+      "Mary Shelley",
+      "Aldous Huxley",
+      "Amos Oz"
+    ],
+    "explanationEn": "\"Frankenstein\" was written by Mary Shelley.",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_d0bc2282e4": {
+    "promptEn": "Which famous work was written by Mary Shelley?",
+    "optionsEn": [
+      "Frankenstein",
+      "Don Quixote",
+      "To Kill a Mockingbird",
+      "The Lord of the Rings"
+    ],
+    "explanationEn": "Mary Shelley wrote the well-known work \"Frankenstein\".",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_9d21f04c23": {
+    "promptEn": "Who wrote the famous book \"Dracula\"?",
+    "optionsEn": [
+      "Franz Kafka",
+      "Homer",
+      "Ray Bradbury",
+      "Bram Stoker"
+    ],
+    "explanationEn": "\"Dracula\" was written by Bram Stoker.",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_d020a5a8e6": {
+    "promptEn": "Which famous work was written by Bram Stoker?",
+    "optionsEn": [
+      "The Little Prince",
+      "The Stranger",
+      "Dracula",
+      "Don Quixote"
+    ],
+    "explanationEn": "Bram Stoker wrote the well-known work \"Dracula\".",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_a0a7f010cf": {
+    "promptEn": "Who wrote the famous book \"Alice in Wonderland\"?",
+    "optionsEn": [
+      "Ray Bradbury",
+      "Lewis Carroll",
+      "Emily Brontë",
+      "Herman Melville"
+    ],
+    "explanationEn": "\"Alice in Wonderland\" was written by Lewis Carroll.",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_269a81f246": {
+    "promptEn": "Which famous work was written by Lewis Carroll?",
+    "optionsEn": [
+      "One Hundred Years of Solitude",
+      "Alice in Wonderland",
+      "War and Peace",
+      "A Tale of Love and Darkness"
+    ],
+    "explanationEn": "Lewis Carroll wrote the well-known work \"Alice in Wonderland\".",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_d9b3a2d675": {
+    "promptEn": "Who wrote the famous book \"The Lord of the Rings\"?",
+    "optionsEn": [
+      "Gabriel García Márquez",
+      "Aldous Huxley",
+      "Alexandre Dumas",
+      "J. R. R. Tolkien"
+    ],
+    "explanationEn": "\"The Lord of the Rings\" was written by J. R. R. Tolkien.",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_c74dc925f4": {
+    "promptEn": "Which famous work was written by J. R. R. Tolkien?",
+    "optionsEn": [
+      "Moby-Dick",
+      "Treasure Island",
+      "The Lord of the Rings",
+      "The Old Man and the Sea"
+    ],
+    "explanationEn": "J. R. R. Tolkien wrote the well-known work \"The Lord of the Rings\".",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_8796bcbe10": {
+    "promptEn": "Who wrote the famous book \"One Hundred Years of Solitude\"?",
+    "optionsEn": [
+      "Gabriel García Márquez",
+      "J. R. R. Tolkien",
+      "J. D. Salinger",
+      "J. K. Rowling"
+    ],
+    "explanationEn": "\"One Hundred Years of Solitude\" was written by Gabriel García Márquez.",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_d40a0f2eaf": {
+    "promptEn": "Who wrote the famous book \"The Catcher in the Rye\"?",
+    "optionsEn": [
+      "J. D. Salinger",
+      "Dante Alighieri",
+      "Herman Melville",
+      "J. R. R. Tolkien"
+    ],
+    "explanationEn": "\"The Catcher in the Rye\" was written by J. D. Salinger.",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_5e2c3ebef2": {
+    "promptEn": "Which famous work was written by J. D. Salinger?",
+    "optionsEn": [
+      "Crime and Punishment",
+      "Les Misérables",
+      "War and Peace",
+      "The Catcher in the Rye"
+    ],
+    "explanationEn": "J. D. Salinger wrote the well-known work \"The Catcher in the Rye\".",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_1b2e83e6be": {
+    "promptEn": "Who wrote the famous book \"To Kill a Mockingbird\"?",
+    "optionsEn": [
+      "Albert Camus",
+      "Harper Lee",
+      "H. G. Wells",
+      "Victor Hugo"
+    ],
+    "explanationEn": "\"To Kill a Mockingbird\" was written by Harper Lee.",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_52a3a638ba": {
+    "promptEn": "Which famous work was written by Harper Lee?",
+    "optionsEn": [
+      "Pride and Prejudice",
+      "Crime and Punishment",
+      "Frankenstein",
+      "To Kill a Mockingbird"
+    ],
+    "explanationEn": "Harper Lee wrote the well-known work \"To Kill a Mockingbird\".",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_ec4dca2407": {
+    "promptEn": "Who wrote the famous book \"The Great Gatsby\"?",
+    "optionsEn": [
+      "Charlotte Brontë",
+      "F. Scott Fitzgerald",
+      "Fyodor Dostoevsky",
+      "Alexandre Dumas"
+    ],
+    "explanationEn": "\"The Great Gatsby\" was written by F. Scott Fitzgerald.",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_739dd8babd": {
+    "promptEn": "Which famous work was written by F. Scott Fitzgerald?",
+    "optionsEn": [
+      "The Lord of the Rings",
+      "To Kill a Mockingbird",
+      "The Great Gatsby",
+      "Don Quixote"
+    ],
+    "explanationEn": "F. Scott Fitzgerald wrote the well-known work \"The Great Gatsby\".",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_28a14b8296": {
+    "promptEn": "Who wrote the famous book \"The Old Man and the Sea\"?",
+    "optionsEn": [
+      "Ernest Hemingway",
+      "George Orwell",
+      "J. D. Salinger",
+      "Miguel de Cervantes"
+    ],
+    "explanationEn": "\"The Old Man and the Sea\" was written by Ernest Hemingway.",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_340c9d28d9": {
+    "promptEn": "Who wrote the famous book \"The Trial\"?",
+    "optionsEn": [
+      "Victor Hugo",
+      "Franz Kafka",
+      "Aldous Huxley",
+      "Leo Tolstoy"
+    ],
+    "explanationEn": "\"The Trial\" was written by Franz Kafka.",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_35c7acfa9a": {
+    "promptEn": "Which famous work was written by Franz Kafka?",
+    "optionsEn": [
+      "The Trial",
+      "The Stranger",
+      "Dracula",
+      "Hamlet"
+    ],
+    "explanationEn": "Franz Kafka wrote the well-known work \"The Trial\".",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_41b338ef33": {
+    "promptEn": "Who wrote the famous book \"The Stranger\"?",
+    "optionsEn": [
+      "Mark Twain",
+      "Homer",
+      "Albert Camus",
+      "Aldous Huxley"
+    ],
+    "explanationEn": "\"The Stranger\" was written by Albert Camus.",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_bf4fcd66d9": {
+    "promptEn": "Which famous work was written by Albert Camus?",
+    "optionsEn": [
+      "Faust",
+      "The Stranger",
+      "Wuthering Heights",
+      "The Old Man and the Sea"
+    ],
+    "explanationEn": "Albert Camus wrote the well-known work \"The Stranger\".",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_e63f20fb6d": {
+    "promptEn": "Who wrote the famous book \"Brave New World\"?",
+    "optionsEn": [
+      "Mark Twain",
+      "J. K. Rowling",
+      "George Orwell",
+      "Aldous Huxley"
+    ],
+    "explanationEn": "\"Brave New World\" was written by Aldous Huxley.",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_7a78b5f778": {
+    "promptEn": "Which famous work was written by Aldous Huxley?",
+    "optionsEn": [
+      "The Divine Comedy",
+      "Frankenstein",
+      "Brave New World",
+      "Fahrenheit 451"
+    ],
+    "explanationEn": "Aldous Huxley wrote the well-known work \"Brave New World\".",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_1d4c39a5ae": {
+    "promptEn": "Who wrote the famous book \"Fahrenheit 451\"?",
+    "optionsEn": [
+      "Ray Bradbury",
+      "Charles Dickens",
+      "Emily Brontë",
+      "H. G. Wells"
+    ],
+    "explanationEn": "\"Fahrenheit 451\" was written by Ray Bradbury.",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_f9d2f8767a": {
+    "promptEn": "Which famous work was written by Ray Bradbury?",
+    "optionsEn": [
+      "The Great Gatsby",
+      "Fahrenheit 451",
+      "Treasure Island",
+      "Don Quixote"
+    ],
+    "explanationEn": "Ray Bradbury wrote the well-known work \"Fahrenheit 451\".",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_adfe672362": {
+    "promptEn": "Who wrote the famous work \"Harry Potter\"?",
+    "optionsEn": [
+      "Ray Bradbury",
+      "Emily Brontë",
+      "J. K. Rowling",
+      "Charlotte Brontë"
+    ],
+    "explanationEn": "\"Harry Potter\" was written by J. K. Rowling.",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_52f2a15ec0": {
+    "promptEn": "Which famous work was written by J. K. Rowling?",
+    "optionsEn": [
+      "Les Misérables",
+      "Wuthering Heights",
+      "Moby-Dick",
+      "Harry Potter"
+    ],
+    "explanationEn": "J. K. Rowling wrote the well-known work \"Harry Potter\".",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_9f3063d59c": {
+    "promptEn": "Who wrote the famous book \"A Tale of Love and Darkness\"?",
+    "optionsEn": [
+      "Amos Oz",
+      "Harper Lee",
+      "Albert Camus",
+      "Franz Kafka"
+    ],
+    "explanationEn": "\"A Tale of Love and Darkness\" was written by Amos Oz.",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_04f1efca22": {
+    "promptEn": "Which famous work was written by Amos Oz?",
+    "optionsEn": [
+      "One Hundred Years of Solitude",
+      "War and Peace",
+      "To Kill a Mockingbird",
+      "A Tale of Love and Darkness"
+    ],
+    "explanationEn": "Amos Oz wrote the well-known work \"A Tale of Love and Darkness\".",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_b1c0a6908f": {
+    "promptEn": "Who wrote the famous book \"Treasure Island\"?",
+    "optionsEn": [
+      "Gabriel García Márquez",
+      "Ernest Hemingway",
+      "Robert Louis Stevenson",
+      "Aldous Huxley"
+    ],
+    "explanationEn": "\"Treasure Island\" was written by Robert Louis Stevenson.",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_8fa116ca1d": {
+    "promptEn": "Which famous work was written by Robert Louis Stevenson?",
+    "optionsEn": [
+      "Treasure Island",
+      "Dracula",
+      "Harry Potter",
+      "Jane Eyre"
+    ],
+    "explanationEn": "Robert Louis Stevenson wrote the well-known work \"Treasure Island\".",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_b2ed14f869": {
+    "promptEn": "Who wrote the famous book \"Adventures of Huckleberry Finn\"?",
+    "optionsEn": [
+      "Dante Alighieri",
+      "Mark Twain",
+      "George Orwell",
+      "Jane Austen"
+    ],
+    "explanationEn": "\"Adventures of Huckleberry Finn\" was written by Mark Twain.",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_bf0afada8c": {
+    "promptEn": "Who wrote the famous book \"Jane Eyre\"?",
+    "optionsEn": [
+      "George Orwell",
+      "Dante Alighieri",
+      "Charlotte Brontë",
+      "Lewis Carroll"
+    ],
+    "explanationEn": "\"Jane Eyre\" was written by Charlotte Brontë.",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_0fdfe66752": {
+    "promptEn": "Which famous work was written by Charlotte Brontë?",
+    "optionsEn": [
+      "Don Quixote",
+      "Moby-Dick",
+      "The Great Gatsby",
+      "Jane Eyre"
+    ],
+    "explanationEn": "Charlotte Brontë wrote the well-known work \"Jane Eyre\".",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_e3479c7ba3": {
+    "promptEn": "Who wrote the famous book \"Wuthering Heights\"?",
+    "optionsEn": [
+      "Mark Twain",
+      "Emily Brontë",
+      "Herman Melville",
+      "Dante Alighieri"
+    ],
+    "explanationEn": "\"Wuthering Heights\" was written by Emily Brontë.",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_8fd056f7b8": {
+    "promptEn": "Which famous work was written by Emily Brontë?",
+    "optionsEn": [
+      "Don Quixote",
+      "War and Peace",
+      "Frankenstein",
+      "Wuthering Heights"
+    ],
+    "explanationEn": "Emily Brontë wrote the well-known work \"Wuthering Heights\".",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_7bff226e75": {
+    "promptEn": "Who wrote the famous book \"Oliver Twist\"?",
+    "optionsEn": [
+      "Emily Brontë",
+      "Ray Bradbury",
+      "Charles Dickens",
+      "Lewis Carroll"
+    ],
+    "explanationEn": "\"Oliver Twist\" was written by Charles Dickens.",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_2cb639e6a1": {
+    "promptEn": "Which famous work was written by Charles Dickens?",
+    "optionsEn": [
+      "Oliver Twist",
+      "Fahrenheit 451",
+      "Wuthering Heights",
+      "Brave New World"
+    ],
+    "explanationEn": "Charles Dickens wrote the well-known work \"Oliver Twist\".",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_72352bee71": {
+    "promptEn": "Who wrote the famous book \"The War of the Worlds\"?",
+    "optionsEn": [
+      "Charles Dickens",
+      "H. G. Wells",
+      "Herman Melville",
+      "Albert Camus"
+    ],
+    "explanationEn": "\"The War of the Worlds\" was written by H. G. Wells.",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_77c10d4937": {
+    "promptEn": "Which famous work was written by H. G. Wells?",
+    "optionsEn": [
+      "Alice in Wonderland",
+      "The War of the Worlds",
+      "Wuthering Heights",
+      "Jane Eyre"
+    ],
+    "explanationEn": "H. G. Wells wrote the well-known work \"The War of the Worlds\".",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_bf6c8d26b7": {
+    "promptEn": "Which iconic artwork was created by Edvard Munch?",
+    "optionsEn": [
+      "Mona Lisa",
+      "The Scream",
+      "The Thinker Statue",
+      "The Starry Night"
+    ],
+    "explanationEn": "The artist Edvard Munch created \"The Scream\" (National Museum in Oslo).",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_34ab47fa59": {
+    "promptEn": "Which iconic artwork was created by Johannes Vermeer?",
+    "optionsEn": [
+      "Composition in Primary Colors",
+      "Sistine Chapel Ceiling",
+      "The Persistence of Memory",
+      "Girl with a Pearl Earring"
+    ],
+    "explanationEn": "The artist Johannes Vermeer created \"Girl with a Pearl Earring\" (Mauritshuis in The Hague).",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_6c7a58aff1": {
+    "promptEn": "Who created the famous artwork \"The Persistence of Memory\"?",
+    "optionsEn": [
+      "Gustav Klimt",
+      "Raphael Sanzio",
+      "Salvador Dalí",
+      "Michelangelo"
+    ],
+    "explanationEn": "The artwork \"The Persistence of Memory\" was created by Salvador Dalí and is housed at the Museum of Modern Art in New York.",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_267b4d0888": {
+    "promptEn": "Which iconic artwork was created by Salvador Dalí?",
+    "optionsEn": [
+      "The School of Athens",
+      "Sistine Chapel Ceiling",
+      "The Persistence of Memory",
+      "Water Lilies Series"
+    ],
+    "explanationEn": "The artist Salvador Dalí created \"The Persistence of Memory\" (Museum of Modern Art in New York).",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_81a0718fde": {
+    "promptEn": "Which iconic artwork was created by Sandro Botticelli?",
+    "optionsEn": [
+      "The Birth of Venus",
+      "Guernica",
+      "Mona Lisa",
+      "The Thinker Statue"
+    ],
+    "explanationEn": "The artist Sandro Botticelli created \"The Birth of Venus\" (Uffizi Gallery in Florence).",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_5128f9df13": {
+    "promptEn": "Who created the famous artwork \"Sistine Chapel Ceiling\"?",
+    "optionsEn": [
+      "Salvador Dalí",
+      "Michelangelo",
+      "Edvard Munch",
+      "Johannes Vermeer"
+    ],
+    "explanationEn": "The \"Sistine Chapel Ceiling\" was created by Michelangelo and is associated with the Vatican and Florence.",
+    "sourceNameEn": "Encyclopedia Britannica"
+  },
+  "q_general_4ce73ccb87": {
+    "promptEn": "Who invented the movable-type printing press?",
+    "optionsEn": [
+      "Johannes Gutenberg",
+      "Daniel Fahrenheit",
+      "Dr. Zvi Tabor",
+      "Thomas Edison"
+    ],
+    "explanationEn": "The movable-type printing press is credited to Johannes Gutenberg (in the 15th century).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_33ec8835d3": {
+    "promptEn": "Which invention is Johannes Gutenberg best known for?",
+    "optionsEn": [
+      "Cinematograph film projector",
+      "Movable-type printing press",
+      "First working laser device",
+      "Telescope for Jupiter's moons"
+    ],
+    "explanationEn": "Johannes Gutenberg is best known for the movable-type printing press (in the 15th century).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_cceb9f7a42": {
+    "promptEn": "Who invented the first commercial telephone?",
+    "optionsEn": [
+      "Guglielmo Marconi",
+      "Daniel Fahrenheit",
+      "George de Mestral",
+      "Alexander Graham Bell"
+    ],
+    "explanationEn": "The first commercial telephone is credited to Alexander Graham Bell (in 1876).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_89a2133b30": {
+    "promptEn": "Which invention is Alexander Graham Bell best known for?",
+    "optionsEn": [
+      "Raised-dot script for the blind",
+      "First working laser device",
+      "First commercial telephone",
+      "Emergency-brake safety elevator"
+    ],
+    "explanationEn": "Alexander Graham Bell is best known for the first commercial telephone (in 1876).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_3cfba4a104": {
+    "promptEn": "Who invented the first powered airplane to fly?",
+    "optionsEn": [
+      "László Bíró",
+      "Samuel Morse",
+      "Edwin Land",
+      "Wright Brothers"
+    ],
+    "explanationEn": "The first powered airplane to fly is credited to the Wright brothers (in 1903).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_bd163b513b": {
+    "promptEn": "Which invention are the Wright brothers best known for?",
+    "optionsEn": [
+      "Long-range wireless radio",
+      "First powered airplane to fly",
+      "Heat-based milk disinfection",
+      "Commercial aspirin medicine"
+    ],
+    "explanationEn": "The Wright brothers are best known for the first powered airplane to fly (in 1903).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_39f57f8bfb": {
+    "promptEn": "Who discovered penicillin, the first antibiotic?",
+    "optionsEn": [
+      "Alexander Fleming",
+      "Lumière Brothers",
+      "Guglielmo Marconi",
+      "Alfred Fielding"
+    ],
+    "explanationEn": "Penicillin, the first antibiotic, is credited to Alexander Fleming (in 1928).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_cb1ff70067": {
+    "promptEn": "Which invention is Alexander Fleming best known for?",
+    "optionsEn": [
+      "Electric generator and induction",
+      "Modern drip irrigation system",
+      "Penicillin, the first antibiotic",
+      "Ancient Chinese papermaking"
+    ],
+    "explanationEn": "Alexander Fleming is best known for penicillin, the first antibiotic (in 1928).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_e96b0c5341": {
+    "promptEn": "Who invented the explosive dynamite?",
+    "optionsEn": [
+      "Spencer Silver",
+      "Alfred Nobel",
+      "Simcha Blass",
+      "Elisha Otis"
+    ],
+    "explanationEn": "The explosive dynamite is credited to Alfred Nobel (in 1867).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_a646324f04": {
+    "promptEn": "Which invention is Alfred Nobel best known for?",
+    "optionsEn": [
+      "Dynamite, a high explosive",
+      "Automobile windshield wipers",
+      "Commercial aspirin medicine",
+      "Plant-inspired Velcro fastener"
+    ],
+    "explanationEn": "Alfred Nobel is best known for the explosive dynamite (in 1867).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_469cc531e5": {
+    "promptEn": "Who invented the process of disinfecting milk with heat?",
+    "optionsEn": [
+      "Spencer Silver",
+      "Ernő Rubik",
+      "James Watt",
+      "Louis Pasteur"
+    ],
+    "explanationEn": "The process of disinfecting milk with heat is credited to Louis Pasteur (in the 19th century).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_83a0898ded": {
+    "promptEn": "Which invention is Louis Pasteur best known for?",
+    "optionsEn": [
+      "Telescope for Jupiter's moons",
+      "First commercial telephone",
+      "Heat-based milk disinfection",
+      "Solar water heater collector"
+    ],
+    "explanationEn": "Louis Pasteur is best known for the process of disinfecting milk with heat (in the 19th century).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_68740415fc": {
+    "promptEn": "Who invented medical X-ray photography?",
+    "optionsEn": [
+      "Theodore Maiman",
+      "Wilhelm Röntgen",
+      "Lumière Brothers",
+      "Felix Hoffmann"
+    ],
+    "explanationEn": "Medical X-ray photography is credited to Wilhelm Röntgen (in 1895).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_b55fd780b9": {
+    "promptEn": "Which invention is Wilhelm Röntgen best known for?",
+    "optionsEn": [
+      "Medical X-ray photography",
+      "The world's first vaccine",
+      "Colorful Hungarian puzzle cube",
+      "The first medical stethoscope"
+    ],
+    "explanationEn": "Wilhelm Röntgen is best known for medical X-ray photography (in 1895).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_de8044bdef": {
+    "promptEn": "Who invented the raised-dot writing system for the blind?",
+    "optionsEn": [
+      "Edward Jenner",
+      "James Watt",
+      "Louis Braille",
+      "Nils Bohlin"
+    ],
+    "explanationEn": "The raised-dot writing system for the blind is credited to Louis Braille (in the 19th century).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_720d890fb7": {
+    "promptEn": "Which invention is Louis Braille best known for?",
+    "optionsEn": [
+      "First commercial sewing machine",
+      "Modern alternating-current motor",
+      "Polaroid instant-film camera",
+      "Raised-dot script for the blind"
+    ],
+    "explanationEn": "Louis Braille is best known for the raised-dot writing system for the blind (in the 19th century).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_98dbeda270": {
+    "promptEn": "Who invented the electric telegraph and dot-dash code?",
+    "optionsEn": [
+      "Louis Pasteur",
+      "Samuel Morse",
+      "Louis Braille",
+      "Simcha Blass"
+    ],
+    "explanationEn": "The electric telegraph and dot-dash code are credited to Samuel Morse (in the 19th century).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_1e3eb83e79": {
+    "promptEn": "Which invention is Samuel Morse best known for?",
+    "optionsEn": [
+      "Colorful Hungarian puzzle cube",
+      "Raised-dot script for the blind",
+      "Telegraph and dot-dash code",
+      "Movable-type printing press"
+    ],
+    "explanationEn": "Samuel Morse is best known for the electric telegraph and dot-dash code (in the 19th century).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_da6fd3fdba": {
+    "promptEn": "Who invented the colorful Hungarian puzzle cube?",
+    "optionsEn": [
+      "Ernő Rubik",
+      "Simcha Blass",
+      "László Bíró",
+      "Nikola Tesla"
+    ],
+    "explanationEn": "The colorful Hungarian puzzle cube is credited to Ernő Rubik (in 1974).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_04b19184f7": {
+    "promptEn": "Which invention is Ernő Rubik best known for?",
+    "optionsEn": [
+      "Telescope for Jupiter's moons",
+      "Improved industrial steam engine",
+      "Lightning rod and bifocals",
+      "Colorful Hungarian puzzle cube"
+    ],
+    "explanationEn": "Ernő Rubik is best known for the colorful Hungarian puzzle cube (in 1974).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_ad72c19184": {
+    "promptEn": "Who invented the commercial incandescent light bulb and the phonograph?",
+    "optionsEn": [
+      "Johannes Gutenberg",
+      "Galileo Galilei",
+      "Thomas Edison",
+      "Nikola Tesla"
+    ],
+    "explanationEn": "The commercial incandescent light bulb and the phonograph are credited to Thomas Edison (in the late 19th century).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_04d11f5f76": {
+    "promptEn": "Which invention is Thomas Edison best known for?",
+    "optionsEn": [
+      "Movable-type printing press",
+      "Modern drip irrigation system",
+      "Emergency-brake safety elevator",
+      "Incandescent bulb and phonograph"
+    ],
+    "explanationEn": "Thomas Edison is best known for the commercial incandescent light bulb and the phonograph (in the late 19th century).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_439b35dd3d": {
+    "promptEn": "Who invented the modern alternating-current motor?",
+    "optionsEn": [
+      "Nikola Tesla",
+      "Percy Spencer",
+      "Edwin Land",
+      "Edward Jenner"
+    ],
+    "explanationEn": "The modern alternating-current motor is credited to Nikola Tesla (in the late 19th century).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_e2fad9b004": {
+    "promptEn": "Which invention is Nikola Tesla best known for?",
+    "optionsEn": [
+      "The first medical stethoscope",
+      "Modern alternating-current motor",
+      "Long-range wireless radio",
+      "Plant-inspired Velcro fastener"
+    ],
+    "explanationEn": "Nikola Tesla is best known for the modern alternating-current motor (in the late 19th century).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_cf65f55525": {
+    "promptEn": "Who invented long-range wireless radio?",
+    "optionsEn": [
+      "Guglielmo Marconi",
+      "Theodore Maiman",
+      "Alessandro Volta",
+      "Alexander Fleming"
+    ],
+    "explanationEn": "Long-range wireless radio is credited to Guglielmo Marconi (in the late 19th century).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_8c7b9891c9": {
+    "promptEn": "Which invention is Guglielmo Marconi best known for?",
+    "optionsEn": [
+      "Movable-type printing press",
+      "Long-range wireless radio",
+      "Plant-inspired Velcro fastener",
+      "Medical X-ray photography"
+    ],
+    "explanationEn": "Guglielmo Marconi is best known for long-range wireless radio (in the late 19th century).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_822500b2e8": {
+    "promptEn": "Who invented the world's first vaccine?",
+    "optionsEn": [
+      "Elisha Otis",
+      "Nils Bohlin",
+      "Edward Jenner",
+      "Wilhelm Röntgen"
+    ],
+    "explanationEn": "The world's first vaccine is credited to Edward Jenner (in 1796).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_2c51db4f5c": {
+    "promptEn": "Which invention is Edward Jenner best known for?",
+    "optionsEn": [
+      "Self-stick Post-it notes",
+      "Protective bubble wrap sheet",
+      "The first electric battery",
+      "The world's first vaccine"
+    ],
+    "explanationEn": "Edward Jenner is best known for the world's first vaccine (in 1796).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_c8bbe5cf82": {
+    "promptEn": "Who invented the improved industrial steam engine?",
+    "optionsEn": [
+      "Nikola Tesla",
+      "James Watt",
+      "Percy Spencer",
+      "Elisha Otis"
+    ],
+    "explanationEn": "The improved industrial steam engine is credited to James Watt (in the 18th century).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_7dbe1ebcfa": {
+    "promptEn": "Which invention is James Watt best known for?",
+    "optionsEn": [
+      "First electronic television",
+      "First commercial sewing machine",
+      "Improved industrial steam engine",
+      "Modern drip irrigation system"
+    ],
+    "explanationEn": "James Watt is best known for the improved industrial steam engine (in the 18th century).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_374e52dddd": {
+    "promptEn": "Who invented the first medical stethoscope?",
+    "optionsEn": [
+      "Edwin Land",
+      "Wright Brothers",
+      "László Bíró",
+      "René Laennec"
+    ],
+    "explanationEn": "The first medical stethoscope is credited to René Laennec (in 1816).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_63893b7b20": {
+    "promptEn": "Which invention is René Laennec best known for?",
+    "optionsEn": [
+      "The first medical stethoscope",
+      "Solar water heater collector",
+      "Colorful Hungarian puzzle cube",
+      "The first electric battery"
+    ],
+    "explanationEn": "René Laennec is best known for the first medical stethoscope (in 1816).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_cec625c42e": {
+    "promptEn": "Who invented plant-inspired Velcro fasteners?",
+    "optionsEn": [
+      "George de Mestral",
+      "Lumière Brothers",
+      "Dr. Zvi Tabor",
+      "Nikola Tesla"
+    ],
+    "explanationEn": "Plant-inspired Velcro is credited to George de Mestral (in 1941).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_df69ae0db0": {
+    "promptEn": "Which invention is George de Mestral best known for?",
+    "optionsEn": [
+      "Modern alternating-current motor",
+      "Plant-inspired Velcro fastener",
+      "Lightning rod and bifocals",
+      "First powered airplane to fly"
+    ],
+    "explanationEn": "George de Mestral is best known for plant-inspired Velcro fasteners (in 1941).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_585d840a2c": {
+    "promptEn": "Who invented the modern ballpoint pen?",
+    "optionsEn": [
+      "Edwin Land",
+      "Louis Pasteur",
+      "László Bíró",
+      "James Watt"
+    ],
+    "explanationEn": "The modern ballpoint pen is credited to László Bíró (in 1938).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_7bebc83fca": {
+    "promptEn": "Which invention is László Bíró best known for?",
+    "optionsEn": [
+      "Colorful Hungarian puzzle cube",
+      "Long-range wireless radio",
+      "Plant-inspired Velcro fastener",
+      "The modern ballpoint pen"
+    ],
+    "explanationEn": "László Bíró is best known for the modern ballpoint pen (in 1938).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_874cc567bd": {
+    "promptEn": "Who invented the safety elevator with an emergency brake?",
+    "optionsEn": [
+      "Nikola Tesla",
+      "Elisha Otis",
+      "Mary Anderson",
+      "Felix Hoffmann"
+    ],
+    "explanationEn": "The safety elevator with an emergency brake is credited to Elisha Otis (in 1852).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_e5474fc9b2": {
+    "promptEn": "Which invention is Elisha Otis best known for?",
+    "optionsEn": [
+      "Emergency-brake safety elevator",
+      "First commercial telephone",
+      "Raised-dot script for the blind",
+      "First working laser device"
+    ],
+    "explanationEn": "Elisha Otis is best known for the safety elevator with an emergency brake (in 1852).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_a2811db489": {
+    "promptEn": "Who invented the household microwave oven?",
+    "optionsEn": [
+      "Louis Braille",
+      "Edwin Land",
+      "László Bíró",
+      "Percy Spencer"
+    ],
+    "explanationEn": "The household microwave oven is credited to Percy Spencer (in 1945).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_a50a4bd250": {
+    "promptEn": "Which invention is Percy Spencer best known for?",
+    "optionsEn": [
+      "The world's first vaccine",
+      "Solar water heater collector",
+      "Household microwave oven",
+      "The modern ballpoint pen"
+    ],
+    "explanationEn": "Percy Spencer is best known for the household microwave oven (in 1945).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_fc184b1eac": {
+    "promptEn": "Who invented the first electronic television?",
+    "optionsEn": [
+      "Lumière Brothers",
+      "Alfred Fielding",
+      "Guglielmo Marconi",
+      "Philo Farnsworth"
+    ],
+    "explanationEn": "The first electronic television is credited to Philo Farnsworth (in 1927).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_49799111db": {
+    "promptEn": "Which invention is Philo Farnsworth best known for?",
+    "optionsEn": [
+      "First electronic television",
+      "First commercial telephone",
+      "Improved industrial steam engine",
+      "Ancient Chinese papermaking"
+    ],
+    "explanationEn": "Philo Farnsworth is best known for the first electronic television (in 1927).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_ce5bd09860": {
+    "promptEn": "Who invented the Polaroid instant camera?",
+    "optionsEn": [
+      "Simcha Blass",
+      "Spencer Silver",
+      "Edwin Land",
+      "Elisha Otis"
+    ],
+    "explanationEn": "The Polaroid instant camera is credited to Edwin Land (in 1948).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_5c159cd01c": {
+    "promptEn": "Which invention is Edwin Land best known for?",
+    "optionsEn": [
+      "Colorful Hungarian puzzle cube",
+      "Polaroid instant-film camera",
+      "Electric generator and induction",
+      "First commercial sewing machine"
+    ],
+    "explanationEn": "Edwin Land is best known for the Polaroid instant camera (in 1948).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_4c2e117678": {
+    "promptEn": "Who invented the first working laser?",
+    "optionsEn": [
+      "Elisha Otis",
+      "Theodore Maiman",
+      "Michael Faraday",
+      "Edward Jenner"
+    ],
+    "explanationEn": "The first working laser is credited to Theodore Maiman (in 1960).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_cad0060e0b": {
+    "promptEn": "Which invention is Theodore Maiman best known for?",
+    "optionsEn": [
+      "Heat-based milk disinfection",
+      "Improved industrial steam engine",
+      "First working laser device",
+      "The first medical stethoscope"
+    ],
+    "explanationEn": "Theodore Maiman is best known for the first working laser (in 1960).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_4824cc9e78": {
+    "promptEn": "Who invented the modern drip irrigation system?",
+    "optionsEn": [
+      "Mary Anderson",
+      "László Bíró",
+      "Alfred Nobel",
+      "Simcha Blass"
+    ],
+    "explanationEn": "The modern drip irrigation system is credited to Simcha Blass (in Israel).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_a8ec8154a6": {
+    "promptEn": "Which invention is Simcha Blass best known for?",
+    "optionsEn": [
+      "Modern drip irrigation system",
+      "Lightning rod and bifocals",
+      "Polaroid instant-film camera",
+      "Cinematograph film projector"
+    ],
+    "explanationEn": "Simcha Blass is best known for the modern drip irrigation system (in Israel).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_7fe65eed20": {
+    "promptEn": "Who invented the solar collector for solar water heaters?",
+    "optionsEn": [
+      "Johannes Gutenberg",
+      "Felix Hoffmann",
+      "Dr. Zvi Tabor",
+      "Spencer Silver"
+    ],
+    "explanationEn": "The solar collector for solar water heaters is credited to Dr. Zvi Tabor (in Israel).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_04aa5c4993": {
+    "promptEn": "Which invention is Dr. Zvi Tabor best known for?",
+    "optionsEn": [
+      "Solar water heater collector",
+      "Accurate mercury thermometer",
+      "Modern alternating-current motor",
+      "Commercial aspirin medicine"
+    ],
+    "explanationEn": "Dr. Zvi Tabor is best known for the solar collector for solar water heaters (in Israel).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_db9351898e": {
+    "promptEn": "Who invented the lightning rod and bifocal glasses?",
+    "optionsEn": [
+      "Thomas Edison",
+      "Galileo Galilei",
+      "Alexander Fleming",
+      "Benjamin Franklin"
+    ],
+    "explanationEn": "The lightning rod and bifocal glasses are credited to Benjamin Franklin (in the 18th century).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_c047083e7e": {
+    "promptEn": "Which invention is Benjamin Franklin best known for?",
+    "optionsEn": [
+      "Telescope for Jupiter's moons",
+      "Lightning rod and bifocals",
+      "Colorful Hungarian puzzle cube",
+      "First commercial sewing machine"
+    ],
+    "explanationEn": "Benjamin Franklin is best known for the lightning rod and bifocal glasses (in the 18th century).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_8f8299ac34": {
+    "promptEn": "Who invented the cinematograph film projector?",
+    "optionsEn": [
+      "Nils Bohlin",
+      "Mary Anderson",
+      "Lumière Brothers",
+      "Daniel Fahrenheit"
+    ],
+    "explanationEn": "The cinematograph film projector is credited to the Lumière brothers (in 1895).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_51984ee0c3": {
+    "promptEn": "Which invention are the Lumière brothers best known for?",
+    "optionsEn": [
+      "Cinematograph film projector",
+      "Penicillin, the first antibiotic",
+      "First commercial sewing machine",
+      "Emergency-brake safety elevator"
+    ],
+    "explanationEn": "The Lumière brothers are best known for the cinematograph film projector (in 1895).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_d135508c4e": {
+    "promptEn": "Who invented the accurate mercury thermometer?",
+    "optionsEn": [
+      "Alexander Fleming",
+      "Daniel Fahrenheit",
+      "Nikola Tesla",
+      "Alfred Fielding"
+    ],
+    "explanationEn": "The accurate mercury thermometer is credited to Daniel Fahrenheit (in 1714).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_dbf611061a": {
+    "promptEn": "Which invention is Daniel Fahrenheit best known for?",
+    "optionsEn": [
+      "Commercial aspirin medicine",
+      "Self-stick Post-it notes",
+      "Heat-based milk disinfection",
+      "Accurate mercury thermometer"
+    ],
+    "explanationEn": "Daniel Fahrenheit is best known for the accurate mercury thermometer (in 1714).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_ae90b71be6": {
+    "promptEn": "Who invented the ancient Chinese papermaking process?",
+    "optionsEn": [
+      "Mary Anderson",
+      "Cai Lun",
+      "Spencer Silver",
+      "René Laennec"
+    ],
+    "explanationEn": "The ancient Chinese papermaking process is credited to Cai Lun (in 105 CE).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_96183e6706": {
+    "promptEn": "Which invention is Cai Lun best known for?",
+    "optionsEn": [
+      "Movable-type printing press",
+      "Incandescent bulb and phonograph",
+      "Lightning rod and bifocals",
+      "Ancient Chinese papermaking"
+    ],
+    "explanationEn": "Cai Lun is best known for the ancient Chinese papermaking process (in 105 CE).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_fc73f14bde": {
+    "promptEn": "Who invented Post-it sticky notes?",
+    "optionsEn": [
+      "Spencer Silver",
+      "Alfred Nobel",
+      "Elisha Otis",
+      "Thomas Edison"
+    ],
+    "explanationEn": "Post-it sticky notes are credited to Spencer Silver (in the 1970s).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_4c453d8317": {
+    "promptEn": "Which invention is Spencer Silver best known for?",
+    "optionsEn": [
+      "Lightning rod and bifocals",
+      "First powered airplane to fly",
+      "Self-stick Post-it notes",
+      "Accurate mercury thermometer"
+    ],
+    "explanationEn": "Spencer Silver is best known for Post-it sticky notes (in the 1970s).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_d78d1b83de": {
+    "promptEn": "Who invented automobile windshield wipers?",
+    "optionsEn": [
+      "Wilhelm Röntgen",
+      "Edward Jenner",
+      "Mary Anderson",
+      "Nils Bohlin"
+    ],
+    "explanationEn": "Automobile windshield wipers are credited to Mary Anderson (in 1903).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_5c477b9520": {
+    "promptEn": "Which invention is Mary Anderson best known for?",
+    "optionsEn": [
+      "The first electric battery",
+      "Automobile windshield wipers",
+      "Self-stick Post-it notes",
+      "Protective bubble wrap sheet"
+    ],
+    "explanationEn": "Mary Anderson is best known for automobile windshield wipers (in 1903).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_cd461ad59e": {
+    "promptEn": "Who invented the first commercial sewing machine?",
+    "optionsEn": [
+      "Isaac Singer",
+      "Samuel Morse",
+      "Alfred Nobel",
+      "Nils Bohlin"
+    ],
+    "explanationEn": "The first commercial sewing machine is credited to Isaac Singer (in 1851).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_b091cb3b4e": {
+    "promptEn": "Which invention is Isaac Singer best known for?",
+    "optionsEn": [
+      "Electric generator and induction",
+      "Incandescent bulb and phonograph",
+      "First electronic television",
+      "First commercial sewing machine"
+    ],
+    "explanationEn": "Isaac Singer is best known for the first commercial sewing machine (in 1851).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_46aa14714f": {
+    "promptEn": "Who invented the three-point seat belt?",
+    "optionsEn": [
+      "Samuel Morse",
+      "Edward Jenner",
+      "Mary Anderson",
+      "Nils Bohlin"
+    ],
+    "explanationEn": "The three-point seat belt is credited to Nils Bohlin (in 1959).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_1bbc015079": {
+    "promptEn": "Which invention is Nils Bohlin best known for?",
+    "optionsEn": [
+      "Three-point safety seat belt",
+      "Modern alternating-current motor",
+      "Long-range wireless radio",
+      "Modern drip irrigation system"
+    ],
+    "explanationEn": "Nils Bohlin is best known for the three-point seat belt (in 1959).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_dd217241d6": {
+    "promptEn": "Who invented the telescope that discovered Jupiter's moons?",
+    "optionsEn": [
+      "Elisha Otis",
+      "Galileo Galilei",
+      "Edward Jenner",
+      "Guglielmo Marconi"
+    ],
+    "explanationEn": "The telescope that discovered Jupiter's moons is credited to Galileo Galilei (in 1609).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_deb8ffafa9": {
+    "promptEn": "Which invention is Galileo Galilei best known for?",
+    "optionsEn": [
+      "Heat-based milk disinfection",
+      "Long-range wireless radio",
+      "Telescope for Jupiter's moons",
+      "Modern alternating-current motor"
+    ],
+    "explanationEn": "Galileo Galilei is best known for the telescope that discovered Jupiter's moons (in 1609).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_0a85588eb0": {
+    "promptEn": "Who invented the first electric battery?",
+    "optionsEn": [
+      "Thomas Edison",
+      "Dr. Zvi Tabor",
+      "Alessandro Volta",
+      "Johannes Gutenberg"
+    ],
+    "explanationEn": "The first electric battery is credited to Alessandro Volta (in 1800).",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_9675d8d180": {
+    "promptEn": "Which invention is Alessandro Volta best known for?",
+    "optionsEn": [
+      "The first electric battery",
+      "Telescope for Jupiter's moons",
+      "First working laser device",
+      "Automobile windshield wipers"
+    ],
+    "explanationEn": "Alessandro Volta is best known for the first electric battery (in 1800).",
+    "sourceNameEn": "Encyclopaedia Britannica"
   }
 }

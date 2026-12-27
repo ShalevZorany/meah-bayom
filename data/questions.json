@@ -125478,5 +125478,2165 @@
     "visualPayload": null,
     "verificationStatus": "verified",
     "contentHash": "00166238d76f762a"
+  },
+  {
+    "id": "q_politics_ea2550b764",
+    "categoryId": "politics",
+    "difficulty": "easy",
+    "prompt": "כמה שנים נמשכת כהונת נשיא מדינת ישראל לפי החוק?",
+    "options": [
+      "ארבע שנים",
+      "חמש שנים",
+      "שש שנים",
+      "שבע שנים"
+    ],
+    "correctIndex": 3,
+    "explanation": "לפי חוק יסוד נשיא המדינה, נשיא ישראל נבחר על ידי הכנסת לתקופת כהונה אחת בת שבע שנים.",
+    "sourceName": "אתר הכנסת",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "ea2550b764f3f047"
+  },
+  {
+    "id": "q_politics_0b50d42cbd",
+    "categoryId": "politics",
+    "difficulty": "easy",
+    "prompt": "איזו רשות בישראל אחראית על חקיקת חוקים ואישור תקציב המדינה?",
+    "options": [
+      "הרשות המחוקקת",
+      "הרשות המבצעת",
+      "הרשות השופטת",
+      "הרשות המוניציפלית"
+    ],
+    "correctIndex": 0,
+    "explanation": "הכנסת היא הרשות המחוקקת של ישראל והיא מחוקקת חוקים, מפקחת על הממשלה ומאשרת את תקציב המדינה.",
+    "sourceName": "אתר הכנסת",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "0b50d42cbd79fa7a"
+  },
+  {
+    "id": "q_politics_48729c21a8",
+    "categoryId": "politics",
+    "difficulty": "medium",
+    "prompt": "באיזה משכן בירושלים התכנסה הכנסת לפני חנוכת הבניין הקבוע בגבעת רם ב-1966?",
+    "options": [
+      "בית הנשיא",
+      "בית אנה טיכו",
+      "בית פרומין",
+      "בית הנסן"
+    ],
+    "correctIndex": 2,
+    "explanation": "בין השנים 1950 ל-1966 פעלה הכנסת בבית פרומין ברחוב המלך גורג בירושלים, עד המעבר למשכן הקבע.",
+    "sourceName": "ארכיון הכנסת",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "48729c21a8089e3a"
+  },
+  {
+    "id": "q_politics_3d6752f8f1",
+    "categoryId": "politics",
+    "difficulty": "medium",
+    "prompt": "מהו מספר המינימום של קריאות במליאה הדרוש כדי שהצעת חוק בישראל תהפוך לחוק?",
+    "options": [
+      "שתי קריאות",
+      "שלוש קריאות",
+      "ארבע קריאות",
+      "חמש קריאות"
+    ],
+    "correctIndex": 1,
+    "explanation": "כל הצעת חוק בישראל חייבת לעבור קריאה ראשונה, שנייה ושלישית במליאת הכנסת כדי להיכנס לספר החוקים.",
+    "sourceName": "אתר הכנסת",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "3d6752f8f1e83e8b"
+  },
+  {
+    "id": "q_politics_af2271d3d3",
+    "categoryId": "politics",
+    "difficulty": "easy",
+    "prompt": "כמה מדינות חברות קבועות בעלות זכות וטו יושבות במועצת הביטחון של האו\"ם?",
+    "options": [
+      "עשר מדינות",
+      "תשע מדינות",
+      "שבע מדינות",
+      "חמש מדינות"
+    ],
+    "correctIndex": 3,
+    "explanation": "חמש החברות הקבועות במועצת הביטחון הן ארצות הברית, בריטניה, צרפת, רוסיה וסין, ולכל אחת זכות וטו.",
+    "sourceName": "אתר האו\"ם",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "af2271d3d33a45f0"
+  },
+  {
+    "id": "q_politics_f251327239",
+    "categoryId": "politics",
+    "difficulty": "medium",
+    "prompt": "כמה שופטים מכהנים בבית המשפט העליון של ארצות הברית?",
+    "options": [
+      "תשעה שופטים",
+      "חמישה עשר שופטים",
+      "שבעה שופטים",
+      "אחד עשר שופטים"
+    ],
+    "correctIndex": 0,
+    "explanation": "מאז שנת 1869 מונה בית המשפט העליון של ארצות הברית נשיא אחד ושמונה שופטים נוספים, סך הכול תשעה.",
+    "sourceName": "אתר בית המשפט העליון האמריקאי",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "f2513272399f0954"
+  },
+  {
+    "id": "q_politics_028484a928",
+    "categoryId": "politics",
+    "difficulty": "easy",
+    "prompt": "מהו שמו של הבית העליון בפרלמנט של ארצות הברית?",
+    "options": [
+      "הקבינט",
+      "הקונגרס",
+      "הסנאט",
+      "הפרלמנט"
+    ],
+    "correctIndex": 2,
+    "explanation": "הקונגרס האמריקאי מורכב משני בתים: בית הנבחרים כבית תחתון והסנאט כבית עליון ובו 100 סנאטורים.",
+    "sourceName": "אנציקלופדיה בריטניקה",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "028484a92829fe1e"
+  },
+  {
+    "id": "q_politics_b3b432f9a2",
+    "categoryId": "politics",
+    "difficulty": "medium",
+    "prompt": "באיזו עיר בצרפת מתכנסות מליאות הפרלמנט האירופי באופן רשמי?",
+    "options": [
+      "שטרסבורג",
+      "טולוז",
+      "מרסיי",
+      "ליון"
+    ],
+    "correctIndex": 0,
+    "explanation": "לצד פעילות בבריסל, המושב הרשמי של מליאת הפרלמנט האירופי נקבע בעיר שטרסבורג שבמזרח צרפת.",
+    "sourceName": "אתר הפרלמנט האירופי",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "b3b432f9a20dab92"
+  },
+  {
+    "id": "q_politics_bc3dd12917",
+    "categoryId": "politics",
+    "difficulty": "hard",
+    "prompt": "באיזו שנה נחתמה אמנת מאסטריכט שייסדה רשמית את האיחוד האירופי?",
+    "options": [
+      "1997",
+      "2001",
+      "1986",
+      "1992"
+    ],
+    "correctIndex": 3,
+    "explanation": "אמנת מאסטריכט נחתמה בהולנד בפברואר 1992, ייסדה את האיחוד האירופי וסללה את הדרך להשקת מטבע האירו.",
+    "sourceName": "אתר האיחוד האירופי",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "bc3dd129177a0d58"
+  },
+  {
+    "id": "q_politics_189bc55fba",
+    "categoryId": "politics",
+    "difficulty": "medium",
+    "prompt": "מי הייתה האישה הראשונה שנבחרה לראשות ממשלת בריטניה?",
+    "options": [
+      "אנגלה מרקל",
+      "מרגרט תאצר",
+      "אינדירה גנדי",
+      "תרזה מיי"
+    ],
+    "correctIndex": 1,
+    "explanation": "מרגרט תאצר נכנסה לתפקיד ראש ממשלת בריטניה בשנת 1979 וכיהנה בו אחת עשרה שנה עד 1990.",
+    "sourceName": "אנציקלופדיה בריטניקה",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "189bc55fba4060f5"
+  },
+  {
+    "id": "q_politics_ce37b5629a",
+    "categoryId": "politics",
+    "difficulty": "easy",
+    "prompt": "מהי שיטת הממשל המרכזית הנהוגה בשווייץ מאז 1848?",
+    "options": [
+      "רפובליקה פדרלית",
+      "דוכסות גדולה",
+      "אימפריה ימית",
+      "מונרכיה חוקתית"
+    ],
+    "correctIndex": 0,
+    "explanation": "שווייץ היא רפובליקה פדרלית המורכבת מ-26 קנטונים וידועה בשימוש נרחב במשאלי עם ישירים.",
+    "sourceName": "אתר ממשלת שווייץ",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "ce37b5629a40d4b4"
+  },
+  {
+    "id": "q_politics_d06e1ad68c",
+    "categoryId": "politics",
+    "difficulty": "hard",
+    "prompt": "מי כיהן כנשיאה השני של מדינת ישראל אחרי חיים ויצמן?",
+    "options": [
+      "זלמן שזר",
+      "יצחק נבון",
+      "יצחק בן-צבי",
+      "אפרים קציר"
+    ],
+    "correctIndex": 2,
+    "explanation": "יצחק בן-צבי כיהן כנשיאה השני של ישראל מ-1952 ועד מותו ב-1963 והוא הנשיא היחיד שנבחר לשלוש כהונות.",
+    "sourceName": "אתר בית הנשיא",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "d06e1ad68c66dbfa"
+  },
+  {
+    "id": "q_politics_49fb2acc84",
+    "categoryId": "politics",
+    "difficulty": "medium",
+    "prompt": "מהו מספר חברי הפרלמנט הפדרלי בקנדה שממלאים את בית הנבחרים באוטווה?",
+    "options": [
+      "האספה הפדרלית",
+      "בית הנבחרים הקנדי",
+      "לשכת הקאנצלר",
+      "מועצת הקנטונים"
+    ],
+    "correctIndex": 1,
+    "explanation": "הפרלמנט של קנדה יושב באוטווה וכולל את הסנאט הממונה ואת בית הנבחרים הקנדי הנבחר בידי האזרחים.",
+    "sourceName": "אתר הפרלמנט של קנדה",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "49fb2acc84a05e53"
+  },
+  {
+    "id": "q_politics_75d39f5b1b",
+    "categoryId": "politics",
+    "difficulty": "hard",
+    "prompt": "איזו מדינה הייתה הראשונה בעולם שהעניקה לנשים זכות הצבעה בבחירות לאומיות ב-1893?",
+    "options": [
+      "אוסטרליה",
+      "פינלנד",
+      "נורווגיה",
+      "ניו זילנד"
+    ],
+    "correctIndex": 3,
+    "explanation": "בשנת 1893 חוקקה ניו זילנד את חוק הבחירות שהעניק לכל הנשים במדינה זכות הצבעה בבחירות לפרלמנט.",
+    "sourceName": "אנציקלופדיה בריטניקה",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "75d39f5b1b4e487d"
+  },
+  {
+    "id": "q_politics_ded3490f7e",
+    "categoryId": "politics",
+    "difficulty": "medium",
+    "prompt": "מהו שמו של המשכן הרשמי של נשיא צרפת בפריז?",
+    "options": [
+      "ארמון שונברון",
+      "ארמון ורסאי",
+      "ארמון הלובר",
+      "ארמון האליזה"
+    ],
+    "correctIndex": 3,
+    "explanation": "ארמון האליזה שבמרכז פריז משמש כמעון הרשמי וכמשכנו של נשיא הרפובליקה הצרפתית מאז 1848.",
+    "sourceName": "אתר נשיאות צרפת",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "ded3490f7e6e13a2"
+  },
+  {
+    "id": "q_politics_638e9b9d85",
+    "categoryId": "politics",
+    "difficulty": "easy",
+    "prompt": "מהי כתובת המעון הרשמי המפורסם של ראש ממשלת בריטניה בלונדון?",
+    "options": [
+      "דאונינג 10",
+      "פיקדילי 40",
+      "בייקר 221",
+      "אוקספורד 15"
+    ],
+    "correctIndex": 0,
+    "explanation": "רחוב דאונינג 10 בלונדון הוא מעונו ומשרדו הרשמי של ראש ממשלת בריטניה כבר מאות שנים.",
+    "sourceName": "אתר ממשלת בריטניה",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "638e9b9d857d2c97"
+  },
+  {
+    "id": "q_politics_5168107333",
+    "categoryId": "politics",
+    "difficulty": "hard",
+    "prompt": "כמה כוכבים זהובים מופיעים במעגל על דגל האיחוד האירופי?",
+    "options": [
+      "עשרה כוכבים",
+      "שנים עשר כוכבים",
+      "עשרים ושבעה כוכבים",
+      "חמישה עשר כוכבים"
+    ],
+    "correctIndex": 1,
+    "explanation": "דגל האיחוד האירופי כולל תמיד שנים עשר כוכבים המסמלים אחדות ושלמות, ללא תלות במספר המדינות החברות.",
+    "sourceName": "אתר האיחוד האירופי",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "516810733394eed6"
+  },
+  {
+    "id": "q_politics_9df00a05b0",
+    "categoryId": "politics",
+    "difficulty": "medium",
+    "prompt": "באיזו שנה הוקם ארגון האומות המאוחדות לאחר מלחמת העולם השנייה?",
+    "options": [
+      "1942",
+      "1951",
+      "1945",
+      "1948"
+    ],
+    "correctIndex": 2,
+    "explanation": "אמנת האו\"ם נחתמה בסן פרנסיסקו ביוני 1945 והארגון החל לפעול רשמית באוקטובר של אותה שנה.",
+    "sourceName": "אתר האו\"ם",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "9df00a05b01226cc"
+  },
+  {
+    "id": "q_politics_afde91b7d5",
+    "categoryId": "politics",
+    "difficulty": "medium",
+    "prompt": "איזה תואר נושא ראש הרשות המבצעת של גרמניה הפדרלית?",
+    "options": [
+      "סנאטור",
+      "דוכס עליון",
+      "קאנצלר",
+      "מושל כללי"
+    ],
+    "correctIndex": 2,
+    "explanation": "הקאנצלר הפדרלי הוא ראש ממשלת גרמניה ונבחר על ידי הבונדסטאג, בעוד הנשיא ממלא תפקיד ייצוגי.",
+    "sourceName": "אנציקלופדיה בריטניקה",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "afde91b7d554587a"
+  },
+  {
+    "id": "q_politics_aba3dc8b16",
+    "categoryId": "politics",
+    "difficulty": "hard",
+    "prompt": "מי הייתה האישה הראשונה ששימשה כמזכירת המדינה של ארצות הברית?",
+    "options": [
+      "קונדוליזה רייס",
+      "מדליין אולברייט",
+      "הילרי קלינטון",
+      "קמלה האריס"
+    ],
+    "correctIndex": 1,
+    "explanation": "מדליין אולברייט מונתה בשנת 1997 בממשל ביל קלינטון והייתה לאישה הראשונה בתפקיד מזכירת המדינה.",
+    "sourceName": "ארכיון מחלקת המדינה האמריקאית",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "aba3dc8b16006121"
+  },
+  {
+    "id": "q_history_f4930151a1",
+    "categoryId": "history",
+    "difficulty": "easy",
+    "prompt": "מי המציא במאה ה-15 את מכבש הדפוס עם אותיות ניידות באירופה?",
+    "options": [
+      "יוהנס גוטנברג",
+      "אייזק ניוטון",
+      "גלילאו גליליי",
+      "לאונרדו דה וינצי"
+    ],
+    "correctIndex": 0,
+    "explanation": "יוהנס גוטנברג פיתח במיינץ שבגרמניה בסביבות 1440 את דפוס האותיות הניידות וחולל מהפכת מידע עולמית.",
+    "sourceName": "אנציקלופדיה בריטניקה",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "f4930151a128f8aa"
+  },
+  {
+    "id": "q_history_67b65cf136",
+    "categoryId": "history",
+    "difficulty": "easy",
+    "prompt": "באיזו שנה הוקמה העיר תל אביב מתוך שכונת אחוזת בית?",
+    "options": [
+      "1897",
+      "1917",
+      "1925",
+      "1909"
+    ],
+    "correctIndex": 3,
+    "explanation": "תל אביב נוסדה באפריל 1909 בהגרלת המגרשים המפורסמת על חולות צפון יפו והפכה לעיר העברית הראשונה.",
+    "sourceName": "ארכיון עיריית תל אביב-יפו",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "67b65cf136abea80"
+  },
+  {
+    "id": "q_history_03dfba626b",
+    "categoryId": "history",
+    "difficulty": "medium",
+    "prompt": "איזו ספינה של כריסטופר קולומבוס שימשה כספינת הדגל במסעו הראשון ב-1492?",
+    "options": [
+      "ביגל",
+      "סנטה מריה",
+      "ויקטוריה",
+      "מייפלאואר"
+    ],
+    "correctIndex": 1,
+    "explanation": "צי המסע של קולומבוס כלל את ניניה, פינטה ואת ספינת הדגל הגדולה יותר סנטה מריה.",
+    "sourceName": "אנציקלופדיה בריטניקה",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "03dfba626b7103d9"
+  },
+  {
+    "id": "q_history_0924c856de",
+    "categoryId": "history",
+    "difficulty": "medium",
+    "prompt": "באיזו מדינה קדומה נבנתה עיר הסלע המפורסמת פטרה על ידי הנבטים?",
+    "options": [
+      "מרוקו",
+      "עומאן",
+      "ירדן",
+      "מצרים"
+    ],
+    "correctIndex": 2,
+    "explanation": "הנבטים חצבו את פטרה בסלע האדום בדרום ירדן והפכו אותה למרכז סחר משגשג לאורך דרך הבשמים.",
+    "sourceName": "אונסק\"ו",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "0924c856de884aed"
+  },
+  {
+    "id": "q_history_587bea97c1",
+    "categoryId": "history",
+    "difficulty": "hard",
+    "prompt": "מי הייתה האישה הראשונה שזכתה בפרס נובל וגם הראשונה שזכתה בו פעמיים?",
+    "options": [
+      "רוזלינד פרנקלין",
+      "עדה לאבלייס",
+      "ליזה מייטנר",
+      "מארי קירי"
+    ],
+    "correctIndex": 3,
+    "explanation": "מארי קירי זכתה בפרס נובל לפיזיקה בשנת 1903 ובפרס נובל לכימיה בשנת 1911 על מחקריה פורצי הדרך.",
+    "sourceName": "אתר פרס נובל",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "587bea97c1635ae9"
+  },
+  {
+    "id": "q_history_0fbc66fa3e",
+    "categoryId": "history",
+    "difficulty": "easy",
+    "prompt": "איזו אבן עתיקה ממצרים איפשרה לזאן-פרנסואה שמפוליון לפענח את כתב החרטומים?",
+    "options": [
+      "אבן רוזטה",
+      "אבן מישע",
+      "מגילת הנחושת",
+      "לוח חמורבי"
+    ],
+    "correctIndex": 0,
+    "explanation": "אבן רוזטה כללה את אותו צו בשלושה כתבים ובהם יוונית עתיקה, מה שאיפשר את פענוח ההירוגליפים ב-1822.",
+    "sourceName": "המוזיאון הבריטי",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "0fbc66fa3e761def"
+  },
+  {
+    "id": "q_history_0c090472a0",
+    "categoryId": "history",
+    "difficulty": "medium",
+    "prompt": "באיזו שנה נחנכה תעלת סואץ המחברת בין הים התיכון לים סוף?",
+    "options": [
+      "1869",
+      "1884",
+      "1852",
+      "1914"
+    ],
+    "correctIndex": 0,
+    "explanation": "תעלת סואץ נחנכה בנובמבר 1869 וקיצרה באופן דרמטי את נתיב השיט הימי בין אירופה לאסיה.",
+    "sourceName": "אנציקלופדיה בריטניקה",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "0c090472a04d00b4"
+  },
+  {
+    "id": "q_history_20a76ae0fc",
+    "categoryId": "history",
+    "difficulty": "medium",
+    "prompt": "איזה מגלה ארצות פורטוגלי פיקד על המשלחת הראשונה שהקיפה את כדור הארץ?",
+    "options": [
+      "ואסקו דה גאמה",
+      "פרדיננד מגלן",
+      "גיימס קוק",
+      "אמריגו וספוצי"
+    ],
+    "correctIndex": 1,
+    "explanation": "משלחתו של מגלן יצאה ב-1519, ולאחר מותו בפיליפינים השלים חואן סבסטיאן אלקנו את ההקפה ב-1522.",
+    "sourceName": "אנציקלופדיה בריטניקה",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "20a76ae0fc8f8d24"
+  },
+  {
+    "id": "q_history_fb84b46c3a",
+    "categoryId": "history",
+    "difficulty": "hard",
+    "prompt": "מי היה האדריכל הצרפתי שתכנן את מגדל אייפל לתערוכה העולמית בפריז ב-1889?",
+    "options": [
+      "זאק-לואי דוד",
+      "אוגוסט רודן",
+      "גוסטב אייפל",
+      "זול ורן"
+    ],
+    "correctIndex": 2,
+    "explanation": "חברת ההנדסה של גוסטב אייפל הקימה את המגדל ככניסה לתערוכה העולמית של 1889 לציון מאה שנה למהפכה.",
+    "sourceName": "אתר מגדל אייפל",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "fb84b46c3aac03a8"
+  },
+  {
+    "id": "q_history_6e3928075b",
+    "categoryId": "history",
+    "difficulty": "easy",
+    "prompt": "באיזו עיר איטלקית התפרץ הר הגעש וזוב בשנת 79 לספירה ושימר את רחובותיה?",
+    "options": [
+      "ונציה",
+      "פירנצה",
+      "מילאנו",
+      "פומפיי"
+    ],
+    "correctIndex": 3,
+    "explanation": "התפרצות הר וזוב בשנת 79 כיסתה את פומפיי והרקולנאום באפר געשי ששימר בתים, ציורי קיר וכלים עתיקים.",
+    "sourceName": "אנציקלופדיה בריטניקה",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "6e3928075bc12de8"
+  },
+  {
+    "id": "q_history_c2c71f667e",
+    "categoryId": "history",
+    "difficulty": "medium",
+    "prompt": "באיזו שנה נפתח הטכניון בחיפה כמוסד האקדמי הראשון בישראל?",
+    "options": [
+      "1912",
+      "1948",
+      "1936",
+      "1924"
+    ],
+    "correctIndex": 3,
+    "explanation": "הלימודים בטכניון בחיפה נפתחו בשנת 1924 עם מחזור ראשון של 17 סטודנטים באדריכלות ובהנדסה אזרחית.",
+    "sourceName": "אתר הטכניון",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "c2c71f667e174cba"
+  },
+  {
+    "id": "q_history_9e6b8c5796",
+    "categoryId": "history",
+    "difficulty": "hard",
+    "prompt": "איזו תרבות קדומה בנתה את המצודה ההררית המפורסמת מאצו פיצו בפרו?",
+    "options": [
+      "תרבות המאיה",
+      "האימפריה האצטקית",
+      "אימפריית האינקה",
+      "תרבות האולמקים"
+    ],
+    "correctIndex": 2,
+    "explanation": "מאצו פיצו נבנתה במאה ה-15 בהרי האנדים על ידי אימפריית האינקה והתגלתה מחדש לעולם המערבי ב-1911.",
+    "sourceName": "אונסק\"ו",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "9e6b8c57962cdf7b"
+  },
+  {
+    "id": "q_history_47f51cb8b9",
+    "categoryId": "history",
+    "difficulty": "easy",
+    "prompt": "מי היו שני האחים האמריקאים שביצעו את הטיסה הממונעת הראשונה בקיטי הוק ב-1903?",
+    "options": [
+      "האחים מונגולפייה",
+      "האחים רייט",
+      "האחים גרים",
+      "האחים לומייר"
+    ],
+    "correctIndex": 1,
+    "explanation": "אורוויל ווילבור רייט טסו בדצמבר 1903 בקרוליינה הצפונית במשך 12 שניות ופתחו את עידן התעופה המודרני.",
+    "sourceName": "מוזיאון האוויר והחלל הלאומי",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "47f51cb8b952bc34"
+  },
+  {
+    "id": "q_history_1be1b1acbb",
+    "categoryId": "history",
+    "difficulty": "medium",
+    "prompt": "מה היה שמו של משאב המסחר היקר שנתן את שמו לדרך היבשתית העתיקה בין סין לאירופה?",
+    "options": [
+      "המשי",
+      "התבלינים",
+      "הסוכר",
+      "הקפה"
+    ],
+    "correctIndex": 0,
+    "explanation": "דרך המשי חיברה במשך מאות שנים בין מזרח אסיה לים התיכון והעבירה משי, נייר, תבלינים ורעיונות.",
+    "sourceName": "אנציקלופדיה בריטניקה",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "1be1b1acbbf91d49"
+  },
+  {
+    "id": "q_history_c05112a38a",
+    "categoryId": "history",
+    "difficulty": "hard",
+    "prompt": "באיזו עיר יוונית שכן המגדלור העתיק המפורסם שנחשב לאחד משבעת פלאי תבל?",
+    "options": [
+      "קורינתוס",
+      "ספרטה",
+      "סלוניקי",
+      "אלכסנדריה"
+    ],
+    "correctIndex": 3,
+    "explanation": "המגדלור של אלכסנדריה הוקם במאה השלישית לפני הספירה על האי פארוס במצרים ההלניסטית ושימש ספנים במשך מאות שנים.",
+    "sourceName": "אנציקלופדיה בריטניקה",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "c05112a38a504872"
+  },
+  {
+    "id": "q_history_2fbad3e414",
+    "categoryId": "history",
+    "difficulty": "medium",
+    "prompt": "מי פיתח בשנת 1928 את האנטיביוטיקה הראשונה, הפניצילין, בעקבות עובש בצלחת פטרי?",
+    "options": [
+      "אדוארד גנר",
+      "אלכסנדר פלמינג",
+      "לואי פסטר",
+      "רוברט קוך"
+    ],
+    "correctIndex": 1,
+    "explanation": "המדען הסקוטי אלכסנדר פלמינג הבחין ב-1928 שעובש מסוג פניציליום מונע צמיחת חיידקים וגילה את הפניצילין.",
+    "sourceName": "אתר פרס נובל",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "2fbad3e4145d3ae2"
+  },
+  {
+    "id": "q_general_337aec86b0",
+    "categoryId": "general",
+    "difficulty": "easy",
+    "prompt": "איזה פרי מעיד לפי המסורת המקראית שנאסר על אדם וחווה לאכול בגן עדן?",
+    "options": [
+      "פרי עץ הזית",
+      "פרי עץ התאנה",
+      "פרי עץ הדעת",
+      "פרי עץ הרימון"
+    ],
+    "correctIndex": 2,
+    "explanation": "בספר בראשית לא ננקב שמו של הפרי אלא מצוין רק שמדובר בפרי עץ הדעת טוב ורע.",
+    "sourceName": "ספר בראשית, פרק ב",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "337aec86b01c5b9f"
+  },
+  {
+    "id": "q_general_743cf19999",
+    "categoryId": "general",
+    "difficulty": "easy",
+    "prompt": "כמה משבצות בסך הכול יש על לוח שחמט תקני?",
+    "options": [
+      "64",
+      "72",
+      "48",
+      "81"
+    ],
+    "correctIndex": 0,
+    "explanation": "לוח שחמט בנוי מרשת של שמונה שורות על שמונה עמודות, כלומר 64 משבצות בהירות וכהות לסירוגין.",
+    "sourceName": "פדרציית השחמט הבינלאומית",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "743cf19999eafc19"
+  },
+  {
+    "id": "q_general_0d9cec75b7",
+    "categoryId": "general",
+    "difficulty": "easy",
+    "prompt": "כמה צבעים מרכיבים את קוביית רוביק הקלאסית בגודל 3 על 3?",
+    "options": [
+      "ארבעה צבעים",
+      "תשעה צבעים",
+      "שישה צבעים",
+      "שמונה צבעים"
+    ],
+    "correctIndex": 2,
+    "explanation": "לכל אחת משש הפאות של קוביית רוביק יש צבע משלה: לבן, צהוב, אדום, כתום, כחול וירוק.",
+    "sourceName": "האתר הרשמי של רוביק",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "0d9cec75b7063b2d"
+  },
+  {
+    "id": "q_general_33181f31b7",
+    "categoryId": "general",
+    "difficulty": "medium",
+    "prompt": "מהו סכום הנקודות על שתי פאות נגדיות של קוביית משחק תקנית בת שש פאות?",
+    "options": [
+      "8",
+      "7",
+      "6",
+      "9"
+    ],
+    "correctIndex": 1,
+    "explanation": "בקוביית משחק תקנית המספרים 1 מול 6, 2 מול 5 ו-3 מול 4 מסתכמים תמיד ב-7.",
+    "sourceName": "אנציקלופדיה בריטניקה",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "33181f31b726f481"
+  },
+  {
+    "id": "q_general_94d95b1fae",
+    "categoryId": "general",
+    "difficulty": "medium",
+    "prompt": "כמה ימים יש בשנה מעוברת לפי הלוח הגרגוריאני?",
+    "options": [
+      "366 ימים",
+      "367 ימים",
+      "364 ימים",
+      "365 ימים"
+    ],
+    "correctIndex": 0,
+    "explanation": "פעם בארבע שנים נוסף ה-29 בפברואר ללוח הגרגוריאני וכך מונה השנה המעוברת 366 ימים.",
+    "sourceName": "אנציקלופדיה בריטניקה",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "94d95b1faee51349"
+  },
+  {
+    "id": "q_general_31a397fac7",
+    "categoryId": "general",
+    "difficulty": "easy",
+    "prompt": "באיזה צבע נמצאת הספרה 0 בגלגל הרולטה האירופי?",
+    "options": [
+      "כחול",
+      "אדום",
+      "שחור",
+      "ירוק"
+    ],
+    "correctIndex": 3,
+    "explanation": "בגלגל הרולטה המספרים 1 עד 36 מתחלקים בין אדום לשחור, ואילו הספרה 0 מסומנת בירוק.",
+    "sourceName": "אנציקלופדיה בריטניקה",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "31a397fac7574959"
+  },
+  {
+    "id": "q_general_937b5f8d59",
+    "categoryId": "general",
+    "difficulty": "medium",
+    "prompt": "איזה שופט מקראי מפורסם ניצח את הפלשתים ואיבד את כוחו לאחר שגילחו את שבע מחלפות ראשו?",
+    "options": [
+      "גדעון",
+      "יפתח",
+      "שמשון",
+      "ברק"
+    ],
+    "correctIndex": 2,
+    "explanation": "בספר שופטים מסופר כי כוחו העל-אנושי של שמשון הנזיר היה קשור לשיערו שלא גולח מיום לידתו.",
+    "sourceName": "ספר שופטים, פרק טז",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "937b5f8d596fd167"
+  },
+  {
+    "id": "q_general_61e239010e",
+    "categoryId": "general",
+    "difficulty": "medium",
+    "prompt": "כמה קלפים יש בחפיסת קלפי משחק רגילה ללא גוקרים?",
+    "options": [
+      "56 קלפים",
+      "52 קלפים",
+      "54 קלפים",
+      "48 קלפים"
+    ],
+    "correctIndex": 1,
+    "explanation": "חפיסת קלפים תקנית כוללת ארבע סדרות שבכל אחת 13 קלפים, ובסך הכול 52 קלפים ללא הגוקרים.",
+    "sourceName": "אנציקלופדיה בריטניקה",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "61e239010eab42a7"
+  },
+  {
+    "id": "q_general_3afc97ed7b",
+    "categoryId": "general",
+    "difficulty": "hard",
+    "prompt": "כמה מעלות יש בסכום הזוויות הפנימיות של מחומש מישורי?",
+    "options": [
+      "720 מעלות",
+      "450 מעלות",
+      "360 מעלות",
+      "540 מעלות"
+    ],
+    "correctIndex": 3,
+    "explanation": "סכום הזוויות במצולע בן n צלעות הוא 180 כפול n פחות 2, ולכן במחומש הסכום הוא 540 מעלות.",
+    "sourceName": "אנציקלופדיה בריטניקה",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "3afc97ed7b4021ab"
+  },
+  {
+    "id": "q_general_fa5e3c2ec5",
+    "categoryId": "general",
+    "difficulty": "medium",
+    "prompt": "איזו נביאה ושופטת מקראית ישבה תחת תומר בין הרמה ובין בית אל?",
+    "options": [
+      "דבורה",
+      "אסתר",
+      "מרים",
+      "חולדה"
+    ],
+    "correctIndex": 0,
+    "explanation": "דבורה הנביאה שפטה את ישראל תחת תומר דבורה והובילה יחד עם ברק את הניצחון המתואר בשירת דבורה.",
+    "sourceName": "ספר שופטים, פרק ד",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "fa5e3c2ec52c5e48"
+  },
+  {
+    "id": "q_general_a1393c208a",
+    "categoryId": "general",
+    "difficulty": "easy",
+    "prompt": "מהו השם של שורת המקשים העליונה במקלדת האנגלית הסטנדרטית?",
+    "options": [
+      "DVORAK",
+      "QWERTY",
+      "AZERTY",
+      "QWERTZ"
+    ],
+    "correctIndex": 1,
+    "explanation": "פריסת QWERTY נקראת על שם שש האותיות הראשונות בשורה העליונה ופותחה במקור למכונות כתיבה במאה ה-19.",
+    "sourceName": "אנציקלופדיה בריטניקה",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "a1393c208a76947e"
+  },
+  {
+    "id": "q_general_c3c065c560",
+    "categoryId": "general",
+    "difficulty": "hard",
+    "prompt": "מהו אורכו של מייל ימי אחד במטרים לפי ההגדרה הבינלאומית?",
+    "options": [
+      "1,852 מטרים",
+      "1,500 מטרים",
+      "1,609 מטרים",
+      "2,000 מטרים"
+    ],
+    "correctIndex": 0,
+    "explanation": "מייל ימי בינלאומי שווה בדיוק ל-1,852 מטרים ומתבסס על דקת קשת אחת לאורך קו אורך של כדור הארץ.",
+    "sourceName": "הלשכה הבינלאומית למידות ומשקלות",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "c3c065c56039b3d1"
+  },
+  {
+    "id": "q_general_38c218c9f7",
+    "categoryId": "general",
+    "difficulty": "medium",
+    "prompt": "כמה ספרות מרכיבות את הספרה הרומית המייצגת את המספר 50?",
+    "options": [
+      "האות C",
+      "האות V",
+      "האות L",
+      "האות D"
+    ],
+    "correctIndex": 2,
+    "explanation": "בספרות רומיות I היא 1, V היא 5, X היא 10, L היא 50, C היא 100 ו-D היא 500.",
+    "sourceName": "אנציקלופדיה בריטניקה",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "38c218c9f7125962"
+  },
+  {
+    "id": "q_general_495f8ebf2c",
+    "categoryId": "general",
+    "difficulty": "easy",
+    "prompt": "איזה חתול בר הוא הגדול ביותר ביבשת אמריקה?",
+    "options": [
+      "נמר שלג",
+      "ברדלס",
+      "פומה",
+      "יגואר"
+    ],
+    "correctIndex": 3,
+    "explanation": "היגואר הוא החתול הגדול ביותר ביבשת אמריקה והשלישי בגודלו בעולם כולו אחרי הטיגריס והאריה.",
+    "sourceName": "אנציקלופדיה בריטניקה",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "495f8ebf2cf6a45e"
+  },
+  {
+    "id": "q_general_6be6d8466d",
+    "categoryId": "general",
+    "difficulty": "medium",
+    "prompt": "איזו מילה יוונית עתיקה משמשת לתיאור תגלית פתאומית ומיוחסת לארכימדס?",
+    "options": [
+      "פנורמה",
+      "כריזמה",
+      "אאוריקה",
+      "אוטופיה"
+    ],
+    "correctIndex": 2,
+    "explanation": "המילה אאוריקה פירושה מצאתי ביוונית, ולפי האגדה ארכימדס קרא אותה כשגילה את חוק הציפה באמבטיה.",
+    "sourceName": "אנציקלופדיה בריטניקה",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "6be6d8466dbcfd02"
+  },
+  {
+    "id": "q_general_a15e883949",
+    "categoryId": "general",
+    "difficulty": "hard",
+    "prompt": "בספר מלכים, איזו מלכה ביקרה אצל שלמה המלך בירושלים כדי לנסות אותו בחידות?",
+    "options": [
+      "מלכת שבא",
+      "מלכת תדמור",
+      "מלכת צור",
+      "מלכת מדין"
+    ],
+    "correctIndex": 0,
+    "explanation": "מלכת שבא הגיעה לירושלים בשיירה עשירה בבשמים וזהב כדי לבחון את חוכמתו המפורסמת של שלמה המלך.",
+    "sourceName": "ספר מלכים א, פרק י",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "a15e883949931bf1"
+  },
+  {
+    "id": "q_israel_culture_097f7dabc4",
+    "categoryId": "israel_culture",
+    "difficulty": "easy",
+    "prompt": "מהו שמה של רשת הסופרמרקטים הבדיונית שבה מתרחשת הסדרה קופה ראשית?",
+    "options": [
+      "שוק הכרמל",
+      "שפע יששכר",
+      "זול ובגדול",
+      "ברכת המזון"
+    ],
+    "correctIndex": 1,
+    "explanation": "עלילת הקומדיה המצליחה קופה ראשית מתרחשת בסניף יבנה של רשת הסופרמרקטים הבדיונית שפע יששכר.",
+    "sourceName": "כאן 11",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "097f7dabc4d02e23"
+  },
+  {
+    "id": "q_israel_culture_19246760e9",
+    "categoryId": "israel_culture",
+    "difficulty": "easy",
+    "prompt": "איזו דמות בסדרה קופה ראשית מפורסמת במשפט זה לא קופאית, זה קופאית ראשית?",
+    "options": [
+      "שירה שטיינבוך",
+      "שלומית בונה",
+      "אסתי צגאי",
+      "כוכבה שביט"
+    ],
+    "correctIndex": 3,
+    "explanation": "קרן מור מגלמת את כוכבה שביט, הקופאית הוותיקה והצבעונית שהפכה לאחת הדמויות האהובות בסדרה.",
+    "sourceName": "כאן 11",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "19246760e97a9de3"
+  },
+  {
+    "id": "q_israel_culture_b9e287a869",
+    "categoryId": "israel_culture",
+    "difficulty": "medium",
+    "prompt": "מי מגלם את ראמזי עבד ראמזי, עובד הכלבו המסור בסדרה קופה ראשית?",
+    "options": [
+      "אמיר שורוש",
+      "דניאל סטיופין",
+      "דב נבון",
+      "יניב סוויסה"
+    ],
+    "correctIndex": 0,
+    "explanation": "השחקן אמיר שורוש מגלם את ראמזי המסור לסופרמרקט ולמנהלת הסניף שירה שטיינבוך.",
+    "sourceName": "כאן 11",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "b9e287a869b406c3"
+  },
+  {
+    "id": "q_israel_culture_32d7558054",
+    "categoryId": "israel_culture",
+    "difficulty": "easy",
+    "prompt": "באיזו עיר מתרחש סיפור הקומדיה הישראלית רמזור של אדיר מילר?",
+    "options": [
+      "אשדוד",
+      "גבעתיים",
+      "נתניה",
+      "רחובות"
+    ],
+    "correctIndex": 1,
+    "explanation": "עלילת רמזור עוקבת אחרי שלושת החברים אמיר, איצקו וחפר ומזוהה במיוחד עם אזור גבעתיים וגוש דן.",
+    "sourceName": "קשת",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "32d75580545ce451"
+  },
+  {
+    "id": "q_israel_culture_0190179c0a",
+    "categoryId": "israel_culture",
+    "difficulty": "medium",
+    "prompt": "איזה פרק סיום של שלישיית הגשש החיוור שובר שיאים כבר עשורים כסרט קאלט ישראלי?",
+    "options": [
+      "מבצע סבתא",
+      "חגיגה בסנוקר",
+      "אלכס חולה אהבה",
+      "גבעת חלפון אינה עונה"
+    ],
+    "correctIndex": 3,
+    "explanation": "גבעת חלפון אינה עונה בבימוי אסי דיין (1976) הוא סרט הקאלט המפורסם ביותר של שלישיית הגשש החיוור.",
+    "sourceName": "ארכיון הקולנוע הישראלי",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "0190179c0abfe342"
+  },
+  {
+    "id": "q_israel_culture_102d33d18a",
+    "categoryId": "israel_culture",
+    "difficulty": "easy",
+    "prompt": "מי כתב את ספר הילדים הישראלי האהוב דירה להשכיר?",
+    "options": [
+      "נורית זרחי",
+      "מרים ילן שטקליס",
+      "לאה גולדברג",
+      "נעמי שמר"
+    ],
+    "correctIndex": 2,
+    "explanation": "לאה גולדברג כתבה את דירה להשכיר שפורסם לראשונה ב-1948 ונחשב לאחד מנכסי צאן הברזל של ספרות הילדים.",
+    "sourceName": "הספרייה הלאומית",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "102d33d18a7a9535"
+  },
+  {
+    "id": "q_israel_culture_27cdac7f0e",
+    "categoryId": "israel_culture",
+    "difficulty": "medium",
+    "prompt": "באיזה קיבוץ צולם סרט הקאלט הישראלי מבצע סבתא של דרור שאול?",
+    "options": [
+      "כיסופים",
+      "עין גדי",
+      "שדה בוקר",
+      "דגניה א"
+    ],
+    "correctIndex": 0,
+    "explanation": "דרור שאול ביסס את מבצע סבתא על חוויות ילדותו בקיבוץ כיסופים שבעוטף עזה, שבו גם צולם הסרט.",
+    "sourceName": "ארכיון הקולנוע הישראלי",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "27cdac7f0ec760f2"
+  },
+  {
+    "id": "q_israel_culture_0ac0cda886",
+    "categoryId": "israel_culture",
+    "difficulty": "medium",
+    "prompt": "מהו שמה של תוכנית הילדים הנוסטלגית שבה כיכב בובת הקיפוד קיפי בן קיפוד?",
+    "options": [
+      "הבית של פיסטוק",
+      "רחוב סומסום",
+      "פרפר נחמד",
+      "רגע עם דודלי"
+    ],
+    "correctIndex": 1,
+    "explanation": "קיפי בן קיפוד היה הדמות הישראלית המקורית המזוהה ביותר עם הגרסה העברית של רחוב סומסום.",
+    "sourceName": "הטלוויזיה החינוכית",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "0ac0cda88675a675"
+  },
+  {
+    "id": "q_israel_culture_a82aca1a3b",
+    "categoryId": "israel_culture",
+    "difficulty": "hard",
+    "prompt": "איזה סרט ישראלי בבימויו של ערן קולירין עוקב אחרי תזמורת משטרתית מצרית שמגיעה בטעות לעיירה בדרום?",
+    "options": [
+      "סוף העולם שמאלה",
+      "כנפיים שבורות",
+      "ביקור התזמורת",
+      "הערת שוליים"
+    ],
+    "correctIndex": 2,
+    "explanation": "ביקור התזמורת זכה בפרסי אופיר, הצליח בפסטיבל קאן ואף עובד למחזמר זוכה פרסי טוני בברודוויי.",
+    "sourceName": "האקדמיה הישראלית לקולנוע",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "a82aca1a3be19a78"
+  },
+  {
+    "id": "q_israel_culture_fdb7fe7081",
+    "categoryId": "israel_culture",
+    "difficulty": "easy",
+    "prompt": "איזה מגיש ותיק מנחה את תוכנית הסאטירה ארץ נהדרת מאז עלייתה לאוויר ב-2003?",
+    "options": [
+      "אסי עזר",
+      "ארז טל",
+      "עידו רוזנבלום",
+      "איל קיציס"
+    ],
+    "correctIndex": 3,
+    "explanation": "איל קיציס מנחה את פאנל ארץ נהדרת בקשת מאז העונה הראשונה בשנת 2003 ועד היום.",
+    "sourceName": "קשת 12",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "fdb7fe7081c81d97"
+  },
+  {
+    "id": "q_israel_culture_3173931455",
+    "categoryId": "israel_culture",
+    "difficulty": "medium",
+    "prompt": "באיזה תיאטרון לאומי בתל אביב הוצגה לראשונה ההצגה המפורסמת הדיבוק?",
+    "options": [
+      "תיאטרון הקאמרי",
+      "תיאטרון גשר",
+      "תיאטרון הבימה",
+      "תיאטרון בית ליסין"
+    ],
+    "correctIndex": 2,
+    "explanation": "הבימה הוקם כתיאטרון העברי הראשון והעלה את הדיבוק לראשונה ב-1922 לפני שהשתקע בתל אביב.",
+    "sourceName": "ארכיון הבימה",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "3173931455fc5dbd"
+  },
+  {
+    "id": "q_israel_culture_9acee3c9d3",
+    "categoryId": "israel_culture",
+    "difficulty": "medium",
+    "prompt": "איזו סדרת דרמה ישראלית של ליאור רז ואבי יששכרוף זכתה להצלחה בינלאומית אדירה בנטפליקס?",
+    "options": [
+      "חטופים",
+      "שטיסל",
+      "טהרן",
+      "פאודה"
+    ],
+    "correctIndex": 3,
+    "explanation": "פאודה עלתה ב-yes ב-2015 ולאחר מכן הפכה לאחת הסדרות הישראליות הנצפות בעולם בנטפליקס.",
+    "sourceName": "yes ונטפליקס",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "9acee3c9d3b9228c"
+  },
+  {
+    "id": "q_israel_culture_bfe2da8601",
+    "categoryId": "israel_culture",
+    "difficulty": "hard",
+    "prompt": "מי כתב את סדרת הספרים הקלאסית חסמב\"ה על חבורת הילדים התל אביבית?",
+    "options": [
+      "יגאל מוסינזון",
+      "דויד גרוסמן",
+      "אפרים קישון",
+      "עמוס עוז"
+    ],
+    "correctIndex": 0,
+    "explanation": "יגאל מוסינזון יצר את סדרת חסמב\"ה בשנת 1950 וכתב עשרות ספרים על ירון זהבי ותמר.",
+    "sourceName": "הספרייה הלאומית",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "bfe2da86010a0a50"
+  },
+  {
+    "id": "q_israel_culture_0dcac6eea5",
+    "categoryId": "israel_culture",
+    "difficulty": "easy",
+    "prompt": "איזו זוכת אירוויזיון ישראלית ביצעה את השיר Toy בליסבון בשנת 2018?",
+    "options": [
+      "נועה קירל",
+      "נטע ברזילי",
+      "שירי מימון",
+      "דנה אינטרנשיונל"
+    ],
+    "correctIndex": 1,
+    "explanation": "נטע ברזילי הביאה לישראל את הזכייה הרביעית באירוויזיון במאי 2018 עם השיר Toy שיצרו דורון מדלי וסתיו בגר.",
+    "sourceName": "איגוד השידור האירופי",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "0dcac6eea570a79d"
+  },
+  {
+    "id": "q_cinema_144f3745e3",
+    "categoryId": "cinema",
+    "difficulty": "easy",
+    "prompt": "איזה במאי יצר את הסרטים פארק היורה, אי.טי. ורשימת שינדלר?",
+    "options": [
+      "גיימס קמרון",
+      "רידלי סקוט",
+      "סטיבן ספילברג",
+      "גורג לוקאס"
+    ],
+    "correctIndex": 2,
+    "explanation": "סטיבן ספילברג נחשב לאחד הבמאים המצליחים בתולדות הוליווד וחתום על עשרות קלאסיקות קולנועיות.",
+    "sourceName": "IMDb",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "144f3745e30f3dab"
+  },
+  {
+    "id": "q_cinema_428af82b4c",
+    "categoryId": "cinema",
+    "difficulty": "easy",
+    "prompt": "מהו שמה של העיירה הבדיונית שבה מתרחשת עלילת סדרת המדע הבדיוני דברים מוזרים?",
+    "options": [
+      "טווין פיקס",
+      "הוקינס",
+      "ספרינגפילד",
+      "דרי"
+    ],
+    "correctIndex": 1,
+    "explanation": "רוב עונותיה של דברים מוזרים מתרחשות בעיירה הבדיונית הוקינס שבמדינת אינדיאנה בשנות ה-80.",
+    "sourceName": "נטפליקס",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "428af82b4ccc5a77"
+  },
+  {
+    "id": "q_cinema_8adc2076be",
+    "categoryId": "cinema",
+    "difficulty": "easy",
+    "prompt": "איזה בית קפה בניו יורק שימש כמקום המפגש הקבוע של ששת החברים בסדרה חברים?",
+    "options": [
+      "סנטרל פרק",
+      "לוקס דיינר",
+      "מונקס קפה",
+      "מקלרנס פאב"
+    ],
+    "correctIndex": 0,
+    "explanation": "ספת הקטיפה הכתומה בבית הקפה סנטרל פרק הפכה לאחד הסמלים המזוהים ביותר של הסדרה חברים.",
+    "sourceName": "IMDb",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "8adc2076be3ed518"
+  },
+  {
+    "id": "q_cinema_581fdcabdc",
+    "categoryId": "cinema",
+    "difficulty": "medium",
+    "prompt": "איזה סרט אנימציה של פיקסאר מ-1995 היה סרט האורך המלא הראשון שנוצר כולו בהנפשת מחשב?",
+    "options": [
+      "באג לייף",
+      "מוצאים את נמו",
+      "מפלצות בע\"מ",
+      "צעצוע של סיפור"
+    ],
+    "correctIndex": 3,
+    "explanation": "צעצוע של סיפור יצא ב-1995 והיה הסרט המלא הראשון שנוצר כולו באמצעות גרפיקה ממוחשבת תלת-ממדית.",
+    "sourceName": "ארכיון פיקסאר",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "581fdcabdce46bc5"
+  },
+  {
+    "id": "q_cinema_426523ad88",
+    "categoryId": "cinema",
+    "difficulty": "medium",
+    "prompt": "באיזו סדרה קומית מגלם סטיב קארל את מנהל הסניף מייקל סקוט בחברת הנייר דנדר מיפלין?",
+    "options": [
+      "ברוקלין תשע-תשע",
+      "המשרד",
+      "מחלקת גנים ונוף",
+      "משפחה מודרנית"
+    ],
+    "correctIndex": 1,
+    "explanation": "הגרסה האמריקאית של המשרד מתרחשת בסניף סקרנטון של חברת הנייר הבדיונית דנדר מיפלין.",
+    "sourceName": "IMDb",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "426523ad88f3fb6c"
+  },
+  {
+    "id": "q_cinema_a620a7d1e1",
+    "categoryId": "cinema",
+    "difficulty": "medium",
+    "prompt": "מי ביים את הסרטים התחלה, בין כוכבים ואופנהיימר?",
+    "options": [
+      "כריסטופר נולאן",
+      "דייוויד פינצר",
+      "דני וילנב",
+      "קוונטין טרנטינו"
+    ],
+    "correctIndex": 0,
+    "explanation": "כריסטופר נולאן ידוע בסרטים מורכבים מבחינה חזותית וזמנית וזכה באוסקר על בימוי אופנהיימר.",
+    "sourceName": "האקדמיה האמריקאית לקולנוע",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "a620a7d1e1e388dc"
+  },
+  {
+    "id": "q_cinema_36a9dd2318",
+    "categoryId": "cinema",
+    "difficulty": "hard",
+    "prompt": "איזה סרט דרום קוריאני הפך בשנת 2020 לסרט הראשון שאינו באנגלית שזכה באוסקר לסרט הטוב ביותר?",
+    "options": [
+      "שבעה צעדים",
+      "הנהגת שלי",
+      "פרזיטים",
+      "מינארי"
+    ],
+    "correctIndex": 2,
+    "explanation": "סרטו של בונג גון-הו פרזיטים גרף ארבעה פרסי אוסקר בטקס 2020, ובהם הסרט הטוב ביותר והבימוי.",
+    "sourceName": "האקדמיה האמריקאית לקולנוע",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "36a9dd23187f76e0"
+  },
+  {
+    "id": "q_cinema_134d0cb6f1",
+    "categoryId": "cinema",
+    "difficulty": "easy",
+    "prompt": "איזה שחקן גילם את טוני סטארק ואיירון מן ביקום הקולנועי של מארוול?",
+    "options": [
+      "כריס אוונס",
+      "מארק רופאלו",
+      "כריס המסוורת",
+      "רוברט דאוני גוניור"
+    ],
+    "correctIndex": 3,
+    "explanation": "רוברט דאוני גוניור פתח את היקום הקולנועי של מארוול ב-2008 בסרט איירון מן וגילם את הדמות במשך עשור.",
+    "sourceName": "IMDb",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "134d0cb6f1e98fed"
+  },
+  {
+    "id": "q_cinema_0685e003cc",
+    "categoryId": "cinema",
+    "difficulty": "medium",
+    "prompt": "באיזה כוכב לכת בדיוני מתרחשת עלילת סרטי אווטאר של גיימס קמרון?",
+    "options": [
+      "קריפטון",
+      "טטואין",
+      "אראקיס",
+      "פנדורה"
+    ],
+    "correctIndex": 3,
+    "explanation": "פנדורה הוא הירח המיוער והזוהר של כוכב גז ענק שבו חי שבט הנאבי בסרטי אווטאר.",
+    "sourceName": "IMDb",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "0685e003cc96e342"
+  },
+  {
+    "id": "q_cinema_0d3223f9c6",
+    "categoryId": "cinema",
+    "difficulty": "hard",
+    "prompt": "איזו מדינה אירופית מארחת מדי שנה את פסטיבל הקולנוע הבינלאומי של קאן?",
+    "options": [
+      "איטליה",
+      "צרפת",
+      "ספרד",
+      "שווייץ"
+    ],
+    "correctIndex": 1,
+    "explanation": "פסטיבל קאן מתקיים מדי מאי בריביירה הצרפתית ומעניק את פרס דקל הזהב היוקרתי.",
+    "sourceName": "אתר פסטיבל קאן",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "0d3223f9c6337c49"
+  },
+  {
+    "id": "q_cinema_30429814a7",
+    "categoryId": "cinema",
+    "difficulty": "easy",
+    "prompt": "באיזה בית ספר לקסמים לומד הארי פוטר בסדרת הסרטים המפורסמת?",
+    "options": [
+      "דורמשטרנג",
+      "נרניה",
+      "הוגוורטס",
+      "בובאטון"
+    ],
+    "correctIndex": 2,
+    "explanation": "טירת הוגוורטס שבסקוטלנד היא בית הספר לכישוף ולקוסמות שבו לומדים הארי, רון והרמיוני.",
+    "sourceName": "IMDb",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "30429814a7859d61"
+  },
+  {
+    "id": "q_cinema_6b8ae6cfe6",
+    "categoryId": "cinema",
+    "difficulty": "medium",
+    "prompt": "מי גילם את דמותו של וולטר וייט בסדרת הדרמה שובר שורות?",
+    "options": [
+      "בריאן קרנסטון",
+      "גנקרלו אספוזיטו",
+      "אהרון פול",
+      "בוב אודנקירק"
+    ],
+    "correctIndex": 0,
+    "explanation": "בריאן קרנסטון זכה בארבעה פרסי אמי על גילום המורה לכימיה וולטר וייט בשובר שורות.",
+    "sourceName": "אקדמיית הטלוויזיה האמריקאית",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "6b8ae6cfe67c6ea6"
+  },
+  {
+    "id": "q_cinema_0e9c83eb4e",
+    "categoryId": "cinema",
+    "difficulty": "hard",
+    "prompt": "איזה אולפן אנימציה יפני בהובלת הייאו מיאזאקי יצר את המסע המופלא ואת השכן שלי טוטורו?",
+    "options": [
+      "סטודיו גיבלי",
+      "מאפה",
+      "טואי אנימציה",
+      "מד האוס"
+    ],
+    "correctIndex": 0,
+    "explanation": "סטודיו גיבלי הוקם בטוקיו בשנת 1985 והסרט המסע המופלא שלו זכה בפרס האוסקר לסרט האנימציה הטוב ביותר.",
+    "sourceName": "אנציקלופדיה בריטניקה",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "0e9c83eb4e62c423"
+  },
+  {
+    "id": "q_cinema_f960c1ff94",
+    "categoryId": "cinema",
+    "difficulty": "medium",
+    "prompt": "באיזה סרט של דיסני מופיע השיר המפורסם Let It Go בביצוע דמותה של אלזה?",
+    "options": [
+      "אנקאנטו",
+      "מואנה",
+      "פלונטר",
+      "לשבור את הקרח"
+    ],
+    "correctIndex": 3,
+    "explanation": "לשבור את הקרח מ-2013 הפך לתופעה עולמית והשיר Let It Go זכה בפרס האוסקר לשיר המקורי הטוב ביותר.",
+    "sourceName": "דיסני",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "f960c1ff94e300e2"
+  },
+  {
+    "id": "q_music_dca297a3ef",
+    "categoryId": "music",
+    "difficulty": "easy",
+    "prompt": "כמה מיתרים יש בגיטרה קלאסית סטנדרטית?",
+    "options": [
+      "שמונה מיתרים",
+      "שישה מיתרים",
+      "ארבעה מיתרים",
+      "חמישה מיתרים"
+    ],
+    "correctIndex": 1,
+    "explanation": "גיטרה קלאסית ואקוסטית רגילה מצוידת בשישה מיתרים המכוונים בתקן E-A-D-G-B-E.",
+    "sourceName": "אנציקלופדיה בריטניקה",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "dca297a3ef95c45e"
+  },
+  {
+    "id": "q_music_be57a3a773",
+    "categoryId": "music",
+    "difficulty": "easy",
+    "prompt": "איזו להקה בריטית אגדית הקליטה את האלבום Abbey Road עם תמונת מעבר החצייה המפורסמת?",
+    "options": [
+      "פינק פלויד",
+      "קווין",
+      "הביטלס",
+      "הרולינג סטונס"
+    ],
+    "correctIndex": 2,
+    "explanation": "עטיפת האלבום Abbey Road של הביטלס מ-1969 צולמה מחוץ לאולפני אבי רוד בלונדון והפכה לאייקון עולמי.",
+    "sourceName": "היכל התהילה של הרוקנרול",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "be57a3a773f208ce"
+  },
+  {
+    "id": "q_music_bb2338fb07",
+    "categoryId": "music",
+    "difficulty": "easy",
+    "prompt": "מי היה הסולן האגדי של להקת קווין שביצע את Bohemian Rhapsody?",
+    "options": [
+      "מיק גאגר",
+      "פרדי מרקורי",
+      "אלטון גון",
+      "דייוויד בואי"
+    ],
+    "correctIndex": 1,
+    "explanation": "פרדי מרקורי כתב וביצע את Bohemian Rhapsody ב-1975 ונחשב לאחד הזמרים הכריזמטיים בתולדות הרוק.",
+    "sourceName": "היכל התהילה של הרוקנרול",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "bb2338fb073d0dc9"
+  },
+  {
+    "id": "q_music_1affe7521d",
+    "categoryId": "music",
+    "difficulty": "medium",
+    "prompt": "איזו להקת פופ שוודית כבשה את האירוויזיון בשנת 1974 עם הלהיט Waterloo?",
+    "options": [
+      "אבבא",
+      "רוקסט",
+      "אייס אוף בייס",
+      "בי גיז"
+    ],
+    "correctIndex": 0,
+    "explanation": "זכייתה של להקת אבבא באירוויזיון 1974 עם Waterloo הזניקה אותה להצלחה בינלאומית ענקית.",
+    "sourceName": "איגוד השידור האירופי",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "1affe7521db2696d"
+  },
+  {
+    "id": "q_music_b9ed846c5d",
+    "categoryId": "music",
+    "difficulty": "medium",
+    "prompt": "מי הלחין וכתב את הלהיט הישראלי הקלאסי עטור מצחך שנבחר פעמים רבות כשיר האהוב בישראל?",
+    "options": [
+      "יהודית רביץ",
+      "שלום חנוך",
+      "יוני רכטר",
+      "מתי כספי"
+    ],
+    "correctIndex": 2,
+    "explanation": "יוני רכטר הלחין את מילותיו של אברהם חלפי לביצוע האלמותי של אריק איינשטיין, יהודית רביץ וקורין אלאל.",
+    "sourceName": "אקו\"ם",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "b9ed846c5d142e5c"
+  },
+  {
+    "id": "q_music_42b1789aec",
+    "categoryId": "music",
+    "difficulty": "medium",
+    "prompt": "איזו להקה ישראלית של דני סנדרסון וגידי גוב הוציאה את הלהיטים נתתי לה חיי ויו יה?",
+    "options": [
+      "תיסלם",
+      "משינה",
+      "בנזין",
+      "כוורת"
+    ],
+    "correctIndex": 3,
+    "explanation": "להקת כוורת פעלה בשנות ה-70, ייצגה את ישראל באירוויזיון 1974 והשפיעה עמוקות על הרוק הישראלי.",
+    "sourceName": "מומה",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "42b1789aecdae540"
+  },
+  {
+    "id": "q_music_11c4a2c846",
+    "categoryId": "music",
+    "difficulty": "easy",
+    "prompt": "כמה קלידים יש בפסנתר כנף סטנדרטי מלא?",
+    "options": [
+      "96 קלידים",
+      "72 קלידים",
+      "76 קלידים",
+      "88 קלידים"
+    ],
+    "correctIndex": 3,
+    "explanation": "פסנתר מודרני תקני כולל 88 קלידים בסך הכול: 52 קלידים לבנים ו-36 קלידים שחורים.",
+    "sourceName": "אנציקלופדיה בריטניקה",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "11c4a2c8467a83ef"
+  },
+  {
+    "id": "q_music_50bc39423c",
+    "categoryId": "music",
+    "difficulty": "hard",
+    "prompt": "איזה מלחין גרמני כתב את הסימפוניה התשיעית שלו עם אודה לשמחה כשהיה כבר כבד שמיעה לחלוטין?",
+    "options": [
+      "יוהאן סבסטיאן באך",
+      "פרנץ שוברט",
+      "לודוויג ואן בטהובן",
+      "וולפגנג אמדאוס מוצרט"
+    ],
+    "correctIndex": 2,
+    "explanation": "בטהובן השלים את הסימפוניה התשיעית ב-1824 כשהוא חירש לחלוטין, ומנגינת אודה לשמחה הפכה להמנון האיחוד האירופי.",
+    "sourceName": "אנציקלופדיה בריטניקה",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "50bc39423c9ae91e"
+  },
+  {
+    "id": "q_music_274b77e847",
+    "categoryId": "music",
+    "difficulty": "medium",
+    "prompt": "איזו זמרת אמריקאית שברה שיאי הכנסות עולמיים בסיבוב ההופעות The Eras Tour?",
+    "options": [
+      "טיילור סוויפט",
+      "בילי אייליש",
+      "ביונסה",
+      "אריאנה גרנדה"
+    ],
+    "correctIndex": 0,
+    "explanation": "סיבוב ההופעות The Eras Tour של טיילור סוויפט הפך לסיבוב ההופעות הרווחי ביותר בתולדות המוזיקה.",
+    "sourceName": "בילבורד",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "274b77e847665c1f"
+  },
+  {
+    "id": "q_music_a44aee4bda",
+    "categoryId": "music",
+    "difficulty": "hard",
+    "prompt": "איזה כלי נגינה עממי מארץ הוואי דומה לגיטרה זעירה ומצויד לרוב בארבעה מיתרים?",
+    "options": [
+      "בוזוקי",
+      "יוקולילי",
+      "מנדולינה",
+      "בנגו"
+    ],
+    "correctIndex": 1,
+    "explanation": "היוקולילי התפתח בהוואי במאה ה-19 בהשראת כלי מיתר פורטוגליים והפך לכלי אהוב ברחבי העולם.",
+    "sourceName": "אנציקלופדיה בריטניקה",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "a44aee4bdadcebcb"
+  },
+  {
+    "id": "q_sports_0d0fb661d1",
+    "categoryId": "sports",
+    "difficulty": "easy",
+    "prompt": "כמה שחקנים מכל קבוצה נמצאים על המגרש בו זמנית במשחק כדורסל תקני?",
+    "options": [
+      "חמישה שחקנים",
+      "שישה שחקנים",
+      "תשעה שחקנים",
+      "שבעה שחקנים"
+    ],
+    "correctIndex": 0,
+    "explanation": "במשחק כדורסל רשמי משחקות שתי קבוצות שבכל אחת חמישה שחקנים פעילים על הפרקט בכל רגע.",
+    "sourceName": "פיב\"א",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "0d0fb661d159605d"
+  },
+  {
+    "id": "q_sports_ab8b36e40f",
+    "categoryId": "sports",
+    "difficulty": "easy",
+    "prompt": "כמה טבעות שלובות מופיעות בסמל הרשמי של המשחקים האולימפיים?",
+    "options": [
+      "שש טבעות",
+      "שבע טבעות",
+      "ארבע טבעות",
+      "חמש טבעות"
+    ],
+    "correctIndex": 3,
+    "explanation": "חמש הטבעות האולימפיות בצבעים כחול, צהוב, שחור, ירוק ואדום מסמלות את איחוד חמש היבשות המיושבות.",
+    "sourceName": "הוועד האולימפי הבינלאומי",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "ab8b36e40f193163"
+  },
+  {
+    "id": "q_sports_ae82e4191b",
+    "categoryId": "sports",
+    "difficulty": "medium",
+    "prompt": "איזו מדינה זכתה במספר הרב ביותר של גביעי עולם בכדורגל לגברים?",
+    "options": [
+      "איטליה",
+      "גרמניה",
+      "ברזיל",
+      "ארגנטינה"
+    ],
+    "correctIndex": 2,
+    "explanation": "נבחרת ברזיל מובילה את טבלת הזכיות במונדיאל עם חמישה גביעים בשנים 1958, 1962, 1970, 1994 ו-2002.",
+    "sourceName": "פיפ\"א",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "ae82e4191bff3e42"
+  },
+  {
+    "id": "q_sports_9764a81093",
+    "categoryId": "sports",
+    "difficulty": "easy",
+    "prompt": "מהו מרחקה המדויק של ריצת מרתון רשמית בקילומטרים?",
+    "options": [
+      "45.500 ק\"מ",
+      "42.195 ק\"מ",
+      "38.250 ק\"מ",
+      "40.000 ק\"מ"
+    ],
+    "correctIndex": 1,
+    "explanation": "אורך המרתון הרשמי נקבע על 42.195 קילומטרים בעקבות מסלול אולימפיאדת לונדון בשנת 1908.",
+    "sourceName": "התאחדות האתלטיקה העולמית",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "9764a81093b11c70"
+  },
+  {
+    "id": "q_sports_87b09d7a75",
+    "categoryId": "sports",
+    "difficulty": "medium",
+    "prompt": "איזה שייט ישראלי זכה במדליית הזהב האולימפית הראשונה של ישראל באתונה 2004?",
+    "options": [
+      "אריק זאבי",
+      "ארטיום דולגופיאט",
+      "יעל ארד",
+      "גל פרידמן"
+    ],
+    "correctIndex": 3,
+    "explanation": "גל פרידמן זכה בזהב בגלישת רוח באולימפיאדת אתונה 2004 והיה לספורטאי הישראלי הראשון על ראש הפודיום.",
+    "sourceName": "הוועד האולימפי בישראל",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "87b09d7a759d2e73"
+  },
+  {
+    "id": "q_sports_fa10daebcb",
+    "categoryId": "sports",
+    "difficulty": "medium",
+    "prompt": "על איזה משטח משוחק טורניר הגרנד סלאם היוקרתי ווימבלדון בלונדון?",
+    "options": [
+      "חימר",
+      "דשא",
+      "פרקט",
+      "בטון"
+    ],
+    "correctIndex": 1,
+    "explanation": "טורניר ווימבלדון הוא הוותיק מבין ארבעת טורנירי הגרנד סלאם בטניס והיחיד שמשוחק עד היום על דשא.",
+    "sourceName": "אתר ווימבלדון",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "fa10daebcb4da473"
+  },
+  {
+    "id": "q_sports_51d6e6d354",
+    "categoryId": "sports",
+    "difficulty": "hard",
+    "prompt": "איזה אצן מגמייקה מחזיק בשיא העולם בריצת 100 מטר בזמן של 9.58 שניות?",
+    "options": [
+      "יוסיין בולט",
+      "קארל לואיס",
+      "טייסון גיי",
+      "יוהאן בלייק"
+    ],
+    "correctIndex": 0,
+    "explanation": "יוסיין בולט קבע את שיא העולם המדהים של 9.58 שניות באליפות העולם באתלטיקה בברלין בשנת 2009.",
+    "sourceName": "התאחדות האתלטיקה העולמית",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "51d6e6d3541a0f11"
+  },
+  {
+    "id": "q_sports_86697de521",
+    "categoryId": "sports",
+    "difficulty": "medium",
+    "prompt": "כמה נקודות שווה זריקה מדויקת מקו העונשין במשחק כדורסל?",
+    "options": [
+      "ארבע נקודות",
+      "שתי נקודות",
+      "נקודה אחת",
+      "שלוש נקודות"
+    ],
+    "correctIndex": 2,
+    "explanation": "כל זריקת עונשין מוצלחת בכדורסל מעניקה לקבוצה נקודה אחת, לעומת שתיים מתוך הקשת ושלוש מחוצה לה.",
+    "sourceName": "פיב\"א",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "86697de521dd7e9c"
+  },
+  {
+    "id": "q_sports_dc45435a94",
+    "categoryId": "sports",
+    "difficulty": "hard",
+    "prompt": "כמה פינים מועמדים בסוף המסלול בתחילת כל מסגרת במשחק באולינג קלאסי?",
+    "options": [
+      "עשרה פינים",
+      "שנים עשר פינים",
+      "שמונה פינים",
+      "תשעה פינים"
+    ],
+    "correctIndex": 0,
+    "explanation": "בבאולינג תקני עשרה פינים מסודרים בצורת משולש בן ארבע שורות והפלת כולם בזריקה ראשונה היא סטרייק.",
+    "sourceName": "הפדרציה הבינלאומית לבאולינג",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "dc45435a947e6e5b"
+  },
+  {
+    "id": "q_sports_43c5c96055",
+    "categoryId": "sports",
+    "difficulty": "medium",
+    "prompt": "באיזה ענף אולימפי זכתה המתעמלת הישראלית לינוי אשרם במדליית הזהב בטוקיו 2020?",
+    "options": [
+      "התעמלות מכשירים",
+      "התעמלות אמנותית",
+      "שחייה אמנותית",
+      "קפיצה למים"
+    ],
+    "correctIndex": 1,
+    "explanation": "לינוי אשרם זכתה במדליית הזהב בקרב-רב בהתעמלות אמנותית והייתה האישה הישראלית הראשונה שזכתה בזהב אולימפי.",
+    "sourceName": "הוועד האולימפי בישראל",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "43c5c960550e6188"
+  },
+  {
+    "id": "q_tech_18c5481c28",
+    "categoryId": "tech",
+    "difficulty": "easy",
+    "prompt": "באיזו שנה הציג סטיב גובס לעולם את דגם האייפון הראשון של חברת אפל?",
+    "options": [
+      "2009",
+      "2011",
+      "2007",
+      "2004"
+    ],
+    "correctIndex": 2,
+    "explanation": "סטיב גובס חשף את האייפון הראשון בינואר 2007 בתערוכת מקוורלד והשיק אותו למכירה ביוני של אותה שנה.",
+    "sourceName": "ארכיון אפל",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "18c5481c28997aa5"
+  },
+  {
+    "id": "q_tech_3372c2119e",
+    "categoryId": "tech",
+    "difficulty": "easy",
+    "prompt": "איזו חברת משחקים יפנית יצרה את הדמות האהובה מריו ואת קונסולת הסוויץ?",
+    "options": [
+      "קאפקום",
+      "סוני",
+      "סגה",
+      "נינטנדו"
+    ],
+    "correctIndex": 3,
+    "explanation": "נינטנדו שנוסדה בקיוטו יפן ב-1889 כחברת קלפים יצרה את מריו, זלדה וקונסולת נינטנדו סוויץ.",
+    "sourceName": "נינטנדו",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "3372c2119e4c4c5b"
+  },
+  {
+    "id": "q_tech_9ed53cc84c",
+    "categoryId": "tech",
+    "difficulty": "easy",
+    "prompt": "איזה משחק בניית קוביות פופולרי נוצר במקור בשוודיה על ידי מרקוס פרסון ונרכש על ידי מיקרוסופט?",
+    "options": [
+      "רובלוקס",
+      "פורטנייט",
+      "טרריה",
+      "מיינקראפט"
+    ],
+    "correctIndex": 3,
+    "explanation": "מיינקראפט פותח על ידי סטודיו מוגאנג בשוודיה והפך למשחק הווידאו הנמכר ביותר בכל הזמנים.",
+    "sourceName": "מיקרוסופט",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "9ed53cc84c566116"
+  },
+  {
+    "id": "q_tech_55fe4d6176",
+    "categoryId": "tech",
+    "difficulty": "medium",
+    "prompt": "איזו אפליקציית ניווט חברתית פותחה בישראל ונרכשה על ידי גוגל בשנת 2013?",
+    "options": [
+      "גט",
+      "וייז",
+      "מוביט",
+      "מאפמי"
+    ],
+    "correctIndex": 1,
+    "explanation": "וייז נוסדה בישראל ב-2008, שיתפה דיווחי תנועה בזמן אמת מנהגים ונמכרה לגוגל ב-2013.",
+    "sourceName": "גוגל",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "55fe4d61761ba082"
+  },
+  {
+    "id": "q_tech_8576459dac",
+    "categoryId": "tech",
+    "difficulty": "medium",
+    "prompt": "איזו חברת טכנולוגיה השיקה את שירות הבינה המלאכותית ChatGPT בנובמבר 2022?",
+    "options": [
+      "Anthropic",
+      "Mistral",
+      "OpenAI",
+      "DeepMind"
+    ],
+    "correctIndex": 2,
+    "explanation": "חברת OpenAI מסן פרנסיסקו השיקה את ChatGPT בנובמבר 2022 והזניקה את מהפכת הבינה המלאכותית היוצרת.",
+    "sourceName": "OpenAI",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "8576459dacd14e4b"
+  },
+  {
+    "id": "q_tech_3f547496f6",
+    "categoryId": "tech",
+    "difficulty": "medium",
+    "prompt": "איזה שירות וידאו מקוון הוקם בפברואר 2005 והסרטון הראשון שהועלה אליו נקרא Me at the zoo?",
+    "options": [
+      "יוטיוב",
+      "טוויץ",
+      "וימאו",
+      "דיילימושן"
+    ],
+    "correctIndex": 0,
+    "explanation": "יוטיוב נוסד ב-2005 על ידי שלושה עובדי פייפאל לשעבר, והסרטון הראשון בו צולם בגן החיות של סן דייגו.",
+    "sourceName": "יוטיוב",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "3f547496f6bdf514"
+  },
+  {
+    "id": "q_tech_f0385d7951",
+    "categoryId": "tech",
+    "difficulty": "hard",
+    "prompt": "איזה מדען מחשב בריטי המציא ב-1989 את רשת ה-World Wide Web במעבדות CERN?",
+    "options": [
+      "לינוס טורבאלדס",
+      "וינט סרף",
+      "טים ברנרס-לי",
+      "אלן טיורינג"
+    ],
+    "correctIndex": 2,
+    "explanation": "טים ברנרס-לי הגה ב-CERN את פרוטוקול HTTP, שפת HTML והדפדפן הראשון ושיחרר את הטכנולוגיה לציבור בחינם.",
+    "sourceName": "ארכיון CERN",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "f0385d7951062d83"
+  },
+  {
+    "id": "q_tech_bc188eabc4",
+    "categoryId": "tech",
+    "difficulty": "easy",
+    "prompt": "איזו טכנולוגיית תקשורת אלחוטית קצרת טווח נקראת על שם מלך דני קדום שאיחד שבטים?",
+    "options": [
+      "ווי-פיי",
+      "בלוטות",
+      "אינפרה-אדום",
+      "זגבי"
+    ],
+    "correctIndex": 1,
+    "explanation": "הטכנולוגיה נקראה על שם המלך הדני האראלד כחול-שן, וסמלה משלב את האותיות הרוניות של ראשי תיבות שמו.",
+    "sourceName": "ארגון Bluetooth SIG",
+    "sourceUrl": null,
+    "visualType": null,
+    "visualPayload": null,
+    "verificationStatus": "verified",
+    "contentHash": "bc188eabc43c1696"
   }
 ]
