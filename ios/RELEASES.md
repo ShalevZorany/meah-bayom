@@ -1,5 +1,11 @@
 # מעקב הפצה ל-iOS
 
+## בניית App Store 2.5.0 (20) ב-27.12.2026
+
+גרסת האייפון `2.5.0 (20)` (`a43d53c2-f995-49e7-b239-3589f8f6d947`) נבנתה מקומית (ארכיון וייצוא ללא `testFlightInternalTestingOnly` ועם `manageAppVersionAndBuildNumber = false`) והועלתה ל-App Store Connect. אומתו `VALID`, `APP_STORE_ELIGIBLE`, `expired = false`, `usesNonExemptEncryption = false` ומצב העלאה `COMPLETE` ללא שגיאות או אזהרות העלאה (נותרו רק 4 אזהרות dSYM קיימות של ספריות Google ו-Firebase).
+
+טרם בוצעו יצירת גרסת החנות `2.5.0`, עדכון התיאור, מה חדש והערות הבדיקה (מ-100 שאלות ב-13 קטגוריות ל-20 שאלות ב-14 קטגוריות), והגשה בפועל לבדיקת חברת אפל - ממתין לאישור חיבור Chrome ל-App Store Connect (או הגשה ידנית).
+
 ## בדיקות פנימיות 2.5.0 (19) - משוב שאלה 20 ב-27.12.2026
 
 גרסת האייפון [2.5.0 (19)](https://appstoreconnect.apple.com/apps/6844099658/testflight/ios/8a19df5d-aa42-4394-a532-8c2149ff5668) נבנתה מקומית (ארכיון וייצוא עם `testFlightInternalTestingOnly = true`) והופצה לקבוצת ״בדיקות פנימיות״ בלבד (`d54c8707-d086-4fc6-88d4-31441ac2ba05`). אומתו `VALID`, `INTERNAL_ONLY`, `IN_BETA_TESTING`, `externalBuildState = NOT_APPLICABLE` ומצב העלאה `COMPLETE` ללא שגיאות או אזהרות. לא הוגשה לחנות.
