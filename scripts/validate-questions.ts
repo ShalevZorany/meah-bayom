@@ -13,7 +13,7 @@ import {
 import type { BuiltQuestion } from './build-question-bank';
 import { loadTranslations } from './translations';
 
-const DUEL_POOL_MIN_THRESHOLD = 500;
+const DUEL_POOL_MIN_THRESHOLD = 1500;
 
 const ALLOWED_DUPLICATE_WORDS = new Set([
   'לה לה',
@@ -247,8 +247,12 @@ function main() {
     ? (JSON.parse(fs.readFileSync(translationsFile, 'utf8')) as Record<string, unknown>)
     : {};
   let translatedCount = 0;
+  let duelHebrewEligibleCount = 0;
   let duelEligibleCount = 0;
   let enCueWarnings = 0;
+  for (const q of questions) {
+    if (q.visualType === null) duelHebrewEligibleCount++;
+  }
   for (const id of Object.keys(rawTranslations)) {
     const q = questionMap.get(id);
     if (!q) continue;
@@ -268,8 +272,9 @@ function main() {
   if (duelEligibleCount < DUEL_POOL_MIN_THRESHOLD) {
     errors.push(`Live Duel eligible EN pool too small: ${duelEligibleCount} (min ${DUEL_POOL_MIN_THRESHOLD})`);
   }
+  const missingEnglishCount = Math.max(0, duelHebrewEligibleCount - duelEligibleCount);
   console.log(
-    `English translations valid: ${translatedCount}/${questions.length} (Live Duel eligible: ${duelEligibleCount}, EN cue notices: ${enCueWarnings})`
+    `English translations valid: ${translatedCount}/${questions.length} (Live Duel HE: ${duelHebrewEligibleCount}, Live Duel EN: ${duelEligibleCount}, missing EN: ${missingEnglishCount}, EN cue notices: ${enCueWarnings})`
   );
 
   const expected30DayTotal = 30 * DAILY_QUESTION_COUNT;

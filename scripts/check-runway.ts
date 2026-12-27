@@ -7,8 +7,10 @@ import { CATEGORIES, DAILY_QUESTION_COUNT, type Difficulty } from '../shared/typ
 import { eligibleQuestionRow } from '../shared/questionQuality';
 
 const DEFAULT_TARGET_DAYS = 30;
-const FRESH_DAYS_REPLENISH_THRESHOLD = 30;
-const DUEL_POOL_MIN_THRESHOLD = 500;
+const FRESH_DAYS_REPLENISH_THRESHOLD = 45;
+const TARGET_BANK_SIZE = 10000;
+const DUEL_ENGLISH_MIN_THRESHOLD = 1500;
+const DUEL_ENGLISH_TARGET = 5000;
 const COOLDOWN_DAYS = 29;
 
 function sqlStr(val: string | null | undefined): string {
@@ -238,7 +240,9 @@ function main() {
     cooldownAvailByCat[cat.id] = 0;
   }
 
-  let duelEligibleCount = 0;
+  let duelHebrewEligibleCount = 0;
+  let duelEnglishEligibleCount = 0;
+  let missingEnglishCount = 0;
 
   for (const q of eligibleQuestions) {
     totalByCat[q.category_id] = (totalByCat[q.category_id] ?? 0) + 1;
@@ -248,12 +252,13 @@ function main() {
     if (!recent29Ids.has(q.id)) {
       cooldownAvailByCat[q.category_id] = (cooldownAvailByCat[q.category_id] ?? 0) + 1;
     }
-    if (
-      q.visual_type === null &&
-      hasValidEnglishOptions(q.prompt_en, q.options_en_json) &&
-      !upcomingDailyIds.has(q.id)
-    ) {
-      duelEligibleCount++;
+    if (q.visual_type === null) {
+      const hasEn = hasValidEnglishOptions(q.prompt_en, q.options_en_json);
+      if (!hasEn) missingEnglishCount++;
+      if (!upcomingDailyIds.has(q.id)) {
+        duelHebrewEligibleCount++;
+        if (hasEn) duelEnglishEligibleCount++;
+      }
     }
   }
 
@@ -285,8 +290,11 @@ function main() {
 
   const lastScheduledDate = allScheduledDates.length > 0 ? allScheduledDates[allScheduledDates.length - 1] : null;
   const minFreshDaysLeft = minUnusedDays === Infinity ? 0 : minUnusedDays;
+  const bankGrowthRemaining = Math.max(0, TARGET_BANK_SIZE - eligibleQuestions.length);
   const needsScheduleExtend = missingFutureDates.length > 0;
-  const needsNewQuestions = minFreshDaysLeft < FRESH_DAYS_REPLENISH_THRESHOLD || duelEligibleCount < DUEL_POOL_MIN_THRESHOLD;
+  const needsEnglishBackfill = missingEnglishCount > 0;
+  const needsBankGrowth = eligibleQuestions.length < TARGET_BANK_SIZE || minFreshDaysLeft < FRESH_DAYS_REPLENISH_THRESHOLD;
+  const needsNewQuestions = needsBankGrowth || duelEnglishEligibleCount < DUEL_ENGLISH_MIN_THRESHOLD;
   const needsReportReview = openReportsCount > 0;
 
   console.log(
@@ -298,8 +306,13 @@ function main() {
         targetDays,
         totalVerifiedQuestions: rawQuestions.length,
         eligibleVerifiedQuestions: eligibleQuestions.length,
+        targetBankSize: TARGET_BANK_SIZE,
+        bankGrowthRemaining,
         filteredOutByQuality,
-        duelEligibleCount,
+        duelHebrewEligibleCount,
+        duelEnglishEligibleCount,
+        duelEligibleCount: duelEnglishEligibleCount,
+        missingEnglishCount,
         openReportsCount,
         scheduledDaysCount: allScheduledDates.length,
         futureScheduledDays,
@@ -311,8 +324,11 @@ function main() {
         writtenDates,
         minFreshDaysLeft,
         freshDaysThreshold: FRESH_DAYS_REPLENISH_THRESHOLD,
-        duelPoolMinThreshold: DUEL_POOL_MIN_THRESHOLD,
+        duelEnglishMinThreshold: DUEL_ENGLISH_MIN_THRESHOLD,
+        duelEnglishTarget: DUEL_ENGLISH_TARGET,
         needsScheduleExtend,
+        needsEnglishBackfill,
+        needsBankGrowth,
         needsNewQuestions,
         needsReportReview,
         needsReplenish: needsNewQuestions,

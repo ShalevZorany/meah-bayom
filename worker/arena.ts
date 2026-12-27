@@ -2,18 +2,20 @@ import { DurableObject } from 'cloudflare:workers';
 import { compare, points, ROUND_MS, type Duel, type Player } from '../shared/duel';
 import { getIsraelDateString, getIsraelMonthStart, getIsraelWeekStart } from '../shared/israelTime';
 import { initializeStandings, recordScore, standings } from './standings';
+import {
+  DUEL_QUESTION_COUNT,
+  initDuelHistoryTable,
+  loadRecentQuestionIds,
+  recordRecentQuestionIds,
+  selectDuelQuestions,
+  type DuelQuestionRow,
+} from './duelQuestions';
 import type { Env } from './types';
 
 import { fact, insertFact, type Tags } from './measurement';
 type Identity = { id: string; name: string; avatar: string };
 type Seat = Identity & Player & { choice?: number; elapsed?: number; lost?: number };
-type Question = {
-  prompt: string;
-  options_json: string;
-  prompt_en: string;
-  options_en_json: string;
-  correct_index: number;
-};
+type Question = Omit<DuelQuestionRow, 'id'> & { id?: string };
 type Game = {
   id: string;
   phase: 'ready' | 'play' | 'review';
@@ -76,6 +78,7 @@ export class Arena extends DurableObject<Env> {
     );
     this.sql.exec('CREATE TABLE IF NOT EXISTS rooms(code TEXT PRIMARY KEY,id TEXT,until INTEGER)');
     this.sql.exec('CREATE INDEX IF NOT EXISTS by_day ON history(day)');
+    initDuelHistoryTable(this.sql);
     this.ctx.storage.transactionSync(() => initializeStandings(this.sql));
   }
 
@@ -277,8 +280,9 @@ export class Arena extends DurableObject<Env> {
           d.quit = quit;
           w.serializeAttachment({ ...client(w), rematch: g.id, previousMode: g.mode });
         } else if (g.phase !== 'ready') {
-          d.prompt = en ? q.prompt_en : q.prompt;
-          d.options = JSON.parse(en ? q.options_en_json : q.options_json);
+          const useEn = Boolean(en && q.prompt_en && q.options_en_json);
+          d.prompt = useEn ? q.prompt_en! : q.prompt;
+          d.options = JSON.parse(useEn ? q.options_en_json! : q.options_json);
           d.selected = s.choice;
           if (g.phase === 'review') d.correct = q.correct_index;
         }
@@ -381,15 +385,16 @@ export class Arena extends DurableObject<Env> {
   private async startMatch(seats: Identity[], ranked: boolean, previous?: string, previousMode?: string) {
     await this.ctx.blockConcurrencyWhile(async () => {
       try {
-        const { results } = await this.env.DB.prepare(
-          `SELECT prompt,options_json,prompt_en,options_en_json,correct_index FROM questions
-          WHERE active=1 AND visual_type IS NULL AND prompt_en IS NOT NULL AND json_array_length(options_en_json)=4
-          AND id NOT IN (SELECT value FROM daily_games,json_each(question_ids_json) WHERE game_date>=?)
-          ORDER BY random() LIMIT 10`,
-        )
-          .bind(getIsraelDateString())
-          .all<Question>();
-        if (results.length !== 10) throw Error('pool');
+        const needsEnglish = seats.some((s) => this.sockets(s.id).some((w) => client(w).en === true));
+        const seatIds = seats.map((s) => s.id);
+        const recentIds = loadRecentQuestionIds(this.sql, seatIds);
+        const results = await selectDuelQuestions(
+          this.env.DB,
+          getIsraelDateString(),
+          needsEnglish,
+          recentIds,
+        );
+        if (results.length !== DUEL_QUESTION_COUNT) throw Error('pool');
         this.save({
           id: crypto.randomUUID(),
           ranked,
@@ -410,6 +415,11 @@ export class Arena extends DurableObject<Env> {
             answered: false,
           })),
         });
+        recordRecentQuestionIds(
+          this.sql,
+          seatIds,
+          results.map((q) => q.id),
+        );
       } catch {
         for (const s of seats) {
           for (const x of this.sockets(s.id)) send(x, { error: 'pool', duel: null });
