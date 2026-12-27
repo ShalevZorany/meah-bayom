@@ -1,5 +1,12 @@
 # מעקב הפצה ל-iOS
 
+## בדיקות פנימיות 2.5.0 (18) - שלב 4 ב-27.12.2026
+
+גרסת האייפון [2.5.0 (18)](https://appstoreconnect.apple.com/apps/6844099658/testflight/ios/af6c9e19-fbe5-4f29-8835-3fd36a77702b) נבנתה מקומית (ארכיון וייצוא עם `testFlightInternalTestingOnly = true`) והופצה לקבוצת ״בדיקות פנימיות״ בלבד (`d54c8707-d086-4fc6-88d4-31441ac2ba05`). אומתו `VALID`, `INTERNAL_ONLY`, `IN_BETA_TESTING`, `externalBuildState = NOT_APPLICABLE` ומצב העלאה `COMPLETE` ללא שגיאות או אזהרות. לא הוגשה לחנות.
+
+- **בנייה 17 (`f7e080a9-5f5d-4d87-9988-bd5870840089`):** כללה את עדכוני שלב 4 (מצבי מסך הבית, הצגת `longestDayStreak`, עידוד לאחר איפוס רצף, תזכורת מקומית ל-7 ימים עם דילוג על היום לאחר מענה, כפתור תזכורת במסך התוצאות, עדכון `InfoSheet` ואירועי מדידה). אומתה `VALID` ו-`IN_BETA_TESTING`.
+- **בנייה 18 (`af6c9e19-fbe5-4f29-8835-3fd36a77702b`, הסופית):** כוללת בנוסף את הסתרת מד ההתקדמות הריק (`GeometryReader`) מתחת ל-`0/20` ב-`HomeView.swift` כאשר `answeredCount == 0`. לא נבדקו התקנה, משחק מלא או קבלת התראה מקומית על iPhone פיזי.
+
 ## בדיקות פנימיות 2.4.0 (16) - שלב 3 ב-27.12.2026
 
 גרסת האייפון [2.4.0 (16)](https://appstoreconnect.apple.com/apps/6844099658/testflight/ios/f2dab62a-e2dc-43a3-a253-0eae28659e8f) נבנתה מקומית והופצה לקבוצת ״בדיקות פנימיות״ בלבד (`d54c8707-d086-4fc6-88d4-31441ac2ba05`). אומתו `VALID`, `INTERNAL_ONLY`, `IN_BETA_TESTING` ו-`externalBuildState = NOT_APPLICABLE`. לא הוגשה לחנות. עודכן קישור הדו-קרב ב-`LiveView.swift` לכלול `&src=challenge` לצד כל קישורי השיתוף ותמונת הסטורי המפנים לכתובת הראשית הסופית `https://meah-bayom.connection-lab-il.workers.dev/`.

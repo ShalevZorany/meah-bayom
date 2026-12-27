@@ -176,6 +176,14 @@ export const api = {
     requestJson<{ percentile: { beatenPercent: number; totalPlayers: number } | null; totalPlayers: number; minSample: number }>(
       `/api/game/percentile?score=${encodeURIComponent(score)}&date=${encodeURIComponent(date)}`
     ),
+  claimGuestGame: (payload: {
+    gameDate: string;
+    answers: Array<{ questionOrder: number; questionId: string; selectedIndex?: number; timedOut?: boolean; hint?: ClientQuestion['hint'] }>;
+  }) =>
+    requestJson<{ ok: boolean; saved?: number; score?: number; progress: DailyProgress }>(
+      '/api/game/claim-guest',
+      { method: 'POST', body: JSON.stringify(payload) }
+    ),
   submitAnswer: async (payload: {
     playerId: string;
     version?: string;

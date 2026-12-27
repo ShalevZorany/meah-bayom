@@ -68,6 +68,7 @@ struct DailyProgress: Codable, Equatable {
     var currentStreak: Int
     var bestStreak: Int
     var dayStreak: Int
+    var longestDayStreak: Int?
     var completedAt: String?
     var msUntilMidnight: Int
 }
@@ -120,6 +121,7 @@ struct SubmitAnswerResponse: Codable {
 
     struct ProgressPatch: Codable {
         let dayStreak: Int?
+        let longestDayStreak: Int?
         let answeredCount: Int
         let correctCount: Int
         let score: Int

@@ -91,6 +91,12 @@ export function InfoModal({
                 <li>{isEn ? "Hints are final. A correct answer with a hint earns 3 points instead of 5." : "אי אפשר לבטל רמז. תשובה נכונה עם רמז שווה 3 נקודות במקום 5."}</li>
                 <li>{isEn ? "Progress is saved after each answer. The timer keeps running when you leave. Answer at least once each day to keep your streak." : "ההתקדמות נשמרת אחרי כל תשובה. השעון ממשיך גם ביציאה. כדי לשמור על רצף הימים יש לענות לפחות על שאלה אחת בכל יום."}</li>
                 <li>
+                  <strong>{isEn ? 'Streaks, reminders & install:' : 'רצף ימים, תזכורת והתקנה:'}</strong>{' '}
+                  {isEn
+                    ? 'Playing at least one question a day builds your streak (current and personal best). If you miss a day, you can always start a fresh streak with no penalty. Daily reminders are strictly opt-in, sent at most once a day only if you have not played yet, and can be turned off anytime. On iPhone or Android you can add the game to your Home Screen or download the Android APK.'
+                    : 'מענה על שאלה אחת לפחות ביום בונה את רצף הימים שלך (רצף נוכחי ושיא אישי). גם אם פספסת יום, אפשר להתחיל רצף חדש בלי עונש. התזכורת היומית היא בחירה בלבד, נשלחת לכל היותר פעם ביום רק אם עדיין לא שיחקת, וניתנת לכיבוי בכל רגע. ניתן להוסיף את המשחק למסך הבית או להוריד את אפליקציית Android.'}
+                </li>
+                <li>
                   <strong>{isEn ? 'Share & challenge friends:' : 'שיתוף והזמנת חברים:'}</strong>{' '}
                   {isEn
                     ? 'Share directly to WhatsApp, Telegram, X, Facebook, copy the text, create a 9:16 Instagram Story image, or challenge a friend to a private duel room. Friends opening a shared link can play today’s daily game immediately without signing up.'

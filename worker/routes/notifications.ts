@@ -204,7 +204,7 @@ export async function sendHourlyReminders(
 
   const rows = await env.DB.prepare(
     `SELECT ps.id, ps.endpoint, ps.p256dh, ps.auth, ps.user_id,
-            CASE WHEN ds.completed_at IS NOT NULL THEN 1 ELSE 0 END AS completed_today
+            CASE WHEN COALESCE(ds.answered_count, 0) > 0 OR ds.completed_at IS NOT NULL THEN 1 ELSE 0 END AS completed_today
      FROM push_subscriptions ps
      LEFT JOIN daily_scores ds ON ds.user_id = ps.user_id AND ds.game_date = ?
      WHERE ps.enabled = 1 AND ps.reminder_hour = ? AND (ps.last_sent_date IS NULL OR ps.last_sent_date != ?)

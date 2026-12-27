@@ -183,6 +183,8 @@ export function trackEvent(name: string, params: Params = {}) {
       'share', 'share_clicked', 'share_completed',
       'share_whatsapp', 'share_telegram', 'share_x', 'share_facebook', 'share_instagram', 'share_copy',
       'challenge_created', 'share_landing', 'share_game_start',
+      'guest_save_shown', 'guest_save_accepted', 'guest_save_dismissed',
+      'reminder_enabled', 'reminder_disabled', 'install_clicked', 'apk_download_clicked', 'day_after_return',
       'login',
       'sign_up',
       'client_error',

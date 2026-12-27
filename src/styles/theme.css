@@ -2317,3 +2317,40 @@ html[dir="rtl"] :is(.android-version, .android-update-actions) { direction: rtl;
   font-weight: 800;
   font-size: 0.9rem;
 }
+.home-status-line {
+  margin-top: 4px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--accent-primary);
+}
+.streak-encourage {
+  margin: 4px 0 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--accent-warm-dark, #a66008);
+}
+.results-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+.guest-save-card, .install-offer-card {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  margin-bottom: 10px;
+  border-radius: 14px;
+  background: var(--accent-primary-soft);
+  border: 1px solid var(--border-soft);
+  text-align: center;
+  font-size: 0.86rem;
+}
+.guest-save-card p { margin: 0; color: var(--ink-secondary); font-size: 0.82rem; }
+.guest-save-row { display: flex; gap: 6px; align-items: center; }
+.guest-save-row .input { flex: 1; min-width: 0; height: 40px; }
+.install-offer-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }

@@ -92,6 +92,26 @@ export function HomeView({
         <div style={{textAlign:'center',marginBottom:8}}>
           <strong>{isEn ? 'Daily game' : 'המשחק היומי'}</strong>
           <div>{isEn ? '20 questions, up to 100 points, 4 hints' : '20 שאלות, עד 100 נקודות, 4 רמזים'}</div>
+          <div className="home-status-line" data-testid="home-daily-status">
+            {isFinished
+              ? (isEn
+                  ? `Finished today · ${progress.score}/100 pts · Streak ${progress.dayStreak}`
+                  : `סיימת היום · ${progress.score}/100 נקודות · רצף ${progress.dayStreak} ימים`)
+              : progress.answeredCount > 0
+                ? (isEn
+                    ? `In progress · ${progress.answeredCount}/${totalQuestions}`
+                    : `באמצע משחק · ${progress.answeredCount}/${totalQuestions}`)
+                : (isEn
+                    ? 'You have not played today yet'
+                    : 'עוד לא שיחקת היום')}
+          </div>
+          {progress.dayStreak === 0 && (progress.longestDayStreak ?? 0) > 0 && (
+            <div className="streak-encourage" data-testid="home-streak-encourage">
+              {isEn
+                ? 'Great moment to start a new streak today.'
+                : 'הזדמנות מעולה להתחיל רצף חדש היום.'}
+            </div>
+          )}
           {isFinished && <div>{isEn ? 'Correct' : 'תשובות נכונות'} {progress.correctCount}/20 • {isEn ? 'Hints used' : 'רמזים שנוצלו'} {questions.filter(q=>q.hint).length}</div>}
         </div>
         <div className="hero-date-row">
@@ -126,19 +146,21 @@ export function HomeView({
           </div>
         </div>
 
-        <div
-          className="daily-meter-track"
-          role="progressbar"
-          aria-valuenow={progress.answeredCount}
-          aria-valuemin={0}
-          aria-valuemax={totalQuestions}
-          aria-label={isEn ? 'Daily progress' : 'התקדמות יומית'}
-        >
+        {progress.answeredCount > 0 && (
           <div
-            className={`daily-meter-fill ${isFinished ? 'complete' : ''}`}
-            style={{ width: `${pct}%` }}
-          />
-        </div>
+            className="daily-meter-track"
+            role="progressbar"
+            aria-valuenow={progress.answeredCount}
+            aria-valuemin={0}
+            aria-valuemax={totalQuestions}
+            aria-label={isEn ? 'Daily progress' : 'התקדמות יומית'}
+          >
+            <div
+              className={`daily-meter-fill ${isFinished ? 'complete' : ''}`}
+              style={{ width: `${pct}%` }}
+            />
+          </div>
+        )}
 
         <div style={{ display: 'grid', gap: 8 }}>
           <button

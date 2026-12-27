@@ -97,7 +97,7 @@ interface StoredScore {
   completed_at: string | null;
 }
 
-function progressFromScore(row?: StoredScore, dayStreak = 0) {
+function progressFromScore(row?: StoredScore, dayStreak = 0, longestDayStreak = 0) {
   return {
     answeredCount: row?.answered_count ?? 0,
     correctCount: row?.correct_count ?? 0,
@@ -105,6 +105,7 @@ function progressFromScore(row?: StoredScore, dayStreak = 0) {
     currentStreak: row?.current_streak ?? 0,
     bestStreak: row?.best_streak ?? 0,
     dayStreak,
+    longestDayStreak,
     completedAt: row?.completed_at ?? null,
   };
 }
@@ -125,12 +126,12 @@ async function dailySnapshot(db: D1Database, userId: string, gameDate: string, w
     db.prepare('SELECT question_order,hint FROM daily_turns WHERE user_id=? AND game_date=? AND hint IS NOT NULL').bind(userId,gameDate),
   ]);
   const [answers, scores, streak, hints] = results.slice(writes.length);
-  const dayStreak = computeDayStreaks((streak.results as {game_date:string}[]).map(r => String(r.game_date)), gameDate).currentDayStreak;
+  const streaks = computeDayStreaks((streak.results as {game_date:string}[]).map(r => String(r.game_date)), gameDate);
   return {
     hints: new Map((hints.results as {question_order:number;hint:Hint}[]).map(r => [Number(r.question_order), r.hint as Hint])),
     writes: results.slice(0, writes.length),
     answers: new Map((answers.results as StoredAnswer[]).map((row) => [row.question_order, row])),
-    progress: progressFromScore(scores.results[0] as StoredScore | undefined, dayStreak),
+    progress: progressFromScore(scores.results[0] as StoredScore | undefined, streaks.currentDayStreak, streaks.longestDayStreak),
   };
 }
 
@@ -148,11 +149,11 @@ async function legacyDailySnapshot(db: D1Database, userId: string, gameDate: str
     db.prepare('SELECT game_date FROM played_days WHERE user_id=? AND game_date<=? ORDER BY game_date DESC').bind(userId, gameDate),
   ]);
   const [answers, scores, streak] = results.slice(writes.length);
-  const dayStreak = computeDayStreaks((streak.results as { game_date: string }[]).map(r => String(r.game_date)), gameDate).currentDayStreak;
+  const streaks = computeDayStreaks((streak.results as { game_date: string }[]).map(r => String(r.game_date)), gameDate);
   return {
     writes: results.slice(0, writes.length),
     answers: new Map((answers.results as StoredAnswer[]).map((row) => [row.question_order, row])),
-    progress: progressFromScore(scores.results[0] as StoredScore | undefined, dayStreak),
+    progress: progressFromScore(scores.results[0] as StoredScore | undefined, streaks.currentDayStreak, streaks.longestDayStreak),
   };
 }
 
@@ -303,6 +304,95 @@ gameRoutes.get('/percentile', async (c) => {
     totalPlayers,
     minSample: MIN_SAMPLE,
   });
+});
+
+gameRoutes.post('/claim-guest', async (c) => {
+  const user = await getAuthedUser(c.req.raw, c.env.DB);
+  if (!user) return c.json({ error: 'נדרשת יצירת פרופיל' }, 401);
+  const body = await c.req.json().catch(() => null);
+  const day = getIsraelDateString();
+  if (body?.gameDate !== day || !Array.isArray(body?.answers) || body.answers.length === 0 || body.answers.length > DAILY_QUESTION_COUNT) {
+    return c.json({ error: 'נתוני משחק לא תקינים' }, 400);
+  }
+  const existingCount = await c.env.DB.prepare(
+    'SELECT COUNT(*) AS n FROM user_answers WHERE user_id = ? AND game_date = ?'
+  ).bind(user.id, day).first<{ n: number }>();
+  if (Number(existingCount?.n ?? 0) > 0) {
+    const snap = await dailySnapshot(c.env.DB, user.id, day);
+    return c.json({ ok: true, alreadySaved: true, progress: snap.progress });
+  }
+  const ids = await ensureDailyGame(c.env.DB, day);
+  if (ids.length !== DAILY_QUESTION_COUNT) return c.json({ error: 'משחק היום לא זמין' }, 503);
+
+  const placeholders = ids.map(() => '?').join(',');
+  const qRows = await c.env.DB.prepare(`SELECT id, correct_index FROM questions WHERE id IN (${placeholders})`)
+    .bind(...ids).all<{ id: string; correct_index: number }>();
+  const qMap = new Map(qRows.results.map((r) => [r.id, r.correct_index]));
+
+  const sorted = [...body.answers]
+    .filter((a: any) => Number.isInteger(a?.questionOrder) && a.questionOrder >= 1 && a.questionOrder <= DAILY_QUESTION_COUNT)
+    .sort((a: any, b: any) => a.questionOrder - b.questionOrder);
+
+  const stmts: D1PreparedStatement[] = [];
+  let correctCount = 0;
+  let scoreSum = 0;
+  let curStreak = 0;
+  let bestStreak = 0;
+  let hintsUsed = 0;
+  let answeredCount = 0;
+  const nowMs = Date.now();
+  const seenOrders = new Set<number>();
+
+  for (const a of sorted) {
+    const order = Number(a.questionOrder);
+    if (seenOrders.has(order)) continue;
+    seenOrders.add(order);
+    const qid = ids[order - 1];
+    if (!qid || (a.questionId && a.questionId !== qid)) continue;
+    const correctIndex = qMap.get(qid);
+    if (correctIndex === undefined) continue;
+    const hint: Hint | null = (a.hint === 'half' || a.hint === 'time') && hintsUsed < DAILY_HINTS ? a.hint : null;
+    if (hint) hintsUsed++;
+    const timedOut = a.timedOut === true;
+    const selectedIndex = timedOut ? (correctIndex + 1) % 4 : (Number.isInteger(a.selectedIndex) && a.selectedIndex >= 0 && a.selectedIndex <= 3 ? a.selectedIndex : -1);
+    if (selectedIndex < 0) continue;
+    const isCorrect = !timedOut && selectedIndex === correctIndex;
+    const pts = isCorrect ? (hint ? HINT_POINTS : POINTS_PER_CORRECT) : 0;
+    answeredCount++;
+    if (isCorrect) {
+      correctCount++;
+      curStreak++;
+      if (curStreak > bestStreak) bestStreak = curStreak;
+    } else {
+      curStreak = 0;
+    }
+    scoreSum += pts;
+    stmts.push(
+      c.env.DB.prepare('INSERT OR IGNORE INTO daily_turns (user_id, game_date, question_order, deadline, hint, other) VALUES (?, ?, ?, ?, ?, NULL)')
+        .bind(user.id, day, order, nowMs, hint),
+      c.env.DB.prepare(
+        `INSERT OR IGNORE INTO user_answers (user_id, game_date, question_order, question_id, selected_index, is_correct, points, timed_out)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+      ).bind(user.id, day, order, qid, selectedIndex, isCorrect ? 1 : 0, pts, timedOut ? 1 : 0)
+    );
+  }
+  if (answeredCount === 0) return c.json({ error: 'לא נמצאו תשובות תקינות לשמירה' }, 400);
+  stmts.push(
+    c.env.DB.prepare(
+      `INSERT INTO daily_scores (user_id, game_date, answered_count, correct_count, score, current_streak, best_streak, completed_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(user_id, game_date) DO UPDATE SET
+         answered_count = excluded.answered_count,
+         correct_count = excluded.correct_count,
+         score = excluded.score,
+         current_streak = excluded.current_streak,
+         best_streak = excluded.best_streak,
+         completed_at = COALESCE(daily_scores.completed_at, excluded.completed_at),
+         updated_at = datetime('now')`
+    ).bind(user.id, day, answeredCount, correctCount, scoreSum, curStreak, bestStreak, answeredCount === DAILY_QUESTION_COUNT ? new Date().toISOString() : null)
+  );
+  const snap = await dailySnapshot(c.env.DB, user.id, day, stmts);
+  return c.json({ ok: true, saved: answeredCount, score: scoreSum, progress: snap.progress });
 });
 
 gameRoutes.post('/guest-hint', async (c) => {

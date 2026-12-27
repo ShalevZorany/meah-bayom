@@ -9,6 +9,7 @@ import {
   urlBase64ToUint8Array,
 } from '../lib/pwa';
 import { BellIcon, CheckIcon, SmartphoneIcon } from './UiIcons';
+import { trackEvent } from '../lib/analytics';
 
 const QUICK_HOURS = [9, 12, 18, 21] as const;
 
@@ -154,6 +155,7 @@ export function ReminderModal({
       });
       setEnabled(true);
       onStatusChanged(true);
+      trackEvent('reminder_enabled', { mode: 'daily', hour });
       setMsg(
         isEn
           ? `Daily reminder scheduled for ${formatHour(hour)} Israel time.`
@@ -178,6 +180,7 @@ export function ReminderModal({
       }
       setEnabled(false);
       onStatusChanged(false);
+      trackEvent('reminder_disabled', { mode: 'daily' });
       setMsg(isEn ? 'Daily reminder turned off.' : 'התזכורת היומית כובתה.');
     } catch (err) {
       setError(err instanceof Error ? err.message : isEn ? 'Failed to turn off reminder' : 'שגיאה בכיבוי ההתראה');

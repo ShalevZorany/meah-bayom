@@ -109,6 +109,7 @@ final class AppState: ObservableObject {
             midnight = Date().addingTimeInterval(Double(p.msUntilMidnight) / 1000)
             progress = p
             questions = board
+            Task { await NotificationManager.syncReminders(playedToday: p.answeredCount > 0) }
         } catch {
             guard generation == loadGeneration else { return }
             errorMessage = t("לא הצלחנו לטעון את שאלות היום. בדקו את החיבור ונסו שוב.",
@@ -145,6 +146,7 @@ final class AppState: ObservableObject {
         }
         if var p = progress {
             p.dayStreak = res.progress.dayStreak ?? p.dayStreak
+            p.longestDayStreak = res.progress.longestDayStreak ?? p.longestDayStreak
             p.answeredCount = res.progress.answeredCount
             p.correctCount = res.progress.correctCount
             p.score = res.progress.score
@@ -152,6 +154,7 @@ final class AppState: ObservableObject {
             p.bestStreak = res.progress.bestStreak
             p.completedAt = res.progress.completedAt
             progress = p
+            Task { await NotificationManager.syncReminders(playedToday: true) }
         }
     }
 }

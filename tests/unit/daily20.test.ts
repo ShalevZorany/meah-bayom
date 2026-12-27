@@ -161,3 +161,35 @@ it('supports guest play, hides excluded test profiles from leaderboards, and gat
   const pctOk = await call(`percentile?score=65&date=${day}`);
   expect(pctOk.percentile).toMatchObject({ totalPlayers: 6, beatenPercent: 67 });
 });
+
+it('returns longestDayStreak and claims guest game answers authoritatively on the server', async () => {
+  const today = await call('today');
+  expect(today.progress.dayStreak).toBe(2);
+  expect(today.progress.longestDayStreak).toBeGreaterThanOrEqual(2);
+
+  // Create a brand new user claiming 3 guest answers (2 right: 1 without hint=5, 1 with hint=3, 1 wrong=0 -> 8 pts)
+  const newToken = 'guest-claim-token';
+  db.prepare(`INSERT INTO users(id,nickname,nickname_normalized,avatar_id,recovery_hash,recovery_salt) VALUES('g1','GuestSaved','guestsaved','owl','x','x')`).run();
+  db.prepare("INSERT INTO sessions(token_hash,user_id,expires_at) VALUES(?,'g1','2099-01-01')").run(await sha256Hex(newToken));
+
+  const res = await gameRoutes.request('/claim-guest', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + newToken, 'X-Daily-Format': '20', 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      gameDate: day,
+      answers: [
+        { questionOrder: 1, questionId: ids[0], selectedIndex: 0 },
+        { questionOrder: 2, questionId: ids[1], selectedIndex: 1, hint: 'half' },
+        { questionOrder: 3, questionId: ids[2], selectedIndex: 0 },
+      ],
+    }),
+  }, env);
+  expect(res.status).toBe(200);
+  expect(await res.json()).toMatchObject({ ok: true, saved: 3, score: 8 });
+
+  const claimed = await gameRoutes.request('/today', {
+    headers: { Authorization: 'Bearer ' + newToken, 'X-Daily-Format': '20' },
+  }, env);
+  const claimedBody = await claimed.json() as any;
+  expect(claimedBody.progress).toMatchObject({ answeredCount: 3, correctCount: 2, score: 8, dayStreak: 1, longestDayStreak: 1 });
+});

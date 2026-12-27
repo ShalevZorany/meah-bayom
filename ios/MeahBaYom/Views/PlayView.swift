@@ -123,6 +123,8 @@ struct PlayView: View {
     @State private var state: TurnState?
     @State private var loadingTurn = false
     @State private var percentileText: String? = nil
+    @State private var reminderOn = NotificationManager.isSavedEnabled
+    @State private var reminderStatus: String? = nil
 
     private func loadTurn(_ hint: String? = nil) {
         guard let q = question, !q.answered, !loadingTurn, let date = app.progress?.gameDate else { return }
@@ -565,9 +567,20 @@ struct PlayView: View {
                 .foregroundStyle(AppPalette.inkSecondary)
 
             HStack(spacing: 10) {
-                summaryBox("\(qs.filter { $0.hint != nil }.count)", app.t("רמזים שנוצלו", "Hints used"))
-                summaryBox("\(app.progress?.score ?? 0)/100", app.t("סה״כ היום", "Total Today"))
+                summaryBox("\(app.progress?.score ?? 0)/100", app.t("ניקוד היום", "Score"))
                 summaryBox("\(app.progress?.dayStreak ?? 0)", app.t("רצף ימים", "Day streak"))
+                summaryBox("\(max(app.progress?.dayStreak ?? 0, app.progress?.longestDayStreak ?? 0))", app.t("שיא רצף", "Best streak"))
+            }
+
+            if let p = app.progress {
+                Text(app.t("רמזים שנוצלו: \(qs.filter { $0.hint != nil }.count) • הבא בחצות שעון ישראל", "Hints used: \(qs.filter { $0.hint != nil }.count) • Next at midnight Israel time"))
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(AppPalette.inkSecondary)
+                if p.dayStreak == 0 && (p.longestDayStreak ?? 0) > 0 {
+                    Text(app.t("הזדמנות מעולה להתחיל רצף חדש היום.", "Great moment to start a new streak today."))
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundStyle(AppPalette.accentWarm)
+                }
             }
 
             if let pct = percentileText {
@@ -593,6 +606,34 @@ struct PlayView: View {
                 Label(app.t("אתגר חבר לדו-קרב", "Challenge a Friend to a Duel"), systemImage: "person.2.fill")
             }
             .buttonStyle(TactileButtonStyle(fill: AppPalette.accentWarm, lip: AppPalette.accentWarm.opacity(0.75)))
+
+            Button {
+                Task { @MainActor in
+                    if reminderOn {
+                        NotificationManager.cancelDailyReminder()
+                        reminderOn = false
+                        reminderStatus = app.t("התזכורת כובתה.", "Reminder turned off.")
+                    } else {
+                        let ok = await NotificationManager.scheduleDailyReminder(hour: NotificationManager.savedHour, playedToday: true)
+                        reminderOn = ok
+                        reminderStatus = ok
+                            ? app.t("תזכורת יומית הופעלה לשעה \(NotificationManager.savedHour):00 (רק אם עדיין לא שיחקת).", "Daily reminder enabled for \(NotificationManager.savedHour):00.")
+                            : app.t("הרשאת ההתראות כבויה בהגדרות האייפון.", "Notifications are disabled in Settings.")
+                    }
+                }
+            } label: {
+                Label(
+                    reminderOn ? app.t("כיבוי תזכורת יומית", "Turn off daily reminder") : app.t("הפעלת תזכורת יומית", "Enable daily reminder"),
+                    systemImage: reminderOn ? "bell.slash" : "bell.badge"
+                )
+            }
+            .buttonStyle(TactileButtonStyle(fill: AppPalette.surface, lip: AppPalette.lipSoft, textColor: AppPalette.inkPrimary, border: AppPalette.borderSoft))
+
+            if let reminderStatus {
+                Text(reminderStatus)
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(AppPalette.inkSecondary)
+            }
 
             if app.user == nil {
                 Button(app.t("שמור ניקוד והצטרף לטבלת המובילים", "Save score & join leaderboard")) {

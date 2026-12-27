@@ -472,6 +472,7 @@ export function App() {
               key={`${user?.id ?? 'guest'}:${progress.gameDate}`}
               playerId={user?.id ?? 'guest'}
               isGuest={!user}
+              rolloverAt={board?.rolloverAt ?? Date.now() + progress.msUntilMidnight}
               onSavingChange={setSavingAnswer}
               progress={progress}
               questions={questions}
@@ -480,6 +481,12 @@ export function App() {
               onQuestionAnswered={handleQuestionAnswered}
               onChallengeFriend={() => setChallengeTrigger((c) => c + 1)}
               onRequestAuth={() => openAuth(null)}
+              onOpenReminder={() => setReminderModalOpen(true)}
+              onOpenInstallGuide={(platform) => setInstallGuide(platform)}
+              onGuestProfileSaved={(savedUser) => {
+                setUser(savedUser);
+                void loadData();
+              }}
               onGameChanged={(message) => {
                 setGameNotice(message);
                 setBoard(null);

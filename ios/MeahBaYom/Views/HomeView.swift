@@ -68,8 +68,19 @@ struct HomeView: View {
         return VStack(spacing: 10) {
             Text(app.t("המשחק היומי", "Daily game")).font(.headline)
             Text(app.t("20 שאלות, עד 100 נקודות, 4 רמזים", "20 questions, up to 100 points, 4 hints")).font(.subheadline)
-            if isFinished {
-                Text(app.t("ניקוד \(progress.score)/100 • תשובות נכונות \(progress.correctCount)/20 • רמזים שנוצלו \(app.questions.filter { $0.hint != nil }.count)", "Score \(progress.score)/100 • Correct \(progress.correctCount)/20 • Hints used \(app.questions.filter { $0.hint != nil }.count)"))
+            Text(
+                isFinished
+                    ? app.t("סיימת היום · \(progress.score)/100 נקודות · רצף \(progress.dayStreak) ימים", "Finished today · \(progress.score)/100 pts · Streak \(progress.dayStreak)")
+                    : progress.answeredCount > 0
+                        ? app.t("באמצע משחק · \(progress.answeredCount)/\(totalQuestions)", "In progress · \(progress.answeredCount)/\(totalQuestions)")
+                        : app.t("עוד לא שיחקת היום", "You have not played today yet")
+            )
+            .font(.system(size: 13, weight: .bold))
+            .foregroundStyle(AppPalette.accentPrimary)
+            if progress.dayStreak == 0 && (progress.longestDayStreak ?? 0) > 0 {
+                Text(app.t("הזדמנות מעולה להתחיל רצף חדש היום.", "Great moment to start a new streak today."))
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(AppPalette.accentWarm)
             }
             HStack {
                 Text(app.isEn ? (progress.englishDate ?? progress.hebrewDate) : progress.hebrewDate)
@@ -96,15 +107,17 @@ struct HomeView: View {
             }
             .background(AppPalette.subtle, in: RoundedRectangle(cornerRadius: 12))
 
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(AppPalette.subtle)
-                    Capsule()
-                        .fill(isFinished ? AppPalette.correct : AppPalette.accentPrimary)
-                        .frame(width: geo.size.width * pct)
+            if progress.answeredCount > 0 {
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(AppPalette.subtle)
+                        Capsule()
+                            .fill(isFinished ? AppPalette.correct : AppPalette.accentPrimary)
+                            .frame(width: geo.size.width * pct)
+                    }
                 }
+                .frame(height: 8)
             }
-            .frame(height: 8)
 
             Button {
                 Haptics.medium()

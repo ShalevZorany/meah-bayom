@@ -120,6 +120,7 @@ export interface DailyProgress {
   currentStreak: number;
   bestStreak: number;
   dayStreak: number;
+  longestDayStreak?: number;
   completedAt: string | null;
   msUntilMidnight: number;
 }
