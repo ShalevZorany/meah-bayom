@@ -328,6 +328,8 @@ struct PercentileResponse: Decodable {
 
 struct GuestHintResponse: Decodable {
     let visible: [Int]
+    let hintsLeft: Int?
+    let applied: Bool?
 }
 
 struct GuestCheckResponse: Decodable {

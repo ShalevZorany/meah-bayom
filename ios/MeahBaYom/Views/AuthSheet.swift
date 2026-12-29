@@ -135,11 +135,16 @@ struct AuthSheet: View {
     private func socialLogin(apple: Bool) async {
         errorMsg = nil
         isLoading = true
+        let pendingGuest = app.pendingGuestClaimPayload()
         do {
             let token = apple
                 ? try await FirebaseService.shared.signInWithApple()
                 : try await FirebaseService.shared.signInWithGoogle()
             let res = try await APIClient.shared.loginWithFirebase(idToken: token, avatarId: avatarId)
+            if let pendingGuest {
+                try? await APIClient.shared.claimGuestGame(gameDate: pendingGuest.gameDate, answers: pendingGuest.answers)
+                GuestDailyStore.clear(gameDate: pendingGuest.gameDate)
+            }
             app.user = res.user
             FirebaseService.shared.logEvent(res.isNewUser == true ? "sign_up" : "login", parameters: ["method": apple ? "apple" : "google"])
             Haptics.success()
@@ -154,15 +159,24 @@ struct AuthSheet: View {
     private func submitNicknameAuth() async {
         errorMsg = nil
         isLoading = true
+        let pendingGuest = app.pendingGuestClaimPayload()
         do {
             if mode == 0 {
                 let res = try await APIClient.shared.register(nickname: nickname, avatarId: avatarId)
+                if let pendingGuest {
+                    try? await APIClient.shared.claimGuestGame(gameDate: pendingGuest.gameDate, answers: pendingGuest.answers)
+                    GuestDailyStore.clear(gameDate: pendingGuest.gameDate)
+                }
                 app.user = res.user
                 createdRecoveryCode = res.recoveryCode
                 FirebaseService.shared.logEvent("sign_up", parameters: ["method": "nickname"])
                 await app.loadAll()
             } else {
                 let res = try await APIClient.shared.recover(nickname: nickname, recoveryCode: recoveryCodeInput)
+                if let pendingGuest {
+                    try? await APIClient.shared.claimGuestGame(gameDate: pendingGuest.gameDate, answers: pendingGuest.answers)
+                    GuestDailyStore.clear(gameDate: pendingGuest.gameDate)
+                }
                 app.user = res.user
                 FirebaseService.shared.logEvent("login", parameters: ["method": "recovery_code"])
                 await app.loadAll()

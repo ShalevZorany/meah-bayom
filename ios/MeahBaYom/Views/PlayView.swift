@@ -155,12 +155,22 @@ struct PlayView: View {
     private func loadTurn(_ hint: String? = nil) {
         guard let q = question, !q.answered, !loadingTurn, let date = app.progress?.gameDate else { return }
         if app.user == nil {
-            let used = app.questions.filter { $0.hint != nil }.count
+            let saved = GuestDailyStore.load(gameDate: date)
+            let savedHint = saved.hints[q.order]
+            let validSavedHint = savedHint?.questionId == q.id ? savedHint : nil
+            let used = GuestDailyStore.countHints(questions: app.questions, state: saved)
             if hint == nil {
-                state = TurnState(hint: q.hint, visible: nil, remainingMs: Int(turn.seconds(at: Date()) * 1000), hintsLeft: max(0, GameRules.hints - used), started: false, applied: false)
+                state = TurnState(
+                    hint: validSavedHint?.hint ?? q.hint,
+                    visible: validSavedHint?.visible,
+                    remainingMs: Int(turn.seconds(at: Date()) * 1000),
+                    hintsLeft: max(0, GameRules.hints - used),
+                    started: false,
+                    applied: false
+                )
                 return
             }
-            guard q.hint == nil, used < GameRules.hints else { return }
+            guard q.hint == nil, validSavedHint == nil, used < GameRules.hints else { return }
             loadingTurn = true
             Task { @MainActor in
                 defer { loadingTurn = false }
@@ -168,10 +178,29 @@ struct PlayView: View {
                     if hint == "half" {
                         let res = try await APIClient.shared.guestHint(q, date: date)
                         guard question?.id == q.id else { return }
-                        if let idx = app.questions.firstIndex(where: { $0.id == q.id }) { app.questions[idx].hint = "half" }
-                        state = TurnState(hint: "half", visible: res.visible, remainingMs: Int(turn.seconds(at: Date()) * 1000), hintsLeft: max(0, GameRules.hints - used - 1), started: false, applied: true)
+                        app.recordGuestHint(order: q.order, visible: res.visible)
+                        let nextUsed = max(GuestDailyStore.countHints(questions: app.questions, state: GuestDailyStore.load(gameDate: date)), used + 1)
+                        let serverLeft = res.hintsLeft ?? max(0, GameRules.hints - nextUsed)
+                        state = TurnState(
+                            hint: "half",
+                            visible: res.visible,
+                            remainingMs: Int(turn.seconds(at: Date()) * 1000),
+                            hintsLeft: min(max(0, GameRules.hints - nextUsed), serverLeft),
+                            started: false,
+                            applied: res.applied ?? true
+                        )
                         FirebaseService.shared.logEvent("hint_half", parameters: ["mode": "daily"])
                     }
+                } catch let err as APIError where err.statusCode == 409 && err.code == "NO_HINTS_LEFT" {
+                    state = TurnState(
+                        hint: state?.hint,
+                        visible: state?.visible,
+                        remainingMs: Int(turn.seconds(at: Date()) * 1000),
+                        hintsLeft: 0,
+                        started: false,
+                        applied: false
+                    )
+                    errorMsg = app.t("נוצלו כל רמזי ה-50:50 להיום.", "No 50:50 hints left today.")
                 } catch {
                     errorMsg = app.t("החיבור נקטע. נסו שוב.", "Connection lost. Try again.")
                 }
@@ -489,34 +518,20 @@ struct PlayView: View {
         let key = turnKey
         if app.user == nil {
             isSubmitting = true
+            let savedHint = GuestDailyStore.load(gameDate: progress.gameDate).hints[q.order]
+            let persistedHint = savedHint?.questionId == q.id ? savedHint?.hint : nil
+            let activeHint = state?.hint ?? q.hint ?? persistedHint
             Task { @MainActor in
                 defer { isSubmitting = false }
                 do {
                     let res = try await APIClient.shared.guestCheck(
-                        q, date: progress.gameDate, selectedIndex: timedOut ? nil : index, timedOut: timedOut, hint: q.hint
+                        q, date: progress.gameDate, selectedIndex: timedOut ? nil : index, timedOut: timedOut, hint: activeHint
                     )
                     errorMsg = nil
                     daily.store(nil, key: key)
                     turnKey = ""
                     turn = QuestionTurn()
-                    if let idx = app.questions.firstIndex(where: { $0.order == q.order }) {
-                        app.questions[idx].answered = true
-                        app.questions[idx].selectedIndex = res.selectedIndex
-                        app.questions[idx].isCorrect = res.isCorrect
-                        app.questions[idx].timedOut = res.timedOut
-                        app.questions[idx].correctIndex = res.correctIndex
-                        app.questions[idx].explanation = res.explanation
-                        app.questions[idx].sourceName = res.sourceName
-                        app.questions[idx].explanationEn = res.explanationEn
-                        app.questions[idx].sourceNameEn = res.sourceNameEn
-                    }
-                    if var p = app.progress {
-                        p.answeredCount += 1
-                        if res.isCorrect { p.correctCount += 1; p.currentStreak += 1 } else { p.currentStreak = 0 }
-                        p.bestStreak = max(p.bestStreak, p.currentStreak)
-                        p.score += res.pointsEarned
-                        app.progress = p
-                    }
+                    app.recordGuestAnswer(order: q.order, res: res)
                     justAnswered = true
                     if res.isCorrect { Haptics.success() } else { Haptics.error() }
                 } catch {

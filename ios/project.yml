@@ -68,3 +68,38 @@ targets:
         product: FirebaseAnalytics
       - package: GoogleSignIn-iOS
         product: GoogleSignIn
+
+  MeahBaYomTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: MeahBaYomTests
+    dependencies:
+      - target: MeahBaYom
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: il.meahbayom.web.tests
+        DEVELOPMENT_TEAM: NPF2MJRR93
+        SWIFT_VERSION: "5.9"
+        CODE_SIGN_STYLE: Automatic
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  MeahBaYom:
+    build:
+      targets:
+        MeahBaYom: all
+        MeahBaYomTests: [test]
+    test:
+      config: Debug
+      targets:
+        - MeahBaYomTests
+    run:
+      config: Debug
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release

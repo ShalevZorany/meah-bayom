@@ -168,6 +168,15 @@ final class APIClient {
         return try await request("/api/game/guest-check", method: "POST", body: payload)
     }
 
+    func claimGuestGame(gameDate: String, answers: [[String: Any]]) async throws {
+        guard !answers.isEmpty else { return }
+        struct ClaimResponse: Decodable { let ok: Bool }
+        let _: ClaimResponse = try await request("/api/game/claim-guest", method: "POST", body: [
+            "gameDate": gameDate,
+            "answers": answers,
+        ])
+    }
+
     func getPercentile(score: Int, date: String) async throws -> PercentileResponse {
         var comps = URLComponents(url: baseURL.appendingPathComponent("/api/game/percentile"), resolvingAgainstBaseURL: false)!
         comps.queryItems = [

@@ -164,6 +164,8 @@ struct HomeView: View {
                 Button(app.t("סקירת כל התשובות", "Review all answers")) { app.startPlay() }
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(AppPalette.inkSecondary)
+            }
+            if started {
                 MistakeReviewButton(questions: app.questions).environmentObject(app)
             }
             HStack {

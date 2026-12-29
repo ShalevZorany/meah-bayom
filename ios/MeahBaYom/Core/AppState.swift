@@ -106,11 +106,18 @@ final class AppState: ObservableObject {
                   p.score == board.reduce(0, { $0 + ($1.isCorrect == true ? ($1.hint == nil ? 5 : 3) : 0) }), (1...90_000_000).contains(p.msUntilMidnight)
             else { throw URLError(.cannotParseResponse) }
             if p.gameDate != progress?.gameDate { activePlayOrder = nil }
+            let hydrated: (progress: DailyProgress, questions: [ClientQuestion])
+            if meRes.user == nil {
+                let savedGuest = GuestDailyStore.load(gameDate: p.gameDate)
+                hydrated = GuestDailyStore.merge(playerId: nil, progress: p, questions: board, state: savedGuest)
+            } else {
+                hydrated = (p, board)
+            }
             user = meRes.user
-            midnight = Date().addingTimeInterval(Double(p.msUntilMidnight) / 1000)
-            progress = p
-            questions = board
-            Task { await NotificationManager.syncReminders(playedToday: p.answeredCount > 0) }
+            midnight = Date().addingTimeInterval(Double(hydrated.progress.msUntilMidnight) / 1000)
+            progress = hydrated.progress
+            questions = hydrated.questions
+            Task { await NotificationManager.syncReminders(playedToday: hydrated.progress.answeredCount > 0) }
         } catch {
             guard generation == loadGeneration else { return }
             errorMessage = t("לא הצלחנו לטעון את שאלות היום. בדקו את החיבור ונסו שוב.",
@@ -130,6 +137,80 @@ final class AppState: ObservableObject {
         guard let target = DailyPlay.start(questions, round: round) else { return }
         activePlayOrder = target.order
         FirebaseService.shared.play("daily")
+    }
+
+    func recordGuestHint(order: Int, visible: [Int]) {
+        guard user == nil, let date = progress?.gameDate,
+              let idx = questions.firstIndex(where: { $0.order == order }) else { return }
+        let q = questions[idx]
+        GuestDailyStore.saveHint(gameDate: date, order: order, questionId: q.id, visible: visible)
+        questions[idx].hint = "half"
+    }
+
+    func recordGuestAnswer(order: Int, res: GuestCheckResponse) {
+        guard user == nil, let date = progress?.gameDate,
+              let idx = questions.firstIndex(where: { $0.order == order }) else { return }
+        let q = questions[idx]
+        let effectiveHint = res.hint ?? q.hint
+        questions[idx].answered = true
+        questions[idx].hint = effectiveHint
+        questions[idx].selectedIndex = res.selectedIndex
+        questions[idx].isCorrect = res.isCorrect
+        questions[idx].timedOut = res.timedOut
+        questions[idx].correctIndex = res.correctIndex
+        questions[idx].explanation = res.explanation
+        questions[idx].sourceName = res.sourceName
+        questions[idx].explanationEn = res.explanationEn
+        questions[idx].sourceNameEn = res.sourceNameEn
+
+        GuestDailyStore.saveAnswer(
+            gameDate: date,
+            order: order,
+            answer: GuestAnswerRecord(
+                questionId: q.id,
+                version: q.version,
+                selectedIndex: res.timedOut == true ? nil : res.selectedIndex,
+                timedOut: res.timedOut == true,
+                isCorrect: res.isCorrect,
+                correctIndex: res.correctIndex,
+                explanation: res.explanation,
+                sourceName: res.sourceName,
+                explanationEn: res.explanationEn,
+                sourceNameEn: res.sourceNameEn,
+                hint: effectiveHint
+            ),
+            totalQuestions: questions.count
+        )
+
+        if var p = progress {
+            p.answeredCount = questions.filter(\.answered).count
+            p.correctCount = questions.filter { $0.answered && $0.isCorrect == true }.count
+            if res.isCorrect { p.currentStreak += 1 } else { p.currentStreak = 0 }
+            p.bestStreak = max(p.bestStreak, p.currentStreak)
+            p.score = questions.reduce(0) { $0 + ($1.isCorrect == true ? ($1.hint == "half" ? 3 : 5) : 0) }
+            if p.answeredCount >= questions.count && p.completedAt == nil {
+                p.completedAt = ISO8601DateFormatter().string(from: Date())
+            }
+            progress = p
+            Task { await NotificationManager.syncReminders(playedToday: true) }
+        }
+    }
+
+    func pendingGuestClaimPayload() -> (gameDate: String, answers: [[String: Any]])? {
+        guard user == nil, let date = progress?.gameDate else { return nil }
+        let answered = questions.filter(\.answered)
+        guard !answered.isEmpty else { return nil }
+        let payload: [[String: Any]] = answered.map { q in
+            var item: [String: Any] = [
+                "questionOrder": q.order,
+                "questionId": q.id,
+                "timedOut": q.timedOut == true,
+            ]
+            if let sel = q.selectedIndex { item["selectedIndex"] = sel }
+            if let hint = q.hint { item["hint"] = hint }
+            return item
+        }
+        return (date, payload)
     }
 
     func applyAnswerResult(_ res: SubmitAnswerResponse) {
