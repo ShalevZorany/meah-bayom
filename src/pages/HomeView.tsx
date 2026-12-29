@@ -172,7 +172,7 @@ export function HomeView({
            progress.answeredCount ? (isEn ? `Continue question ${resumeOrder}` : `המשך משאלה ${resumeOrder}`) :
              (isEn ? 'Let’s play' : 'מתחילים')}
         </button>
-        {user && progress.answeredCount > 0 && <MistakeReview key={user.id+progress.gameDate} questions={questions} />}
+        {progress.answeredCount > 0 && <MistakeReview key={(user?.id ?? 'guest') + progress.gameDate} questions={questions} />}
         <div hidden={!isFinished} className="daily-date">
           {isEn ? 'Next game in ' : 'משחק חדש בעוד '}
           <DailyCountdown rolloverAt={rolloverAt} onMidnightRollover={onMidnightRollover} />
@@ -228,7 +228,7 @@ export function WeekAndInstall({ progress, openGuide }: {
         <div className="install-options-links">
           {platform !== 'android' && <a className="btn" href={BRAND.appStoreUrl}>{isEn ? 'App Store' : 'להורדה ב-App Store'}</a>}
           {platform !== 'ios' && (
-            <a className="btn" download href="/downloads/MeahBaYom.apk?v=1.1.1">{isEn ? 'Download APK' : 'הורדת APK'}</a>
+            <a className="btn" download href="/downloads/MeahBaYom.apk?v=1.1.2">{isEn ? 'Download APK' : 'הורדת APK'}</a>
           )}
           {platform !== 'desktop' && <button className="text-link-btn" data-testid={'home-install-'+platform}
             onClick={() => openGuide(platform)}>{isEn ? 'Add to Home Screen' : 'הוספה למסך הבית'}</button>}

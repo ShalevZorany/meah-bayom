@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { gameRoutes } from '../../worker/routes/game';
 import { leaderboardRoutes } from '../../worker/routes/leaderboard';
+import { ensureDailyGame } from '../../worker/dailyService';
 import { sha256Hex } from '../../worker/security';
 import type { Env } from '../../worker/types';
 
@@ -202,4 +203,100 @@ it('returns longestDayStreak and claims guest game answers authoritatively on th
   }, env);
   const claimedBody = await claimed.json() as any;
   expect(claimedBody.progress).toMatchObject({ answeredCount: 3, correctCount: 2, score: 8, dayStreak: 1, longestDayStreak: 1 });
+});
+
+it('enforces guest 50:50 hint quota and 3-point scoring via signed HttpOnly cookie even if client omits hint', async () => {
+  // 1st hint on Q1 -> returns signed cookie and hintsLeft: 1
+  const h1 = await gameRoutes.request('/guest-hint', {
+    method: 'POST',
+    headers: { 'X-Daily-Format': '20', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ gameDate: day, questionOrder: 1, questionId: ids[0] }),
+  }, env);
+  expect(h1.status).toBe(200);
+  const cookie1 = h1.headers.get('set-cookie')?.split(';')[0] ?? '';
+  expect(cookie1).toMatch(/^mb_guest_hints=/);
+  const h1Body = await h1.json() as { visible: number[]; hintsLeft: number; applied: boolean };
+  expect(h1Body.hintsLeft).toBe(1);
+  expect(h1Body.applied).toBe(true);
+
+  // Re-requesting hint on Q1 is idempotent and returns identical visible choices
+  const h1Repeat = await gameRoutes.request('/guest-hint', {
+    method: 'POST',
+    headers: { 'X-Daily-Format': '20', 'Content-Type': 'application/json', Cookie: cookie1 },
+    body: JSON.stringify({ gameDate: day, questionOrder: 1, questionId: ids[0] }),
+  }, env);
+  expect(h1Repeat.status).toBe(200);
+  expect(await h1Repeat.json()).toEqual({ visible: h1Body.visible, hintsLeft: 1, applied: false });
+
+  // Answering Q1 WITHOUT sending hint in body STILL awards 3 pts because server cookie remembers the hint!
+  const check1 = await gameRoutes.request('/guest-check', {
+    method: 'POST',
+    headers: { 'X-Daily-Format': '20', 'Content-Type': 'application/json', Cookie: cookie1 },
+    body: JSON.stringify({ gameDate: day, questionOrder: 1, questionId: ids[0], selectedIndex: 0 }),
+  }, env);
+  expect(check1.status).toBe(200);
+  expect(await check1.json()).toMatchObject({ isCorrect: true, hint: 'half', pointsEarned: 3 });
+
+  // 2nd hint on Q2 -> hintsLeft: 0
+  const h2 = await gameRoutes.request('/guest-hint', {
+    method: 'POST',
+    headers: { 'X-Daily-Format': '20', 'Content-Type': 'application/json', Cookie: cookie1 },
+    body: JSON.stringify({ gameDate: day, questionOrder: 2, questionId: ids[1] }),
+  }, env);
+  expect(h2.status).toBe(200);
+  const cookie2 = h2.headers.get('set-cookie')?.split(';')[0] ?? '';
+  expect((await h2.json() as any).hintsLeft).toBe(0);
+
+  // 3rd hint on Q3 -> rejected with 409 NO_HINTS_LEFT
+  const h3 = await gameRoutes.request('/guest-hint', {
+    method: 'POST',
+    headers: { 'X-Daily-Format': '20', 'Content-Type': 'application/json', Cookie: cookie2 },
+    body: JSON.stringify({ gameDate: day, questionOrder: 3, questionId: ids[2] }),
+  }, env);
+  expect(h3.status).toBe(409);
+  expect((await h3.json() as any).code).toBe('NO_HINTS_LEFT');
+
+  // Claiming guest answers with cookie enforces 3 pts on hinted Q1 even when client omits hint
+  const claimTok = 'guest-cookie-claim-token';
+  db.prepare(`INSERT INTO users(id,nickname,nickname_normalized,avatar_id,recovery_hash,recovery_salt) VALUES('gc2','GuestCookie','guestcookie','owl','x','x')`).run();
+  db.prepare("INSERT INTO sessions(token_hash,user_id,expires_at) VALUES(?,'gc2','2099-01-01')").run(await sha256Hex(claimTok));
+  const claimRes = await gameRoutes.request('/claim-guest', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + claimTok, 'X-Daily-Format': '20', 'Content-Type': 'application/json', Cookie: cookie2 },
+    body: JSON.stringify({
+      gameDate: day,
+      answers: [
+        { questionOrder: 1, questionId: ids[0], selectedIndex: 0 },
+        { questionOrder: 2, questionId: ids[1], selectedIndex: 1 },
+      ],
+    }),
+  }, env);
+  expect(claimRes.status).toBe(200);
+  expect(await claimRes.json()).toMatchObject({ ok: true, saved: 2, score: 6 });
+});
+
+it('ensureDailyGame prefers verified questions with complete English translations', async () => {
+  // Insert 25 translated verified questions across 10 categories alongside the 20 untranslated ones
+  const cats = ['general', 'science', 'health', 'geography', 'tech', 'cinema', 'music', 'sports', 'history', 'politics'];
+  for (let i = 0; i < 25; i++) {
+    const diff = i < 8 ? 'easy' : i < 18 ? 'medium' : 'hard';
+    db.prepare(`INSERT INTO questions(id,category_id,difficulty,prompt,options_json,prompt_en,options_en_json,correct_index,explanation,source_name,verification_status,content_hash)
+      VALUES(?,?,?,?,?,?,?,?,?,?,'verified',?)`)
+      .run(
+        `en_${i}`,
+        cats[i % cats.length],
+        diff,
+        `שאלה בעברית ${i}`,
+        '["אפשרות א","אפשרות ב","אפשרות ג","אפשרות ד"]',
+        `English question ${i}`,
+        '["Option A","Option B","Option C","Option D"]',
+        i % 4,
+        'הסבר',
+        'מקור',
+        `hash_en_${i}`
+      );
+  }
+  const chosen = await ensureDailyGame(env.DB, '2026-12-30');
+  expect(chosen).toHaveLength(20);
+  expect(chosen.every((id) => id.startsWith('en_'))).toBe(true);
 });

@@ -1,10 +1,13 @@
 import type { Context } from 'hono';
 import type { Env } from './types';
+import { DAILY_HINTS, DAILY_QUESTION_COUNT } from '../shared/types';
 
 export const USER_SESSION_COOKIE = 'mb_session';
 export const ADMIN_SESSION_COOKIE = 'mb_admin';
+export const GUEST_HINTS_COOKIE = 'mb_guest_hints';
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 60; // 60 days
 const ADMIN_SESSION_TTL_SECONDS = 60 * 60 * 12; // 12 hours
+const GUEST_HINTS_TTL_SECONDS = 60 * 60 * 24; // 24 hours
 
 const RECOVERY_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
@@ -235,4 +238,97 @@ export function verifySameOrigin(c: Context<{ Bindings: Env }>): boolean {
   }
   const reqOrigin = new URL(c.req.url).origin;
   return origin === reqOrigin;
+}
+
+function toBase64Url(bytes: Uint8Array): string {
+  let binary = '';
+  for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function fromBase64Url(str: string): Uint8Array<ArrayBuffer> | null {
+  try {
+    const padded = str.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (str.length % 4)) % 4);
+    const binary = atob(padded);
+    const out = new Uint8Array(new ArrayBuffer(binary.length));
+    for (let i = 0; i < binary.length; i++) out[i] = binary.charCodeAt(i);
+    return out;
+  } catch {
+    return null;
+  }
+}
+
+async function guestHintHmacKey(env: Env): Promise<CryptoKey> {
+  const secret =
+    env.ADMIN_PASSWORD?.trim() ||
+    env.VAPID_PRIVATE_KEY?.trim() ||
+    'meah-bayom-guest-hints-local-key-v1';
+  return crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(`guest-hints:${secret}`),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign', 'verify']
+  );
+}
+
+export async function signGuestHintsCookie(
+  env: Env,
+  day: string,
+  hints: Record<number, number>
+): Promise<string> {
+  const payload = toBase64Url(new TextEncoder().encode(JSON.stringify({ d: day, h: hints })));
+  const key = await guestHintHmacKey(env);
+  const sigBuf = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(payload));
+  return `${payload}.${toBase64Url(new Uint8Array(sigBuf))}`;
+}
+
+export async function readGuestHintsCookie(
+  request: Request,
+  env: Env,
+  day: string
+): Promise<Record<number, number>> {
+  const raw = getCookieValue(request, GUEST_HINTS_COOKIE);
+  if (!raw) return {};
+  const dot = raw.indexOf('.');
+  if (dot <= 0) return {};
+  const payload = raw.slice(0, dot);
+  const sig = fromBase64Url(raw.slice(dot + 1));
+  const payloadBytes = fromBase64Url(payload);
+  if (!sig || !payloadBytes) return {};
+  try {
+    const key = await guestHintHmacKey(env);
+    const ok = await crypto.subtle.verify('HMAC', key, sig, new TextEncoder().encode(payload));
+    if (!ok) return {};
+    const parsed = JSON.parse(new TextDecoder().decode(payloadBytes)) as {
+      d?: unknown;
+      h?: Record<string, unknown>;
+    };
+    if (parsed?.d !== day || !parsed.h || typeof parsed.h !== 'object') return {};
+    const result: Record<number, number> = {};
+    let count = 0;
+    for (const [k, v] of Object.entries(parsed.h)) {
+      const order = Number(k);
+      if (
+        count < DAILY_HINTS &&
+        Number.isInteger(order) &&
+        order >= 1 &&
+        order <= DAILY_QUESTION_COUNT &&
+        typeof v === 'number' &&
+        Number.isInteger(v) &&
+        v >= 0 &&
+        v <= 3
+      ) {
+        result[order] = v;
+        count++;
+      }
+    }
+    return result;
+  } catch {
+    return {};
+  }
+}
+
+export function buildGuestHintsCookie(request: Request, signedValue: string): string {
+  return buildSessionCookie(request, GUEST_HINTS_COOKIE, signedValue, GUEST_HINTS_TTL_SECONDS);
 }

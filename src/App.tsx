@@ -13,6 +13,13 @@ import { type BeforeInstallPromptEvent, isStandaloneWebApp, supportsWebPush } fr
 import { androidView, syncNativeTheme } from './lib/android';
 import { initAnalytics, markShareGameStart, play, trackEvent } from './lib/analytics';
 import { useLanguage } from './lib/i18n';
+import {
+  clearGuestDaily,
+  loadGuestDaily,
+  mergeGuestState,
+  saveGuestAnswer,
+  saveGuestHint,
+} from './lib/guestSession';
 import { startQuestion, type PlayTarget } from './lib/playSession';
 import { HomeView, WeekAndInstall } from './pages/HomeView';
 import { PlayView } from './pages/PlayView';
@@ -173,7 +180,11 @@ export function App() {
         setUser(null);
         throw new Error('הפרופיל הפעיל השתנה. יש לטעון את המשחק מחדש.');
       }
-      const snapshot = { ...gameRes, rolloverAt: Date.now() + gameRes.progress.msUntilMidnight };
+      const hydratedGame =
+        owner === null
+          ? mergeGuestState(gameRes, loadGuestDaily(gameRes.progress.gameDate))
+          : gameRes;
+      const snapshot = { ...hydratedGame, rolloverAt: Date.now() + hydratedGame.progress.msUntilMidnight };
       setBoard(snapshot);
       if (requestedRound !== null && currentUser) {
         setPlayStartOrder(startQuestion(gameRes.questions, requestedRound).order);
@@ -315,6 +326,19 @@ export function App() {
     setRoute('play');
   };
 
+  const handleGuestHintApplied = (order: number, visible: number[]) => {
+    setBoard(prev => {
+      if (!prev || prev.playerId !== null || prev.progress.gameDate !== gameDate) return prev;
+      const target = prev.questions.find(q => q.order === order);
+      if (!target) return prev;
+      saveGuestHint(prev.progress.gameDate, order, target.id, visible);
+      return {
+        ...prev,
+        questions: prev.questions.map(q => q.order === order ? { ...q, hint: 'half' } : q),
+      };
+    });
+  };
+
   const handleQuestionAnswered = (
     order: number,
     patch: Partial<ClientQuestion>,
@@ -323,9 +347,34 @@ export function App() {
     setBoard(prev => {
       if (!prev || prev.progress.gameDate !== gameDate) return prev;
       if (user && prev.playerId !== playerId) return prev;
+      const nextQuestions = prev.questions.map(q => q.order === order ? { ...q, ...patch } : q);
+      if (!user && prev.playerId === null) {
+        const answeredQ = nextQuestions.find(q => q.order === order);
+        if (answeredQ && answeredQ.answered && answeredQ.correctIndex !== undefined) {
+          saveGuestAnswer(
+            prev.progress.gameDate,
+            order,
+            {
+              questionId: answeredQ.id,
+              version: answeredQ.version,
+              selectedIndex: answeredQ.timedOut ? undefined : answeredQ.selectedIndex,
+              timedOut: Boolean(answeredQ.timedOut),
+              isCorrect: Boolean(answeredQ.isCorrect),
+              correctIndex: answeredQ.correctIndex,
+              explanation: answeredQ.explanation ?? '',
+              sourceName: answeredQ.sourceName ?? '',
+              sourceUrl: answeredQ.sourceUrl,
+              explanationEn: answeredQ.explanationEn,
+              sourceNameEn: answeredQ.sourceNameEn,
+              hint: answeredQ.hint,
+            },
+            nextQuestions.length
+          );
+        }
+      }
       return {
         ...prev,
-        questions: prev.questions.map(q => q.order === order ? { ...q, ...patch } : q),
+        questions: nextQuestions,
         progress: prev.progress.answeredCount <= (nextProgress.answeredCount ?? 0)
           ? { ...prev.progress, ...nextProgress } : prev.progress,
       };
@@ -589,12 +638,14 @@ export function App() {
               questions={questions}
               initialOrder={playStartOrder}
               onBackHome={() => setRoute('home')}
+              onGuestHintApplied={handleGuestHintApplied}
               onQuestionAnswered={handleQuestionAnswered}
               onChallengeFriend={() => setChallengeTrigger((c) => c + 1)}
               onRequestAuth={() => openAuth(null)}
               onOpenReminder={() => setReminderModalOpen(true)}
               onOpenInstallGuide={(platform) => setInstallGuide(platform)}
               onGuestProfileSaved={(savedUser) => {
+                clearGuestDaily(progress.gameDate);
                 setRoute('home');
                 setUser(savedUser);
                 void loadData();

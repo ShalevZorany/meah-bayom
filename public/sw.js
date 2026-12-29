@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'meah-bayom-shell-';
-const CACHE_NAME = CACHE_PREFIX + 'v22';
+const CACHE_NAME = CACHE_PREFIX + 'v24';
 const SHELL_ASSETS = [
   '/',
   '/icon.svg',

@@ -25089,5 +25089,236 @@
     ],
     "explanationEn": "Alessandro Volta is best known for the first electric battery (in 1800).",
     "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_cinema_aadea10603": {
+    "promptEn": "Which actress won two Academy Awards for Best Actress for her roles in \"La La Land\" and \"Poor Things\"?",
+    "optionsEn": [
+      "Anne Hathaway",
+      "Margot Robbie",
+      "Jennifer Lawrence",
+      "Emma Stone"
+    ],
+    "explanationEn": "Emma Stone won her first Oscar at age 28 for \"La La Land\" and her second seven years later for Yorgos Lanthimos's \"Poor Things\".",
+    "sourceNameEn": "Academy of Motion Picture Arts and Sciences"
+  },
+  "q_cinema_9e68fefb5e": {
+    "promptEn": "Who directed the 1989 romantic comedy \"When Harry Met Sally...\" from a screenplay by Nora Ephron?",
+    "optionsEn": [
+      "Woody Allen",
+      "Cameron Crowe",
+      "John Hughes",
+      "Rob Reiner"
+    ],
+    "explanationEn": "Billy Crystal and Meg Ryan starred as the two friends who fall in love in Rob Reiner's landmark romantic comedy.",
+    "sourceNameEn": "American Film Institute"
+  },
+  "q_nature_676cf10774": {
+    "promptEn": "Why do young sunflowers track the sun from east to west during the day?",
+    "optionsEn": [
+      "Their stems contain muscles that contract in light",
+      "They track the moon at night and the sun by day",
+      "To boost growth, then face east once mature",
+      "They turn solely due to prevailing wind gusts"
+    ],
+    "explanationEn": "Facing east once mature helps the flower warm up quickly in the morning and attract more pollinating bees.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_sports_2654": {
+    "promptEn": "Who founded the modern Olympic Games and established the International Olympic Committee in 1894?",
+    "optionsEn": [
+      "James Naismith",
+      "Jules Rimet",
+      "Juan Antonio Samaranch",
+      "Pierre de Coubertin"
+    ],
+    "explanationEn": "French educator Baron Pierre de Coubertin sought to revive the ancient Greek Games to promote peace and sport.",
+    "sourceNameEn": "International Olympic Committee"
+  },
+  "q_sports_daac0ac8b3": {
+    "promptEn": "Who founded the modern Olympic Games and established the International Olympic Committee in 1894?",
+    "optionsEn": [
+      "James Naismith",
+      "Jules Rimet",
+      "Juan Antonio Samaranch",
+      "Pierre de Coubertin"
+    ],
+    "explanationEn": "French educator Baron Pierre de Coubertin sought to revive the ancient Greek Games to promote peace and sport.",
+    "sourceNameEn": "International Olympic Committee"
+  },
+  "q_science_0751": {
+    "promptEn": "Which space probe launched in 1977 became the first human-made object to enter interstellar space?",
+    "optionsEn": [
+      "Cassini",
+      "Pioneer 10",
+      "Voyager 1",
+      "New Horizons"
+    ],
+    "explanationEn": "Voyager 1 crossed the heliopause in August 2012 and still transmits data back to Earth.",
+    "sourceNameEn": "NASA"
+  },
+  "q_science_4296a11b45": {
+    "promptEn": "Which space probe launched in 1977 became the first human-made object to enter interstellar space?",
+    "optionsEn": [
+      "Cassini",
+      "Pioneer 10",
+      "Voyager 1",
+      "New Horizons"
+    ],
+    "explanationEn": "Voyager 1 crossed the heliopause in August 2012 and still transmits data back to Earth.",
+    "sourceNameEn": "NASA"
+  },
+  "q_music_af2af73e04": {
+    "promptEn": "Who composed the classical waltz \"The Blue Danube\"?",
+    "optionsEn": [
+      "Johann Sebastian Bach",
+      "Antonio Vivaldi",
+      "Johann Strauss II",
+      "George Gershwin"
+    ],
+    "explanationEn": "Johann Strauss II, known as the \"Waltz King\", composed \"The Blue Danube\" in Vienna in 1866.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_hebrew_3394": {
+    "promptEn": "What does the Hebrew word \"Tuga\" (תוגה) mean?",
+    "optionsEn": [
+      "A projecting balcony",
+      "Deep sorrow and grief",
+      "An official stamp",
+      "Intense shame"
+    ],
+    "explanationEn": "The word \"Tuga\" (deep sorrow) appears in the Books of Psalms and Proverbs and is widely used in Hebrew poetry.",
+    "sourceNameEn": "Even-Shoshan Dictionary / Academy of the Hebrew Language"
+  },
+  "q_hebrew_540a072678": {
+    "promptEn": "What does the Hebrew word \"Tuga\" (תוגה) mean?",
+    "optionsEn": [
+      "A projecting balcony",
+      "Deep sorrow and grief",
+      "An official stamp",
+      "Intense shame"
+    ],
+    "explanationEn": "The word \"Tuga\" (deep sorrow) appears in the Books of Psalms and Proverbs and is widely used in Hebrew poetry.",
+    "sourceNameEn": "Even-Shoshan Dictionary / Academy of the Hebrew Language"
+  },
+  "q_food_3283": {
+    "promptEn": "What is the Italian dish Carpaccio, invented in Venice in 1950?",
+    "optionsEn": [
+      "Small meatballs in tomato sauce",
+      "Vanilla ice cream with hot espresso",
+      "Flaky puff pastry filled with spinach",
+      "Paper-thin slices of raw beef"
+    ],
+    "explanationEn": "Carpaccio was invented at Harry's Bar in Venice and named after Renaissance painter Vittore Carpaccio for its vivid red and white hues.",
+    "sourceNameEn": "Classic Italian Cuisine"
+  },
+  "q_food_f409e85c54": {
+    "promptEn": "What is the Italian dish Carpaccio, invented in Venice in 1950?",
+    "optionsEn": [
+      "Small meatballs in tomato sauce",
+      "Vanilla ice cream with hot espresso",
+      "Flaky puff pastry filled with spinach",
+      "Paper-thin slices of raw beef"
+    ],
+    "explanationEn": "Carpaccio was invented at Harry's Bar in Venice and named after Renaissance painter Vittore Carpaccio for its vivid red and white hues.",
+    "sourceNameEn": "Classic Italian Cuisine"
+  },
+  "q_health_0b390da44e": {
+    "promptEn": "Which medical specialty focuses on the care of infants, children, and adolescents?",
+    "optionsEn": [
+      "Cardiology",
+      "Nephrology",
+      "Pediatrics",
+      "Geriatrics"
+    ],
+    "explanationEn": "Pediatrics is the branch of medicine dedicated to the medical care of infants, children, and adolescents.",
+    "sourceNameEn": "Medical Encyclopedia"
+  },
+  "q_general_01515744c6": {
+    "promptEn": "In which city is the headquarters of the International Monetary Fund located?",
+    "optionsEn": [
+      "Washington, D.C.",
+      "The Hague, Netherlands",
+      "Vienna, Austria",
+      "Rome, Italy"
+    ],
+    "explanationEn": "The International Monetary Fund is headquartered in Washington, D.C., and works to foster monetary stability and assist countries facing balance-of-payments crises.",
+    "sourceNameEn": "United Nations / Encyclopaedia Britannica"
+  },
+  "q_israel_culture_3522": {
+    "promptEn": "Who wrote the Hebrew poetry collection \"Safiach\" (\"Aftergrowth\")?",
+    "optionsEn": [
+      "Yehuda Amichai",
+      "Leah Goldberg",
+      "Eshkol Nevo",
+      "Rachel Bluwstein"
+    ],
+    "explanationEn": "\"Safiach\" was the debut poetry book by Rachel Bluwstein (Rachel the Poetess), published in 1927.",
+    "sourceNameEn": "National Library of Israel"
+  },
+  "q_israel_culture_abd67a0895": {
+    "promptEn": "Who wrote the Hebrew poetry collection \"Safiach\" (\"Aftergrowth\")?",
+    "optionsEn": [
+      "Yehuda Amichai",
+      "Leah Goldberg",
+      "Eshkol Nevo",
+      "Rachel Bluwstein"
+    ],
+    "explanationEn": "\"Safiach\" was the debut poetry book by Rachel Bluwstein (Rachel the Poetess), published in 1927.",
+    "sourceNameEn": "National Library of Israel"
+  },
+  "q_food_e90fe7c8b7": {
+    "promptEn": "Which classic northern Chinese dish features crispy-skinned roast duck slices served in thin pancakes with scallions?",
+    "optionsEn": [
+      "Kung Pao Chicken",
+      "Peking Duck",
+      "Xiao Long Bao",
+      "Mapo Tofu"
+    ],
+    "explanationEn": "Peking duck is an imperial dish from Beijing in which the skin is inflated and dried before roasting to achieve its signature crispness.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_geography_1265": {
+    "promptEn": "Which city in Israel has the largest municipal land area?",
+    "optionsEn": [
+      "Jerusalem",
+      "Be'er Sheva",
+      "Tel Aviv-Yafo",
+      "Haifa"
+    ],
+    "explanationEn": "Jerusalem is Israel's largest city both by population and by municipal area.",
+    "sourceNameEn": "Israel Central Bureau of Statistics"
+  },
+  "q_geography_7e3bfac275": {
+    "promptEn": "Which city in Israel has the largest municipal land area?",
+    "optionsEn": [
+      "Jerusalem",
+      "Be'er Sheva",
+      "Tel Aviv-Yafo",
+      "Haifa"
+    ],
+    "explanationEn": "Jerusalem is Israel's largest city both by population and by municipal area.",
+    "sourceNameEn": "Israel Central Bureau of Statistics"
+  },
+  "q_history_3707": {
+    "promptEn": "Which queen reigned over Britain for 63 years in the 19th century and gave her name to an entire era?",
+    "optionsEn": [
+      "Queen Victoria",
+      "Queen Elizabeth I",
+      "Queen Mary I",
+      "Queen Anne"
+    ],
+    "explanationEn": "The Victorian era (1837 to 1901) was marked by industrial growth, railway expansion, and rapid scientific and cultural change.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_history_45298f0fb0": {
+    "promptEn": "Which queen reigned over Britain for 63 years in the 19th century and gave her name to an entire era?",
+    "optionsEn": [
+      "Queen Victoria",
+      "Queen Elizabeth I",
+      "Queen Mary I",
+      "Queen Anne"
+    ],
+    "explanationEn": "The Victorian era (1837 to 1901) was marked by industrial growth, railway expansion, and rapid scientific and cultural change.",
+    "sourceNameEn": "Encyclopaedia Britannica"
   }
 }

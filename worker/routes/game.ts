@@ -4,7 +4,15 @@ import type { Env } from '../types';
 import { getAuthedUser } from './auth';
 import { computeDayStreaks, hashStringHex } from '../../shared/gameLogic';
 import { ensureDailyGame, ensureLegacyDailyGame } from '../dailyService';
-import { checkRateLimit, getClientIp } from '../security';
+import {
+  buildGuestHintsCookie,
+  checkRateLimit,
+  clearSessionCookie,
+  getClientIp,
+  GUEST_HINTS_COOKIE,
+  readGuestHintsCookie,
+  signGuestHintsCookie,
+} from '../security';
 import {
   formatEnglishDate,
   formatHebrewDate,
@@ -346,6 +354,7 @@ gameRoutes.post('/claim-guest', async (c) => {
   const nowMs = Date.now();
   const seenOrders = new Set<number>();
 
+  const cookieHints = await readGuestHintsCookie(c.req.raw, c.env, day);
   for (const a of sorted) {
     const order = Number(a.questionOrder);
     if (seenOrders.has(order)) continue;
@@ -354,7 +363,8 @@ gameRoutes.post('/claim-guest', async (c) => {
     if (!qid || (a.questionId && a.questionId !== qid)) continue;
     const correctIndex = qMap.get(qid);
     if (correctIndex === undefined) continue;
-    const hint: Hint | null = a.hint === 'half' && hintsUsed < DAILY_HINTS ? 'half' : null;
+    const requestedHint = a.hint === 'half' || cookieHints[order] !== undefined;
+    const hint: Hint | null = requestedHint && hintsUsed < DAILY_HINTS ? 'half' : null;
     if (hint) hintsUsed++;
     const timedOut = a.timedOut === true;
     const selectedIndex = timedOut ? (correctIndex + 1) % 4 : (Number.isInteger(a.selectedIndex) && a.selectedIndex >= 0 && a.selectedIndex <= 3 ? a.selectedIndex : -1);
@@ -395,6 +405,7 @@ gameRoutes.post('/claim-guest', async (c) => {
     ).bind(user.id, day, answeredCount, correctCount, scoreSum, curStreak, bestStreak, answeredCount === DAILY_QUESTION_COUNT ? new Date().toISOString() : null)
   );
   const snap = await dailySnapshot(c.env.DB, user.id, day, stmts);
+  c.header('Set-Cookie', clearSessionCookie(c.req.raw, GUEST_HINTS_COOKIE));
   return c.json({ ok: true, saved: answeredCount, score: scoreSum, progress: snap.progress });
 });
 
@@ -415,8 +426,28 @@ gameRoutes.post('/guest-hint', async (c) => {
   const q = await c.env.DB.prepare('SELECT correct_index FROM questions WHERE id = ?')
     .bind(body.questionId).first<{ correct_index: number }>();
   if (!q) return c.json({ error: 'השאלה לא נמצאה' }, 404);
+
+  const hints = await readGuestHintsCookie(c.req.raw, c.env, day);
+  if (hints[order] !== undefined && hints[order] !== q.correct_index) {
+    return c.json({
+      visible: [q.correct_index, hints[order]].sort((a, b) => a - b),
+      hintsLeft: Math.max(0, DAILY_HINTS - Object.keys(hints).length),
+      applied: false,
+    });
+  }
+  if (Object.keys(hints).length >= DAILY_HINTS) {
+    return c.json({ error: 'נוצלו כל רמזי ה-50:50 להיום.', code: 'NO_HINTS_LEFT' }, 409);
+  }
+
   const other = (q.correct_index + 1 + Math.floor(Math.random() * 3)) % 4;
-  return c.json({ visible: [q.correct_index, other].sort((a, b) => a - b) });
+  hints[order] = other;
+  const signed = await signGuestHintsCookie(c.env, day, hints);
+  c.header('Set-Cookie', buildGuestHintsCookie(c.req.raw, signed));
+  return c.json({
+    visible: [q.correct_index, other].sort((a, b) => a - b),
+    hintsLeft: Math.max(0, DAILY_HINTS - Object.keys(hints).length),
+    applied: true,
+  });
 });
 
 gameRoutes.post('/guest-check', async (c) => {
@@ -428,7 +459,8 @@ gameRoutes.post('/guest-check', async (c) => {
   const order = body?.questionOrder;
   const isTimeout = body?.timedOut === true;
   const selectedIndex = body?.selectedIndex ?? -1;
-  const usedHint = body?.hint === 'half';
+  const cookieHints = await readGuestHintsCookie(c.req.raw, c.env, day);
+  const usedHint = body?.hint === 'half' || (Number.isInteger(order) && cookieHints[order] !== undefined);
   if (body?.gameDate !== day || !Number.isInteger(order) || order < 1 || order > DAILY_QUESTION_COUNT) {
     return c.json({ error: 'לוח המשחק השתנה. יש לטעון אותו מחדש.', code: 'DATE_CHANGED' }, 409);
   }

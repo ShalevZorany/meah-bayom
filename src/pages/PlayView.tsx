@@ -12,6 +12,7 @@ import { VisualPrompt } from '../components/VisualPrompt';
 import { ShareModal } from '../components/ShareModal';
 import { MistakeReview, QuestionSource } from '../components/QuestionReview';
 import { BackArrowIcon, FlagIcon, NextArrowIcon, ShareIcon } from '../components/UiIcons';
+import { countGuestHints, loadGuestDaily, saveGuestHint } from '../lib/guestSession';
 import { nextQuestion, pendingChoice, type AnswerChoice } from '../lib/playSession';
 import { getDailyRank, getQuestionStage } from '../../shared/gameLogic';
 import { BRAND } from '../config/brand';
@@ -41,6 +42,7 @@ interface PlayProps {
   questions: ClientQuestion[];
   initialOrder: number;
   onBackHome: () => void;
+  onGuestHintApplied?: (order: number, visible: number[]) => void;
   onChallengeFriend?: () => void;
   onRequestAuth?: () => void;
   onOpenReminder?: () => void;
@@ -70,7 +72,7 @@ export function PlayView(props: PlayProps) {
 }
 
 function PlayQuestion({
-  playerId, isGuest = false, rolloverAt, progress, questions, question, sessionKey, setOrder, onBackHome, onChallengeFriend, onRequestAuth, onOpenReminder, onOpenInstallGuide, onGuestProfileSaved, onQuestionAnswered, onGameChanged, onSavingChange,
+  playerId, isGuest = false, rolloverAt, progress, questions, question, sessionKey, setOrder, onBackHome, onGuestHintApplied, onChallengeFriend, onRequestAuth, onOpenReminder, onOpenInstallGuide, onGuestProfileSaved, onQuestionAnswered, onGameChanged, onSavingChange,
 }: PlayProps & { question: ClientQuestion; sessionKey: string; setOrder: (order: number) => void }) {
   const { lang, isEn } = useLanguage();
   const optionLetters = isEn ? OPTION_LETTERS_EN : OPTION_LETTERS_HE;
@@ -160,46 +162,74 @@ function PlayQuestion({
       setGuestSaving(false);
     }
   };
-  const [turn, setTurn] = useState<Awaited<ReturnType<typeof api.turn>>>();
+  const [turn, setTurn] = useState<Awaited<ReturnType<typeof api.turn>> | undefined>(() => {
+    if (!isGuest || question.answered) return undefined;
+    const saved = loadGuestDaily(progress.gameDate);
+    const savedHintRec = saved.hints[String(question.order)];
+    const validSavedHint = savedHintRec && savedHintRec.questionId === question.id ? savedHintRec : undefined;
+    const usedCount = countGuestHints(questions, saved);
+    return {
+      hint: validSavedHint?.hint ?? question.hint ?? null,
+      visible: validSavedHint?.visible,
+      hintsLeft: Math.max(0, DAILY_HINTS - usedCount),
+      remainingMs: 86_400_000,
+      started: false,
+      applied: false,
+    };
+  });
   const [loadingTurn, setLoadingTurn] = useState(false);
   const busy = useRef(false);
-  const guestUsedHints = questions.filter((q) => Boolean(q.hint)).length;
   async function loadTurn(hint?: ClientQuestion['hint']) {
     if (busy.current || question.answered || inFlight.current) return;
     if (isGuest) {
-      const storageKey = `mb_guest_turn:${progress.gameDate}:${question.order}`;
+      const saved = loadGuestDaily(progress.gameDate);
+      const savedHintRec = saved.hints[String(question.order)];
+      const validSavedHint = savedHintRec && savedHintRec.questionId === question.id ? savedHintRec : undefined;
+      const usedCount = countGuestHints(questions, saved);
       if (!hint) {
-        let savedHint: ClientQuestion['hint'] | null = question.hint ?? null;
-        let savedVisible: number[] | undefined;
-        try {
-          const raw = sessionStorage.getItem(storageKey);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            savedHint = parsed.hint === 'half' ? 'half' : savedHint;
-            savedVisible = Array.isArray(parsed.visible) ? parsed.visible : undefined;
-          }
-        } catch { /* optional */ }
-        try {
-          sessionStorage.setItem(storageKey, JSON.stringify({ hint: savedHint, visible: savedVisible }));
-        } catch { /* optional */ }
-        setTurn({ hint: savedHint, visible: savedVisible, hintsLeft: Math.max(0, DAILY_HINTS - guestUsedHints), remainingMs: 86_400_000, started: false, applied: false });
-        if (question.order === 1 && !savedHint) trackEvent('game_start', { mode: 'daily' });
+        const savedHint: ClientQuestion['hint'] | null = validSavedHint?.hint ?? question.hint ?? null;
+        const savedVisible = validSavedHint?.visible;
+        setTurn({
+          hint: savedHint,
+          visible: savedVisible,
+          hintsLeft: Math.max(0, DAILY_HINTS - usedCount),
+          remainingMs: 86_400_000,
+          started: false,
+          applied: false,
+        });
+        if (question.order === 1 && !savedHint && progress.answeredCount === 0) {
+          trackEvent('game_start', { mode: 'daily' });
+        }
         return;
       }
-      if (hint !== 'half' || question.hint || turn?.hint || guestUsedHints >= DAILY_HINTS) return;
+      if (hint !== 'half' || question.hint || turn?.hint || validSavedHint || usedCount >= DAILY_HINTS) return;
       busy.current = true;
       setLoadingTurn(true);
       try {
         const res = await api.guestHint(progress.gameDate, question);
         const visible = res.visible;
-        try {
-          sessionStorage.setItem(storageKey, JSON.stringify({ hint: 'half', visible }));
-        } catch { /* optional */ }
-        setTurn({ hint: 'half', visible, hintsLeft: Math.max(0, DAILY_HINTS - guestUsedHints - 1), remainingMs: 86_400_000, started: false, applied: true });
-        question.hint = 'half';
+        const nextSaved = saveGuestHint(progress.gameDate, question.order, question.id, visible);
+        onGuestHintApplied?.(question.order, visible);
+        const nextUsed = Math.max(countGuestHints(questions, nextSaved), usedCount + 1);
+        const serverLeft = typeof res.hintsLeft === 'number' ? res.hintsLeft : Math.max(0, DAILY_HINTS - nextUsed);
+        setTurn({
+          hint: 'half',
+          visible,
+          hintsLeft: Math.min(Math.max(0, DAILY_HINTS - nextUsed), serverLeft),
+          remainingMs: 86_400_000,
+          started: false,
+          applied: res.applied !== false,
+        });
         trackEvent('hint_half', { mode: 'daily' });
       } catch (err) {
-        if (err instanceof ApiError && err.status === 409) return onGameChanged(err.message, err.code);
+        if (err instanceof ApiError && err.status === 409) {
+          if (err.code === 'NO_HINTS_LEFT') {
+            setTurn((prev) => prev ? { ...prev, hintsLeft: 0 } : prev);
+            setError(isEn ? 'No 50:50 hints left today.' : err.message);
+            return;
+          }
+          return onGameChanged(err.message, err.code);
+        }
         setError(isEn ? 'Connection lost' : 'החיבור נקטע');
       } finally {
         setLoadingTurn(false);
@@ -274,8 +304,10 @@ function PlayQuestion({
   const displayExplanation = getQuestionExplanation(question, lang);
   const displayCategoryName = getCategoryLabel(question.categoryId, lang, category.nameHe);
   const stage = getQuestionStage(question.order, lang);
-  const hintsLeft = turn?.hintsLeft ?? Math.max(0, DAILY_HINTS - questions.filter(q => q.hint).length);
-  const usedHintsCount = questions.filter(q => Boolean(q.hint)).length;
+  const usedHintsCount = isGuest
+    ? countGuestHints(questions, loadGuestDaily(progress.gameDate))
+    : questions.filter(q => Boolean(q.hint)).length;
+  const hintsLeft = turn?.hintsLeft ?? Math.max(0, DAILY_HINTS - usedHintsCount);
   const dailyRank = getDailyRank(progress.score, usedHintsCount, lang);
 
   const handleSelectOption = useCallback(
@@ -294,7 +326,10 @@ function PlayQuestion({
 
       try {
         if (isGuest) {
-          const activeHint = turn?.hint ?? question.hint;
+          const savedHintRec = loadGuestDaily(progress.gameDate).hints[String(question.order)];
+          const persistedHint =
+            savedHintRec && savedHintRec.questionId === question.id ? savedHintRec.hint : undefined;
+          const activeHint = turn?.hint ?? question.hint ?? persistedHint;
           const res = await api.guestCheck({
             gameDate: progress.gameDate,
             questionOrder: question.order,
@@ -314,7 +349,7 @@ function PlayQuestion({
             question.order,
             {
               answered: true,
-              hint: res.hint,
+              hint: res.hint ?? activeHint ?? undefined,
               selectedIndex: res.selectedIndex,
               isCorrect: res.isCorrect,
               timedOut: res.timedOut,
@@ -395,7 +430,7 @@ function PlayQuestion({
         onSavingChange(false);
       }
     },
-    [question, pending, playerId, progress.gameDate, questions.length, onQuestionAnswered, onGameChanged, onSavingChange, isEn, retryKey]
+    [question, pending, playerId, isGuest, turn, progress, onQuestionAnswered, onGameChanged, onSavingChange, isEn, retryKey]
   );
 
   useEffect(() => {

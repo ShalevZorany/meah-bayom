@@ -148,7 +148,7 @@ export const api = {
     requestJson<{hint: ClientQuestion['hint'] | null; visible?: number[]; hintsLeft: number; remainingMs: number; started: boolean; applied: boolean}>(
       '/api/game/turn', {method:'POST',body:JSON.stringify({gameDate, questionOrder:q.order, questionId:q.id, hint})}),
   guestHint: (gameDate: string, q: ClientQuestion) =>
-    requestJson<{ visible: number[] }>(
+    requestJson<{ visible: number[]; hintsLeft?: number; applied?: boolean }>(
       '/api/game/guest-hint', { method: 'POST', body: JSON.stringify({ gameDate, questionOrder: q.order, questionId: q.id }) }
     ),
   guestCheck: (payload: {

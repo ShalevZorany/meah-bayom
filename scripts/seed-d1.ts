@@ -6,7 +6,7 @@ import { getIsraelDateString, shiftDateString } from '../shared/israelTime';
 import { DAILY_QUESTION_COUNT, type Difficulty } from '../shared/types';
 import type { BuiltQuestion } from './build-question-bank';
 import { loadTranslations } from './translations';
-import { eligibleQuestionRow } from '../shared/questionQuality';
+import { eligibleQuestionRow, hasEnglishTranslation } from '../shared/questionQuality';
 
 const COOLDOWN_DAYS = 29;
 const TARGET_SCHEDULE_DAYS = 30;
@@ -99,7 +99,11 @@ function main() {
   const parsedPool = JSON.parse(rawPoolOut) as Array<{
     results: Array<{ id: string; category_id: string; difficulty: Difficulty } & Parameters<typeof eligibleQuestionRow>[0]>;
   }>;
-  const pool: PoolQuestion[] = (parsedPool[0]?.results ?? []).filter(eligibleQuestionRow).map((r) => ({
+  const eligibleRows = (parsedPool[0]?.results ?? []).filter(eligibleQuestionRow);
+  const translatedRows = eligibleRows.filter(hasEnglishTranslation);
+  const chosenPoolRows = translatedRows.length >= DAILY_QUESTION_COUNT ? translatedRows : eligibleRows;
+  console.log(`Daily assembly pool (${flag}): ${chosenPoolRows.length} questions (translated=${translatedRows.length}, eligible=${eligibleRows.length})`);
+  const pool: PoolQuestion[] = chosenPoolRows.map((r) => ({
     id: r.id,
     categoryId: r.category_id,
     difficulty: r.difficulty,

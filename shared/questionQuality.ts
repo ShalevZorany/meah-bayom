@@ -223,6 +223,24 @@ export function hasObviousAnswerCue(question: QuestionText): boolean {
   return false;
 }
 
+export function hasEnglishTranslation(row: {
+  prompt_en?: string | null;
+  options_en_json?: string | null;
+}): boolean {
+  if (typeof row.prompt_en !== 'string' || row.prompt_en.trim().length === 0) return false;
+  if (typeof row.options_en_json !== 'string' || row.options_en_json.trim().length === 0) return false;
+  try {
+    const parsed = JSON.parse(row.options_en_json) as unknown;
+    return (
+      Array.isArray(parsed) &&
+      parsed.length === 4 &&
+      parsed.every((item) => typeof item === 'string' && item.trim().length > 0)
+    );
+  } catch {
+    return false;
+  }
+}
+
 export function eligibleQuestionRow(row: {
   prompt: string;
   options_json: string;

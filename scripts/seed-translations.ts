@@ -9,10 +9,21 @@ const sql = (v: string) => `'${v.replace(/'/g, "''")}'`;
 const t = loadTranslations();
 const ids = Object.keys(t);
 const dir = path.resolve(process.cwd(), 'data');
+const hashById = new Map<string, string>();
+try {
+  const qs = JSON.parse(fs.readFileSync(path.join(dir, 'questions.json'), 'utf8')) as Array<{ id?: string; contentHash?: string }>;
+  for (const q of qs) {
+    if (q.id && q.contentHash) hashById.set(q.id, q.contentHash);
+  }
+} catch {
+  // Optional fallback to id-only matching
+}
 for (let i = 0; i < ids.length; i += 250) {
   const lines = ids.slice(i, i + 250).map((id) => {
     const x = t[id];
-    return `UPDATE questions SET prompt_en=${sql(x.promptEn)}, options_en_json=${sql(JSON.stringify(x.optionsEn))}, explanation_en=${sql(x.explanationEn)}, source_name_en=${sql(x.sourceNameEn)} WHERE id=${sql(id)};`;
+    const hash = hashById.get(id);
+    const where = hash ? `id=${sql(id)} OR content_hash=${sql(hash)}` : `id=${sql(id)}`;
+    return `UPDATE questions SET prompt_en=${sql(x.promptEn)}, options_en_json=${sql(JSON.stringify(x.optionsEn))}, explanation_en=${sql(x.explanationEn)}, source_name_en=${sql(x.sourceNameEn)} WHERE ${where};`;
   });
   const f = path.join(dir, `tr-chunk-${i}.sql`);
   fs.writeFileSync(f, lines.join('\n'), 'utf8');
