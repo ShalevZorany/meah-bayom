@@ -1,5 +1,14 @@
 # מעקב הפצה ל-iOS
 
+## הפצת TestFlight פנימית והגשה רשמית לחנות App Store - 2.7.1 (13) ב-29.12.2026
+
+בניית האייפון [2.7.1 (13)](https://appstoreconnect.apple.com/apps/6844099658/testflight/ios/04dd6c04-eb60-4553-b06d-d3fb911958a5) (`04dd6c04-eb60-4553-b06d-d3fb911958a5`, train `0c07cba0-eaab-4a14-a781-17a0bc45af1c`) נבנתה ב-Xcode Cloud בתהליך `App Store` (ריצה `d444e8df-dce2-47c4-881c-92a9131e1de3`, commit `5aec24d` בענף `internal/daily20`) כ-`APP_STORE_ELIGIBLE` והופצה לשימוש כפול:
+
+- **בדיקות יחידה ב-Xcode Cloud:** נוספה סוויטת `MeahBaYomTests` וזרימת `iOS Unit Tests` (`9f3765ab-d399-4a5e-b642-7167873aa35a`); ריצה מספר `12` (`fa8c6484-eea8-4906-9f57-8da7e8e891ab`, commit `224176e`) הסתיימה ב-`SUCCEEDED` עם 4/4 בדיקות יחידה עוברות על סימולטור iPhone 18 Pro / iOS 27.3 בענן.
+- **TestFlight פנימי (`בדיקות פנימיות` - `d54c8707-d086-4fc6-88d4-31441ac2ba05`):** אומתו `VALID`, `IN_BETA_TESTING`, `autoNotifyEnabled = true` ושיוך מפורש לקבוצה הפנימית.
+- **App Store Review:** נוצרה גרסת החנות `2.7.1` (`64097783-f6c7-4d90-babd-ed59057a7a34`) עם `releaseType = AFTER_APPROVAL`, עודכן נוסח "מה חדש" בעברית, חוברה הבנייה `2.7.1 (13)` ואומתה דרך `verify_store_build.py`, והוגשה רשמית במזהה הגשה `50b15dad-0f1a-4cf3-bf4e-8086b221a55f` במצב `WAITING_FOR_REVIEW`.
+- **תוכן הגרסה:** שמירת התקדמות ורמזי 50:50 לאורחים ב-`UserDefaults` (`GuestDailyStore`), שחזור שתי האפשרויות ברמז 50:50 בחזרה מהלוח, סנכרון משחק אורח דרך `/api/game/claim-guest` בהרשמה/כניסה, פתיחת "חזרה על טעויות" במסך הבית במהלך היום, ויישור קו עם השרת (`20/20` שאלות באנגלית ועוגיית אכיפת רמזי אורח). לא בוצעה בדיקה ידנית על iPhone פיזי.
+
 ## הפצת TestFlight פנימית והגשה רשמית לחנות App Store - 2.7.0 (25) ב-28.12.2026
 
 בניית האייפון [2.7.0 (25)](https://appstoreconnect.apple.com/apps/6844099658/testflight/ios/5c74db84-9a5b-4765-8685-7f626b8de897) (`5c74db84-9a5b-4765-8685-7f626b8de897`, train `46561797-9515-43ca-aef8-cc00477c00cc`) נבנתה מקומית כארכיון Release עם `APP_STORE_ELIGIBLE` והועלתה פעם אחת לשימוש כפול:
