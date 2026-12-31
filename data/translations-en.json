@@ -22506,15 +22506,15 @@
     "sourceNameEn": "Disney"
   },
   "q_music_dca297a3ef": {
-    "promptEn": "How many strings are on a standard classical guitar?",
+    "promptEn": "How many strings does a standard classical guitar have?",
     "optionsEn": [
       "Eight strings",
       "Six strings",
       "Four strings",
       "Five strings"
     ],
-    "explanationEn": "A standard classical or acoustic guitar has six strings tuned E-A-D-G-B-E.",
-    "sourceNameEn": "Encyclopaedia Britannica"
+    "explanationEn": "A standard classical guitar uses six strings tuned E, A, D, G, B, and E.",
+    "sourceNameEn": "Music Encyclopedia"
   },
   "q_music_be57a3a773": {
     "promptEn": "Which iconic British band recorded the 1969 album Abbey Road with the famous crosswalk cover?",
@@ -25320,5 +25320,3943 @@
     ],
     "explanationEn": "The Victorian era (1837 to 1901) was marked by industrial growth, railway expansion, and rapid scientific and cultural change.",
     "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_fa810a4b1a": {
+    "promptEn": "Which iconic artwork was created by Michelangelo?",
+    "optionsEn": [
+      "Liberty Leading the People",
+      "Sistine Chapel Ceiling",
+      "Composition in Red, Blue, and Yellow",
+      "The School of Athens"
+    ],
+    "explanationEn": "Sistine Chapel Ceiling is the correct match for this iconic artwork.",
+    "sourceNameEn": "Art History Archive"
+  },
+  "q_general_beae4b2b30": {
+    "promptEn": "Which iconic artwork was created by Rembrandt van Rijn?",
+    "optionsEn": [
+      "The Ballet Class",
+      "The Kiss",
+      "The Night Watch",
+      "Mona Lisa"
+    ],
+    "explanationEn": "The Night Watch is the correct match for this iconic artwork.",
+    "sourceNameEn": "Art History Archive"
+  },
+  "q_general_6c554d90cc": {
+    "promptEn": "Who created the famous artwork \"Water Lilies\"?",
+    "optionsEn": [
+      "Johannes Vermeer",
+      "Michelangelo",
+      "Claude Monet",
+      "Edvard Munch"
+    ],
+    "explanationEn": "Claude Monet is the correct match for this iconic artwork.",
+    "sourceNameEn": "Art History Archive"
+  },
+  "q_general_ec668ff89d": {
+    "promptEn": "Which iconic artwork was created by Claude Monet?",
+    "optionsEn": [
+      "The Ballet Class",
+      "Water Lilies series",
+      "The School of Athens",
+      "The Persistence of Memory"
+    ],
+    "explanationEn": "Water Lilies series is the correct match for this iconic artwork.",
+    "sourceNameEn": "Art History Archive"
+  },
+  "q_general_46b89f2c4d": {
+    "promptEn": "Who created the famous artwork \"The Great Wave off Kanagawa\"?",
+    "optionsEn": [
+      "Rembrandt van Rijn",
+      "Leonardo da Vinci",
+      "Eugene Delacroix",
+      "Katsushika Hokusai"
+    ],
+    "explanationEn": "Katsushika Hokusai is the correct match for this iconic artwork.",
+    "sourceNameEn": "Art History Archive"
+  },
+  "q_general_efee04747e": {
+    "promptEn": "Which iconic artwork was created by Katsushika Hokusai?",
+    "optionsEn": [
+      "The Great Wave off Kanagawa",
+      "Composition in Primary Colors",
+      "The Thinker",
+      "Campbell's Soup Cans"
+    ],
+    "explanationEn": "The Great Wave off Kanagawa is the correct match for this iconic artwork.",
+    "sourceNameEn": "Art History Archive"
+  },
+  "q_general_0b367791c2": {
+    "promptEn": "Which iconic artwork was created by Grant Wood?",
+    "optionsEn": [
+      "Water Lilies series",
+      "American Gothic",
+      "The Thinker",
+      "The Night Watch"
+    ],
+    "explanationEn": "American Gothic is the correct match for this iconic artwork.",
+    "sourceNameEn": "Art History Archive"
+  },
+  "q_general_0b81f1a5c2": {
+    "promptEn": "Who created the famous sculpture \"The Thinker\"?",
+    "optionsEn": [
+      "Eugene Delacroix",
+      "Salvador Dali",
+      "Auguste Rodin",
+      "Edvard Munch"
+    ],
+    "explanationEn": "Auguste Rodin is the correct match for this iconic artwork.",
+    "sourceNameEn": "Art History Archive"
+  },
+  "q_general_5b115b04d2": {
+    "promptEn": "Which iconic artwork was created by Auguste Rodin?",
+    "optionsEn": [
+      "Water Lilies series",
+      "The Starry Night",
+      "The Thinker",
+      "The Treachery of Images"
+    ],
+    "explanationEn": "The Thinker is the correct match for this iconic artwork.",
+    "sourceNameEn": "Art History Archive"
+  },
+  "q_general_b4a1fc04dc": {
+    "promptEn": "Which iconic artwork was created by Eugene Delacroix?",
+    "optionsEn": [
+      "Liberty Leading the People",
+      "Girl with a Pearl Earring",
+      "Composition in Primary Colors",
+      "The Persistence of Memory"
+    ],
+    "explanationEn": "Liberty Leading the People is the correct match for this iconic artwork.",
+    "sourceNameEn": "Art History Archive"
+  },
+  "q_general_94dd6647bc": {
+    "promptEn": "Who created the famous artwork \"The Treachery of Images\"?",
+    "optionsEn": [
+      "Johannes Vermeer",
+      "Michelangelo",
+      "Claude Monet",
+      "Rene Magritte"
+    ],
+    "explanationEn": "Rene Magritte is the correct match for this iconic artwork.",
+    "sourceNameEn": "Art History Archive"
+  },
+  "q_general_059e8cc93b": {
+    "promptEn": "Which iconic artwork was created by Rene Magritte?",
+    "optionsEn": [
+      "The Treachery of Images",
+      "Campbell's Soup Cans",
+      "Water Lilies series",
+      "The School of Athens"
+    ],
+    "explanationEn": "The Treachery of Images is the correct match for this iconic artwork.",
+    "sourceNameEn": "Art History Archive"
+  },
+  "q_general_8ab0f10735": {
+    "promptEn": "Which iconic artwork was created by Andy Warhol?",
+    "optionsEn": [
+      "The Thinker",
+      "The School of Athens",
+      "Girl with a Pearl Earring",
+      "Campbell's Soup Cans"
+    ],
+    "explanationEn": "Campbell's Soup Cans is the correct match for this iconic artwork.",
+    "sourceNameEn": "Art History Archive"
+  },
+  "q_general_ee042d363c": {
+    "promptEn": "Who created the famous artwork \"Composition in Primary Colors\"?",
+    "optionsEn": [
+      "Edvard Munch",
+      "Piet Mondrian",
+      "Auguste Rodin",
+      "Sandro Botticelli"
+    ],
+    "explanationEn": "Piet Mondrian is the correct match for this iconic artwork.",
+    "sourceNameEn": "Art History Archive"
+  },
+  "q_general_a6939b755c": {
+    "promptEn": "Which iconic artwork was created by Piet Mondrian?",
+    "optionsEn": [
+      "Liberty Leading the People",
+      "Composition in Primary Colors",
+      "The Thinker",
+      "Campbell's Soup Cans"
+    ],
+    "explanationEn": "Composition in Primary Colors is the correct match for this iconic artwork.",
+    "sourceNameEn": "Art History Archive"
+  },
+  "q_general_4e952b144b": {
+    "promptEn": "Who created the famous series of ballet dancer paintings?",
+    "optionsEn": [
+      "Edvard Munch",
+      "Rene Magritte",
+      "Claude Monet",
+      "Edgar Degas"
+    ],
+    "explanationEn": "Edgar Degas is the correct match for this iconic artwork.",
+    "sourceNameEn": "Art History Archive"
+  },
+  "q_general_2252e5bcfe": {
+    "promptEn": "Which iconic artwork series was created by Edgar Degas?",
+    "optionsEn": [
+      "Ballet Dancer Paintings",
+      "The Thinker",
+      "Water Lilies series",
+      "The Treachery of Images"
+    ],
+    "explanationEn": "Ballet Dancer Paintings is the correct match for this iconic artwork.",
+    "sourceNameEn": "Art History Archive"
+  },
+  "q_general_e27fd8fd0b": {
+    "promptEn": "Who created the famous fresco \"The School of Athens\"?",
+    "optionsEn": [
+      "Auguste Rodin",
+      "Edvard Munch",
+      "Raphael Sanzio",
+      "Michelangelo"
+    ],
+    "explanationEn": "Raphael Sanzio is the correct match for this iconic artwork.",
+    "sourceNameEn": "Art History Archive"
+  },
+  "q_general_5d51ac4798": {
+    "promptEn": "Which iconic artwork was created by Raphael Sanzio?",
+    "optionsEn": [
+      "Campbell's Soup Cans",
+      "The Thinker",
+      "Girl with a Pearl Earring",
+      "The School of Athens"
+    ],
+    "explanationEn": "The School of Athens is the correct match for this iconic artwork.",
+    "sourceNameEn": "Art History Archive"
+  },
+  "q_general_bb826e0ab1": {
+    "promptEn": "Which figure in Greek mythology is the king of the gods and god of the sky, thunder, and lightning?",
+    "optionsEn": [
+      "Thor",
+      "Odin",
+      "Zeus",
+      "Apollo"
+    ],
+    "explanationEn": "In Greek mythology, Zeus holds that iconic domain and role.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_6c28d278fc": {
+    "promptEn": "What is Zeus known for in Greek mythology?",
+    "optionsEn": [
+      "Goddess of love, counterpart to Aphrodite",
+      "King of the gods and god of sky and thunder",
+      "God of the underworld, rebirth, and the Nile",
+      "God of thunder wielding the hammer Mjolnir"
+    ],
+    "explanationEn": "In Greek mythology, King of the gods and god of sky and thunder holds that iconic domain and role.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_9afd38fba8": {
+    "promptEn": "Which figure in Greek mythology is the god of the sea, earthquakes, and horses?",
+    "optionsEn": [
+      "Poseidon",
+      "Aphrodite",
+      "Odin",
+      "Dionysus"
+    ],
+    "explanationEn": "In Greek mythology, Poseidon holds that iconic domain and role.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_3edac8f002": {
+    "promptEn": "What is Poseidon known for in Greek mythology?",
+    "optionsEn": [
+      "God of mischief, illusions, and trickery",
+      "Ruler of the underworld and hidden wealth",
+      "God of thunder wielding the hammer Mjolnir",
+      "God of the sea, earthquakes, and horses"
+    ],
+    "explanationEn": "In Greek mythology, God of the sea, earthquakes, and horses holds that iconic domain and role.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_e600214799": {
+    "promptEn": "Which figure in Greek mythology is the ruler of the underworld and subterranean wealth?",
+    "optionsEn": [
+      "Thor",
+      "Ares",
+      "Hades",
+      "Demeter"
+    ],
+    "explanationEn": "In Greek mythology, Hades holds that iconic domain and role.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_fd8c9aa462": {
+    "promptEn": "What is Hades known for in Greek mythology?",
+    "optionsEn": [
+      "Messenger god of trade and travelers",
+      "Ruler of the underworld and hidden wealth",
+      "God of fierce war and the battlefield",
+      "Goddess of the hunt, moon, and wilderness"
+    ],
+    "explanationEn": "In Greek mythology, Ruler of the underworld and hidden wealth holds that iconic domain and role.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_bbb63e3e05": {
+    "promptEn": "What is Athena known for in Greek mythology?",
+    "optionsEn": [
+      "Goddess of the hunt, moon, and wilderness",
+      "Goddess of wisdom, crafts, and strategy",
+      "King of the gods, counterpart to Zeus",
+      "God of the sea, earthquakes, and horses"
+    ],
+    "explanationEn": "In Greek mythology, Goddess of wisdom, crafts, and strategy holds that iconic domain and role.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_07d7e10542": {
+    "promptEn": "Which figure in Greek mythology is the goddess of love, beauty, and desire?",
+    "optionsEn": [
+      "Freya",
+      "Osiris",
+      "Aphrodite",
+      "Anubis"
+    ],
+    "explanationEn": "In Greek mythology, Aphrodite holds that iconic domain and role.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_science_7ca4f395ff": {
+    "promptEn": "What is the name of the galaxy that contains our solar system?",
+    "optionsEn": [
+      "Sombrero",
+      "Milky Way",
+      "Andromeda",
+      "Triangulum"
+    ],
+    "explanationEn": "Milky Way is the verified scientific answer to this astronomy question.",
+    "sourceNameEn": "NASA"
+  },
+  "q_science_3ee285d5d8": {
+    "promptEn": "What is the largest spiral galaxy closest to the Milky Way?",
+    "optionsEn": [
+      "Andromeda",
+      "Whirlpool",
+      "Large Magellanic Cloud",
+      "Cigar"
+    ],
+    "explanationEn": "Andromeda is the verified scientific answer to this astronomy question.",
+    "sourceNameEn": "NASA"
+  },
+  "q_science_ee8edb1994": {
+    "promptEn": "Which planet is the hottest in our solar system?",
+    "optionsEn": [
+      "Mars",
+      "Jupiter",
+      "Mercury",
+      "Venus"
+    ],
+    "explanationEn": "Venus is the verified scientific answer to this astronomy question.",
+    "sourceNameEn": "NASA"
+  },
+  "q_science_4871d97485": {
+    "promptEn": "Who was the first human to walk on the Moon in 1969?",
+    "optionsEn": [
+      "Yuri Gagarin",
+      "Michael Collins",
+      "Neil Armstrong",
+      "Buzz Aldrin"
+    ],
+    "explanationEn": "Neil Armstrong is the verified scientific answer to this astronomy question.",
+    "sourceNameEn": "NASA"
+  },
+  "q_science_c840d0fc5e": {
+    "promptEn": "Who was the first human to travel into space in 1961?",
+    "optionsEn": [
+      "John Glenn",
+      "Yuri Gagarin",
+      "Alan Shepard",
+      "Neil Armstrong"
+    ],
+    "explanationEn": "Yuri Gagarin is the verified scientific answer to this astronomy question.",
+    "sourceNameEn": "NASA"
+  },
+  "q_science_ca49b63530": {
+    "promptEn": "What was the name of the first artificial satellite launched into space in 1957?",
+    "optionsEn": [
+      "Sputnik 1",
+      "Apollo 1",
+      "Explorer 1",
+      "Voyager 1"
+    ],
+    "explanationEn": "Sputnik 1 is the verified scientific answer to this astronomy question.",
+    "sourceNameEn": "NASA"
+  },
+  "q_science_d5a43c7a07": {
+    "promptEn": "What does the astronomical unit \"light-year\" measure?",
+    "optionsEn": [
+      "Speed",
+      "Time",
+      "Brightness",
+      "Distance"
+    ],
+    "explanationEn": "Distance is the verified scientific answer to this astronomy question.",
+    "sourceNameEn": "NASA"
+  },
+  "q_science_0ed69429ad": {
+    "promptEn": "Approximately how long does sunlight take to reach Earth?",
+    "optionsEn": [
+      "About 24 hours",
+      "About 8 seconds",
+      "About 8 minutes",
+      "About 45 minutes"
+    ],
+    "explanationEn": "About 8 minutes is the verified scientific answer to this astronomy question.",
+    "sourceNameEn": "NASA"
+  },
+  "q_science_15914a0d6e": {
+    "promptEn": "What is the name of the closest star to our solar system besides the Sun?",
+    "optionsEn": [
+      "Proxima Centauri",
+      "Sirius",
+      "Alpha Centauri A",
+      "Betelgeuse"
+    ],
+    "explanationEn": "Proxima Centauri is the verified scientific answer to this astronomy question.",
+    "sourceNameEn": "NASA"
+  },
+  "q_science_3f9195ee3c": {
+    "promptEn": "What is the brightest star in the night sky as seen from Earth?",
+    "optionsEn": [
+      "Polaris",
+      "Sirius",
+      "Vega",
+      "Rigel"
+    ],
+    "explanationEn": "Sirius is the verified scientific answer to this astronomy question.",
+    "sourceNameEn": "NASA"
+  },
+  "q_science_7e0798bb8f": {
+    "promptEn": "What is the largest moon in our solar system?",
+    "optionsEn": [
+      "Europa",
+      "Ganymede",
+      "Earth's Moon",
+      "Titan"
+    ],
+    "explanationEn": "Ganymede is the verified scientific answer to this astronomy question.",
+    "sourceNameEn": "NASA"
+  },
+  "q_science_9a8e5a81b5": {
+    "promptEn": "Which moon of Saturn is the only moon in the solar system with a dense atmosphere and liquid methane lakes?",
+    "optionsEn": [
+      "Enceladus",
+      "Rhea",
+      "Mimas",
+      "Titan"
+    ],
+    "explanationEn": "Titan is the verified scientific answer to this astronomy question.",
+    "sourceNameEn": "NASA"
+  },
+  "q_science_cc46c8bac0": {
+    "promptEn": "What is the name of the largest volcano in the solar system, located on Mars?",
+    "optionsEn": [
+      "Olympus Mons",
+      "Maxwell Montes",
+      "Valles Marineris",
+      "Arsia Mons"
+    ],
+    "explanationEn": "Olympus Mons is the verified scientific answer to this astronomy question.",
+    "sourceNameEn": "NASA"
+  },
+  "q_science_a343ad0646": {
+    "promptEn": "In which region of the solar system are most asteroids orbiting the Sun found?",
+    "optionsEn": [
+      "Between Jupiter and Saturn",
+      "Between Earth and Mars",
+      "Between Mars and Jupiter",
+      "Between Venus and Mercury"
+    ],
+    "explanationEn": "Between Mars and Jupiter is the verified scientific answer to this astronomy question.",
+    "sourceNameEn": "NASA"
+  },
+  "q_science_4d0bb88db7": {
+    "promptEn": "What are the two small moons orbiting the planet Mars?",
+    "optionsEn": [
+      "Titan and Mimas",
+      "Triton and Charon",
+      "Io and Europa",
+      "Phobos and Deimos"
+    ],
+    "explanationEn": "Phobos and Deimos is the verified scientific answer to this astronomy question.",
+    "sourceNameEn": "NASA"
+  },
+  "q_science_e29ce1e1ff": {
+    "promptEn": "Which space telescope was launched in 1990 and transformed our view of the universe for over three decades?",
+    "optionsEn": [
+      "Kepler Space Telescope",
+      "James Webb Telescope",
+      "Hubble Space Telescope",
+      "Spitzer Space Telescope"
+    ],
+    "explanationEn": "Hubble Space Telescope is the verified scientific answer to this astronomy question.",
+    "sourceNameEn": "NASA"
+  },
+  "q_science_b7a5976e7e": {
+    "promptEn": "In which main spectral range does the James Webb Space Telescope operate?",
+    "optionsEn": [
+      "Infrared",
+      "X-ray",
+      "Ultraviolet",
+      "Gamma ray"
+    ],
+    "explanationEn": "Infrared is the verified scientific answer to this astronomy question.",
+    "sourceNameEn": "NASA"
+  },
+  "q_science_b1b3c83431": {
+    "promptEn": "What is the giant storm that has raged for centuries in the atmosphere of Jupiter?",
+    "optionsEn": [
+      "The Hexagonal Vortex",
+      "The Great Red Spot",
+      "The Great Blue Spot",
+      "The Storm Ring"
+    ],
+    "explanationEn": "The Great Red Spot is the verified scientific answer to this astronomy question.",
+    "sourceNameEn": "NASA"
+  },
+  "q_science_25a8712ac5": {
+    "promptEn": "Which phenomenon occurs when the Moon passes directly between Earth and the Sun, casting its shadow on Earth?",
+    "optionsEn": [
+      "Aurora",
+      "Lunar eclipse",
+      "Spring equinox",
+      "Solar eclipse"
+    ],
+    "explanationEn": "Solar eclipse is the verified scientific answer to this astronomy question.",
+    "sourceNameEn": "NASA"
+  },
+  "q_science_6fdd6ac166": {
+    "promptEn": "Roughly how many years does Halley's Comet take to complete one orbit around the Sun?",
+    "optionsEn": [
+      "About 75 to 76 years",
+      "About 120 years",
+      "About 25 years",
+      "About 210 years"
+    ],
+    "explanationEn": "About 75 to 76 years is the verified scientific answer to this astronomy question.",
+    "sourceNameEn": "NASA"
+  },
+  "q_geography_77c32e9441": {
+    "promptEn": "What is the capital city of France?",
+    "optionsEn": [
+      "Paris",
+      "Warsaw",
+      "Oslo",
+      "Kyiv"
+    ],
+    "explanationEn": "Paris is the official capital city of France.",
+    "sourceNameEn": "World Atlas"
+  },
+  "q_geography_11eb033acc": {
+    "promptEn": "What is the capital city of Italy?",
+    "optionsEn": [
+      "Sofia",
+      "Rome",
+      "Tallinn",
+      "Bern"
+    ],
+    "explanationEn": "Rome is the official capital city of Italy.",
+    "sourceNameEn": "World Atlas"
+  },
+  "q_geography_8e5d1fa4bf": {
+    "promptEn": "What is the capital city of Spain?",
+    "optionsEn": [
+      "Lisbon",
+      "Brussels",
+      "Madrid",
+      "Paris"
+    ],
+    "explanationEn": "Madrid is the official capital city of Spain.",
+    "sourceNameEn": "World Atlas"
+  },
+  "q_geography_379f1911e2": {
+    "promptEn": "What is the capital city of Germany?",
+    "optionsEn": [
+      "Belgrade",
+      "Tirana",
+      "Berlin",
+      "Madrid"
+    ],
+    "explanationEn": "Berlin is the official capital city of Germany.",
+    "sourceNameEn": "World Atlas"
+  },
+  "q_geography_5f9bfba5a3": {
+    "promptEn": "What is the capital city of the United Kingdom?",
+    "optionsEn": [
+      "Chisinau",
+      "London",
+      "Bucharest",
+      "Moscow"
+    ],
+    "explanationEn": "London is the official capital city of the United Kingdom.",
+    "sourceNameEn": "World Atlas"
+  },
+  "q_geography_6d34152e26": {
+    "promptEn": "What is the capital city of Greece?",
+    "optionsEn": [
+      "Athens",
+      "Vienna",
+      "Dublin",
+      "Tirana"
+    ],
+    "explanationEn": "Athens is the official capital city of Greece.",
+    "sourceNameEn": "World Atlas"
+  },
+  "q_geography_fdcf82cc06": {
+    "promptEn": "What is the capital city of the Netherlands?",
+    "optionsEn": [
+      "Skopje",
+      "Stockholm",
+      "Nicosia",
+      "Amsterdam"
+    ],
+    "explanationEn": "Amsterdam is the official capital city of the Netherlands.",
+    "sourceNameEn": "World Atlas"
+  },
+  "q_geography_4931e2601c": {
+    "promptEn": "What is the capital city of Belgium?",
+    "optionsEn": [
+      "Tirana",
+      "Brussels",
+      "Tallinn",
+      "Sofia"
+    ],
+    "explanationEn": "Brussels is the official capital city of Belgium.",
+    "sourceNameEn": "World Atlas"
+  },
+  "q_geography_536eacbffe": {
+    "promptEn": "What is the capital city of Austria?",
+    "optionsEn": [
+      "Paris",
+      "Warsaw",
+      "Vienna",
+      "Brussels"
+    ],
+    "explanationEn": "Vienna is the official capital city of Austria.",
+    "sourceNameEn": "World Atlas"
+  },
+  "q_geography_4c96bd462a": {
+    "promptEn": "What is the capital city of Switzerland?",
+    "optionsEn": [
+      "Brussels",
+      "Dublin",
+      "Oslo",
+      "Bern"
+    ],
+    "explanationEn": "Bern is the official capital city of Switzerland.",
+    "sourceNameEn": "World Atlas"
+  },
+  "q_geography_0951505c67": {
+    "promptEn": "What is the capital city of Portugal?",
+    "optionsEn": [
+      "Lisbon",
+      "Berlin",
+      "Bucharest",
+      "Helsinki"
+    ],
+    "explanationEn": "Lisbon is the official capital city of Portugal.",
+    "sourceNameEn": "World Atlas"
+  },
+  "q_geography_2a84a92973": {
+    "promptEn": "What is the capital city of Poland?",
+    "optionsEn": [
+      "Belgrade",
+      "Warsaw",
+      "Prague",
+      "Bern"
+    ],
+    "explanationEn": "Warsaw is the official capital city of Poland.",
+    "sourceNameEn": "World Atlas"
+  },
+  "q_geography_78fd2a624f": {
+    "promptEn": "What is the capital city of the Czech Republic?",
+    "optionsEn": [
+      "Prague",
+      "Vienna",
+      "Belgrade",
+      "Paris"
+    ],
+    "explanationEn": "Prague is the official capital city of the Czech Republic.",
+    "sourceNameEn": "World Atlas"
+  },
+  "q_geography_197266166b": {
+    "promptEn": "What is the capital city of Hungary?",
+    "optionsEn": [
+      "Brussels",
+      "Bucharest",
+      "London",
+      "Budapest"
+    ],
+    "explanationEn": "Budapest is the official capital city of Hungary.",
+    "sourceNameEn": "World Atlas"
+  },
+  "q_geography_fd4475ff7d": {
+    "promptEn": "What is the capital city of Sweden?",
+    "optionsEn": [
+      "Bratislava",
+      "Helsinki",
+      "Stockholm",
+      "Nicosia"
+    ],
+    "explanationEn": "Stockholm is the official capital city of Sweden.",
+    "sourceNameEn": "World Atlas"
+  },
+  "q_geography_94b09172af": {
+    "promptEn": "What is the capital city of Norway?",
+    "optionsEn": [
+      "Berlin",
+      "Oslo",
+      "Zagreb",
+      "Tirana"
+    ],
+    "explanationEn": "Oslo is the official capital city of Norway.",
+    "sourceNameEn": "World Atlas"
+  },
+  "q_geography_978c3a8e29": {
+    "promptEn": "What is the capital city of Denmark?",
+    "optionsEn": [
+      "Nicosia",
+      "Athens",
+      "Copenhagen",
+      "Moscow"
+    ],
+    "explanationEn": "Copenhagen is the official capital city of Denmark.",
+    "sourceNameEn": "World Atlas"
+  },
+  "q_geography_2b0ab406cb": {
+    "promptEn": "What is the capital city of Finland?",
+    "optionsEn": [
+      "Chisinau",
+      "Sarajevo",
+      "Skopje",
+      "Helsinki"
+    ],
+    "explanationEn": "Helsinki is the official capital city of Finland.",
+    "sourceNameEn": "World Atlas"
+  },
+  "q_geography_5a97a80b9e": {
+    "promptEn": "What is the capital city of Iceland?",
+    "optionsEn": [
+      "Reykjavik",
+      "Bucharest",
+      "Podgorica",
+      "Stockholm"
+    ],
+    "explanationEn": "Reykjavik is the official capital city of Iceland.",
+    "sourceNameEn": "World Atlas"
+  },
+  "q_geography_1ebbff627c": {
+    "promptEn": "What is the capital city of Ireland?",
+    "optionsEn": [
+      "London",
+      "Dublin",
+      "Tirana",
+      "Warsaw"
+    ],
+    "explanationEn": "Dublin is the official capital city of Ireland.",
+    "sourceNameEn": "World Atlas"
+  },
+  "q_geography_9230a98c29": {
+    "promptEn": "What is the capital city of Romania?",
+    "optionsEn": [
+      "Oslo",
+      "Budapest",
+      "Bucharest",
+      "Sofia"
+    ],
+    "explanationEn": "Bucharest is the official capital city of Romania.",
+    "sourceNameEn": "World Atlas"
+  },
+  "q_geography_850122a58a": {
+    "promptEn": "What is the capital city of Bulgaria?",
+    "optionsEn": [
+      "Belgrade",
+      "Madrid",
+      "Tirana",
+      "Sofia"
+    ],
+    "explanationEn": "Sofia is the official capital city of Bulgaria.",
+    "sourceNameEn": "World Atlas"
+  },
+  "q_geography_50bf06173c": {
+    "promptEn": "What is the capital city of Ukraine?",
+    "optionsEn": [
+      "Kyiv",
+      "Vienna",
+      "Warsaw",
+      "Prague"
+    ],
+    "explanationEn": "Kyiv is the official capital city of Ukraine.",
+    "sourceNameEn": "World Atlas"
+  },
+  "q_geography_3dfb287772": {
+    "promptEn": "What is the capital city of Russia?",
+    "optionsEn": [
+      "Chisinau",
+      "Brussels",
+      "Moscow",
+      "Dublin"
+    ],
+    "explanationEn": "Moscow is the official capital city of Russia.",
+    "sourceNameEn": "World Atlas"
+  },
+  "q_geography_95d22b2bd6": {
+    "promptEn": "What is the capital city of Croatia?",
+    "optionsEn": [
+      "Minsk",
+      "Sofia",
+      "Athens",
+      "Zagreb"
+    ],
+    "explanationEn": "Zagreb is the official capital city of Croatia.",
+    "sourceNameEn": "World Atlas"
+  },
+  "q_geography_f1ff7b357b": {
+    "promptEn": "What is the capital city of Serbia?",
+    "optionsEn": [
+      "Belgrade",
+      "Dublin",
+      "Tirana",
+      "Tallinn"
+    ],
+    "explanationEn": "Belgrade is the official capital city of Serbia.",
+    "sourceNameEn": "World Atlas"
+  },
+  "q_geography_e5fed00cfb": {
+    "promptEn": "What is the capital city of Slovenia?",
+    "optionsEn": [
+      "Bratislava",
+      "Ljubljana",
+      "Lisbon",
+      "Luxembourg"
+    ],
+    "explanationEn": "Ljubljana is the official capital city of Slovenia.",
+    "sourceNameEn": "World Atlas"
+  },
+  "q_geography_ab15877107": {
+    "promptEn": "What is the capital city of Slovakia?",
+    "optionsEn": [
+      "Budapest",
+      "Bucharest",
+      "Bratislava",
+      "Moscow"
+    ],
+    "explanationEn": "Bratislava is the official capital city of Slovakia.",
+    "sourceNameEn": "World Atlas"
+  },
+  "q_geography_4d5955e1b2": {
+    "promptEn": "What is the capital city of Estonia?",
+    "optionsEn": [
+      "Belgrade",
+      "Tallinn",
+      "London",
+      "Athens"
+    ],
+    "explanationEn": "Tallinn is the official capital city of Estonia.",
+    "sourceNameEn": "World Atlas"
+  },
+  "q_geography_c4a1875a41": {
+    "promptEn": "What is the capital city of Latvia?",
+    "optionsEn": [
+      "Riga",
+      "Belgrade",
+      "Warsaw",
+      "Bern"
+    ],
+    "explanationEn": "Riga is the official capital city of Latvia.",
+    "sourceNameEn": "World Atlas"
+  },
+  "q_geography_3733b8df98": {
+    "promptEn": "What is the capital city of Lithuania?",
+    "optionsEn": [
+      "Madrid",
+      "Lisbon",
+      "Athens",
+      "Vilnius"
+    ],
+    "explanationEn": "Vilnius is the official capital city of Lithuania.",
+    "sourceNameEn": "World Atlas"
+  },
+  "q_geography_bca443934a": {
+    "promptEn": "What is the capital city of Belarus?",
+    "optionsEn": [
+      "Madrid",
+      "Minsk",
+      "Athens",
+      "Tirana"
+    ],
+    "explanationEn": "Minsk is the official capital city of Belarus.",
+    "sourceNameEn": "World Atlas"
+  },
+  "q_geography_6e953372bf": {
+    "promptEn": "What is the capital city of Moldova?",
+    "optionsEn": [
+      "Moscow",
+      "Budapest",
+      "Chisinau",
+      "Sarajevo"
+    ],
+    "explanationEn": "Chisinau is the official capital city of Moldova.",
+    "sourceNameEn": "World Atlas"
+  },
+  "q_geography_dedbeb60bc": {
+    "promptEn": "What is the capital city of Albania?",
+    "optionsEn": [
+      "Berlin",
+      "Sofia",
+      "Minsk",
+      "Tirana"
+    ],
+    "explanationEn": "Tirana is the official capital city of Albania.",
+    "sourceNameEn": "World Atlas"
+  },
+  "q_geography_906d4b2e01": {
+    "promptEn": "What is the capital city of North Macedonia?",
+    "optionsEn": [
+      "Skopje",
+      "Helsinki",
+      "Budapest",
+      "Berlin"
+    ],
+    "explanationEn": "Skopje is the official capital city of North Macedonia.",
+    "sourceNameEn": "World Atlas"
+  },
+  "q_geography_70e7d9482d": {
+    "promptEn": "What is the capital city of Montenegro?",
+    "optionsEn": [
+      "London",
+      "Lisbon",
+      "Podgorica",
+      "Budapest"
+    ],
+    "explanationEn": "Podgorica is the official capital city of Montenegro.",
+    "sourceNameEn": "World Atlas"
+  },
+  "q_geography_3a6b5a7217": {
+    "promptEn": "What is the capital city of Bosnia and Herzegovina?",
+    "optionsEn": [
+      "Moscow",
+      "Sarajevo",
+      "Oslo",
+      "Budapest"
+    ],
+    "explanationEn": "Sarajevo is the official capital city of Bosnia and Herzegovina.",
+    "sourceNameEn": "World Atlas"
+  },
+  "q_geography_d23407e659": {
+    "promptEn": "What is the capital city of Malta?",
+    "optionsEn": [
+      "Valletta",
+      "Sofia",
+      "Bern",
+      "Tallinn"
+    ],
+    "explanationEn": "Valletta is the official capital city of Malta.",
+    "sourceNameEn": "World Atlas"
+  },
+  "q_geography_b414561321": {
+    "promptEn": "What is the capital city of Cyprus?",
+    "optionsEn": [
+      "Helsinki",
+      "Oslo",
+      "Madrid",
+      "Nicosia"
+    ],
+    "explanationEn": "Nicosia is the official capital city of Cyprus.",
+    "sourceNameEn": "World Atlas"
+  },
+  "q_geography_a811655ed2": {
+    "promptEn": "What is the capital city of Japan?",
+    "optionsEn": [
+      "Tokyo",
+      "Bishkek",
+      "Jakarta",
+      "Bangkok"
+    ],
+    "explanationEn": "Tokyo is the official capital city of Japan.",
+    "sourceNameEn": "World Atlas"
+  },
+  "q_cinema_15f67cf76a": {
+    "promptEn": "Which film won the Academy Award for Best Picture for the year 1942?",
+    "optionsEn": [
+      "Parasite",
+      "Unforgiven",
+      "Casablanca",
+      "Chicago"
+    ],
+    "explanationEn": "Casablanca won the Academy Award for Best Picture for the film year 1942.",
+    "sourceNameEn": "Academy Awards Archive"
+  },
+  "q_cinema_11f4381448": {
+    "promptEn": "Which film won the Academy Award for Best Picture for the year 1950?",
+    "optionsEn": [
+      "All About Eve",
+      "Dances with Wolves",
+      "Unforgiven",
+      "Schindler's List"
+    ],
+    "explanationEn": "All About Eve won the Academy Award for Best Picture for the film year 1950.",
+    "sourceNameEn": "Academy Awards Archive"
+  },
+  "q_cinema_0df431c864": {
+    "promptEn": "Which film won the Academy Award for Best Picture for the year 1954?",
+    "optionsEn": [
+      "The Sound of Music",
+      "On the Waterfront",
+      "Unforgiven",
+      "Green Book"
+    ],
+    "explanationEn": "On the Waterfront won the Academy Award for Best Picture for the film year 1954.",
+    "sourceNameEn": "Academy Awards Archive"
+  },
+  "q_cinema_10f4368161": {
+    "promptEn": "Which film won the Academy Award for Best Picture for the year 1957?",
+    "optionsEn": [
+      "Million Dollar Baby",
+      "Everything Everywhere All at Once",
+      "The Godfather Part II",
+      "The Bridge on the River Kwai"
+    ],
+    "explanationEn": "The Bridge on the River Kwai won the Academy Award for Best Picture for the film year 1957.",
+    "sourceNameEn": "Academy Awards Archive"
+  },
+  "q_cinema_0af42d0f63": {
+    "promptEn": "Which film won the Academy Award for Best Picture for the year 1959?",
+    "optionsEn": [
+      "Ben-Hur",
+      "CODA",
+      "Amadeus",
+      "The Godfather"
+    ],
+    "explanationEn": "Ben-Hur won the Academy Award for Best Picture for the film year 1959.",
+    "sourceNameEn": "Academy Awards Archive"
+  },
+  "q_cinema_82fba5bc69": {
+    "promptEn": "Which film won the Academy Award for Best Picture for the year 1961?",
+    "optionsEn": [
+      "Dances with Wolves",
+      "No Country for Old Men",
+      "West Side Story",
+      "Annie Hall"
+    ],
+    "explanationEn": "West Side Story won the Academy Award for Best Picture for the film year 1961.",
+    "sourceNameEn": "Academy Awards Archive"
+  },
+  "q_cinema_85fbaa756a": {
+    "promptEn": "Which film won the Academy Award for Best Picture for the year 1962?",
+    "optionsEn": [
+      "Million Dollar Baby",
+      "Lawrence of Arabia",
+      "Gone with the Wind",
+      "American Beauty"
+    ],
+    "explanationEn": "Lawrence of Arabia won the Academy Award for Best Picture for the film year 1962.",
+    "sourceNameEn": "Academy Awards Archive"
+  },
+  "q_cinema_7efb9f7055": {
+    "promptEn": "Which film won the Academy Award for Best Picture for the year 1965?",
+    "optionsEn": [
+      "Unforgiven",
+      "Green Book",
+      "Lawrence of Arabia",
+      "The Sound of Music"
+    ],
+    "explanationEn": "The Sound of Music won the Academy Award for Best Picture for the film year 1965.",
+    "sourceNameEn": "Academy Awards Archive"
+  },
+  "q_cinema_7bf95c204a": {
+    "promptEn": "Which film won the Academy Award for Best Picture for the year 1972?",
+    "optionsEn": [
+      "Parasite",
+      "Spotlight",
+      "The Godfather",
+      "The King's Speech"
+    ],
+    "explanationEn": "The Godfather won the Academy Award for Best Picture for the film year 1972.",
+    "sourceNameEn": "Academy Awards Archive"
+  },
+  "q_cinema_7cf95db359": {
+    "promptEn": "Which film won the Academy Award for Best Picture for the year 1973?",
+    "optionsEn": [
+      "The Sting",
+      "Argo",
+      "Titanic",
+      "Gladiator"
+    ],
+    "explanationEn": "The Sting won the Academy Award for Best Picture for the film year 1973.",
+    "sourceNameEn": "Academy Awards Archive"
+  },
+  "q_cinema_81f9659258": {
+    "promptEn": "Which film won the Academy Award for Best Picture for the year 1974?",
+    "optionsEn": [
+      "Oppenheimer",
+      "One Flew Over the Cuckoo's Nest",
+      "Unforgiven",
+      "The Godfather Part II"
+    ],
+    "explanationEn": "The Godfather Part II won the Academy Award for Best Picture for the film year 1974.",
+    "sourceNameEn": "Academy Awards Archive"
+  },
+  "q_cinema_7ff9626c56": {
+    "promptEn": "Which film won the Academy Award for Best Picture for the year 1976?",
+    "optionsEn": [
+      "The Godfather",
+      "Rocky",
+      "The Sting",
+      "Moonlight"
+    ],
+    "explanationEn": "Rocky won the Academy Award for Best Picture for the film year 1976.",
+    "sourceNameEn": "Academy Awards Archive"
+  },
+  "q_cinema_80f963ff55": {
+    "promptEn": "Which film won the Academy Award for Best Picture for the year 1977?",
+    "optionsEn": [
+      "The Sound of Music",
+      "Gone with the Wind",
+      "Annie Hall",
+      "The Godfather Part II"
+    ],
+    "explanationEn": "Annie Hall won the Academy Award for Best Picture for the film year 1977.",
+    "sourceNameEn": "Academy Awards Archive"
+  },
+  "q_cinema_1401072d68": {
+    "promptEn": "Which film won the Academy Award for Best Picture for the year 1984?",
+    "optionsEn": [
+      "Parasite",
+      "The Departed",
+      "Amadeus",
+      "Gladiator"
+    ],
+    "explanationEn": "Amadeus won the Academy Award for Best Picture for the film year 1984.",
+    "sourceNameEn": "Academy Awards Archive"
+  },
+  "q_cinema_0800f44964": {
+    "promptEn": "Which film won the Academy Award for Best Picture for the year 1988?",
+    "optionsEn": [
+      "Rain Man",
+      "Green Book",
+      "Gladiator",
+      "The Shape of Water"
+    ],
+    "explanationEn": "Rain Man won the Academy Award for Best Picture for the film year 1988.",
+    "sourceNameEn": "Academy Awards Archive"
+  },
+  "q_cinema_89fdef5848": {
+    "promptEn": "Which film won the Academy Award for Best Picture for the year 1990?",
+    "optionsEn": [
+      "Gone with the Wind",
+      "Dances with Wolves",
+      "12 Years a Slave",
+      "The Godfather Part II"
+    ],
+    "explanationEn": "Dances with Wolves won the Academy Award for Best Picture for the film year 1990.",
+    "sourceNameEn": "Academy Awards Archive"
+  },
+  "q_cinema_8afdf0eb4b": {
+    "promptEn": "Which film won the Academy Award for Best Picture for the year 1991?",
+    "optionsEn": [
+      "One Flew Over the Cuckoo's Nest",
+      "Lawrence of Arabia",
+      "A Beautiful Mind",
+      "The Silence of the Lambs"
+    ],
+    "explanationEn": "The Silence of the Lambs won the Academy Award for Best Picture for the film year 1991.",
+    "sourceNameEn": "Academy Awards Archive"
+  },
+  "q_cinema_8bfdf27e4a": {
+    "promptEn": "Which film won the Academy Award for Best Picture for the year 1992?",
+    "optionsEn": [
+      "Unforgiven",
+      "Parasite",
+      "Moonlight",
+      "Forrest Gump"
+    ],
+    "explanationEn": "Unforgiven won the Academy Award for Best Picture for the film year 1992.",
+    "sourceNameEn": "Academy Awards Archive"
+  },
+  "q_cinema_8cfdf4114d": {
+    "promptEn": "Which film won the Academy Award for Best Picture for the year 1993?",
+    "optionsEn": [
+      "On the Waterfront",
+      "American Beauty",
+      "The Sound of Music",
+      "Schindler's List"
+    ],
+    "explanationEn": "Schindler's List won the Academy Award for Best Picture for the film year 1993.",
+    "sourceNameEn": "Academy Awards Archive"
+  },
+  "q_cinema_8dfdf5a44c": {
+    "promptEn": "Which film won the Academy Award for Best Picture for the year 1994?",
+    "optionsEn": [
+      "Green Book",
+      "The Shape of Water",
+      "Forrest Gump",
+      "Unforgiven"
+    ],
+    "explanationEn": "Forrest Gump won the Academy Award for Best Picture for the film year 1994.",
+    "sourceNameEn": "Academy Awards Archive"
+  },
+  "q_cinema_8efdf7374f": {
+    "promptEn": "Which film won the Academy Award for Best Picture for the year 1995?",
+    "optionsEn": [
+      "Chicago",
+      "Braveheart",
+      "Parasite",
+      "Unforgiven"
+    ],
+    "explanationEn": "Braveheart won the Academy Award for Best Picture for the film year 1995.",
+    "sourceNameEn": "Academy Awards Archive"
+  },
+  "q_cinema_90fdfa5d51": {
+    "promptEn": "Which film won the Academy Award for Best Picture for the year 1997?",
+    "optionsEn": [
+      "The King's Speech",
+      "Titanic",
+      "Chicago",
+      "Casablanca"
+    ],
+    "explanationEn": "Titanic won the Academy Award for Best Picture for the film year 1997.",
+    "sourceNameEn": "Academy Awards Archive"
+  },
+  "q_cinema_82fde45353": {
+    "promptEn": "Which film won the Academy Award for Best Picture for the year 1999?",
+    "optionsEn": [
+      "Lawrence of Arabia",
+      "Rain Man",
+      "American Beauty",
+      "Schindler's List"
+    ],
+    "explanationEn": "American Beauty won the Academy Award for Best Picture for the film year 1999.",
+    "sourceNameEn": "Academy Awards Archive"
+  },
+  "q_cinema_32b2424528": {
+    "promptEn": "Which film won the Academy Award for Best Picture for the year 2000?",
+    "optionsEn": [
+      "Oppenheimer",
+      "Parasite",
+      "Spotlight",
+      "Gladiator"
+    ],
+    "explanationEn": "Gladiator won the Academy Award for Best Picture for the film year 2000.",
+    "sourceNameEn": "Academy Awards Archive"
+  },
+  "q_cinema_31b240b229": {
+    "promptEn": "Which film won the Academy Award for Best Picture for the year 2001?",
+    "optionsEn": [
+      "A Beautiful Mind",
+      "Annie Hall",
+      "All About Eve",
+      "West Side Story"
+    ],
+    "explanationEn": "A Beautiful Mind won the Academy Award for Best Picture for the film year 2001.",
+    "sourceNameEn": "Academy Awards Archive"
+  },
+  "q_cinema_30b23f1f2a": {
+    "promptEn": "Which film won the Academy Award for Best Picture for the year 2002?",
+    "optionsEn": [
+      "The King's Speech",
+      "Chicago",
+      "Ben-Hur",
+      "Spotlight"
+    ],
+    "explanationEn": "Chicago won the Academy Award for Best Picture for the film year 2002.",
+    "sourceNameEn": "Academy Awards Archive"
+  },
+  "q_cinema_2eb23bf91c": {
+    "promptEn": "Which film won the Academy Award for Best Picture for the year 2004?",
+    "optionsEn": [
+      "Annie Hall",
+      "Schindler's List",
+      "Million Dollar Baby",
+      "One Flew Over the Cuckoo's Nest"
+    ],
+    "explanationEn": "Million Dollar Baby won the Academy Award for Best Picture for the film year 2004.",
+    "sourceNameEn": "Academy Awards Archive"
+  },
+  "q_cinema_2cb238d31e": {
+    "promptEn": "Which film won the Academy Award for Best Picture for the year 2006?",
+    "optionsEn": [
+      "The King's Speech",
+      "Unforgiven",
+      "On the Waterfront",
+      "The Departed"
+    ],
+    "explanationEn": "The Departed won the Academy Award for Best Picture for the film year 2006.",
+    "sourceNameEn": "Academy Awards Archive"
+  },
+  "q_cinema_3ab24edd20": {
+    "promptEn": "Which film won the Academy Award for Best Picture for the year 2008?",
+    "optionsEn": [
+      "American Beauty",
+      "Forrest Gump",
+      "A Beautiful Mind",
+      "Slumdog Millionaire"
+    ],
+    "explanationEn": "Slumdog Millionaire won the Academy Award for Best Picture for the film year 2008.",
+    "sourceNameEn": "Academy Awards Archive"
+  },
+  "q_cinema_2caffa3c0c": {
+    "promptEn": "Which film won the Academy Award for Best Picture for the year 2010?",
+    "optionsEn": [
+      "Braveheart",
+      "Moonlight",
+      "The King's Speech",
+      "Nomadland"
+    ],
+    "explanationEn": "The King's Speech won the Academy Award for Best Picture for the film year 2010.",
+    "sourceNameEn": "Academy Awards Archive"
+  },
+  "q_cinema_2daffbcf0b": {
+    "promptEn": "Which film won the Academy Award for Best Picture for the year 2011?",
+    "optionsEn": [
+      "The Sting",
+      "The Artist",
+      "Moonlight",
+      "The Departed"
+    ],
+    "explanationEn": "The Artist won the Academy Award for Best Picture for the film year 2011.",
+    "sourceNameEn": "Academy Awards Archive"
+  },
+  "q_cinema_2eaffd620a": {
+    "promptEn": "Which film won the Academy Award for Best Picture for the year 2012?",
+    "optionsEn": [
+      "Birdman",
+      "Argo",
+      "Gladiator",
+      "The Artist"
+    ],
+    "explanationEn": "Argo won the Academy Award for Best Picture for the film year 2012.",
+    "sourceNameEn": "Academy Awards Archive"
+  },
+  "q_cinema_28aff3f020": {
+    "promptEn": "Which film won the Academy Award for Best Picture for the year 2014?",
+    "optionsEn": [
+      "Moonlight",
+      "The King's Speech",
+      "Ben-Hur",
+      "Birdman"
+    ],
+    "explanationEn": "Birdman won the Academy Award for Best Picture for the film year 2014.",
+    "sourceNameEn": "Academy Awards Archive"
+  },
+  "q_cinema_29aff5831f": {
+    "promptEn": "Which film won the Academy Award for Best Picture for the year 2015?",
+    "optionsEn": [
+      "Spotlight",
+      "The Departed",
+      "On the Waterfront",
+      "Moonlight"
+    ],
+    "explanationEn": "Spotlight won the Academy Award for Best Picture for the film year 2015.",
+    "sourceNameEn": "Academy Awards Archive"
+  },
+  "q_cinema_2aaff7161e": {
+    "promptEn": "Which film won the Academy Award for Best Picture for the year 2016?",
+    "optionsEn": [
+      "Titanic",
+      "Ben-Hur",
+      "Moonlight",
+      "Spotlight"
+    ],
+    "explanationEn": "Moonlight won the Academy Award for Best Picture for the film year 2016.",
+    "sourceNameEn": "Academy Awards Archive"
+  },
+  "q_music_5e74f6d2df": {
+    "promptEn": "Who composed the classical work \"Symphony No. 5\"?",
+    "optionsEn": [
+      "Ludwig van Beethoven",
+      "Gioachino Rossini",
+      "Pyotr Tchaikovsky",
+      "Johann Sebastian Bach"
+    ],
+    "explanationEn": "Ludwig van Beethoven composed \"Symphony No. 5\".",
+    "sourceNameEn": "Grove Music Online"
+  },
+  "q_music_fbe00b9a6c": {
+    "promptEn": "Who composed the classical piano piece \"Fur Elise\"?",
+    "optionsEn": [
+      "Antonin Dvorak",
+      "George Frideric Handel",
+      "Ludwig van Beethoven",
+      "Igor Stravinsky"
+    ],
+    "explanationEn": "Ludwig van Beethoven composed \"Fur Elise\".",
+    "sourceNameEn": "Grove Music Online"
+  },
+  "q_music_0f20693bc0": {
+    "promptEn": "Who composed the opera \"The Magic Flute\"?",
+    "optionsEn": [
+      "Sergei Rachmaninoff",
+      "Johann Strauss II",
+      "Wolfgang Amadeus Mozart",
+      "Johann Sebastian Bach"
+    ],
+    "explanationEn": "Wolfgang Amadeus Mozart composed \"The Magic Flute\".",
+    "sourceNameEn": "Grove Music Online"
+  },
+  "q_music_cbdd378eab": {
+    "promptEn": "Who composed the opera \"The Marriage of Figaro\"?",
+    "optionsEn": [
+      "Wolfgang Amadeus Mozart",
+      "Giacomo Puccini",
+      "Pyotr Tchaikovsky",
+      "George Gershwin"
+    ],
+    "explanationEn": "Wolfgang Amadeus Mozart composed \"The Marriage of Figaro\".",
+    "sourceNameEn": "Grove Music Online"
+  },
+  "q_music_5f7f8455d7": {
+    "promptEn": "Who composed the classical piece \"Eine kleine Nachtmusik\"?",
+    "optionsEn": [
+      "Modest Mussorgsky",
+      "Wolfgang Amadeus Mozart",
+      "Ludwig van Beethoven",
+      "Antonio Vivaldi"
+    ],
+    "explanationEn": "Wolfgang Amadeus Mozart composed \"Eine kleine Nachtmusik\".",
+    "sourceNameEn": "Grove Music Online"
+  },
+  "q_music_a1931b3234": {
+    "promptEn": "Who composed the \"Brandenburg Concertos\"?",
+    "optionsEn": [
+      "George Gershwin",
+      "Antonin Dvorak",
+      "Johann Sebastian Bach",
+      "Antonio Vivaldi"
+    ],
+    "explanationEn": "Johann Sebastian Bach composed \"Brandenburg Concertos\".",
+    "sourceNameEn": "Grove Music Online"
+  },
+  "q_music_8c53611b24": {
+    "promptEn": "Who composed the \"Toccata and Fugue in D minor\" for organ?",
+    "optionsEn": [
+      "Ludwig van Beethoven",
+      "Sergei Prokofiev",
+      "Johann Strauss II",
+      "Johann Sebastian Bach"
+    ],
+    "explanationEn": "Johann Sebastian Bach composed \"Toccata and Fugue in D minor\".",
+    "sourceNameEn": "Grove Music Online"
+  },
+  "q_music_fa1fc1a2b2": {
+    "promptEn": "Who composed the ballet \"Swan Lake\"?",
+    "optionsEn": [
+      "Pyotr Tchaikovsky",
+      "George Frideric Handel",
+      "Antonin Dvorak",
+      "Felix Mendelssohn"
+    ],
+    "explanationEn": "Pyotr Tchaikovsky composed \"Swan Lake\".",
+    "sourceNameEn": "Grove Music Online"
+  },
+  "q_music_e6b8df40df": {
+    "promptEn": "Who composed the ballet \"The Nutcracker\"?",
+    "optionsEn": [
+      "Sergei Prokofiev",
+      "Pyotr Tchaikovsky",
+      "Igor Stravinsky",
+      "Sergei Rachmaninoff"
+    ],
+    "explanationEn": "Pyotr Tchaikovsky composed \"The Nutcracker\".",
+    "sourceNameEn": "Grove Music Online"
+  },
+  "q_music_455d58ee41": {
+    "promptEn": "Who composed the opera \"Carmen\"?",
+    "optionsEn": [
+      "Georges Bizet",
+      "Johannes Brahms",
+      "Claude Debussy",
+      "Franz Schubert"
+    ],
+    "explanationEn": "Georges Bizet composed \"Carmen\".",
+    "sourceNameEn": "Grove Music Online"
+  },
+  "q_music_ced7b48fea": {
+    "promptEn": "Who composed the orchestral piece \"Bolero\"?",
+    "optionsEn": [
+      "Edvard Grieg",
+      "Georges Bizet",
+      "Richard Wagner",
+      "Maurice Ravel"
+    ],
+    "explanationEn": "Maurice Ravel composed \"Bolero\".",
+    "sourceNameEn": "Grove Music Online"
+  },
+  "q_music_0b43574d80": {
+    "promptEn": "Who composed the opera \"The Barber of Seville\"?",
+    "optionsEn": [
+      "Sergei Rachmaninoff",
+      "Gioachino Rossini",
+      "Johann Strauss II",
+      "Modest Mussorgsky"
+    ],
+    "explanationEn": "Gioachino Rossini composed \"The Barber of Seville\".",
+    "sourceNameEn": "Grove Music Online"
+  },
+  "q_music_d6fabd8635": {
+    "promptEn": "Who composed the opera \"Aida\"?",
+    "optionsEn": [
+      "Joseph Haydn",
+      "Gustav Holst",
+      "Giuseppe Verdi",
+      "Claude Debussy"
+    ],
+    "explanationEn": "Giuseppe Verdi composed \"Aida\".",
+    "sourceNameEn": "Grove Music Online"
+  },
+  "q_music_8991cde1e4": {
+    "promptEn": "Who composed the opera \"La Traviata\"?",
+    "optionsEn": [
+      "Giuseppe Verdi",
+      "Maurice Ravel",
+      "Frederic Chopin",
+      "Edvard Grieg"
+    ],
+    "explanationEn": "Giuseppe Verdi composed \"La Traviata\".",
+    "sourceNameEn": "Grove Music Online"
+  },
+  "q_music_84a08c2bc7": {
+    "promptEn": "Who composed the opera \"La Boheme\"?",
+    "optionsEn": [
+      "Gioachino Rossini",
+      "Johann Strauss II",
+      "Giacomo Puccini",
+      "Johann Sebastian Bach"
+    ],
+    "explanationEn": "Giacomo Puccini composed \"La Boheme\".",
+    "sourceNameEn": "Grove Music Online"
+  },
+  "q_music_386d45b0d3": {
+    "promptEn": "Who composed the opera \"Turandot\", featuring \"Nessun Dorma\"?",
+    "optionsEn": [
+      "Pyotr Tchaikovsky",
+      "Giacomo Puccini",
+      "Antonin Dvorak",
+      "Ludwig van Beethoven"
+    ],
+    "explanationEn": "Giacomo Puccini composed \"Turandot\".",
+    "sourceNameEn": "Grove Music Online"
+  },
+  "q_music_7e83121628": {
+    "promptEn": "Who composed the oratorio \"Messiah\", featuring the \"Hallelujah\" chorus?",
+    "optionsEn": [
+      "George Gershwin",
+      "Pyotr Tchaikovsky",
+      "Giacomo Puccini",
+      "George Frideric Handel"
+    ],
+    "explanationEn": "George Frideric Handel composed \"Messiah\".",
+    "sourceNameEn": "Grove Music Online"
+  },
+  "q_music_52b4ec9861": {
+    "promptEn": "Who composed the musical story \"Peter and the Wolf\"?",
+    "optionsEn": [
+      "Sergei Prokofiev",
+      "Antonin Dvorak",
+      "Johann Sebastian Bach",
+      "Johann Strauss II"
+    ],
+    "explanationEn": "Sergei Prokofiev composed \"Peter and the Wolf\".",
+    "sourceNameEn": "Grove Music Online"
+  },
+  "q_music_6b9c9cc874": {
+    "promptEn": "Who composed the ballet \"The Rite of Spring\"?",
+    "optionsEn": [
+      "Pyotr Tchaikovsky",
+      "Sergei Rachmaninoff",
+      "Ludwig van Beethoven",
+      "Igor Stravinsky"
+    ],
+    "explanationEn": "Igor Stravinsky composed \"The Rite of Spring\".",
+    "sourceNameEn": "Grove Music Online"
+  },
+  "q_music_85f36ef2fb": {
+    "promptEn": "Who composed the orchestral suite \"The Planets\"?",
+    "optionsEn": [
+      "Claude Debussy",
+      "Gustav Holst",
+      "Edvard Grieg",
+      "Georges Bizet"
+    ],
+    "explanationEn": "Gustav Holst composed \"The Planets\".",
+    "sourceNameEn": "Grove Music Online"
+  },
+  "q_music_84924c568b": {
+    "promptEn": "Who composed the scenic cantata \"Carmina Burana\"?",
+    "optionsEn": [
+      "Carl Orff",
+      "Johannes Brahms",
+      "Bedrich Smetana",
+      "Gustav Holst"
+    ],
+    "explanationEn": "Carl Orff composed \"Carmina Burana\".",
+    "sourceNameEn": "Grove Music Online"
+  },
+  "q_music_2e37d961b2": {
+    "promptEn": "Who composed the musical suite \"The Carnival of the Animals\"?",
+    "optionsEn": [
+      "Joseph Haydn",
+      "Camille Saint-Saens",
+      "Edward Elgar",
+      "Giuseppe Verdi"
+    ],
+    "explanationEn": "Camille Saint-Saens composed \"The Carnival of the Animals\".",
+    "sourceNameEn": "Grove Music Online"
+  },
+  "q_music_36b3763864": {
+    "promptEn": "Who composed \"Rhapsody in Blue\"?",
+    "optionsEn": [
+      "Modest Mussorgsky",
+      "Igor Stravinsky",
+      "Antonio Vivaldi",
+      "George Gershwin"
+    ],
+    "explanationEn": "George Gershwin composed \"Rhapsody in Blue\".",
+    "sourceNameEn": "Grove Music Online"
+  },
+  "q_music_698957897a": {
+    "promptEn": "Who composed Symphony No. 9 \"From the New World\"?",
+    "optionsEn": [
+      "Johann Sebastian Bach",
+      "Antonio Vivaldi",
+      "Antonin Dvorak",
+      "Gioachino Rossini"
+    ],
+    "explanationEn": "Antonin Dvorak composed \"From the New World\".",
+    "sourceNameEn": "Grove Music Online"
+  },
+  "q_music_0ea6f8b92a": {
+    "promptEn": "Who composed \"In the Hall of the Mountain King\" from Peer Gynt?",
+    "optionsEn": [
+      "Gustav Holst",
+      "Bedrich Smetana",
+      "Edward Elgar",
+      "Edvard Grieg"
+    ],
+    "explanationEn": "Edvard Grieg composed \"In the Hall of the Mountain King\".",
+    "sourceNameEn": "Grove Music Online"
+  },
+  "q_music_37eeec4b79": {
+    "promptEn": "Who composed the piano piece \"Clair de Lune\"?",
+    "optionsEn": [
+      "Claude Debussy",
+      "Edvard Grieg",
+      "Carl Orff",
+      "Joseph Haydn"
+    ],
+    "explanationEn": "Claude Debussy composed \"Clair de Lune\".",
+    "sourceNameEn": "Grove Music Online"
+  },
+  "q_music_8f90fdb765": {
+    "promptEn": "Who composed the suite \"Pictures at an Exhibition\"?",
+    "optionsEn": [
+      "Giacomo Puccini",
+      "Antonio Vivaldi",
+      "Modest Mussorgsky",
+      "Igor Stravinsky"
+    ],
+    "explanationEn": "Modest Mussorgsky composed \"Pictures at an Exhibition\".",
+    "sourceNameEn": "Grove Music Online"
+  },
+  "q_music_c30986fc03": {
+    "promptEn": "Who composed the symphonic poem \"The Moldau\"?",
+    "optionsEn": [
+      "Felix Mendelssohn",
+      "Bedrich Smetana",
+      "Frederic Chopin",
+      "Georges Bizet"
+    ],
+    "explanationEn": "Bedrich Smetana composed \"The Moldau\".",
+    "sourceNameEn": "Grove Music Online"
+  },
+  "q_music_0564d4560f": {
+    "promptEn": "Who composed \"Ride of the Valkyries\"?",
+    "optionsEn": [
+      "Joseph Haydn",
+      "Giuseppe Verdi",
+      "Bedrich Smetana",
+      "Richard Wagner"
+    ],
+    "explanationEn": "Richard Wagner composed \"Ride of the Valkyries\".",
+    "sourceNameEn": "Grove Music Online"
+  },
+  "q_music_0e8efcdbe7": {
+    "promptEn": "Who composed the \"Wedding March\" from A Midsummer Night's Dream?",
+    "optionsEn": [
+      "Felix Mendelssohn",
+      "Georges Bizet",
+      "Giacomo Puccini",
+      "Antonin Dvorak"
+    ],
+    "explanationEn": "Felix Mendelssohn composed \"Wedding March\".",
+    "sourceNameEn": "Grove Music Online"
+  },
+  "q_music_5ebdf44637": {
+    "promptEn": "Who composed the \"Unfinished Symphony\" (No. 8)?",
+    "optionsEn": [
+      "Claude Debussy",
+      "Georges Bizet",
+      "Franz Schubert",
+      "Frederic Chopin"
+    ],
+    "explanationEn": "Franz Schubert composed \"Unfinished Symphony\".",
+    "sourceNameEn": "Grove Music Online"
+  },
+  "q_music_082cdd66c8": {
+    "promptEn": "Who composed the 24 Caprices for solo violin?",
+    "optionsEn": [
+      "Antonin Dvorak",
+      "Sergei Prokofiev",
+      "George Gershwin",
+      "Niccolo Paganini"
+    ],
+    "explanationEn": "Niccolo Paganini composed this celebrated classical work.",
+    "sourceNameEn": "Grove Music Online"
+  },
+  "q_music_ffec0dbd14": {
+    "promptEn": "Who composed the \"Surprise Symphony\" (No. 94)?",
+    "optionsEn": [
+      "Claude Debussy",
+      "Joseph Haydn",
+      "Edvard Grieg",
+      "Maurice Ravel"
+    ],
+    "explanationEn": "Joseph Haydn composed \"Surprise Symphony\".",
+    "sourceNameEn": "Grove Music Online"
+  },
+  "q_music_f6d32ff976": {
+    "promptEn": "Which artist or band released the famous album \"The Miseducation of Lauryn Hill\"?",
+    "optionsEn": [
+      "Jeff Buckley",
+      "Joni Mitchell",
+      "Lauryn Hill",
+      "Pearl Jam"
+    ],
+    "explanationEn": "Lauryn Hill released the acclaimed album \"The Miseducation of Lauryn Hill\".",
+    "sourceNameEn": "Rolling Stone Archive"
+  },
+  "q_music_63ab0b0a94": {
+    "promptEn": "Who performs the classic Israeli song \"Ani VeAta\"?",
+    "optionsEn": [
+      "Shalom Hanoch",
+      "Arik Einstein",
+      "Ehud Banai",
+      "Berry Sakharof"
+    ],
+    "explanationEn": "Arik Einstein is famous for performing the classic Israeli song \"Ani VeAta\".",
+    "sourceNameEn": "ACUM"
+  },
+  "q_music_f2e591bd82": {
+    "promptEn": "Who performs the classic Israeli song \"Uf Gozal\"?",
+    "optionsEn": [
+      "Shlomo Artzi",
+      "Yehoram Gaon",
+      "Kaveret",
+      "Arik Einstein"
+    ],
+    "explanationEn": "Arik Einstein is famous for performing the classic Israeli song \"Uf Gozal\".",
+    "sourceNameEn": "ACUM"
+  },
+  "q_music_d58278da76": {
+    "promptEn": "Who performs the classic Israeli song \"Yareach\"?",
+    "optionsEn": [
+      "Shlomo Artzi",
+      "Ofra Haza",
+      "Matti Caspi",
+      "Zohar Argov"
+    ],
+    "explanationEn": "Shlomo Artzi is famous for performing the classic Israeli song \"Yareach\".",
+    "sourceNameEn": "ACUM"
+  },
+  "q_music_901d958b08": {
+    "promptEn": "Who performs the classic Israeli song \"Chom Yuli August\"?",
+    "optionsEn": [
+      "Kaveret",
+      "Shlomo Artzi",
+      "Eyal Golan",
+      "Eviatar Banai"
+    ],
+    "explanationEn": "Shlomo Artzi is famous for performing the classic Israeli song \"Chom Yuli August\".",
+    "sourceNameEn": "ACUM"
+  },
+  "q_sports_e5896a2c7d": {
+    "promptEn": "Which country hosted the FIFA World Cup in 1930?",
+    "optionsEn": [
+      "Uruguay",
+      "Sweden",
+      "Switzerland",
+      "England"
+    ],
+    "explanationEn": "Uruguay hosted the 1930 FIFA World Cup tournament.",
+    "sourceNameEn": "FIFA World Cup Archive"
+  },
+  "q_sports_a536db4444": {
+    "promptEn": "Which national team won the FIFA World Cup in 1930?",
+    "optionsEn": [
+      "Brazil",
+      "Uruguay",
+      "Germany",
+      "England"
+    ],
+    "explanationEn": "Uruguay won the 1930 FIFA World Cup championship.",
+    "sourceNameEn": "FIFA World Cup Archive"
+  },
+  "q_sports_e18963e081": {
+    "promptEn": "Which country hosted the FIFA World Cup in 1934?",
+    "optionsEn": [
+      "Sweden",
+      "Russia",
+      "Italy",
+      "Switzerland"
+    ],
+    "explanationEn": "Italy hosted the 1934 FIFA World Cup tournament.",
+    "sourceNameEn": "FIFA World Cup Archive"
+  },
+  "q_sports_a136d4f848": {
+    "promptEn": "Which national team won the FIFA World Cup in 1934?",
+    "optionsEn": [
+      "France",
+      "England",
+      "Germany",
+      "Italy"
+    ],
+    "explanationEn": "Italy won the 1934 FIFA World Cup championship.",
+    "sourceNameEn": "FIFA World Cup Archive"
+  },
+  "q_sports_ed8976c485": {
+    "promptEn": "Which country hosted the FIFA World Cup in 1938?",
+    "optionsEn": [
+      "Switzerland",
+      "Qatar",
+      "France",
+      "Chile"
+    ],
+    "explanationEn": "France hosted the 1938 FIFA World Cup tournament.",
+    "sourceNameEn": "FIFA World Cup Archive"
+  },
+  "q_sports_9d36ceac0c": {
+    "promptEn": "Which national team won the FIFA World Cup in 1938?",
+    "optionsEn": [
+      "Argentina",
+      "Italy",
+      "Croatia",
+      "Brazil"
+    ],
+    "explanationEn": "Italy won the 1938 FIFA World Cup championship.",
+    "sourceNameEn": "FIFA World Cup Archive"
+  },
+  "q_sports_798442fac1": {
+    "promptEn": "Which country hosted the FIFA World Cup in 1950?",
+    "optionsEn": [
+      "France",
+      "Chile",
+      "Sweden",
+      "Brazil"
+    ],
+    "explanationEn": "Brazil hosted the 1950 FIFA World Cup tournament.",
+    "sourceNameEn": "FIFA World Cup Archive"
+  },
+  "q_sports_193181b210": {
+    "promptEn": "Which national team won the FIFA World Cup in 1950?",
+    "optionsEn": [
+      "Uruguay",
+      "Germany",
+      "Italy",
+      "Argentina"
+    ],
+    "explanationEn": "Uruguay won the 1950 FIFA World Cup championship.",
+    "sourceNameEn": "FIFA World Cup Archive"
+  },
+  "q_sports_75843caebd": {
+    "promptEn": "Which country hosted the FIFA World Cup in 1954?",
+    "optionsEn": [
+      "Italy",
+      "Sweden",
+      "Germany",
+      "Switzerland"
+    ],
+    "explanationEn": "Switzerland hosted the 1954 FIFA World Cup tournament.",
+    "sourceNameEn": "FIFA World Cup Archive"
+  },
+  "q_sports_15317b660c": {
+    "promptEn": "Which national team won the FIFA World Cup in 1954?",
+    "optionsEn": [
+      "West Germany",
+      "Uruguay",
+      "Argentina",
+      "Italy"
+    ],
+    "explanationEn": "West Germany won the 1954 FIFA World Cup championship.",
+    "sourceNameEn": "FIFA World Cup Archive"
+  },
+  "q_sports_71843662b9": {
+    "promptEn": "Which country hosted the FIFA World Cup in 1958?",
+    "optionsEn": [
+      "Italy",
+      "Brazil",
+      "Sweden",
+      "Mexico"
+    ],
+    "explanationEn": "Sweden hosted the 1958 FIFA World Cup tournament.",
+    "sourceNameEn": "FIFA World Cup Archive"
+  },
+  "q_sports_21318e4a18": {
+    "promptEn": "Which national team won the FIFA World Cup in 1958?",
+    "optionsEn": [
+      "Germany",
+      "Brazil",
+      "France",
+      "Netherlands"
+    ],
+    "explanationEn": "Brazil won the 1958 FIFA World Cup championship.",
+    "sourceNameEn": "FIFA World Cup Archive"
+  },
+  "q_sports_7181f7cbbd": {
+    "promptEn": "Which country hosted the FIFA World Cup in 1962?",
+    "optionsEn": [
+      "Chile",
+      "Switzerland",
+      "Italy",
+      "England"
+    ],
+    "explanationEn": "Chile hosted the 1962 FIFA World Cup tournament.",
+    "sourceNameEn": "FIFA World Cup Archive"
+  },
+  "q_sports_112f368306": {
+    "promptEn": "Which national team won the FIFA World Cup in 1962?",
+    "optionsEn": [
+      "England",
+      "Croatia",
+      "Spain",
+      "Brazil"
+    ],
+    "explanationEn": "Brazil won the 1962 FIFA World Cup championship.",
+    "sourceNameEn": "FIFA World Cup Archive"
+  },
+  "q_sports_7581fe1799": {
+    "promptEn": "Which country hosted the FIFA World Cup in 1966?",
+    "optionsEn": [
+      "Switzerland",
+      "England",
+      "Russia",
+      "Italy"
+    ],
+    "explanationEn": "England hosted the 1966 FIFA World Cup tournament.",
+    "sourceNameEn": "FIFA World Cup Archive"
+  },
+  "q_sports_152f3ccf0a": {
+    "promptEn": "Which national team won the FIFA World Cup in 1966?",
+    "optionsEn": [
+      "Italy",
+      "Germany",
+      "England",
+      "France"
+    ],
+    "explanationEn": "England won the 1966 FIFA World Cup championship.",
+    "sourceNameEn": "FIFA World Cup Archive"
+  },
+  "q_sports_6d7fb2e8bd": {
+    "promptEn": "Which country hosted the FIFA World Cup in 1970?",
+    "optionsEn": [
+      "Germany",
+      "Brazil",
+      "Chile",
+      "Mexico"
+    ],
+    "explanationEn": "Mexico hosted the 1970 FIFA World Cup tournament.",
+    "sourceNameEn": "FIFA World Cup Archive"
+  },
+  "q_sports_0d2cf1a04c": {
+    "promptEn": "Which national team won the FIFA World Cup in 1970?",
+    "optionsEn": [
+      "Brazil",
+      "Germany",
+      "Croatia",
+      "Spain"
+    ],
+    "explanationEn": "Brazil won the 1970 FIFA World Cup championship.",
+    "sourceNameEn": "FIFA World Cup Archive"
+  },
+  "q_sports_717fb93489": {
+    "promptEn": "Which country hosted the FIFA World Cup in 1974?",
+    "optionsEn": [
+      "England",
+      "West Germany",
+      "United States",
+      "South Africa"
+    ],
+    "explanationEn": "West Germany hosted the 1974 FIFA World Cup tournament.",
+    "sourceNameEn": "FIFA World Cup Archive"
+  },
+  "q_sports_112cf7ec48": {
+    "promptEn": "Which national team won the FIFA World Cup in 1974?",
+    "optionsEn": [
+      "Argentina",
+      "Brazil",
+      "West Germany",
+      "Uruguay"
+    ],
+    "explanationEn": "West Germany won the 1974 FIFA World Cup championship.",
+    "sourceNameEn": "FIFA World Cup Archive"
+  },
+  "q_sports_657fa65085": {
+    "promptEn": "Which country hosted the FIFA World Cup in 1978?",
+    "optionsEn": [
+      "Germany",
+      "England",
+      "Switzerland",
+      "Argentina"
+    ],
+    "explanationEn": "Argentina hosted the 1978 FIFA World Cup tournament.",
+    "sourceNameEn": "FIFA World Cup Archive"
+  },
+  "q_sports_152cfe3824": {
+    "promptEn": "Which national team won the FIFA World Cup in 1978?",
+    "optionsEn": [
+      "England",
+      "Argentina",
+      "Brazil",
+      "Portugal"
+    ],
+    "explanationEn": "Argentina won the 1978 FIFA World Cup championship.",
+    "sourceNameEn": "FIFA World Cup Archive"
+  },
+  "q_sports_e97ca4857d": {
+    "promptEn": "Which country hosted the FIFA World Cup in 1982?",
+    "optionsEn": [
+      "Italy",
+      "France",
+      "Spain",
+      "Russia"
+    ],
+    "explanationEn": "Spain hosted the 1982 FIFA World Cup tournament.",
+    "sourceNameEn": "FIFA World Cup Archive"
+  },
+  "q_sports_2951ee8d06": {
+    "promptEn": "Which national team won the FIFA World Cup in 1982?",
+    "optionsEn": [
+      "Italy",
+      "Portugal",
+      "Netherlands",
+      "England"
+    ],
+    "explanationEn": "Italy won the 1982 FIFA World Cup championship.",
+    "sourceNameEn": "FIFA World Cup Archive"
+  },
+  "q_sports_e57c9e39a1": {
+    "promptEn": "Which country hosted the FIFA World Cup in 1986?",
+    "optionsEn": [
+      "Germany",
+      "Mexico",
+      "Italy",
+      "Switzerland"
+    ],
+    "explanationEn": "Mexico hosted the 1986 FIFA World Cup tournament.",
+    "sourceNameEn": "FIFA World Cup Archive"
+  },
+  "q_sports_2551e8410a": {
+    "promptEn": "Which national team won the FIFA World Cup in 1986?",
+    "optionsEn": [
+      "Croatia",
+      "Uruguay",
+      "England",
+      "Argentina"
+    ],
+    "explanationEn": "Argentina won the 1986 FIFA World Cup championship.",
+    "sourceNameEn": "FIFA World Cup Archive"
+  },
+  "q_sports_e17a5956c1": {
+    "promptEn": "Which country hosted the FIFA World Cup in 1990?",
+    "optionsEn": [
+      "Italy",
+      "Mexico",
+      "Switzerland",
+      "Brazil"
+    ],
+    "explanationEn": "Italy hosted the 1990 FIFA World Cup tournament.",
+    "sourceNameEn": "FIFA World Cup Archive"
+  },
+  "q_sports_214fa35e08": {
+    "promptEn": "Which national team won the FIFA World Cup in 1990?",
+    "optionsEn": [
+      "Uruguay",
+      "Portugal",
+      "West Germany",
+      "England"
+    ],
+    "explanationEn": "West Germany won the 1990 FIFA World Cup championship.",
+    "sourceNameEn": "FIFA World Cup Archive"
+  },
+  "q_sports_e57a5fa2a5": {
+    "promptEn": "Which country hosted the FIFA World Cup in 1994?",
+    "optionsEn": [
+      "West Germany",
+      "Italy",
+      "United States",
+      "Sweden"
+    ],
+    "explanationEn": "United States hosted the 1994 FIFA World Cup tournament.",
+    "sourceNameEn": "FIFA World Cup Archive"
+  },
+  "q_sports_254fa9aa0c": {
+    "promptEn": "Which national team won the FIFA World Cup in 1994?",
+    "optionsEn": [
+      "England",
+      "Spain",
+      "Croatia",
+      "Brazil"
+    ],
+    "explanationEn": "Brazil won the 1994 FIFA World Cup championship.",
+    "sourceNameEn": "FIFA World Cup Archive"
+  },
+  "q_sports_e97a65eea9": {
+    "promptEn": "Which country hosted the FIFA World Cup in 1998?",
+    "optionsEn": [
+      "Sweden",
+      "France",
+      "Spain",
+      "Brazil"
+    ],
+    "explanationEn": "France hosted the 1998 FIFA World Cup tournament.",
+    "sourceNameEn": "FIFA World Cup Archive"
+  },
+  "q_sports_194f96c630": {
+    "promptEn": "Which national team won the FIFA World Cup in 1998?",
+    "optionsEn": [
+      "France",
+      "Brazil",
+      "Portugal",
+      "Spain"
+    ],
+    "explanationEn": "France won the 1998 FIFA World Cup championship.",
+    "sourceNameEn": "FIFA World Cup Archive"
+  },
+  "q_sports_487638d0cf": {
+    "promptEn": "Which two countries co-hosted the FIFA World Cup in 2002?",
+    "optionsEn": [
+      "Japan and South Korea",
+      "Spain and Portugal",
+      "Sweden and Norway",
+      "Belgium and Netherlands"
+    ],
+    "explanationEn": "Japan and South Korea jointly hosted the 2002 FIFA World Cup.",
+    "sourceNameEn": "FIFA World Cup Archive"
+  },
+  "q_sports_1c35cc153b": {
+    "promptEn": "Which national team won the FIFA World Cup in 2002?",
+    "optionsEn": [
+      "Spain",
+      "Germany",
+      "Croatia",
+      "Brazil"
+    ],
+    "explanationEn": "Brazil won the 2002 FIFA World Cup championship.",
+    "sourceNameEn": "FIFA World Cup Archive"
+  },
+  "q_sports_1e64ace157": {
+    "promptEn": "Which country hosted the FIFA World Cup in 2006?",
+    "optionsEn": [
+      "Italy",
+      "Germany",
+      "Switzerland",
+      "Russia"
+    ],
+    "explanationEn": "Germany hosted the 2006 FIFA World Cup tournament.",
+    "sourceNameEn": "FIFA World Cup Archive"
+  },
+  "q_sports_1835c5c93f": {
+    "promptEn": "Which national team won the FIFA World Cup in 2006?",
+    "optionsEn": [
+      "England",
+      "Germany",
+      "Italy",
+      "France"
+    ],
+    "explanationEn": "Italy won the 2006 FIFA World Cup championship.",
+    "sourceNameEn": "FIFA World Cup Archive"
+  },
+  "q_sports_9a619e7e4b": {
+    "promptEn": "Which country hosted the FIFA World Cup in 2010?",
+    "optionsEn": [
+      "Italy",
+      "South Africa",
+      "West Germany",
+      "Sweden"
+    ],
+    "explanationEn": "South Africa hosted the 2010 FIFA World Cup tournament.",
+    "sourceNameEn": "FIFA World Cup Archive"
+  },
+  "q_sports_9432b76681": {
+    "promptEn": "Which national team won the FIFA World Cup in 2010?",
+    "optionsEn": [
+      "England",
+      "Croatia",
+      "Spain",
+      "Netherlands"
+    ],
+    "explanationEn": "Spain won the 2010 FIFA World Cup championship.",
+    "sourceNameEn": "FIFA World Cup Archive"
+  },
+  "q_sports_9e61a4ca6f": {
+    "promptEn": "Which country hosted the FIFA World Cup in 2014?",
+    "optionsEn": [
+      "Brazil",
+      "Sweden",
+      "France",
+      "Chile"
+    ],
+    "explanationEn": "Brazil hosted the 2014 FIFA World Cup tournament.",
+    "sourceNameEn": "FIFA World Cup Archive"
+  },
+  "q_sports_9832bdb27d": {
+    "promptEn": "Which national team won the FIFA World Cup in 2014?",
+    "optionsEn": [
+      "Italy",
+      "Netherlands",
+      "Portugal",
+      "Germany"
+    ],
+    "explanationEn": "Germany won the 2014 FIFA World Cup championship.",
+    "sourceNameEn": "FIFA World Cup Archive"
+  },
+  "q_food_eb8ff6643c": {
+    "promptEn": "Which country or region does the famous dish paella originate from?",
+    "optionsEn": [
+      "Greece",
+      "Morocco",
+      "Peru",
+      "Spain"
+    ],
+    "explanationEn": "Paella is a classic dish originating from Spain.",
+    "sourceNameEn": "TasteAtlas"
+  },
+  "q_food_ab148cd747": {
+    "promptEn": "Which famous Spanish dish is a saffron-seasoned rice dish cooked in a wide shallow pan?",
+    "optionsEn": [
+      "Ratatouille",
+      "Risotto",
+      "Paella",
+      "Pho soup"
+    ],
+    "explanationEn": "Paella matches that traditional culinary description.",
+    "sourceNameEn": "TasteAtlas"
+  },
+  "q_food_4e2e1def6a": {
+    "promptEn": "Which country or region does the famous dish risotto originate from?",
+    "optionsEn": [
+      "Italy",
+      "Turkey",
+      "Hungary",
+      "Mexico"
+    ],
+    "explanationEn": "Risotto is a classic dish originating from Italy.",
+    "sourceNameEn": "TasteAtlas"
+  },
+  "q_food_11637eb4d0": {
+    "promptEn": "Which famous Italian dish is a creamy rice dish cooked by gradually adding broth?",
+    "optionsEn": [
+      "Khinkali",
+      "Risotto",
+      "Samosa",
+      "Pho soup"
+    ],
+    "explanationEn": "Risotto matches that traditional culinary description.",
+    "sourceNameEn": "TasteAtlas"
+  },
+  "q_food_8b7f2a4c92": {
+    "promptEn": "Which country or region does the famous dessert tiramisu originate from?",
+    "optionsEn": [
+      "Mexico",
+      "Italy",
+      "Korea",
+      "Hungary"
+    ],
+    "explanationEn": "Tiramisu is a classic dish originating from Italy.",
+    "sourceNameEn": "TasteAtlas"
+  },
+  "q_food_db8ea62b65": {
+    "promptEn": "Which famous Italian dessert layers espresso-soaked ladyfingers with mascarpone cream and cocoa?",
+    "optionsEn": [
+      "Tiramisu",
+      "Injera",
+      "Quiche Lorraine",
+      "Pho soup"
+    ],
+    "explanationEn": "Tiramisu matches that traditional culinary description.",
+    "sourceNameEn": "TasteAtlas"
+  },
+  "q_food_21b1364cd1": {
+    "promptEn": "Which country or region does the famous dish ratatouille originate from?",
+    "optionsEn": [
+      "Canada",
+      "Japan",
+      "Greece",
+      "France"
+    ],
+    "explanationEn": "Ratatouille is a classic dish originating from France.",
+    "sourceNameEn": "TasteAtlas"
+  },
+  "q_food_b2223600fe": {
+    "promptEn": "Which famous French dish is a summer vegetable stew with eggplant, zucchini, peppers, and tomatoes?",
+    "optionsEn": [
+      "Banh mi",
+      "Paella",
+      "Ratatouille",
+      "Tzatziki"
+    ],
+    "explanationEn": "Ratatouille matches that traditional culinary description.",
+    "sourceNameEn": "TasteAtlas"
+  },
+  "q_food_56bee4fee2": {
+    "promptEn": "Which country or region does the famous dish beef bourguignon originate from?",
+    "optionsEn": [
+      "France",
+      "Brazil",
+      "Japan",
+      "Greece"
+    ],
+    "explanationEn": "Beef bourguignon is a classic dish originating from France.",
+    "sourceNameEn": "TasteAtlas"
+  },
+  "q_food_4eb3bc7200": {
+    "promptEn": "Which famous French dish slow-braises beef in red wine with mushrooms and pearl onions?",
+    "optionsEn": [
+      "Pad Thai",
+      "Injera",
+      "Bibimbap",
+      "Beef Bourguignon"
+    ],
+    "explanationEn": "Beef Bourguignon matches that traditional culinary description.",
+    "sourceNameEn": "TasteAtlas"
+  },
+  "q_food_7f1b31c152": {
+    "promptEn": "Which country or region does the famous dish quiche Lorraine originate from?",
+    "optionsEn": [
+      "India",
+      "Brazil",
+      "France",
+      "Greece"
+    ],
+    "explanationEn": "Quiche Lorraine is a classic dish originating from France.",
+    "sourceNameEn": "TasteAtlas"
+  },
+  "q_food_3c706c45db": {
+    "promptEn": "Which famous French dish is an open savory tart filled with egg custard, cream, and smoked meat or vegetables?",
+    "optionsEn": [
+      "Injera",
+      "Quiche Lorraine",
+      "Risotto",
+      "Guacamole"
+    ],
+    "explanationEn": "Quiche Lorraine matches that traditional culinary description.",
+    "sourceNameEn": "TasteAtlas"
+  },
+  "q_food_d17963ad06": {
+    "promptEn": "Which country or region does the famous dish ramen originate from?",
+    "optionsEn": [
+      "Spain",
+      "Greece",
+      "Japan",
+      "Morocco"
+    ],
+    "explanationEn": "Ramen is a classic dish originating from Japan.",
+    "sourceNameEn": "TasteAtlas"
+  },
+  "q_food_2e0602d90e": {
+    "promptEn": "Which famous Japanese dish is a rich wheat noodle soup served in slow-simmered broth with egg and nori?",
+    "optionsEn": [
+      "Ramen",
+      "Tzatziki",
+      "Paella",
+      "Tempura"
+    ],
+    "explanationEn": "Ramen matches that traditional culinary description.",
+    "sourceNameEn": "TasteAtlas"
+  },
+  "q_food_0f3562eb3f": {
+    "promptEn": "Which country or region does the famous dish tempura originate from?",
+    "optionsEn": [
+      "China",
+      "Spain",
+      "Peru",
+      "Japan"
+    ],
+    "explanationEn": "Tempura is a classic dish originating from Japan.",
+    "sourceNameEn": "TasteAtlas"
+  },
+  "q_food_07d3c1c16e": {
+    "promptEn": "Which famous Japanese dish coats vegetables or seafood in a light cold batter and deep-fries them?",
+    "optionsEn": [
+      "Samosa",
+      "Tempura",
+      "Pad Thai",
+      "Paella"
+    ],
+    "explanationEn": "Tempura matches that traditional culinary description.",
+    "sourceNameEn": "TasteAtlas"
+  },
+  "q_food_8d91016d3f": {
+    "promptEn": "Which country or region does the famous dish kimchi originate from?",
+    "optionsEn": [
+      "Korea",
+      "Mexico",
+      "Turkey",
+      "Vietnam"
+    ],
+    "explanationEn": "Kimchi is a classic dish originating from Korea.",
+    "sourceNameEn": "TasteAtlas"
+  },
+  "q_food_34c76f7269": {
+    "promptEn": "Which famous Korean dish consists of fermented napa cabbage and vegetables seasoned with chili, garlic, and ginger?",
+    "optionsEn": [
+      "Couscous",
+      "Biryani",
+      "Kimchi",
+      "Pho soup"
+    ],
+    "explanationEn": "Kimchi matches that traditional culinary description.",
+    "sourceNameEn": "TasteAtlas"
+  },
+  "q_food_ff9909cbef": {
+    "promptEn": "Which country or region does the famous dish bibimbap originate from?",
+    "optionsEn": [
+      "Ethiopia",
+      "Korea",
+      "Brazil",
+      "Mexico"
+    ],
+    "explanationEn": "Bibimbap is a classic dish originating from Korea.",
+    "sourceNameEn": "TasteAtlas"
+  },
+  "q_food_89fafbe7bb": {
+    "promptEn": "Which famous Korean dish tops warm rice with sauteed vegetables, a fried egg, and gochujang chili paste?",
+    "optionsEn": [
+      "Tom Yum",
+      "Gazpacho",
+      "Khachapuri",
+      "Bibimbap"
+    ],
+    "explanationEn": "Bibimbap matches that traditional culinary description.",
+    "sourceNameEn": "TasteAtlas"
+  },
+  "q_food_32df11f6bf": {
+    "promptEn": "Which country or region does the famous dish pad Thai originate from?",
+    "optionsEn": [
+      "Mexico",
+      "Turkey",
+      "Thailand",
+      "Hungary"
+    ],
+    "explanationEn": "Pad Thai is a classic dish originating from Thailand.",
+    "sourceNameEn": "TasteAtlas"
+  },
+  "q_food_eda5648394": {
+    "promptEn": "Which famous Thai dish stir-fries rice noodles with egg, bean sprouts, peanuts, and tamarind sauce?",
+    "optionsEn": [
+      "Kimchi",
+      "Pad Thai",
+      "Tiramisu",
+      "Injera"
+    ],
+    "explanationEn": "Pad Thai matches that traditional culinary description.",
+    "sourceNameEn": "TasteAtlas"
+  },
+  "q_food_d991bb145c": {
+    "promptEn": "Which country or region does the famous soup tom yum originate from?",
+    "optionsEn": [
+      "Hungary",
+      "Italy",
+      "Mexico",
+      "Thailand"
+    ],
+    "explanationEn": "Tom yum is a classic dish originating from Thailand.",
+    "sourceNameEn": "TasteAtlas"
+  },
+  "q_food_d82f17a999": {
+    "promptEn": "Which famous Thai dish is a hot and sour aromatic soup with lemongrass, kaffir lime leaves, galangal, and chili?",
+    "optionsEn": [
+      "Tom Yum",
+      "Khachapuri",
+      "Gazpacho",
+      "Tempura"
+    ],
+    "explanationEn": "Tom Yum matches that traditional culinary description.",
+    "sourceNameEn": "TasteAtlas"
+  },
+  "q_food_c47fb3ccab": {
+    "promptEn": "Which country or region does the famous soup pho originate from?",
+    "optionsEn": [
+      "Italy",
+      "Ethiopia",
+      "Korea",
+      "Vietnam"
+    ],
+    "explanationEn": "Pho is a classic dish originating from Vietnam.",
+    "sourceNameEn": "TasteAtlas"
+  },
+  "q_food_bee01a8acb": {
+    "promptEn": "Which famous Vietnamese dish is a rice noodle soup in broth spiced with star anise, cinnamon, and fresh herbs?",
+    "optionsEn": [
+      "Tiramisu",
+      "Pho soup",
+      "Biryani",
+      "Kimchi"
+    ],
+    "explanationEn": "Pho soup matches that traditional culinary description.",
+    "sourceNameEn": "TasteAtlas"
+  },
+  "q_food_054b3209ea": {
+    "promptEn": "Which country or region does the famous sandwich banh mi originate from?",
+    "optionsEn": [
+      "Mexico",
+      "Korea",
+      "Vietnam",
+      "Ethiopia"
+    ],
+    "explanationEn": "Banh mi is a classic dish originating from Vietnam.",
+    "sourceNameEn": "TasteAtlas"
+  },
+  "q_food_58353851ad": {
+    "promptEn": "Which famous Vietnamese dish is a crisp baguette sandwich blending French influence with pickled vegetables and herbs?",
+    "optionsEn": [
+      "Banh mi",
+      "Paella",
+      "Ceviche",
+      "Tempura"
+    ],
+    "explanationEn": "Banh mi matches that traditional culinary description.",
+    "sourceNameEn": "TasteAtlas"
+  },
+  "q_food_8085ea4c70": {
+    "promptEn": "Which country or region does the famous dip guacamole originate from?",
+    "optionsEn": [
+      "Georgia",
+      "Mexico",
+      "Korea",
+      "Thailand"
+    ],
+    "explanationEn": "Guacamole is a classic dish originating from Mexico.",
+    "sourceNameEn": "TasteAtlas"
+  },
+  "q_food_f50eecd043": {
+    "promptEn": "Which famous Mexican dish is a traditional dip of mashed avocado with lime juice, onion, cilantro, and salt?",
+    "optionsEn": [
+      "Quiche Lorraine",
+      "Dim sum",
+      "Feijoada",
+      "Guacamole"
+    ],
+    "explanationEn": "Guacamole matches that traditional culinary description.",
+    "sourceNameEn": "TasteAtlas"
+  },
+  "q_food_5a1b467f7a": {
+    "promptEn": "Which country or region does the famous dish ceviche originate from?",
+    "optionsEn": [
+      "Greece",
+      "Morocco",
+      "Peru",
+      "Spain"
+    ],
+    "explanationEn": "Ceviche is a classic dish originating from Peru.",
+    "sourceNameEn": "TasteAtlas"
+  },
+  "q_food_c32610924f": {
+    "promptEn": "Which famous Peruvian dish cures fresh raw fish in lime or lemon juice with red onion and chili?",
+    "optionsEn": [
+      "Ceviche",
+      "Khinkali",
+      "Kimchi",
+      "Samosa"
+    ],
+    "explanationEn": "Ceviche matches that traditional culinary description.",
+    "sourceNameEn": "TasteAtlas"
+  },
+  "q_food_a83db238e8": {
+    "promptEn": "Which country or region does the famous dish feijoada originate from?",
+    "optionsEn": [
+      "Lebanon",
+      "Spain",
+      "Brazil",
+      "Morocco"
+    ],
+    "explanationEn": "Feijoada is a classic dish originating from Brazil.",
+    "sourceNameEn": "TasteAtlas"
+  },
+  "q_food_9bf02b37a6": {
+    "promptEn": "Which famous Brazilian dish is a rich black bean stew considered the national dish of the country?",
+    "optionsEn": [
+      "Feijoada",
+      "Tiramisu",
+      "Risotto",
+      "Khachapuri"
+    ],
+    "explanationEn": "Feijoada matches that traditional culinary description.",
+    "sourceNameEn": "TasteAtlas"
+  },
+  "q_food_ededcdd2fc": {
+    "promptEn": "Which country or region does the famous dish biryani originate from?",
+    "optionsEn": [
+      "Japan",
+      "Canada",
+      "Greece",
+      "India"
+    ],
+    "explanationEn": "Biryani is a classic dish originating from India.",
+    "sourceNameEn": "TasteAtlas"
+  },
+  "q_food_595e33c50c": {
+    "promptEn": "Which famous Indian dish layers aromatic basmati rice with spices and vegetables or meat?",
+    "optionsEn": [
+      "Tiramisu",
+      "Biryani",
+      "Khachapuri",
+      "Bibimbap"
+    ],
+    "explanationEn": "Biryani matches that traditional culinary description.",
+    "sourceNameEn": "TasteAtlas"
+  },
+  "q_food_0d9681f9c1": {
+    "promptEn": "Which country or region does the famous pastry samosa originate from?",
+    "optionsEn": [
+      "Greece",
+      "India",
+      "Morocco",
+      "Peru"
+    ],
+    "explanationEn": "Samosa is a classic dish originating from India.",
+    "sourceNameEn": "TasteAtlas"
+  },
+  "q_food_dd1d0fa6a5": {
+    "promptEn": "Which famous Indian snack is a fried triangular pastry filled with spiced potatoes and peas?",
+    "optionsEn": [
+      "Risotto",
+      "Moussaka",
+      "Samosa",
+      "Pho soup"
+    ],
+    "explanationEn": "Samosa matches that traditional culinary description.",
+    "sourceNameEn": "TasteAtlas"
+  },
+  "q_food_39e062d1b5": {
+    "promptEn": "Which country or region does the famous dish moussaka originate from?",
+    "optionsEn": [
+      "Greece",
+      "Canada",
+      "India",
+      "China"
+    ],
+    "explanationEn": "Moussaka is a classic dish originating from Greece.",
+    "sourceNameEn": "TasteAtlas"
+  },
+  "q_food_636faf041c": {
+    "promptEn": "Which famous Greek dish bakes layers of eggplant, meat or lentil sauce, and a creamy bechamel topping?",
+    "optionsEn": [
+      "Ratatouille",
+      "Kimchi",
+      "Ceviche",
+      "Moussaka"
+    ],
+    "explanationEn": "Moussaka matches that traditional culinary description.",
+    "sourceNameEn": "TasteAtlas"
+  },
+  "q_politics_b2fceb176f": {
+    "promptEn": "In which city is the headquarters of the United Nations located?",
+    "optionsEn": [
+      "Brussels",
+      "Montreal",
+      "Helsinki",
+      "New York"
+    ],
+    "explanationEn": "The United Nations headquarters sits in Manhattan, New York City, along the East River.",
+    "sourceNameEn": "United Nations Website"
+  },
+  "q_politics_0ef7dd0922": {
+    "promptEn": "How many members serve in Israel parliament, the Knesset?",
+    "optionsEn": [
+      "120 members",
+      "150 members",
+      "180 members",
+      "100 members"
+    ],
+    "explanationEn": "The Knesset has 120 seats, echoing the ancient Great Assembly of the Second Temple era.",
+    "sourceNameEn": "Knesset Website"
+  },
+  "q_politics_8ffbf6c3d3": {
+    "promptEn": "In which country is the Luxembourg Palace, seat of the Senate, located?",
+    "optionsEn": [
+      "Sweden",
+      "France",
+      "Monaco",
+      "Belgium"
+    ],
+    "explanationEn": "The French Senate meets at the Luxembourg Palace in Paris, surrounded by the famous gardens.",
+    "sourceNameEn": "French Senate"
+  },
+  "q_politics_e1a6abf70c": {
+    "promptEn": "What is the name of the lower house of Japan national parliament?",
+    "optionsEn": [
+      "House of Councillors",
+      "House of Delegates",
+      "House of Representatives",
+      "House of Assembly"
+    ],
+    "explanationEn": "Japan National Diet consists of the House of Representatives as the lower house and the House of Councillors as the upper house.",
+    "sourceNameEn": "National Diet of Japan"
+  },
+  "q_politics_011d797cbb": {
+    "promptEn": "Which city serves as the official seat of the European Parliament plenary sessions?",
+    "optionsEn": [
+      "Copenhagen",
+      "Amsterdam",
+      "Luxembourg",
+      "Strasbourg"
+    ],
+    "explanationEn": "The official seat of the European Parliament is Strasbourg in France, with committees also meeting in Brussels.",
+    "sourceNameEn": "European Parliament"
+  },
+  "q_politics_ac58bcf04e": {
+    "promptEn": "What is the name of the founding document read aloud in Tel Aviv on May 14, 1948?",
+    "optionsEn": [
+      "Declaration of Independence",
+      "Charter of Jerusalem",
+      "Basic Law of Rights",
+      "Treaty of Galilee"
+    ],
+    "explanationEn": "Israel Declaration of Independence was proclaimed at the Tel Aviv Museum on May 14, 1948.",
+    "sourceNameEn": "Israel State Archives"
+  },
+  "q_politics_07d073d36c": {
+    "promptEn": "In which Dutch city was the 1992 treaty establishing the European Union signed?",
+    "optionsEn": [
+      "Rotterdam",
+      "Maastricht",
+      "Groningen",
+      "Eindhoven"
+    ],
+    "explanationEn": "The Maastricht Treaty was signed in February 1992, creating the European Union and paving the way for the euro.",
+    "sourceNameEn": "European Union Portal"
+  },
+  "q_politics_e8395971a3": {
+    "promptEn": "Which Israeli office audits government ministries and public institutions?",
+    "optionsEn": [
+      "State Comptroller",
+      "Central Governor",
+      "Cabinet Secretary",
+      "Chief Magistrate"
+    ],
+    "explanationEn": "The State Comptroller is elected by the Knesset to audit public finances and administration in Israel.",
+    "sourceNameEn": "State Comptroller of Israel"
+  },
+  "q_politics_f16072d104": {
+    "promptEn": "Which iconic bronze sculpture stands outside the Knesset building in Jerusalem?",
+    "optionsEn": [
+      "Golden olive branch",
+      "Carved Lion of Judah",
+      "Seven-branched menorah",
+      "Marble Star of David"
+    ],
+    "explanationEn": "Benno Elkan large bronze menorah stands facing the Knesset and depicts scenes from Jewish history.",
+    "sourceNameEn": "Knesset Website"
+  },
+  "q_politics_6a19565d92": {
+    "promptEn": "How many permanent member countries sit on the United Nations Security Council?",
+    "optionsEn": [
+      "Seven countries",
+      "Three countries",
+      "Nine countries",
+      "Five countries"
+    ],
+    "explanationEn": "The five permanent members are the United States, the United Kingdom, France, Russia, and China.",
+    "sourceNameEn": "United Nations Website"
+  },
+  "q_politics_f21692f901": {
+    "promptEn": "In which city is the Nobel Peace Prize ceremony held every year?",
+    "optionsEn": [
+      "Oslo",
+      "Riga",
+      "Bern",
+      "Bonn"
+    ],
+    "explanationEn": "While the other Nobel Prizes are awarded in Stockholm, the Nobel Peace Prize is presented in Oslo.",
+    "sourceNameEn": "Norwegian Nobel Committee"
+  },
+  "q_politics_7a4d17baf9": {
+    "promptEn": "What is the landmark area in Ottawa housing Canada federal parliament called?",
+    "optionsEn": [
+      "Senate Square",
+      "Liberty Ridge",
+      "Parliament Hill",
+      "Crown Terrace"
+    ],
+    "explanationEn": "Canada federal legislature sits on Parliament Hill overlooking the Ottawa River.",
+    "sourceNameEn": "Parliament of Canada"
+  },
+  "q_politics_ce44886aa7": {
+    "promptEn": "In which city is the Supreme Court of Israel located?",
+    "optionsEn": [
+      "Haifa",
+      "Jerusalem",
+      "Beer Sheva",
+      "Netanya"
+    ],
+    "explanationEn": "The Supreme Court building sits in Givat Ram in Jerusalem near the Knesset.",
+    "sourceNameEn": "Israel Judicial Authority"
+  },
+  "q_politics_337b429a94": {
+    "promptEn": "How many years is a single presidential term in the United States?",
+    "optionsEn": [
+      "Five years",
+      "Six years",
+      "Seven years",
+      "Four years"
+    ],
+    "explanationEn": "A U.S. president serves a four-year term and may be elected to a maximum of two terms.",
+    "sourceNameEn": "U.S. Constitution"
+  },
+  "q_politics_4c9ecbd63d": {
+    "promptEn": "Which fourth national language is recognized in Switzerland alongside German, French, and Italian?",
+    "optionsEn": [
+      "Romansh",
+      "Occitan",
+      "Catalan",
+      "Breton"
+    ],
+    "explanationEn": "Switzerland recognizes German, French, Italian, and Romansh, spoken primarily in the canton of Graubunden.",
+    "sourceNameEn": "Swiss Federal Council"
+  },
+  "q_politics_b0a0d32a95": {
+    "promptEn": "Which UN agency designates and protects World Heritage Sites?",
+    "optionsEn": [
+      "UNRWA",
+      "UNIDO",
+      "UNESCO",
+      "UNWTO"
+    ],
+    "explanationEn": "UNESCO, the UN Educational, Scientific and Cultural Organization, maintains the World Heritage List.",
+    "sourceNameEn": "UNESCO Website"
+  },
+  "q_politics_a577527b28": {
+    "promptEn": "What form of government lets citizens elect representatives to a parliament?",
+    "optionsEn": [
+      "Closed oligarchy",
+      "Representative democracy",
+      "Absolute monarchy",
+      "Military dictatorship"
+    ],
+    "explanationEn": "In a representative democracy, citizens vote in free elections for officials who make laws on their behalf.",
+    "sourceNameEn": "Israel Democracy Institute"
+  },
+  "q_politics_afd94bdcd4": {
+    "promptEn": "What is the famous London address of the British Prime Minister official residence?",
+    "optionsEn": [
+      "12 Whitehall Road",
+      "24 Regent Street",
+      "18 Baker Street",
+      "10 Downing Street"
+    ],
+    "explanationEn": "Number 10 Downing Street has served as the official residence of the British Prime Minister since 1735.",
+    "sourceNameEn": "UK Government Website"
+  },
+  "q_politics_443e9d03d4": {
+    "promptEn": "Which Nordic country is home to the Althing, one of the oldest parliaments in the world?",
+    "optionsEn": [
+      "Iceland",
+      "Finland",
+      "Estonia",
+      "Denmark"
+    ],
+    "explanationEn": "Iceland Althing was founded around 930 CE at Thingvellir and is among the earliest legislative assemblies.",
+    "sourceNameEn": "Althing of Iceland"
+  },
+  "q_politics_368e22fc97": {
+    "promptEn": "How many federated states make up the Commonwealth of Australia?",
+    "optionsEn": [
+      "Nine states",
+      "Four states",
+      "Six states",
+      "Eight states"
+    ],
+    "explanationEn": "Australia consists of six states along with two major mainland territories, including Canberra.",
+    "sourceNameEn": "Australian Government"
+  },
+  "q_history_9874ebc947": {
+    "promptEn": "Who introduced the movable-type printing press to Europe in the mid-15th century?",
+    "optionsEn": [
+      "Galileo Galilei",
+      "Johannes Gutenberg",
+      "Leonardo da Vinci",
+      "Johannes Kepler"
+    ],
+    "explanationEn": "Johannes Gutenberg built his movable-type press in Mainz, sparking a revolution in bookmaking and literacy.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_history_753d64bfdb": {
+    "promptEn": "In which year did the world first underground railway open in London?",
+    "optionsEn": [
+      "1889",
+      "1904",
+      "1922",
+      "1863"
+    ],
+    "explanationEn": "London Metropolitan Railway opened in January 1863 as the first underground passenger rail line.",
+    "sourceNameEn": "London Transport Museum"
+  },
+  "q_history_614ab30502": {
+    "promptEn": "In which year was the city of Tel Aviv founded on the dunes north of Jaffa?",
+    "optionsEn": [
+      "1901",
+      "1925",
+      "1909",
+      "1917"
+    ],
+    "explanationEn": "Tel Aviv began with the famous seashell lottery for the Ahuzat Bayit neighborhood on April 11, 1909.",
+    "sourceNameEn": "Tel Aviv-Yafo Municipality"
+  },
+  "q_history_27d404907d": {
+    "promptEn": "What was the name of the ship on which Charles Darwin sailed to the Galapagos Islands?",
+    "optionsEn": [
+      "HMS Beagle",
+      "HMS Victory",
+      "HMS Ranger",
+      "HMS Bounty"
+    ],
+    "explanationEn": "Darwin five-year voyage aboard HMS Beagle from 1831 to 1836 shaped his theory of evolution.",
+    "sourceNameEn": "Natural History Museum"
+  },
+  "q_history_23a2a6bc9c": {
+    "promptEn": "Which brothers achieved the first powered, controlled airplane flight in 1903?",
+    "optionsEn": [
+      "Lumiere brothers",
+      "Wright brothers",
+      "Grimm brothers",
+      "Warner brothers"
+    ],
+    "explanationEn": "Orville and Wilbur Wright flew their Flyer at Kitty Hawk, North Carolina, on December 17, 1903.",
+    "sourceNameEn": "National Air and Space Museum"
+  },
+  "q_history_d5310de5e7": {
+    "promptEn": "Which ancient civilization built the mountain citadel of Machu Picchu in the Andes?",
+    "optionsEn": [
+      "Aztec Empire",
+      "Maya Empire",
+      "Olmec culture",
+      "Inca Empire"
+    ],
+    "explanationEn": "The Inca built Machu Picchu in the 15th century high in the Andes of modern-day Peru.",
+    "sourceNameEn": "UNESCO Website"
+  },
+  "q_history_a28c846d9d": {
+    "promptEn": "Who was the first woman ever to win a Nobel Prize, awarded in 1903?",
+    "optionsEn": [
+      "Ada Lovelace",
+      "Lise Meitner",
+      "Marie Curie",
+      "Jane Addams"
+    ],
+    "explanationEn": "Marie Curie won the Nobel Prize in Physics in 1903 and later the Chemistry prize in 1911.",
+    "sourceNameEn": "Nobel Prize Website"
+  },
+  "q_history_bd63f43742": {
+    "promptEn": "In which city did the Lumiere brothers hold their famous first public film screenings?",
+    "optionsEn": [
+      "Prague",
+      "Zurich",
+      "Milan",
+      "Paris"
+    ],
+    "explanationEn": "The Lumiere brothers held their landmark commercial film screening at the Grand Cafe in Paris.",
+    "sourceNameEn": "Institut Lumiere"
+  },
+  "q_history_4c7f15c547": {
+    "promptEn": "Which massive monument was built in ancient Egypt for Pharaoh Khufu?",
+    "optionsEn": [
+      "Temple Complex of Karnak",
+      "Great Pyramid of Giza",
+      "Red Pyramid of Dahshur",
+      "Step Pyramid of Djoser"
+    ],
+    "explanationEn": "The Great Pyramid of Giza was built around 4,500 years ago and is the oldest Wonder of the Ancient World.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_history_b5cda6e9c0": {
+    "promptEn": "In which desert area were the Dead Sea Scrolls discovered starting in 1947?",
+    "optionsEn": [
+      "Judean Desert",
+      "Paran Highland",
+      "Zin Wilderness",
+      "Arava Valley"
+    ],
+    "explanationEn": "The Dead Sea Scrolls were found in the Qumran caves of the Judean Desert overlooking the Dead Sea.",
+    "sourceNameEn": "Israel Museum"
+  },
+  "q_history_d40ad87e27": {
+    "promptEn": "Which major canal connecting the Mediterranean Sea and the Red Sea opened in 1869?",
+    "optionsEn": [
+      "Panama Canal",
+      "Erie Canal",
+      "Suez Canal",
+      "Kiel Canal"
+    ],
+    "explanationEn": "Opening in 1869, the Suez Canal dramatically shortened maritime travel between Europe and Asia.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_history_a4b00e7891": {
+    "promptEn": "Who compiled the landmark dictionary that helped revive modern spoken Hebrew?",
+    "optionsEn": [
+      "Eliezer Ben-Yehuda",
+      "Ahad HaAm",
+      "Haim Nahman Bialik",
+      "Shaul Tchernichovsky"
+    ],
+    "explanationEn": "Eliezer Ben-Yehuda spearheaded the revival of spoken Hebrew and created the first modern Hebrew dictionary.",
+    "sourceNameEn": "Academy of the Hebrew Language"
+  },
+  "q_history_e6ca6fc7dc": {
+    "promptEn": "Which ancient empire constructed the Colosseum in the center of Rome?",
+    "optionsEn": [
+      "Greek Empire",
+      "Roman Empire",
+      "Persian Empire",
+      "Egypt Empire"
+    ],
+    "explanationEn": "The Colosseum was built in Rome during the first century CE under the Flavian emperors.",
+    "sourceNameEn": "Museums of Rome"
+  },
+  "q_history_917d4f36ba": {
+    "promptEn": "In which year was the American space agency NASA established?",
+    "optionsEn": [
+      "1952",
+      "1961",
+      "1969",
+      "1958"
+    ],
+    "explanationEn": "NASA was founded in 1958 to lead civilian spaceflight and aeronautical research in the United States.",
+    "sourceNameEn": "NASA Website"
+  },
+  "q_history_454c2744cc": {
+    "promptEn": "Which Portuguese explorer led the first sea voyage directly from Europe to India around Africa?",
+    "optionsEn": [
+      "Vasco da Gama",
+      "Pedro Cabral",
+      "Ferdinand Magellan",
+      "Bartolomeu Dias"
+    ],
+    "explanationEn": "Vasco da Gama reached Calicut in India in 1498, opening an oceanic trade route around the Cape of Good Hope.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_history_4566c8c029": {
+    "promptEn": "Which city hosted the first modern Olympic Games in 1896?",
+    "optionsEn": [
+      "Paris, France",
+      "Vienna, Austria",
+      "Rome, Italy",
+      "Athens, Greece"
+    ],
+    "explanationEn": "The inaugural modern Olympic Games took place in Athens in April 1896.",
+    "sourceNameEn": "International Olympic Committee"
+  },
+  "q_history_44b97f0304": {
+    "promptEn": "Which invention by Guglielmo Marconi enabled the first wireless communication across the Atlantic?",
+    "optionsEn": [
+      "Optical cable",
+      "Vinyl record",
+      "Wireless radio",
+      "Rotary phone"
+    ],
+    "explanationEn": "Marconi transmitted wireless signals across the Atlantic in 1901, earning the Nobel Prize in Physics.",
+    "sourceNameEn": "Science Museum London"
+  },
+  "q_history_6ce16fc4f6": {
+    "promptEn": "Which famous ocean liner struck an iceberg on its maiden voyage in April 1912?",
+    "optionsEn": [
+      "RMS Olympic",
+      "RMS Titanic",
+      "RMS Aquitania",
+      "RMS Mauretania"
+    ],
+    "explanationEn": "RMS Titanic was the largest ship afloat when it departed on its maiden voyage in April 1912.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_history_b6f1e7f3a3": {
+    "promptEn": "Which script appears on the Rosetta Stone alongside hieroglyphs and ancient Greek?",
+    "optionsEn": [
+      "Linear B signs",
+      "Aramaic letters",
+      "Demotic script",
+      "Cuneiform code"
+    ],
+    "explanationEn": "The Rosetta Stone repeats the same decree in hieroglyphs, Demotic Egyptian, and ancient Greek.",
+    "sourceNameEn": "British Museum"
+  },
+  "q_history_885895c0b9": {
+    "promptEn": "Which Italian city led the banking and cultural boom of the Renaissance under the Medici family?",
+    "optionsEn": [
+      "Naples",
+      "Verona",
+      "Palermo",
+      "Florence"
+    ],
+    "explanationEn": "Florence under the Medici family became a cradle of modern banking and Renaissance art.",
+    "sourceNameEn": "Uffizi Galleries"
+  },
+  "q_general_250c649bd0": {
+    "promptEn": "Which biblical figure built a giant ark to save his family and animals?",
+    "optionsEn": [
+      "Noah",
+      "Adam",
+      "Seth",
+      "Esau"
+    ],
+    "explanationEn": "In the Book of Genesis, Noah constructed the ark and sheltered pairs of animals during the flood.",
+    "sourceNameEn": "Book of Genesis"
+  },
+  "q_general_7b59a8143a": {
+    "promptEn": "How many books make up the Five Books of Moses, the Torah?",
+    "optionsEn": [
+      "Six books",
+      "Five books",
+      "Seven books",
+      "Four books"
+    ],
+    "explanationEn": "The Torah consists of Genesis, Exodus, Leviticus, Numbers, and Deuteronomy.",
+    "sourceNameEn": "Hebrew Bible"
+  },
+  "q_general_068161b596": {
+    "promptEn": "Which biblical king is famed for his wisdom and traditionally credited with Proverbs?",
+    "optionsEn": [
+      "King David",
+      "King Josiah",
+      "King Solomon",
+      "King Saul"
+    ],
+    "explanationEn": "King Solomon built the First Temple in Jerusalem and is celebrated in tradition for great wisdom.",
+    "sourceNameEn": "Book of Kings"
+  },
+  "q_general_b3c7f6ad68": {
+    "promptEn": "Which bird returned to Noah ark carrying an olive leaf in its beak?",
+    "optionsEn": [
+      "Hawk",
+      "Dove",
+      "Crow",
+      "Swan"
+    ],
+    "explanationEn": "After sending out a raven, Noah sent a dove that returned with an olive leaf showing dry land.",
+    "sourceNameEn": "Book of Genesis"
+  },
+  "q_general_7c92095a90": {
+    "promptEn": "How many colors are traditionally listed in a rainbow?",
+    "optionsEn": [
+      "Six colors",
+      "Five colors",
+      "Eight colors",
+      "Seven colors"
+    ],
+    "explanationEn": "A traditional rainbow lists red, orange, yellow, green, blue, indigo, and violet.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_90cad89135": {
+    "promptEn": "In which country was the hit board game Catan originally created?",
+    "optionsEn": [
+      "Germany",
+      "Belgium",
+      "Poland",
+      "Sweden"
+    ],
+    "explanationEn": "Klaus Teuber designed The Settlers of Catan, first published in Germany in 1995.",
+    "sourceNameEn": "Catan Studio"
+  },
+  "q_general_f3c794faca": {
+    "promptEn": "How many total squares are on a standard chessboard?",
+    "optionsEn": [
+      "72 squares",
+      "64 squares",
+      "81 squares",
+      "56 squares"
+    ],
+    "explanationEn": "A standard chessboard has an 8 by 8 grid totaling 64 alternating light and dark squares.",
+    "sourceNameEn": "FIDE"
+  },
+  "q_general_ca45a0e0e4": {
+    "promptEn": "Which continent is the largest on Earth by land area?",
+    "optionsEn": [
+      "Oceania",
+      "Europe",
+      "Africa",
+      "Asia"
+    ],
+    "explanationEn": "Asia covers roughly one-third of Earth total land surface and holds most of the global population.",
+    "sourceNameEn": "National Geographic"
+  },
+  "q_general_3cd259a6f1": {
+    "promptEn": "Which zodiac sign is the only one represented by an object rather than a living creature?",
+    "optionsEn": [
+      "Libra",
+      "Leo",
+      "Virgo",
+      "Aries"
+    ],
+    "explanationEn": "Libra is depicted by the scales of balance, making it the only inanimate symbol in the zodiac.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_8752c4cba3": {
+    "promptEn": "How many letters are in the modern Greek alphabet?",
+    "optionsEn": [
+      "28 letters",
+      "26 letters",
+      "24 letters",
+      "22 letters"
+    ],
+    "explanationEn": "The Greek alphabet runs from alpha to omega with 24 letters in total.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_d0a2fe9535": {
+    "promptEn": "Which tree bark is traditionally harvested to make natural wine corks?",
+    "optionsEn": [
+      "Silver birch",
+      "White cedar",
+      "Red pine tree",
+      "Cork oak tree"
+    ],
+    "explanationEn": "Natural cork is harvested sustainably from the outer bark of cork oak trees, mainly in Portugal and Spain.",
+    "sourceNameEn": "National Geographic"
+  },
+  "q_general_a0640132ed": {
+    "promptEn": "In which month does the longest day of the year occur in the Northern Hemisphere?",
+    "optionsEn": [
+      "March",
+      "June",
+      "July",
+      "May"
+    ],
+    "explanationEn": "The summer solstice takes place around June 21 each year, bringing the longest daylight hours up north.",
+    "sourceNameEn": "NASA Website"
+  },
+  "q_general_b4c58e5e24": {
+    "promptEn": "What is a calendar year containing February 29 called?",
+    "optionsEn": [
+      "Lunar year",
+      "Mean year",
+      "Leap year",
+      "Solar year"
+    ],
+    "explanationEn": "Every four years, a leap year adds February 29 to keep the calendar aligned with Earth orbit.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_general_3316b97b3d": {
+    "promptEn": "What is the official name of the London tower that houses the Big Ben bell?",
+    "optionsEn": [
+      "Elizabeth Tower",
+      "Victoria Tower",
+      "Parliament Tower",
+      "Westminster Tower"
+    ],
+    "explanationEn": "Big Ben is the nickname of the great bell inside the tower officially renamed Elizabeth Tower in 2012.",
+    "sourceNameEn": "UK Parliament"
+  },
+  "q_general_1d49c544b4": {
+    "promptEn": "Which biblical book opens with the story of the creation of the world?",
+    "optionsEn": [
+      "Exodus",
+      "Genesis",
+      "Numbers",
+      "Joshua"
+    ],
+    "explanationEn": "Genesis is the opening book of the Bible, recounting creation and the lives of the patriarchs.",
+    "sourceNameEn": "Book of Genesis"
+  },
+  "q_israel_culture_dfe0c3f8fa": {
+    "promptEn": "What is the name of Israel longest-running hit TV satire show, airing since 2003?",
+    "optionsEn": [
+      "Eretz Nehederet",
+      "Kupa Rashit",
+      "Zehu Ze",
+      "HaShminiya"
+    ],
+    "explanationEn": "Eretz Nehederet premiered in 2003 and became a defining institution of Israeli comedy.",
+    "sourceNameEn": "Mako"
+  },
+  "q_israel_culture_2374cc72e5": {
+    "promptEn": "What is the name of the fictional supermarket in the Israeli sitcom Kupa Rashit?",
+    "optionsEn": [
+      "Kol Tov Plus",
+      "Mega Shalom",
+      "Shefa Issachar",
+      "Shuk HaYerek"
+    ],
+    "explanationEn": "The hit Kan 11 mockumentary Kupa Rashit follows the quirky staff at the Shefa Issachar branch in Yavne.",
+    "sourceNameEn": "Kan 11"
+  },
+  "q_israel_culture_485f2535db": {
+    "promptEn": "Who directed the classic 1976 Israeli comedy film Halfon Hill Does Not Answer?",
+    "optionsEn": [
+      "Boaz Davidson",
+      "Uri Zohar",
+      "Ephraim Kishon",
+      "Assi Dayan"
+    ],
+    "explanationEn": "Assi Dayan directed the beloved cult classic starring the Hagashash Hahiver comedy trio.",
+    "sourceNameEn": "Israel Film Archive"
+  },
+  "q_israel_culture_4df6fdbe63": {
+    "promptEn": "Who authored the popular Israeli children book series Uncle Leo?",
+    "optionsEn": [
+      "David Grossman",
+      "Yonatan Geffen",
+      "Etgar Keret",
+      "Yannets Levi"
+    ],
+    "explanationEn": "Yannets Levi created the beloved Uncle Leo series packed with imaginative adventures.",
+    "sourceNameEn": "National Library of Israel"
+  },
+  "q_israel_culture_0fbb71bb96": {
+    "promptEn": "Which legendary Israeli comedy trio starred in Halfon Hill and classic radio sketches?",
+    "optionsEn": [
+      "HaGashash HaHiver",
+      "Kavaret Band",
+      "Ma Kashur Trio",
+      "Mashina Trio"
+    ],
+    "explanationEn": "HaGashash HaHiver shaped Israeli humor with timeless sketches and unforgettable cinema lines.",
+    "sourceNameEn": "Israeli Culture Portal"
+  },
+  "q_israel_culture_87aa2edb04": {
+    "promptEn": "In which Israeli city is the national theater Habima located?",
+    "optionsEn": [
+      "Netanya",
+      "Tel Aviv",
+      "Jerusalem",
+      "Haifa"
+    ],
+    "explanationEn": "Israel national theater Habima stands at Habima Square in central Tel Aviv.",
+    "sourceNameEn": "Habima Theatre"
+  },
+  "q_israel_culture_96a5d29d31": {
+    "promptEn": "Who was the primary songwriter and composer for the iconic Israeli band Kaveret?",
+    "optionsEn": [
+      "Shalom Hanoch",
+      "Yoni Rechter",
+      "Danny Sanderson",
+      "Matti Caspi"
+    ],
+    "explanationEn": "Danny Sanderson penned many of Kaveret biggest hits, shaping the playful sound of Israeli rock.",
+    "sourceNameEn": "ACUM"
+  },
+  "q_israel_culture_66f7a9f0a2": {
+    "promptEn": "What warm, creamy winter drink topped with cinnamon and pistachios is popular across Israel?",
+    "optionsEn": [
+      "Iced arak",
+      "Hot sahlab",
+      "Fruit gazoz",
+      "Mint lemonade"
+    ],
+    "explanationEn": "Hot sahlab is a comforting Middle Eastern milk drink served with cinnamon, coconut, and nuts.",
+    "sourceNameEn": "Israeli Food Guide"
+  },
+  "q_israel_culture_f32a7b0f6b": {
+    "promptEn": "Which classic Israeli sketch show originally aired in the 1970s and returned on Kan 11 in 2020?",
+    "optionsEn": [
+      "Parpar Nechmad",
+      "Shemesh",
+      "Krovim Krovim",
+      "Zehu Ze"
+    ],
+    "explanationEn": "Zehu Ze entertained generations of Israelis and successfully reunited on Kan 11 during 2020.",
+    "sourceNameEn": "Kan 11"
+  },
+  "q_israel_culture_5a7c7af3fb": {
+    "promptEn": "Who wrote the lyrics for the beloved 1978 Israeli children album The Sixteenth Sheep?",
+    "optionsEn": [
+      "Yonatan Geffen",
+      "Ehud Manor",
+      "Natan Alterman",
+      "Leah Goldberg"
+    ],
+    "explanationEn": "Yonatan Geffen wrote the poems and Yoni Rechter composed the music for The Sixteenth Sheep.",
+    "sourceNameEn": "National Library of Israel"
+  },
+  "q_israel_culture_096d75f98c": {
+    "promptEn": "Which Tel Aviv street became famous in the 1980s and 1990s as a hub for cafes and local culture?",
+    "optionsEn": [
+      "Ben Yehuda",
+      "Rothschild Blvd",
+      "Sheinkin Street",
+      "Allenby Street"
+    ],
+    "explanationEn": "Sheinkin Street symbolized Tel Aviv indie cafe culture and creative scene during the late 20th century.",
+    "sourceNameEn": "Tel Aviv-Yafo Municipality"
+  },
+  "q_israel_culture_f58cb4d598": {
+    "promptEn": "What is the name of Israel most famous peanut-butter puffed corn snack?",
+    "optionsEn": [
+      "Bissli",
+      "Tapuchips",
+      "Apropo",
+      "Bamba"
+    ],
+    "explanationEn": "Launched by Osem in 1964, Bamba switched to its signature peanut flavor in 1966 and became a national icon.",
+    "sourceNameEn": "Israeli Food Archive"
+  },
+  "q_israel_culture_e04d619720": {
+    "promptEn": "Which Israeli pop diva rose to stardom in the 1980s with the hit song Shvil HaBricha?",
+    "optionsEn": [
+      "Ofra Haza",
+      "Gali Atari",
+      "Rita",
+      "Yardena Arazi"
+    ],
+    "explanationEn": "Rita became a household name in 1986 with Shvil HaBricha, composed by Rami Kleinstein.",
+    "sourceNameEn": "Israeli Music Archive"
+  },
+  "q_israel_culture_df3c09e73e": {
+    "promptEn": "In which region of Israel is the annual Karmiel Dance Festival held every summer?",
+    "optionsEn": [
+      "Sharon",
+      "Galilee",
+      "Negev",
+      "Arava"
+    ],
+    "explanationEn": "The Karmiel Dance Festival takes place in the Galilee and draws thousands of dancers and visitors each year.",
+    "sourceNameEn": "Karmiel Dance Festival"
+  },
+  "q_israel_culture_7c91f81cb8": {
+    "promptEn": "What is the brand name of the Tel Aviv metropolitan light rail whose Red Line opened in 2023?",
+    "optionsEn": [
+      "Dankal",
+      "Metronit",
+      "Carmelit",
+      "Rakevet"
+    ],
+    "explanationEn": "The Dankal Red Line links Petah Tikva, Bnei Brak, Ramat Gan, Tel Aviv, and Bat Yam.",
+    "sourceNameEn": "NTA Transit"
+  },
+  "q_cinema_fb246c302a": {
+    "promptEn": "In which Pixar animated film does a clownfish travel across the ocean to find his son?",
+    "optionsEn": [
+      "Finding Nemo",
+      "The Incredibles",
+      "Monsters, Inc.",
+      "Toy Story 2"
+    ],
+    "explanationEn": "Released in 2003, Finding Nemo follows Marlin crossing the ocean to rescue his son Nemo.",
+    "sourceNameEn": "Pixar Animation Studios"
+  },
+  "q_cinema_ad14465d9b": {
+    "promptEn": "What is the name of the iconic coffeehouse where the characters hang out in Friends?",
+    "optionsEn": [
+      "Luke Cafe",
+      "Central Perk",
+      "Monk Diner",
+      "Cafe Nervosa"
+    ],
+    "explanationEn": "The six main characters spent countless scenes on the orange couch at Central Perk.",
+    "sourceNameEn": "Warner Bros."
+  },
+  "q_cinema_02b7e48e61": {
+    "promptEn": "Who directed the beloved Studio Ghibli classics Spirited Away and My Neighbor Totoro?",
+    "optionsEn": [
+      "Makoto Shinkai",
+      "Isao Takahata",
+      "Mamoru Hosoda",
+      "Hayao Miyazaki"
+    ],
+    "explanationEn": "Studio Ghibli co-founder Hayao Miyazaki won the Academy Award for Spirited Away.",
+    "sourceNameEn": "Studio Ghibli"
+  },
+  "q_cinema_fddeb8fbae": {
+    "promptEn": "What is the flying broomstick sport played at Hogwarts in Harry Potter?",
+    "optionsEn": [
+      "Skyhockey",
+      "Broomball",
+      "Quidditch",
+      "Wizball"
+    ],
+    "explanationEn": "Quidditch is played on flying broomsticks by teams trying to score goals and catch the Golden Snitch.",
+    "sourceNameEn": "Wizarding World"
+  },
+  "q_cinema_70ef023211": {
+    "promptEn": "In which 1985 sci-fi adventure do Marty McFly and Doc Brown travel through time in a DeLorean?",
+    "optionsEn": [
+      "Raiders of the Lost Ark",
+      "Back to the Future",
+      "The Goonies",
+      "Ghostbusters II"
+    ],
+    "explanationEn": "Directed by Robert Zemeckis, Back to the Future became one of cinema most cherished trilogies.",
+    "sourceNameEn": "Universal Pictures"
+  },
+  "q_cinema_536d51d6ae": {
+    "promptEn": "What is the fictional paper company featured in the American sitcom The Office?",
+    "optionsEn": [
+      "Dunder Mifflin",
+      "Staples Direct",
+      "Scranton Paper",
+      "Vance Cooling"
+    ],
+    "explanationEn": "The Office follows everyday workplace comedy at the Scranton branch of Dunder Mifflin.",
+    "sourceNameEn": "NBC"
+  },
+  "q_cinema_c680140b79": {
+    "promptEn": "Who directed Parasite, the 2019 film that won Best Picture at the Oscars?",
+    "optionsEn": [
+      "Ang Lee",
+      "Lee Chang-dong",
+      "Bong Joon-ho",
+      "Park Chan-wook"
+    ],
+    "explanationEn": "Bong Joon-ho directed Parasite, making history as the first non-English film to win Best Picture.",
+    "sourceNameEn": "Academy Awards"
+  },
+  "q_cinema_5e3cd9ee89": {
+    "promptEn": "What space-themed arcade restaurant plays a key role in Toy Story?",
+    "optionsEn": [
+      "Astro Kitchen",
+      "Rocket Diner",
+      "Galaxy Burger",
+      "Pizza Planet"
+    ],
+    "explanationEn": "Woody and Buzz end up at Pizza Planet, launching one of the most iconic scenes in Pixar history.",
+    "sourceNameEn": "Pixar Animation Studios"
+  },
+  "q_cinema_15f6c3dde8": {
+    "promptEn": "Which British period drama follows the aristocratic Crawley family and their staff?",
+    "optionsEn": [
+      "Poldark",
+      "Bridgerton",
+      "Downton Abbey",
+      "The Crown"
+    ],
+    "explanationEn": "Downton Abbey ran for six acclaimed seasons and spawned feature films beloved worldwide.",
+    "sourceNameEn": "ITV"
+  },
+  "q_cinema_e4e6ca7fd7": {
+    "promptEn": "Which hit 2013 Disney animated film stars sisters Anna and Elsa?",
+    "optionsEn": [
+      "Frozen",
+      "Tangled",
+      "Moana",
+      "Brave"
+    ],
+    "explanationEn": "Frozen won Academy Awards for Best Animated Feature and Best Original Song for Let It Go.",
+    "sourceNameEn": "Walt Disney Studios"
+  },
+  "q_cinema_8185d34fff": {
+    "promptEn": "Which actor portrayed Captain Jack Sparrow in the Pirates of the Caribbean films?",
+    "optionsEn": [
+      "Orlando Bloom",
+      "Jude Law",
+      "Hugh Jackman",
+      "Johnny Depp"
+    ],
+    "explanationEn": "Johnny Depp starred as the eccentric Captain Jack Sparrow across five blockbuster installments.",
+    "sourceNameEn": "Walt Disney Studios"
+  },
+  "q_cinema_9a6b57d1b8": {
+    "promptEn": "Who composed the iconic film scores for Star Wars, Indiana Jones, and E.T.?",
+    "optionsEn": [
+      "Danny Elfman",
+      "John Williams",
+      "Howard Shore",
+      "Hans Zimmer"
+    ],
+    "explanationEn": "John Williams has won five Academy Awards and written some of cinema most recognizable themes.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_music_541737d13e": {
+    "promptEn": "Which legendary British band recorded the 1969 album Abbey Road?",
+    "optionsEn": [
+      "Pink Floyd",
+      "The Kinks",
+      "The Smiths",
+      "The Beatles"
+    ],
+    "explanationEn": "The Beatles Abbey Road cover photo crossing the zebra crosswalk became an enduring cultural icon.",
+    "sourceNameEn": "Rock and Roll Hall of Fame"
+  },
+  "q_music_3fe8b98c3b": {
+    "promptEn": "Which annual European song contest has Israel won four times?",
+    "optionsEn": [
+      "Melodifest",
+      "Eurovision",
+      "Pop Europa",
+      "Sanremo Cup"
+    ],
+    "explanationEn": "Israel has won the Eurovision Song Contest four times: in 1978, 1979, 1998, and 2018.",
+    "sourceNameEn": "EBU"
+  },
+  "q_music_3c813be351": {
+    "promptEn": "Which small four-stringed acoustic instrument is closely associated with Hawaii?",
+    "optionsEn": [
+      "Mandolin",
+      "Balalaika",
+      "Ukulele",
+      "Banjo"
+    ],
+    "explanationEn": "The ukulele emerged in Hawaii in the late 1800s from small guitars brought by Portuguese immigrants.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_music_a7b8944059": {
+    "promptEn": "How many keys are on a standard modern piano?",
+    "optionsEn": [
+      "88 keys",
+      "84 keys",
+      "76 keys",
+      "92 keys"
+    ],
+    "explanationEn": "A standard piano features 52 white keys and 36 black keys for a total of 88 keys.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_music_131dc205a3": {
+    "promptEn": "Which Israeli singer topped European charts in 1988 with Im NinAlu?",
+    "optionsEn": [
+      "Yehudit Ravitz",
+      "Noa Achinoam",
+      "Ofra Haza",
+      "Gali Atari"
+    ],
+    "explanationEn": "Ofra Haza blend of Yemenite heritage and pop propelled Im NinAlu to global chart success.",
+    "sourceNameEn": "Israeli Music Archive"
+  },
+  "q_music_de68eb9f52": {
+    "promptEn": "In which country was the iconic pop group ABBA formed?",
+    "optionsEn": [
+      "Poland",
+      "Sweden",
+      "Norway",
+      "Denmark"
+    ],
+    "explanationEn": "ABBA formed in Stockholm, Sweden, and launched to global fame after winning Eurovision 1974.",
+    "sourceNameEn": "ABBA The Museum"
+  },
+  "q_music_fbfb8cc660": {
+    "promptEn": "Which pop superstar headlined the record-breaking Eras Tour across five continents?",
+    "optionsEn": [
+      "Katy Perry",
+      "Dua Lipa",
+      "Billie Eilish",
+      "Taylor Swift"
+    ],
+    "explanationEn": "Taylor Swift Eras Tour broke global concert attendance and box-office records.",
+    "sourceNameEn": "Billboard"
+  },
+  "q_music_a53892cbf0": {
+    "promptEn": "Which U.S. city is widely celebrated as the birthplace of jazz music?",
+    "optionsEn": [
+      "New Orleans",
+      "Memphis",
+      "Nashville",
+      "Kansas City"
+    ],
+    "explanationEn": "Early jazz blossomed in New Orleans through a lively mix of blues, ragtime, and brass bands.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_music_f9fc710e65": {
+    "promptEn": "Which iconic Israeli rock band released the 1985 hit Rakevet Layla LeKahir?",
+    "optionsEn": [
+      "Bananas",
+      "Monica Sex",
+      "Tislam",
+      "Mashina"
+    ],
+    "explanationEn": "Mashina debuted the beloved classic Rakevet Layla LeKahir on their 1985 self-titled album.",
+    "sourceNameEn": "ACUM"
+  },
+  "q_music_a4bcc0e1f5": {
+    "promptEn": "What is the leader who directs an orchestra using a baton called?",
+    "optionsEn": [
+      "Arranger",
+      "Soloist",
+      "Conductor",
+      "Composer"
+    ],
+    "explanationEn": "The conductor shapes tempo, dynamics, and coordination across all sections of an orchestra.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_music_d29309147c": {
+    "promptEn": "In which year did the original Woodstock music festival take place in New York?",
+    "optionsEn": [
+      "1969",
+      "1977",
+      "1973",
+      "1965"
+    ],
+    "explanationEn": "Woodstock took place in August 1969 in Bethel, New York, drawing hundreds of thousands of music fans.",
+    "sourceNameEn": "Rock and Roll Hall of Fame"
+  },
+  "q_sports_72e26b903e": {
+    "promptEn": "How many players from one team are on the court at a time in standard basketball?",
+    "optionsEn": [
+      "Four players",
+      "Five players",
+      "Six players",
+      "Seven players"
+    ],
+    "explanationEn": "Each team fields five players on the court simultaneously during a standard basketball game.",
+    "sourceNameEn": "FIBA"
+  },
+  "q_sports_3338018fa5": {
+    "promptEn": "How many interlocking rings appear on the official Olympic flag?",
+    "optionsEn": [
+      "Seven rings",
+      "Five rings",
+      "Six rings",
+      "Four rings"
+    ],
+    "explanationEn": "The five colored rings symbolize the unity of the five inhabited continents in Olympic sport.",
+    "sourceNameEn": "International Olympic Committee"
+  },
+  "q_sports_9b82580339": {
+    "promptEn": "How many years normally separate consecutive Summer Olympic Games?",
+    "optionsEn": [
+      "Three years",
+      "Five years",
+      "Two years",
+      "Four years"
+    ],
+    "explanationEn": "The Summer Olympic Games are traditionally held every four years, a period known as an Olympiad.",
+    "sourceNameEn": "International Olympic Committee"
+  },
+  "q_sports_a98bcc91c7": {
+    "promptEn": "Which country hosted the 2024 Summer Olympic Games?",
+    "optionsEn": [
+      "France",
+      "Japan",
+      "Italy",
+      "Spain"
+    ],
+    "explanationEn": "Paris, France, hosted the 2024 Summer Olympics for the third time in the city history.",
+    "sourceNameEn": "International Olympic Committee"
+  },
+  "q_sports_756adde875": {
+    "promptEn": "What is the official length of a standard marathon race in kilometers?",
+    "optionsEn": [
+      "41.500 km",
+      "40.000 km",
+      "42.195 km",
+      "44.200 km"
+    ],
+    "explanationEn": "The standard marathon distance of 42.195 km was set following the 1908 London Olympic course.",
+    "sourceNameEn": "World Athletics"
+  },
+  "q_sports_b3544a4928": {
+    "promptEn": "In which sport did Israel win its very first Olympic gold medal in 2004?",
+    "optionsEn": [
+      "Rowing race",
+      "Judo finals",
+      "Sailing team",
+      "Windsurfing"
+    ],
+    "explanationEn": "Gal Fridman won Israel first-ever Olympic gold medal in windsurfing at the 2004 Athens Games.",
+    "sourceNameEn": "Olympic Committee of Israel"
+  },
+  "q_sports_cfc83bc2fa": {
+    "promptEn": "For which Spanish football club did Lionel Messi play most of his senior career?",
+    "optionsEn": [
+      "FC Barcelona",
+      "Valencia CF",
+      "Real Madrid",
+      "Sevilla FC"
+    ],
+    "explanationEn": "Lionel Messi spent over 16 senior seasons with FC Barcelona, winning four Champions League titles.",
+    "sourceNameEn": "FIFA"
+  },
+  "q_sports_e8afa2bad3": {
+    "promptEn": "How many goals must a player score in a single match to achieve a hat-trick?",
+    "optionsEn": [
+      "Two goals",
+      "Five goals",
+      "Three goals",
+      "Four goals"
+    ],
+    "explanationEn": "Scoring three goals in one game earns a player the classic football milestone called a hat-trick.",
+    "sourceNameEn": "FIFA"
+  },
+  "q_sports_78921b1c85": {
+    "promptEn": "In which professional sport is the historic Stanley Cup trophy awarded?",
+    "optionsEn": [
+      "Curling",
+      "Ice hockey",
+      "Baseball",
+      "Lacrosse"
+    ],
+    "explanationEn": "The Stanley Cup is awarded annually to the playoff champion of the National Hockey League.",
+    "sourceNameEn": "NHL"
+  },
+  "q_tech_1c44662e28": {
+    "promptEn": "Which company unveiled the original iPhone smartphone in January 2007?",
+    "optionsEn": [
+      "Sony",
+      "Intel",
+      "Nokia",
+      "Apple"
+    ],
+    "explanationEn": "Apple introduced the first iPhone in 2007, transforming mobile computing and everyday apps.",
+    "sourceNameEn": "Apple Official"
+  },
+  "q_tech_c657a91a3f": {
+    "promptEn": "Which popular crowd-sourced GPS navigation app was founded in Israel in 2008?",
+    "optionsEn": [
+      "Waze",
+      "Here",
+      "Grab",
+      "Bolt"
+    ],
+    "explanationEn": "Waze began in Israel in 2008 and became famous for real-time driver-reported traffic updates.",
+    "sourceNameEn": "Google Blog"
+  },
+  "q_tech_af79dfc896": {
+    "promptEn": "In which country was the video game company Nintendo founded?",
+    "optionsEn": [
+      "Spain",
+      "Japan",
+      "China",
+      "Italy"
+    ],
+    "explanationEn": "Nintendo was founded in Kyoto, Japan, in 1889 before becoming a global gaming icon.",
+    "sourceNameEn": "Nintendo Official"
+  },
+  "q_tech_0f91f884e6": {
+    "promptEn": "Which blocky sandbox video game became the best-selling video game in history?",
+    "optionsEn": [
+      "Terraria",
+      "Fortnite",
+      "Minecraft",
+      "Valorant"
+    ],
+    "explanationEn": "Created in Sweden and released in full in 2011, Minecraft has sold over 300 million copies.",
+    "sourceNameEn": "Minecraft Official"
+  },
+  "q_tech_c4c0a411c3": {
+    "promptEn": "What action does the keyboard shortcut Ctrl+Z normally perform in most Windows apps?",
+    "optionsEn": [
+      "Copy selection",
+      "Open new tab",
+      "Undo last edit",
+      "Save document"
+    ],
+    "explanationEn": "Pressing Ctrl+Z reverses the most recent edit or action in nearly every desktop application.",
+    "sourceNameEn": "Microsoft Support"
+  },
+  "q_tech_95e2bd17f0": {
+    "promptEn": "What does the technology acronym AI stand for?",
+    "optionsEn": [
+      "Artificial Intelligence",
+      "Advanced Indexing",
+      "Automated Interface",
+      "Analog Integration"
+    ],
+    "explanationEn": "AI stands for Artificial Intelligence, covering systems that learn, reason, and generate media.",
+    "sourceNameEn": "Encyclopaedia Britannica"
+  },
+  "q_tech_a883d5d749": {
+    "promptEn": "Which social media company rebranded its parent organization to Meta in 2021?",
+    "optionsEn": [
+      "Telegram",
+      "Snapchat",
+      "LinkedIn",
+      "Facebook"
+    ],
+    "explanationEn": "Facebook renamed its corporate parent company to Meta Platforms in October 2021.",
+    "sourceNameEn": "Meta Newsroom"
+  },
+  "q_tech_2cb6c61681": {
+    "promptEn": "What is the name of Apple facial recognition unlocking system introduced on iPhone X?",
+    "optionsEn": [
+      "Face Key",
+      "Face ID",
+      "Face Tap",
+      "Face Go"
+    ],
+    "explanationEn": "Apple introduced Face ID in 2017 using depth-sensing hardware for quick, secure phone unlocking.",
+    "sourceNameEn": "Apple Support"
+  },
+  "q_health_e244f3042b": {
+    "promptEn": "Which vitamin does the human skin naturally synthesize during moderate sunlight exposure?",
+    "optionsEn": [
+      "Vitamin C",
+      "Vitamin A",
+      "Vitamin E",
+      "Vitamin D"
+    ],
+    "explanationEn": "Sunlight triggers vitamin D production in the skin, supporting healthy bones and teeth.",
+    "sourceNameEn": "World Health Organization"
+  },
+  "q_health_111c9edfa3": {
+    "promptEn": "How many permanent teeth does a typical adult have including wisdom teeth?",
+    "optionsEn": [
+      "30 teeth",
+      "28 teeth",
+      "32 teeth",
+      "36 teeth"
+    ],
+    "explanationEn": "Most adults have 32 permanent teeth when all four wisdom teeth are present.",
+    "sourceNameEn": "American Dental Association"
+  },
+  "q_health_c0d772e2ee": {
+    "promptEn": "Which part of the body contains the semicircular canals responsible for balance?",
+    "optionsEn": [
+      "Inner ear",
+      "Left lung",
+      "Jaw joint",
+      "Nasal wall"
+    ],
+    "explanationEn": "Fluid-filled semicircular canals in the inner ear detect head motion and maintain balance.",
+    "sourceNameEn": "Davidson Institute"
+  },
+  "q_health_864ef0c47e": {
+    "promptEn": "Which plant-based component in oats and vegetables supports healthy digestion and fullness?",
+    "optionsEn": [
+      "Refined syrup",
+      "Dietary fiber",
+      "Simple sugars",
+      "Table gelatin"
+    ],
+    "explanationEn": "Dietary fiber slows digestion, promotes fullness, and keeps the digestive system running smoothly.",
+    "sourceNameEn": "Harvard Nutrition Source"
+  },
+  "q_health_e4133f4193": {
+    "promptEn": "How many hours of nightly sleep are generally recommended for most healthy adults?",
+    "optionsEn": [
+      "7 to 9 hours",
+      "3 to 4 hours",
+      "10 to 12 hours",
+      "4 to 5 hours"
+    ],
+    "explanationEn": "Most sleep guidelines recommend seven to nine hours of sleep per night for adult wellness.",
+    "sourceNameEn": "National Sleep Foundation"
+  },
+  "q_health_ecc9c72cc9": {
+    "promptEn": "Which finger sits between the middle finger and the pinky finger?",
+    "optionsEn": [
+      "Thumb finger",
+      "Outer knuckle",
+      "Ring finger",
+      "Index finger"
+    ],
+    "explanationEn": "The ring finger is the fourth digit of the hand, positioned between the middle and little fingers.",
+    "sourceNameEn": "Hebrew Language Academy"
+  },
+  "q_health_da83e24578": {
+    "promptEn": "Which category of exercise includes brisk walking, cycling, and swimming for endurance?",
+    "optionsEn": [
+      "Balance poses",
+      "Static holds",
+      "Passive stretches",
+      "Aerobic exercise"
+    ],
+    "explanationEn": "Aerobic exercise raises heart rate steadily to boost stamina and everyday cardiovascular fitness.",
+    "sourceNameEn": "World Health Organization"
+  },
+  "q_health_09494c3593": {
+    "promptEn": "Roughly what percentage of an adult human body weight is made up of water?",
+    "optionsEn": [
+      "About 85 percent",
+      "About 60 percent",
+      "About 25 percent",
+      "About 90 percent"
+    ],
+    "explanationEn": "Water makes up roughly 60 percent of an adult body, helping regulate temperature and cell function.",
+    "sourceNameEn": "Harvard Health"
   }
 }
