@@ -33,7 +33,7 @@ async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
       headers: {
         'Content-Type': 'application/json',
         'X-Daily-Format': '20',
-        ...measurementHeaders,
+        ...measurementHeaders(),
         ...init?.headers,
       },
     });

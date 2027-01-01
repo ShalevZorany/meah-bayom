@@ -28,7 +28,7 @@ const env = {DB:{prepare, batch:(list:ReturnType<typeof prepare>[])=>{
   try { const results=list.map(q=>q.all()); db.exec('COMMIT'); return results; }
   catch(e) { db.exec('ROLLBACK'); throw e; }
 }}} as unknown as Env;
-async function call(path:string, body?:object, headers: Record<string, string> = {'X-Daily-Format':'20'}) {
+async function call(path:string, body?:object, headers: Record<string, string> = {'X-Daily-Format':'20', 'X-MB-platform':'web','X-MB-consent':'1'}) {
   const api=path.startsWith('leaderboard') || path.startsWith('stats') ? leaderboardRoutes : gameRoutes;
   const res=await api.request('/'+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+token,...headers},body:JSON.stringify(body)},env);
   expect(res.status,path).toBe(200);
@@ -78,6 +78,14 @@ it.each([0,2])('scores a full day with %i 50:50 hints and isolates legacy scores
   for(const period of ['daily','weekly','monthly'])expect((await call('leaderboard?period='+period)).entries).toMatchObject([{score,nickname:'Player',answeredCount:20}]);
   expect(db.prepare("SELECT count(*) n FROM mb_events WHERE event='question_answered'").get()?.n).toBe(20);
   expect(db.prepare("SELECT count(*) n FROM mb_events WHERE event='game_completed'").get()?.n).toBe(1);
+});
+it('keeps authorized game scoring and hints while declining analytics', async () => {
+  const headers = {'X-Daily-Format':'20', 'X-MB-platform':'web', 'X-MB-consent':'0'};
+  const body = {gameDate:day,questionOrder:1,questionId:ids[0]};
+  expect(await call('turn',{...body,hint:'half'},headers)).toMatchObject({applied:true,hintsLeft:1});
+  expect(await call('answer',{...body,selectedIndex:0},headers)).toMatchObject({pointsEarned:3});
+  expect((await call('today',undefined,headers)).progress).toMatchObject({answeredCount:1,score:3});
+  expect(db.prepare('SELECT count(*) n FROM mb_events').get()?.n).toBe(0);
 });
 it('never times out after 30s, rejects extra-time hint, and resets hints at midnight',async()=>{
   await turn(0);

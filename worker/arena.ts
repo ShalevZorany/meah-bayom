@@ -192,6 +192,7 @@ export class Arena extends DurableObject<Env> {
 
   // Persist in the same SQLite transaction as the match. D1 retries are idempotent.
   private enqueue(row: ReturnType<typeof fact>) {
+    if (!row.allowed) return;
     this.sql.exec('INSERT OR IGNORE INTO pending_metrics VALUES(?,?)', row[0], JSON.stringify(row));
   }
 
@@ -481,6 +482,7 @@ export class Arena extends DurableObject<Env> {
     });
     const g = this.current(id);
     if (g) {
+      if (g.tags && JSON.parse(p.get('tags') || 'null')) g.tags[id] = JSON.parse(p.get('tags') || 'null');
       const seat = g.seats.find((s) => s.id === id);
       if (seat && !seat.left) {
         delete seat.lost;
@@ -544,6 +546,20 @@ export class Arena extends DurableObject<Env> {
       return;
     }
     if (!c.seen) return;
+    if (m.action === 'analytics_preference') {
+      if (c.tags && c.tags.platform !== 'ios' && typeof m.consent === 'boolean') {
+        c.tags = { ...c.tags, consent: m.consent, ...(!m.consent ? { visit: null, source: null } : {}) };
+        w.serializeAttachment(c);
+        const activeGame = this.current(id);
+        if (activeGame && activeGame.tags) {
+          activeGame.tags[id] = c.tags;
+          // Update only the measurement metadata, not the running game's timer or state.
+          this.sql.exec('UPDATE matches SET data=? WHERE id=?', JSON.stringify(activeGame), activeGame.id);
+          this.sql.exec('UPDATE games SET data=? WHERE id=?', JSON.stringify(activeGame), activeGame.id);
+        }
+      }
+      return;
+    }
     if (m.action === 'table') {
       if (Date.now() - (c.tableAt ?? 0) < 100) return;
       c.tableAt = Date.now();

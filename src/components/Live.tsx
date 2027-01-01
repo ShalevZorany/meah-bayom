@@ -49,11 +49,12 @@ export function Live({
       retry = 0;
     function open() {
       if (stopped || document.hidden || socket.current) return;
-      const ws = new WebSocket(location.origin.replace(/^http/, 'ws') + '/api/live?'+liveQuery);
+      const ws = new WebSocket(location.origin.replace(/^http/, 'ws') + '/api/live?'+liveQuery());
       socket.current = ws;
       ws.onopen = () => {
         fail('');
         ws.send(JSON.stringify({ action: 'lang', en }));
+        preference();
         if (roomCode.current) ws.send(JSON.stringify({ action: 'join', code: roomCode.current, resume: true }));
       };
       ws.onmessage = (e) => {
@@ -91,6 +92,10 @@ export function Live({
     const heartbeat = setInterval(() => {
       if (socket.current?.readyState === 1) send('ping');
     }, 15000);
+    function preference() {
+      if (socket.current?.readyState === 1) send('analytics_preference', { consent: new URLSearchParams(liveQuery()).get('consent') === '1' });
+    }
+    window.addEventListener('mb:measurement-preference', preference);
     function visibility() {
       if (document.hidden && !privateWait.current) socket.current?.close();
       else open();
@@ -102,6 +107,7 @@ export function Live({
       clearInterval(heartbeat);
       clearTimeout(retry);
       document.removeEventListener('visibilitychange', visibility);
+      window.removeEventListener('mb:measurement-preference', preference);
       socket.current?.close();
       socket.current = null;
     };

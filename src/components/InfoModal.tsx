@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { BRAND } from '../config/brand';
 import { useLanguage } from '../lib/i18n';
 import { Modal } from './Modal';
+import { AnalyticsConsent } from './AnalyticsConsent';
 
 export type InfoTab = 'how' | 'rules' | 'privacy';
 
@@ -165,8 +166,8 @@ export function InfoModal({
                 <li>
                   <strong>{isEn ? 'Cookies & analytics:' : 'עוגיות ומדידת שימוש:'}</strong>{' '}
                   {isEn
-                    ? 'A secure HttpOnly session cookie keeps you signed in, and anonymized Google Analytics 4 helps improve the experience.'
-                    : 'נשמרת עוגיית סשן מאובטחת (HttpOnly) לצורך זיהוי הפרופיל שלך, ומופעל שירות Google Analytics 4 (עם אנונימיזציית כתובת IP) לצורך מדידת נתוני שימוש כלליים ושיפור החוויה.'}
+                    ? 'A secure HttpOnly session cookie keeps you signed in. Optional usage measurement (Google Analytics 4 and our own measurement) works only with your permission, separately from data needed to run the game.'
+                    : 'נשמרת עוגיית סשן מאובטחת (HttpOnly) לצורך זיהוי הפרופיל שלך. מדידת שימוש באמצעות Google Analytics 4 וכלי המדידה שלנו מופעלת רק באישורכם, בנפרד מהמידע הנדרש לפעולת המשחק.'}
                 </li>
                 <li>
                   <strong>{isEn ? 'Full control:' : 'שליטה ומחיקה:'}</strong>{' '}
@@ -175,6 +176,7 @@ export function InfoModal({
                     : 'באפשרותך למחוק את הפרופיל ואת כל הנתונים המשויכים אליו לצמיתות בכל עת מתוך מסך הפרופיל. המידע אינו נמכר ואינו מועבר לצדדים שלישיים לצורכי פרסום.'}
                 </li>
               </ul>
+              <AnalyticsConsent preferences />
             </div>
           )}
         </div>

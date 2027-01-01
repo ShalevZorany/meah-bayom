@@ -24,7 +24,9 @@ app.get('/api/live', async (c) => {
   if (c.req.header('Upgrade')?.toLowerCase() !== 'websocket') return c.body(null, 426);
   const user = await getAuthedUser(c.req.raw, c.env.DB);
   const url = new URL('https://arena.local/');
-  url.searchParams.set('tags', JSON.stringify(tags(c.req.raw)));
+  const measurement = tags(c.req.raw);
+  if (user?.measurementExcluded) measurement.consent = false;
+  url.searchParams.set('tags', JSON.stringify(measurement));
   url.searchParams.set('id', user?.id ?? 'guest-' + crypto.randomUUID());
   url.searchParams.set('name', user?.nickname ?? '');
   url.searchParams.set('avatar', user?.avatarId ?? '');
@@ -46,6 +48,7 @@ app.use('/api/*', async (c, next) => {
 // Only engagement signals are accepted from clients. Scores and matches are server-only.
 app.post('/api/engagement', async (c) => {
   const t = tags(c.req.raw);
+  if (!t.consent) return c.body(null, 204);
   if (!t.visit || !t.platform || Number(c.req.header('Content-Length')) > 4096) return c.body(null, 400);
   const b = await c.req.json().catch(() => null);
   if (
@@ -122,6 +125,7 @@ app.all('/api/*', (c) => c.json({ error: 'נתיב API לא נמצא' }, 404));
 app.onError((err, c) => {
   console.error(JSON.stringify({ level: 'error', message: err.message, path: c.req.path }));
   const t = tags(c.req.raw);
+  if (!t.consent) return c.json({ error: 'אירעה שגיאה בלתי צפויה בשרת' }, 500);
   const recordError = c.env.DB.prepare(insertFact)
     .bind(...fact('err:' + crypto.randomUUID(), 'server_error', 'other', null, null, t, 500))
     .run()

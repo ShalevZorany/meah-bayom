@@ -1,6 +1,8 @@
+import { isStandaloneWebApp } from './pwa';
 import { apkLaunch } from './android';
 import { version } from '../game-version.json';
 import type { Duel } from '../../shared/duel';
+import { getConsent, subscribeConsent } from './consent';
 
 declare global {
   interface Window {
@@ -41,19 +43,38 @@ const source = query.has('duel')
           : /facebook\.|instagram\.|t\.co\//.test(document.referrer)
             ? 'social'
             : 'referral';
+// Older APKs returned the same hardcoded version across multiple releases.
+function readApkVersion(): string | undefined {
+  try {
+    const raw = window.MeahAndroid?.getVersion?.();
+    if (!raw) return;
+    const info = JSON.parse(raw);
+    if (info?.versionSource === 'build' && typeof info.name === 'string'
+      && /^\d{1,6}\.\d{1,6}\.\d{1,6}$/.test(info.name)) return info.name;
+  } catch { /* Keep measuring even if a legacy bridge fails. */ }
+}
+const apkVersion = apkLaunch ? readApkVersion() : undefined;
 const tags = {
-  platform: apkLaunch ? 'android' : 'web',
+  platform: apkLaunch ? 'android' : isStandaloneWebApp() ? 'pwa' : 'web',
   version,
   source: apkLaunch && source !== 'invite' ? 'app' : source,
   visit: crypto.randomUUID(),
   test: testing ? '1' : '0',
 };
-export const liveQuery = new URLSearchParams(tags).toString();
-export const measurementHeaders = Object.fromEntries(Object.entries(tags).map(([k, v]) => ['X-MB-' + k, v]));
+function requestTags() {
+  const allowed = getConsent() === 'granted' && !!enabled;
+  return allowed ? { ...tags, consent: '1' } : { platform: tags.platform, version: tags.version, test: tags.test, consent: '0' };
+}
+export const liveQuery = () => new URLSearchParams(requestTags()).toString();
+export const measurementHeaders = () => Object.fromEntries(Object.entries(requestTags()).map(([k, v]) => ['X-MB-' + k, v]));
 let owner: string | null = null;
 let enabled: boolean | undefined;
+type AnalyticsUser = { id: string; measurementExcluded?: boolean } | null;
+let currentUser: AnalyticsUser;
+let measurementId: string | null | undefined;
+let identified = false;
 let entered = false;
-let lastScreen: Params['screen_name'];
+let lastScreen: Params['screen_name'] | undefined;
 let pending: [string, Params][] = [];
 let playing: string | undefined;
 let game: string | undefined;
@@ -65,18 +86,19 @@ try {
     .filter((k) => k.startsWith(prefix))
     .slice(-200)) {
     const payload = localStorage.getItem(key);
-    if (payload) outbox.set(key, payload);
+    if (payload && getConsent() === 'granted') outbox.set(key, payload);
+    else if (payload) localStorage.removeItem(key);
   }
 } catch {
   /* private browsing */
 }
 let sending = false;
 async function flush() {
-  if (!enabled || sending || !outbox.size) return;
+  if (!enabled || getConsent() !== 'granted' || sending || !outbox.size) return;
   sending = true;
   try {
     for (const [key, value] of outbox) {
-      if (!enabled) break;
+      if (!enabled || getConsent() !== 'granted') break;
       const { body, headers } = JSON.parse(value);
       if (body.owner != null && body.owner !== owner) continue;
       const res = await fetch('/api/engagement', {
@@ -101,7 +123,9 @@ async function flush() {
   }
 }
 
-export function identify(user: { id: string; measurementExcluded?: boolean } | null) {
+export function identify(user: AnalyticsUser) {
+  currentUser = user;
+  identified = true;
   owner = user?.id ?? null;
   enabled = !user?.measurementExcluded;
   try {
@@ -111,14 +135,17 @@ export function identify(user: { id: string; measurementExcluded?: boolean } | n
   } catch {
     /* storage is optional */
   }
+  enabled = getConsent() === 'granted' && enabled;
   Reflect.set(window, 'ga-disable-' + property, (testing && !qa) || !enabled);
   if (!enabled) pending = [];
+  window.dispatchEvent(new Event('mb:measurement-preference'));
 }
 
 export function initAnalytics(
   id: string | null | undefined,
   user: { id: string; measurementExcluded?: boolean } | null,
 ) {
+  measurementId = id;
   identify(user);
   if (!enabled) return;
   if ((qa || (!testing && id === property)) && !window.gtag) {
@@ -130,8 +157,11 @@ export function initAnalytics(
     if (qa) window.gtag('set', 'debug_mode', true);
     window.gtag('config', property, {
       ...(qa ? { debug_mode: true } : {}),
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false,
       client_platform: tags.platform,
       game_version: tags.version,
+      ...(apkVersion ? { apk_version: apkVersion } : {}),
       page_location: location.origin + location.pathname + (apkLaunch ? '?android=1' : ''),
       page_referrer: document.referrer.split('?')[0],
     });
@@ -151,6 +181,7 @@ export function initAnalytics(
 }
 
 export function trackEvent(name: string, params: Params = {}) {
+  if (getConsent() !== 'granted') return;
   if (enabled === undefined) {
     pending.push([name, params]);
     return;
@@ -173,6 +204,7 @@ export function trackEvent(name: string, params: Params = {}) {
       client_platform: tags.platform,
       traffic_source_group: tags.source,
       game_version: tags.version,
+      ...(apkVersion ? { apk_version: apkVersion } : {}),
     });
   if (
     ![
@@ -193,7 +225,7 @@ export function trackEvent(name: string, params: Params = {}) {
     return;
   const value = JSON.stringify({
     body: { id, event, owner, mode, game, seconds: params.seconds },
-    headers: measurementHeaders,
+    headers: measurementHeaders(),
   });
   const key = prefix + id;
   outbox.set(key, value);
@@ -209,7 +241,7 @@ function tick() {
   const now = performance.now();
   if (since !== undefined && now - since > 50)
     trackEvent('active_time', { seconds: Math.min(30, (now - since) / 1000) });
-  since = playing && !document.hidden ? now : undefined;
+  since = enabled && playing && !document.hidden ? now : undefined;
   void flush();
 }
 export function play(mode?: string, id?: string) {
@@ -218,7 +250,7 @@ export function play(mode?: string, id?: string) {
   if (playing) trackEvent('play_exit');
   playing = mode;
   game = id;
-  since = mode && !document.hidden ? performance.now() : undefined;
+  since = enabled && mode && !document.hidden ? performance.now() : undefined;
   if (mode) trackEvent('play_open');
 }
 
@@ -244,6 +276,27 @@ export function liveMetric(d?: Duel | null) {
     play();
   }
 }
+subscribeConsent(() => {
+  if (getConsent() !== 'granted') {
+    enabled = false;
+    pending = [];
+    since = undefined;
+    entered = false;
+    lastScreen = undefined;
+    outbox.clear();
+    try {
+      for (const key of Object.keys(localStorage).filter(k => k.startsWith(prefix))) localStorage.removeItem(key);
+    } catch { /* storage unavailable */ }
+    Reflect.set(window, 'ga-disable-' + property, true);
+    window.dispatchEvent(new Event('mb:measurement-preference'));
+  } else if (identified) {
+    initAnalytics(measurementId, currentUser);
+    since = enabled && playing && !document.hidden ? performance.now() : undefined;
+  } else {
+    enabled = undefined;
+  }
+});
+
 let errorReports = 0;
 function reportClientError(errorType: string) {
   if (errorReports >= 5 || !enabled) return;

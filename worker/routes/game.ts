@@ -525,8 +525,8 @@ gameRoutes.post('/turn', async c => {
   const game = day+':'+user.id;
   const now = Date.now();
   const duration = 86_400_000;
-  const event = (name:string) => db.prepare(insertFact+' WHERE changes()=1')
-    .bind(...fact(name+':'+game+':'+order,name,'daily',game,user.id,tags(c.req.raw),order,null,null,day));
+  const event = (name:string) => db.prepare(insertFact+' WHERE changes()=1 AND ?=1')
+    .bind(...fact(name+':'+game+':'+order,name,'daily',game,user.id,tags(c.req.raw),order,null,null,day), Number(tags(c.req.raw).consent && !user.measurementExcluded));
   // The batch serializes concurrent tabs. No 30s expiry in daily play; only 2x 50:50 hints allowed.
   const results = await db.batch([
     db.prepare(`INSERT OR IGNORE INTO daily_turns(user_id,game_date,question_order,deadline)
@@ -730,12 +730,12 @@ gameRoutes.post('/answer', async (c) => {
 
   const { writes, answers, progress } = await dailySnapshot(c.env.DB, user.id, serverGameDate, [
     insert,
-    c.env.DB.prepare(insertFact+' WHERE changes()=1').bind(...fact(
+    c.env.DB.prepare(insertFact+' WHERE changes()=1 AND ?=1').bind(...fact(
       'daily20:'+serverGameDate+':'+user.id+':'+order,'question_answered','daily',serverGameDate+':'+user.id,
-      user.id,tags(c.req.raw),order,isTimeout?null:Number(isCorrect),null,serverGameDate)),
+      user.id,tags(c.req.raw),order,isTimeout?null:Number(isCorrect),null,serverGameDate), Number(tags(c.req.raw).consent && !user.measurementExcluded)),
     score,
-    ...(order === DAILY_QUESTION_COUNT ? [c.env.DB.prepare(insertFact + ' WHERE EXISTS (SELECT 1 FROM daily_scores WHERE user_id=? AND game_date=? AND completed_at IS NOT NULL)')
-      .bind(...fact('done20:'+serverGameDate+':'+user.id,'game_completed','daily',serverGameDate+':'+user.id,user.id,tags(c.req.raw),order,null,null,serverGameDate),user.id,serverGameDate)] : []),
+    ...(order === DAILY_QUESTION_COUNT ? [c.env.DB.prepare(insertFact + ' WHERE EXISTS (SELECT 1 FROM daily_scores WHERE user_id=? AND game_date=? AND completed_at IS NOT NULL) AND ?=1')
+      .bind(...fact('done20:'+serverGameDate+':'+user.id,'game_completed','daily',serverGameDate+':'+user.id,user.id,tags(c.req.raw),order,null,null,serverGameDate),user.id,serverGameDate, Number(tags(c.req.raw).consent && !user.measurementExcluded))] : []),
     c.env.DB.prepare("UPDATE users SET last_active_at = datetime('now') WHERE id = ?").bind(user.id),
   ]);
   const locked = answers.get(order);
@@ -904,9 +904,9 @@ async function handleLegacyAnswer(c: import('hono').Context<{ Bindings: Env }>) 
 
   const { writes, answers, progress } = await legacyDailySnapshot(c.env.DB, user.id, serverGameDate, [
     insert,
-    c.env.DB.prepare(insertFact + ' WHERE changes()=1').bind(...fact(
+    c.env.DB.prepare(insertFact + ' WHERE changes()=1 AND ?=1').bind(...fact(
       'daily:' + serverGameDate + ':' + user.id + ':' + order, 'question_answered', 'daily', serverGameDate + ':' + user.id,
-      user.id, tags(c.req.raw), order, isTimeout ? null : Number(isCorrect), null, serverGameDate)),
+      user.id, tags(c.req.raw), order, isTimeout ? null : Number(isCorrect), null, serverGameDate), Number(tags(c.req.raw).consent && !user.measurementExcluded)),
     score,
     c.env.DB.prepare("UPDATE users SET last_active_at = datetime('now') WHERE id = ?").bind(user.id),
   ]);

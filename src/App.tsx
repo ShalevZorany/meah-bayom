@@ -6,6 +6,7 @@ import { BrandMark } from './components/BrandMark';
 import { AvatarIcon } from './components/Avatars';
 import { AuthModal } from './components/AuthModal';
 import { InfoModal, type InfoTab } from './components/InfoModal';
+import { AnalyticsConsent } from './components/AnalyticsConsent';
 import { InstallGuideModal } from './components/InstallGuideModal';
 import { ReminderModal } from './components/ReminderModal';
 import { BellIcon, HelpCircleIcon, UserPlusIcon } from './components/UiIcons';
@@ -755,6 +756,7 @@ export function App() {
         />
       )}
 
+      <AnalyticsConsent />
       <InfoModal
         open={infoModalTab !== null}
         initialTab={infoModalTab ?? 'how'}
